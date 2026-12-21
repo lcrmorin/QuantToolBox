@@ -70,7 +70,7 @@ of freedom used to estimate an OLS error variance.
     import matplotlib.pyplot as plt
 
     penalties = np.logspace(-3, 3, 90)
-    coefficients = np.array([ridge(y, x, lambda_=lam)[0] for lam in penalties])
+    coefficients, _, _ = ridge(y, x, lambda_=penalties)
     training_mse = np.mean((y[:, None] - x @ coefficients.T) ** 2, axis=0)
     fig, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
     for j in range(x.shape[1]):
@@ -96,6 +96,10 @@ of freedom used to estimate an OLS error variance.
 The second coefficient initially moves further from zero. Shrinkage applies
 to the overall coefficient norm, not monotonically to every coordinate.
 The training-error curve cannot tell us which penalty predicts best.
+The grid call reuses one SVD. At zero penalty, redundant predictors receive
+the minimum-norm least-squares solution; their individual coefficients are
+not identified. `ridge_tau_targeted` uses the same calculation to choose the
+closest grid point to a coefficient-norm budget, which need not match exactly.
 
 ## General-use lasso and its sparsity path
 
@@ -136,6 +140,52 @@ This example uses the library backend explicitly. The path's default remains
 15b notebook compares their progress with the library fit. The algorithms keep
 their names and outputs. A coefficient's entry order is not a causal ranking;
 correlation and scaling affect which variables enter first.
+The sklearn backend fits distinct positive penalties from largest to smallest,
+reusing the preceding solution, then restores the supplied order and duplicates.
+Zero penalties are handled separately by least squares. With non-unique Lasso
+solutions, compare predictions and objectives as well as individual coefficients.
+
+## Combine sparsity and ridge shrinkage
+
+Elastic net combines the L1 penalty's exact zeros with L2 shrinkage. Hold the
+overall penalty fixed and vary the mixing fraction from pure ridge (`alpha=0`)
+to Lasso (`alpha=1`). Here `alpha` is a mixing fraction, whereas sklearn calls
+it `l1_ratio`; sklearn's overall `alpha` is `lambda_/n`.
+
+![Elastic-net coefficients and active predictors as the mixing fraction changes](../assets/examples/regression-elastic-net.png)
+
+??? example "Python code for this figure (run blocks in page order)"
+
+    ```python
+    from quanttoolbox.stats.regression.lasso import elastic_net_fit
+
+    mixing = np.linspace(0, 1, 41)
+    fits = [elastic_net_fit(y, x, lambda_=2.5, alpha=a) for a in mixing]
+    coefficients = np.array([fit.beta for fit in fits])
+    active = np.count_nonzero(np.abs(coefficients) >= 1e-6, axis=1)
+    np.testing.assert_allclose(coefficients[0], ridge(y, x, 2.5)[0])
+    np.testing.assert_allclose(coefficients[-1], lasso_fit(y, x, 2.5).beta)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
+    for j in range(x.shape[1]):
+        axes[0].plot(mixing, coefficients[:, j], label=f"Predictor {j + 1}")
+    axes[0].axhline(0, color="gray", linewidth=0.7)
+    axes[0].set(xlabel="L1 mixing fraction", ylabel="Standardized coefficient",
+                title="From ridge shrinkage to Lasso sparsity")
+    axes[0].legend(fontsize=8)
+    axes[1].step(mixing, active, where="mid", color="tab:purple")
+    axes[1].set_yticks(np.arange(active.min(), active.max() + 1))
+    axes[1].set(xlabel="L1 mixing fraction", ylabel="Active coefficients",
+                title="More L1 weight can produce exact zeros")
+    for ax in axes:
+        ax.grid(alpha=0.2)
+    plt.show()
+    ```
+
+These are converged fits to the same training sample. The curve is not a rule
+for selecting the mixing fraction: use validation data for that choice.
+The general fit requires no full-rank initialization and supports duplicated
+or zero predictor columns. The dedicated `elastic_net_ccd` function remains
+available for studying coordinate-descent iterates.
 
 ## OLS and robust regression
 

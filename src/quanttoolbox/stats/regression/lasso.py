@@ -1,7 +1,8 @@
 """Lasso fitting and explicit coordinate-descent and ADMM algorithms.
 
-Use ``lasso_fit`` for routine penalized regression. Positive penalties use
-scikit-learn; zero penalty uses least squares. Install ``quanttoolbox[sklearn]``
+Use ``lasso_fit`` and ``elastic_net_fit`` for routine penalized regression.
+Mixed/L1 penalties use scikit-learn; zero penalty uses least squares and
+the pure-ridge endpoint uses the shared SVD solver. Install ``quanttoolbox[sklearn]``
 for the library-backed fit or path. The named ``lasso_ccd``, ``lasso_admm``,
 and ``elastic_net_ccd`` functions expose their algorithms and iteration
 histories for teaching.
@@ -47,6 +48,23 @@ class LassoFitResult:
     dual_gap: float
 
 
+@dataclass
+class ElasticNetFitResult:
+    """Elastic-net fit and diagnostics in half-SSE objective units.
+
+    ``dual_gap`` includes the L1 and L2 penalties and is rescaled from
+    scikit-learn's per-observation units. Direct least-squares/ridge endpoint
+    solves report ``n_iters=0`` and ``dual_gap=0``.
+    """
+
+    beta: np.ndarray
+    fitted: np.ndarray
+    residuals: np.ndarray
+    objective: float
+    n_iters: int
+    dual_gap: float
+
+
 def _lasso_inputs(y: np.ndarray, x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     x = np.asarray(x, dtype=float)
     y = np.asarray(y, dtype=float)
@@ -59,6 +77,17 @@ def _lasso_inputs(y: np.ndarray, x: np.ndarray) -> tuple[np.ndarray, np.ndarray]
     if not np.all(np.isfinite(x)) or not np.all(np.isfinite(y)):
         raise ValueError("x and y must contain only finite values")
     return y, x
+
+
+def _fit_controls(tol: float, max_iter: int) -> None:
+    if np.ndim(tol) != 0 or not np.isfinite(tol) or tol <= 0:
+        raise ValueError("tol must be a finite positive scalar")
+    if (
+        isinstance(max_iter, (bool, np.bool_))
+        or not isinstance(max_iter, (int, np.integer))
+        or max_iter <= 0
+    ):
+        raise ValueError("max_iter must be a positive integer")
 
 
 def lasso_fit(
@@ -86,14 +115,7 @@ def lasso_fit(
     y, x = _lasso_inputs(y, x)
     if np.ndim(lambda_) != 0 or not np.isfinite(lambda_) or lambda_ < 0:
         raise ValueError("lambda_ must be a finite nonnegative scalar")
-    if np.ndim(tol) != 0 or not np.isfinite(tol) or tol <= 0:
-        raise ValueError("tol must be a finite positive scalar")
-    if (
-        isinstance(max_iter, (bool, np.bool_))
-        or not isinstance(max_iter, (int, np.integer))
-        or max_iter <= 0
-    ):
-        raise ValueError("max_iter must be a positive integer")
+    _fit_controls(tol, max_iter)
     if lambda_ == 0:
         beta = np.linalg.lstsq(x, y, rcond=None)[0]
         n_iters, dual_gap = 0, 0.0
@@ -129,6 +151,86 @@ def lasso_fit(
     if not np.all(np.isfinite(beta)) or not np.isfinite(objective) or not np.isfinite(dual_gap):
         raise RuntimeError("Lasso returned a nonfinite fit")
     return LassoFitResult(beta, fitted, residuals, objective, n_iters, dual_gap)
+
+
+def elastic_net_fit(
+    y: np.ndarray,
+    x: np.ndarray,
+    lambda_: float,
+    alpha: float,
+    *,
+    tol: float = 1e-8,
+    max_iter: int = 10000,
+) -> ElasticNetFitResult:
+    """Fit half-SSE plus elastic-net penalties, without implicit preprocessing.
+
+    The objective is ``0.5 * ||y - X @ beta||² + lambda_ * alpha * ||beta||₁
+    + 0.5 * lambda_ * (1-alpha) * ||beta||²``. The mixing fraction ``alpha``
+    lies in [0, 1]; it is scikit-learn's ``l1_ratio``, not its overall penalty.
+    Mixed fits use ``sklearn.linear_model.ElasticNet(alpha=lambda_/n,
+    l1_ratio=alpha, fit_intercept=False)``. No intercept is added and columns
+    are not centered or standardized.
+
+    Zero penalty uses minimum-norm least squares. At ``alpha=0``, the shared
+    ridge SVD solver handles the pure L2 objective without an iterative
+    coordinate-descent fit. Neither endpoint requires scikit-learn.
+    ``alpha=1`` uses ``lasso_fit``. An unconverged or nonfinite fit raises
+    ``RuntimeError``. Use ``elastic_net_ccd`` for teaching iteration histories.
+    """
+    y, x = _lasso_inputs(y, x)
+    if np.ndim(lambda_) != 0 or not np.isfinite(lambda_) or lambda_ < 0:
+        raise ValueError("lambda_ must be a finite nonnegative scalar")
+    if np.ndim(alpha) != 0 or not np.isfinite(alpha) or not 0 <= alpha <= 1:
+        raise ValueError("alpha must be a finite mixing fraction between 0 and 1")
+    _fit_controls(tol, max_iter)
+    if lambda_ == 0:
+        beta = np.linalg.lstsq(x, y, rcond=None)[0]
+        n_iters, dual_gap = 0, 0.0
+    elif alpha == 0:
+        from quanttoolbox.stats.regression.ridge import ridge
+
+        beta = ridge(y, x, lambda_)[0]
+        n_iters, dual_gap = 0, 0.0
+    elif alpha == 1:
+        result = lasso_fit(y, x, lambda_, tol=tol, max_iter=max_iter)
+        beta, n_iters, dual_gap = result.beta, result.n_iters, result.dual_gap
+    else:
+        try:
+            from sklearn.exceptions import ConvergenceWarning
+            from sklearn.linear_model import ElasticNet
+        except ImportError as exc:
+            raise ImportError(
+                "elastic_net_fit requires scikit-learn; install quanttoolbox[sklearn]"
+            ) from exc
+        model = ElasticNet(
+            alpha=float(lambda_) / len(y),
+            l1_ratio=float(alpha),
+            fit_intercept=False,
+            tol=float(tol),
+            max_iter=int(max_iter),
+            selection="cyclic",
+        )
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", ConvergenceWarning)
+                model.fit(x, y)
+        except ConvergenceWarning as exc:
+            raise RuntimeError(
+                "Elastic net did not converge; increase max_iter or rescale the design"
+            ) from exc
+        beta = np.asarray(model.coef_, dtype=float).copy()
+        n_iters = int(model.n_iter_)
+        dual_gap = float(model.dual_gap_) * len(y)
+    fitted = x @ beta
+    residuals = y - fitted
+    objective = float(
+        0.5 * (residuals @ residuals)
+        + lambda_ * alpha * np.sum(np.abs(beta))
+        + 0.5 * lambda_ * (1 - alpha) * (beta @ beta)
+    )
+    if not np.all(np.isfinite(beta)) or not np.isfinite(objective) or not np.isfinite(dual_gap):
+        raise RuntimeError("Elastic net returned a nonfinite fit")
+    return ElasticNetFitResult(beta, fitted, residuals, objective, n_iters, dual_gap)
 
 
 def soft_threshold(v: np.ndarray, threshold: float) -> np.ndarray:
@@ -195,11 +297,15 @@ def lasso_regularization_path(
 ) -> LassoPathResult:
     """Fit a lasso path, preserving the supplied penalty order and duplicates.
 
-    ``backend="ccd"`` uses the teaching algorithm and fixed
-    iteration count. Choose ``backend="sklearn"`` for general use: each
-    point calls ``lasso_fit`` with ``max_iter=n_iters`` and ``tol=tol``.
-    This backend raises on nonconvergence and needs ``quanttoolbox[sklearn]``
-    for positive penalties. Neither backend adds an intercept or rescales data.
+    ``backend="ccd"`` uses the teaching algorithm and fixed iteration count.
+    The sklearn backend fits distinct positive penalties from largest to
+    smallest in one ``sklearn.linear_model.lasso_path`` call, reusing the
+    preceding solution. Results are restored to the supplied order, including
+    duplicates; zero penalties use minimum-norm least squares. It raises if
+    any fit fails to converge and needs ``quanttoolbox[sklearn]`` for positive
+    penalties. Neither backend adds an intercept or rescales data. On a
+    non-unique Lasso problem, warm starts may choose different coefficients
+    with the same predictions and objective as independent fits.
 
     At each lambda, records the fitted coefficients, their L1 norm, the
     number of nonzero coefficients (degrees of freedom), and the resulting
@@ -238,12 +344,46 @@ def lasso_regularization_path(
     p = x.shape[1]
 
     beta = np.zeros((n_lambda, p))
-    for i, lam in enumerate(lambda_grid):
-        if backend == "sklearn":
-            b = lasso_fit(y, x, lam, tol=tol, max_iter=n_iters).beta
-        else:
+    if backend == "sklearn":
+        _fit_controls(tol, n_iters)
+        penalties, inverse = np.unique(lambda_grid, return_inverse=True)
+        unique_beta = np.zeros((len(penalties), p))
+        zero = penalties == 0
+        if zero.any():
+            unique_beta[zero] = np.linalg.lstsq(x, y, rcond=None)[0]
+        positive = penalties > 0
+        if positive.any():
+            try:
+                from sklearn.exceptions import ConvergenceWarning
+                from sklearn.linear_model import lasso_path
+            except ImportError as exc:
+                raise ImportError(
+                    "lasso_regularization_path requires scikit-learn; install quanttoolbox[sklearn]"
+                ) from exc
+            try:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("error", ConvergenceWarning)
+                    _, coefficients, dual_gaps = lasso_path(
+                        x,
+                        y,
+                        alphas=penalties[positive][::-1] / len(y),
+                        precompute=False,
+                        max_iter=int(n_iters),
+                        tol=float(tol),
+                        selection="cyclic",
+                    )
+            except ConvergenceWarning as exc:
+                raise RuntimeError(
+                    "Lasso path did not converge; increase n_iters or rescale the design"
+                ) from exc
+            if not np.all(np.isfinite(coefficients)) or not np.all(np.isfinite(dual_gaps)):
+                raise RuntimeError("Lasso path returned a nonfinite fit")
+            unique_beta[positive] = coefficients[:, ::-1].T
+        beta = unique_beta[inverse]
+    else:
+        for i, lam in enumerate(lambda_grid):
             b, _ = lasso_ccd(y, x, lam, n_iters=n_iters)
-        beta[i, :] = b
+            beta[i, :] = b
 
     l1_norm = np.sum(np.abs(beta), axis=1)
     df = np.sum(np.abs(beta) >= 1e-6, axis=1)

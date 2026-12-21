@@ -1,0 +1,108 @@
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 26%]
+........................................................................ [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 41%]
+........................................................................ [ 46%]
+........................................................................ [ 52%]
+........................................................................ [ 57%]
+........................................................................ [ 62%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 83%]
+........................................................................ [ 88%]
+........................................................................ [ 93%]
+........................................................................ [ 98%]
+...............                                                          [100%]
+================================ tests coverage ================================
+_______________ coverage: platform darwin, python 3.12.2-final-0 _______________
+
+Name                                                    Stmts   Miss  Cover   Missing
+-------------------------------------------------------------------------------------
+src/quanttoolbox/__init__.py                                5      2    60%   10-12
+src/quanttoolbox/backtest/__init__.py                       0      0   100%
+src/quanttoolbox/backtest/reporting.py                    238     17    93%   83, 85, 94-98, 113, 142, 145, 169-171, 221-225, 248, 340
+src/quanttoolbox/backtest/returns.py                      135     24    82%   35, 45-46, 49, 51, 54-63, 96, 104, 111, 164, 170, 184, 188, 190, 214
+src/quanttoolbox/backtest/stats.py                        203     11    95%   67, 83, 102, 114, 172, 179, 191, 281, 318, 334-335
+src/quanttoolbox/bond/__init__.py                           0      0   100%
+src/quanttoolbox/bond/pricing.py                          176      7    96%   146-148, 155-159, 176
+src/quanttoolbox/config.py                                 44      0   100%
+src/quanttoolbox/copula/__init__.py                         0      0   100%
+src/quanttoolbox/copula/dependence.py                      62      0   100%
+src/quanttoolbox/copula/families.py                       374      0   100%
+src/quanttoolbox/copula/simulate.py                        98      4    96%   78, 105, 122-123
+src/quanttoolbox/credit/__init__.py                         0      0   100%
+src/quanttoolbox/credit/markov_chain.py                    41      4    90%   28, 34, 38, 40
+src/quanttoolbox/credit/reduced_form.py                   108      0   100%
+src/quanttoolbox/credit/structural.py                     179      5    97%   115, 132, 134, 329, 331
+src/quanttoolbox/credit/vasicek.py                         32      4    88%   47, 49, 52, 54
+src/quanttoolbox/dates/__init__.py                          0      0   100%
+src/quanttoolbox/dates/convert.py                          52      9    83%   29, 34, 47-55
+src/quanttoolbox/dates/rebalancing.py                     119      8    93%   26-30, 58, 83, 104
+src/quanttoolbox/econometrics/__init__.py                   0      0   100%
+src/quanttoolbox/econometrics/estimation.py               340     32    91%   90, 97, 99, 112, 201-204, 259, 261, 265, 269, 273-274, 291, 296, 298, 335, 360-361, 460, 469, 473, 481, 511-514, 540-541, 551-552
+src/quanttoolbox/econometrics/kalman.py                   110      2    98%   79, 119
+src/quanttoolbox/econometrics/tests.py                     31      2    94%   53-54
+src/quanttoolbox/econometrics/var.py                      148      1    99%   76
+src/quanttoolbox/econometrics/whittle.py                  140     19    86%   153-163, 166-170, 176-177, 180-181
+src/quanttoolbox/linalg/__init__.py                         0      0   100%
+src/quanttoolbox/linalg/rank_reduction.py                  20      0   100%
+src/quanttoolbox/linalg/special_matrices.py               106      3    97%   142, 144-145
+src/quanttoolbox/maths/__init__.py                          0      0   100%
+src/quanttoolbox/maths/numerical_diff.py                   70      1    99%   86
+src/quanttoolbox/maths/simulation.py                      165      7    96%   214, 218, 298, 306-309
+src/quanttoolbox/mixtures/__init__.py                       0      0   100%
+src/quanttoolbox/mixtures/gaussian_mixture.py             235      1    99%   418
+src/quanttoolbox/mixtures/jump_diffusion.py                89     12    87%   143-144, 179-180, 208-209, 237-238, 261-262, 275-278
+src/quanttoolbox/optim/__init__.py                          0      0   100%
+src/quanttoolbox/optim/bisection.py                        70      3    96%   24, 118, 137
+src/quanttoolbox/optim/l1_minimize.py                      35      1    97%   96
+src/quanttoolbox/optim/projection.py                       43      0   100%
+src/quanttoolbox/optim/proximal.py                        149      4    97%   78, 113, 188, 196
+src/quanttoolbox/optim/quadprog.py                        262      6    98%   132, 152, 269, 292, 326, 354
+src/quanttoolbox/portfolio/__init__.py                      0      0   100%
+src/quanttoolbox/portfolio/_qp.py                           9      0   100%
+src/quanttoolbox/portfolio/attribution.py                  20      0   100%
+src/quanttoolbox/portfolio/black_litterman.py              31      0   100%
+src/quanttoolbox/portfolio/erc_mdp.py                       4      0   100%
+src/quanttoolbox/portfolio/mean_variance.py               117     10    91%   191, 240-241, 247-248, 250-251, 253-254, 344
+src/quanttoolbox/portfolio/risk_budgeting.py              253     18    93%   102, 145, 244, 315, 347-354, 370, 550-553, 642-643
+src/quanttoolbox/portfolio/tracking_error.py              242     18    93%   60, 310, 312, 320, 361-362, 368-369, 371-372, 374-375, 382, 438, 440, 463, 469, 529
+src/quanttoolbox/spline/__init__.py                         0      0   100%
+src/quanttoolbox/spline/spline.py                         110      8    93%   79-81, 120-122, 143, 168
+src/quanttoolbox/stats/__init__.py                          0      0   100%
+src/quanttoolbox/stats/distributions.py                   335     20    94%   193-205, 260-262, 284-292
+src/quanttoolbox/stats/dose_response.py                    27      0   100%
+src/quanttoolbox/stats/moments.py                         215     31    86%   18, 37, 63-66, 98, 126, 128, 139-145, 183, 195-197, 210-218, 288, 321
+src/quanttoolbox/stats/multivariate.py                     32      0   100%
+src/quanttoolbox/stats/regression/__init__.py               0      0   100%
+src/quanttoolbox/stats/regression/kernel.py                86      5    94%   43, 155-159
+src/quanttoolbox/stats/regression/lasso.py                249      3    99%   72, 152, 420
+src/quanttoolbox/stats/regression/ols.py                  124      3    98%   154, 237-238
+src/quanttoolbox/stats/regression/quantile.py              36      0   100%
+src/quanttoolbox/stats/regression/ridge.py                 55      0   100%
+src/quanttoolbox/stats/regression/robust.py               161     10    94%   106, 111, 113, 120, 141, 156, 262, 287, 312, 338
+src/quanttoolbox/stats/scoring.py                          20      0   100%
+src/quanttoolbox/sustainable_finance/__init__.py            0      0   100%
+src/quanttoolbox/sustainable_finance/carbon.py             41      0   100%
+src/quanttoolbox/sustainable_finance/climate.py            98      0   100%
+src/quanttoolbox/sustainable_finance/ecology.py            83      0   100%
+src/quanttoolbox/sustainable_finance/entropy.py            55      0   100%
+src/quanttoolbox/sustainable_finance/esg.py               163      0   100%
+src/quanttoolbox/sustainable_finance/impact.py             43      0   100%
+src/quanttoolbox/sustainable_finance/physical_risk.py      64      0   100%
+src/quanttoolbox/sustainable_finance/policy.py             39      0   100%
+src/quanttoolbox/sustainable_finance/risk.py               67      0   100%
+src/quanttoolbox/sustainable_finance/welfare.py            51      0   100%
+src/quanttoolbox/svm/__init__.py                            0      0   100%
+src/quanttoolbox/svm/svm.py                               233     18    92%   62, 96, 109, 200-211, 333, 335, 339
+src/quanttoolbox/viz/__init__.py                            0      0   100%
+src/quanttoolbox/viz/export.py                             14      0   100%
+-------------------------------------------------------------------------------------
+TOTAL                                                    6956    333    95%
+Coverage JSON written to file reports/integration-2026-12-21/coverage-current.json
+1383 passed in 139.31s (0:02:19)

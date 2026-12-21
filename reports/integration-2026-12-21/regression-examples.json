@@ -1,0 +1,27 @@
+{
+  "started_at": "2026-12-21T05:43:24.165965+00:00",
+  "python": "3.12.2 (main, Apr 27 2024, 08:42:29) [Clang 15.0.0 (clang-1500.3.9.4)]",
+  "dependencies": {
+    "numpy": "2.3.5",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "matplotlib": "3.10.9"
+  },
+  "results": [
+    {
+      "example": "docs/examples/regression.md",
+      "source_sha256": "51e22c703cf4d44b82fc46f10695a971f8ee3cdcc383c5be7c79587a3f709e0e",
+      "seconds": 4.51,
+      "status": "passed",
+      "returncode": 0,
+      "stdout": "lambda=0.0: beta=[ 0.459 -0.185  0.834 -0.189  0.093], df=5.0, mse=0.0118\nlambda=1.0: beta=[ 0.426 -0.205  0.762 -0.166  0.063], df=4.59, mse=0.0164\nlambda=10.0: beta=[ 0.267 -0.198  0.454 -0.088 -0.004], df=2.77, mse=0.1648\nlambda=2.5: objective=3.516939, dual gap=1.40e-09\nOLS beta: [ 3.4461  1.5442 -1.6454  2.8951]\nR2: 0.9913\nHuber beta: [ 2.7533  1.6542 -1.6258  2.8471]\nLAD beta: [ 2.374   1.8844 -1.7413  2.9071]\nOLS: coefficient change = 41.848\nHuber: coefficient change = 4.793\nLAD: coefficient change = 8.205\n",
+      "stderr": ""
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "passed": 1,
+    "with_stderr": 0
+  },
+  "finished_at": "2026-12-21T05:43:28.685257+00:00"
+}

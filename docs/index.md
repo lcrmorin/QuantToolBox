@@ -5,7 +5,7 @@ Python tools for econometrics, portfolio optimization, and risk analytics.
 ## Installation
 
 These pages follow the unreleased `main` branch. Install that source version to
-run the current Lasso/SVM examples and reusable QP solver:
+run the current Lasso, ElasticNet and SVM examples and reusable QP solver:
 
 ```bash
 python -m pip install "quanttoolbox[sklearn,viz] @ git+https://github.com/lcrmorin/QuantToolBox.git@main"
@@ -30,6 +30,10 @@ pip install quanttoolbox
   coverage notes, and maintenance plans.
 - **[Library alternatives](library_alternatives.md)** — when to use the toolbox
   and when an established Python library is a better fit.
+- **[Library interoperability](library_interoperability.md)** — runnable recipes
+  with explicit penalty, alignment and covariance conventions.
+- **[Release preparation](release_preparation.md)** — compatibility notes and
+  candidate validation before publication.
 
 The package builds on Thierry Roncalli's QuantToolBox and *Handbook of
 Sustainable Finance* materials. Several portfolio lessons use examples from his

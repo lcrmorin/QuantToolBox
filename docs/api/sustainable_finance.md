@@ -41,3 +41,27 @@
     The module provides Shannon entropy and mutual-information decomposition, plus the Israel-Rosenthal-Wei (2001) generator-repair method used for rating migration.
 
 ::: quanttoolbox.sustainable_finance.entropy
+
+## `sustainable_finance.impact`
+
+Allocate losses and cash flows across blended-finance tranches.
+
+::: quanttoolbox.sustainable_finance.impact
+
+## `sustainable_finance.physical_risk`
+
+Ice-albedo, grid-resolution and map-projection helpers used in the lessons.
+
+::: quanttoolbox.sustainable_finance.physical_risk
+
+## `sustainable_finance.policy`
+
+Compare price and quantity instruments in a Weitzman policy example.
+
+::: quanttoolbox.sustainable_finance.policy
+
+## `sustainable_finance.welfare`
+
+Demand, compensating variation and equivalent variation for Cobb–Douglas preferences.
+
+::: quanttoolbox.sustainable_finance.welfare

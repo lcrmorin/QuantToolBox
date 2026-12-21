@@ -61,7 +61,7 @@ equivalents listed [below](#not-ported). Python module paths are relative to
 | `stats/moments.py` | `stats/skewness_coefficient.m`, `kurtosis_coefficient.m`, `herfindahl_index.m`, `mean_absolute_difference.m`, `cov2cor.m`, `cor2cov.m`, `corrx.m`, `pearson_correlation.m`, `active_share*.m`, `asynchronous_cov.m`, `weekly_cov.m`, `rolling_correlation.m`, `rolling_volatility.m` | ✅ | |
 | `stats/multivariate.py` | `stats/cdfbvn.m`, `pdfbvn.m`, `cdfbvt.m` | ✅ | `genz/*.m` superseded by `scipy`, see Library alternatives |
 | `stats/regression/kernel.py` | `stats/regKernelDensity.m`, `regKernelMean.m`, `regKernelQuantile.m`, `regKernelPayoff.m` | ✅ | |
-| `stats/regression/lasso.py` | `stats/regLassoCCD.m`, `regLassoADMM.m`, `regLasso.m`, `selectLasso.m`, `regElasticNet.m` | 🟨 | Standalone `selectLasso` wrapper intentionally not added after review: existing coefficient paths provide first-entry ordering, now demonstrated in notebook 15b with ties/never-active caveats |
+| `stats/regression/lasso.py` | `stats/regLassoCCD.m`, `regLassoADMM.m`, `regLasso.m`, `selectLasso.m`, `regElasticNet.m` | ✅ | Standalone `selectLasso` wrapper intentionally not added after review: existing coefficient paths provide first-entry ordering, now demonstrated in notebook 15b with ties/never-active caveats |
 | `stats/regression/ols.py` | `stats/regOLS.m`, `regCenter.m`, `regStandardize.m`, `regCND.m`, `regPCA.m` | ✅ | |
 | `stats/regression/quantile.py` | `stats/quantile_regression.m`, `qrCopulaNormal.m`, `qrCopulaStudent.m` | ✅ | |
 | `stats/regression/ridge.py` | `stats/regRidge.m`, `regRidge2.m` | ✅ | |
@@ -131,8 +131,8 @@ The companion [Python tutorial](https://github.com/lcrmorin/HSF-Notebooks/blob/m
 covers introductory Python and NumPy.
 
 **Included?** records whether the example belongs in the package coverage count.
-**Status:** ✅ covered; ⬜ deferred; — excluded. The standalone `selectLasso`
-wrapper remains deferred; notebook 15b teaches ordering from coefficient paths.
+**Status:** ✅ covered; — excluded. The `selectLasso` use case is covered by
+existing coefficient paths and notebook 15b; no separate wrapper is planned.
 Some examples retain the calculations without reproducing the original plotting
 or spreadsheet I/O.
 
@@ -276,7 +276,7 @@ or spreadsheet I/O.
 | [`Examples/rpb/test_mvo3.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_mvo3.m) | [`docs/examples/rpb/test_mvo3.py`](examples/rpb/test_mvo3.py) | Yes | ✅ | Sigma-problem under 3 weight-bound configurations |
 | [`Examples/rpb/test_te1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_te1.m) | [`docs/examples/mean_variance.md`](examples/mean_variance.md) | Yes | ✅ | See `examples/mean_variance.md` |
 
-### stats/ (19 files; `ridge.inc` is a shared data snippet, not an example)
+### stats/ (18 files; `ridge.inc` is a shared data snippet, not an example)
 
 | MATLAB source file | Python destination file | Included? | Status | Notes |
 |---|---|---|---|---|
@@ -289,7 +289,7 @@ or spreadsheet I/O.
 | [`Examples/stats/kernel1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/kernel1.m) | [`docs/examples/stats/kernel1.py`](examples/stats/kernel1.py) | Yes | ✅ | Gaussian kernel density on two correlated series |
 | [`Examples/stats/lasso1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/lasso1.m) | [`docs/examples/stats/lasso1.py`](examples/stats/lasso1.py) | Yes | ✅ | Lambda-sweep with R²/df/complexity reporting |
 | [`Examples/stats/lasso2.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/lasso2.m) | [`docs/examples/stats/lasso2.py`](examples/stats/lasso2.py) | Yes | ✅ | Penalized-form lasso path |
-| [`Examples/stats/lasso3.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/lasso3.m) | Deferred; lesson in notebook 15b | Yes | ⬜ | Standalone `selectLasso` translation deliberately deferred; notebook 15b derives first-entry order from the existing lasso path, see P-17 |
+| [`Examples/stats/lasso3.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/lasso3.m) | Existing path API and [lesson 15b](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/15b_lasso_regularization_path.ipynb) | Yes | ✅ | First-entry ordering is covered without a separate wrapper |
 | [`Examples/stats/ml_ols.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/ml_ols.m) | [`docs/examples/stats/cov1.py`](examples/stats/cov1.py) | No | — | Helper for `cov1.m`, inlined directly into `cov1.py` |
 | [`Examples/stats/pca1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/pca1.m) | [`docs/examples/stats/pca1.py`](examples/stats/pca1.py) | Yes | ✅ |  |
 | [`Examples/stats/qreg1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/qreg1.m) | [`docs/examples/stats/qreg1.py`](examples/stats/qreg1.py) | Yes | ✅ | Linear quantile regression at 9 tau levels |
@@ -330,7 +330,7 @@ or spreadsheet I/O.
 
 ### Summary
 
-| Folder | Total | Not ported | To port | Done | Remaining |
+| Folder | Total | Excluded | In scope | Covered | Remaining |
 |---|---|---|---|---|---|
 | `backtest/` | 9 | 2 | 7 | 7 | 0 |
 | `dates/` | 5 | 2 | 3 | 3 | 0 |
@@ -339,80 +339,63 @@ or spreadsheet I/O.
 | `matrix/` | 9 | 4 | 5 | 5 | 0 |
 | `optim/` | 11 | 1 | 10 | 10 | 0 |
 | `rpb/` | 21 | 0 | 21 | 21 | 0 |
-| `stats/` | 18 | 4 | 14 | 13 | 1 |
+| `stats/` | 18 | 4 | 14 | 14 | 0 |
 | `svm/` | 12 | 0 | 12 | 12 | 0 |
 | `tools/` | 5 | 5 | 0 | 0 | 0 |
-| **Total** | **138** | **20** | **118** | **117** | **1** |
+| **Total** | **138** | **20** | **118** | **118** | **0** |
 
-The unported original example is `stats/lasso3.m` / `selectLasso.m`. Its standalone
-wrapper is deliberately deferred; notebook 15b now teaches first-entry ordering
-with existing path output. The source coverage count is unchanged (P-17).
+The 118 covered cases comprise 117 existing implementations/examples and one
+use case covered by existing APIs: `selectLasso` ordering in notebook 15b.
+Coverage does not imply a separate Python file for every original script.
 
-## Current package work plan — 2026-12-20
+<a id="current-package-work-plan-2026-12-20"></a>
 
-**Publication update — 2026-12-21:** this unreleased main-branch update includes
-the completed correctness, library-reuse, notebook and documentation work below.
-The historical “local complete” labels refer to their validation checkpoints;
-they do not indicate a new PyPI release. Install from source for these APIs.
+## Package work plan
 
-This is the package's current actionable list, alongside the source catalogue above. Notebook work and research consumers are tracked in the sibling
-`hsf-notebooks/CHAPTERS.md`, under **Follow-up plan — 2026-12-20**.
-Public PRs and ecosystem proposals have their own
-[upstream follow-up list](library_alternatives.md#upstream-follow-up-2026-12-20).
-The follow-up implementation has separate reports in `reports/followup-2026-12-20/`. The later library-reuse batch is tracked in [current replacement status](library_alternatives.md#current-implementation-status), with fresh evidence in `reports/replacements-2026-12-20/`. Completed local work remains distinct from release gates and unsubmitted upstream proposals.
+The active list covers integration and release preparation. Completed changes
+and their original validation records remain in the
+[historical work plan](https://github.com/lcrmorin/QuantToolBox/blob/main/reports/roadmap-checkpoint-2026-12-20.md).
+The [replacement tracker](library_alternatives.md#current-implementation-status)
+records which numerical engines are used. Source coverage above is a catalogue,
+not a queue of functions to reproduce one for one.
 
-Priority: **P1** next integration/release work; **P2** follow-up; **P3** explicitly
-deferred. **Local complete** means implemented and validated, not released.
-**Blocked** names a missing dependency. Three research pilots now have protocols, code and results in the sibling `hsf-notebooks/research/`; issuer-level empirical extensions remain data-dependent.
+| Work | State | Next action or acceptance condition |
+|---|---|---|
+| Reusable portfolio solves | Integrated and validated | Frontier/target parity, feasibility and failure recovery pass; measured construction-inclusive speedups are recorded in the integration audit. |
+| Ridge, ElasticNet and Lasso paths | Integrated and validated | Current/minimum profiles cover rank-deficient fits, penalty conventions, ordering and endpoints. Named teaching algorithms remain. |
+| Bates distribution | Delegated and validated | Scaled SciPy Irwin–Hall passes independent support, shape and moment checks. The missing-feature proposal is closed. |
+| Library interoperability | Documented and tested | Seven runnable sklearn/VAR/rolling/EWMA blocks explain the retained convention differences. |
+| API reference coverage | Complete | All ten notebook-derived helper modules and public configuration dataclasses appear in the strict-built reference. |
+| Release 0.4.0 preparation | Prepared; publication open | Release notes, installed-artifact checks and compatible refs are recorded in the release guide. Authorize the release separately before tagging. |
+| CI and release workflow | Updated | Main, pull requests and releases share validation; exact artifacts are checked before publication. |
 
-Coverage reviewed: **12 workstreams** — released baseline; local correctness and
-evidence; release/CI/dependencies; docs/examples/API coverage; remaining ports and
-numerical limitations; notebook execution/consolidation; data/provenance;
-recovery/cleanup; public PRs/replies; ecosystem reuse/upstream candidates; nine
-existing research-consumer families; four proposed research extensions.
+The [integration audit](https://github.com/lcrmorin/QuantToolBox/blob/main/reports/integration-2026-12-21/summary.md)
+records 1,383 passing tests on both dependency profiles, 96 examples and the
+72-notebook run. See [release preparation](release_preparation.md) for reproduction.
 
-### Baseline and preserved evidence
+### Closed decisions
 
-Repository-relative evidence paths below are retained individually. Do not
-replace historical results with the latest counts or rerun old defect scripts
-as though they were current passing tests.
+- Publication, Python 3.10–3.13 and minimum-dependency CI, calendar integration,
+  projection fixes, special matrices, general Lasso/SVM APIs and the wording
+  review are complete. They are maintained features, not recurring porting tasks.
+- `selectLasso` needs no separate wrapper. Coefficient paths and notebook 15b cover
+  first-entry ordering, including ties and variables that never enter the path.
+- Display/export helpers, duplicate examples and standard NumPy utilities remain
+  excluded. Reopen an exclusion only for a specific user requirement.
+- The Gumbel3 PDF remains omitted pending a verified formula. Dataset-specific CDP
+  loading remains outside the general package until a concrete data consumer exists.
+- OLS, restricted VARX, spline and root contracts remain supported. New numerical
+  backends require demonstrated compatibility and a measurable maintenance or user benefit.
+- Historical audits, outputs and recovery copies are retained as evidence. Their
+  preservation does not imply active implementation work or authorize deletion.
 
-| ID | Priority / state | Work and evidence | Next concrete action | Dependency |
-|---|---|---|---|---|
-| P-01 | P1 / shipped | [PyPI 0.3.0](https://pypi.org/project/quanttoolbox/) and [GitHub release](https://github.com/lcrmorin/QuantToolBox/releases/tag/v0.3.0); the published baseline before this update was `370666eac6431567fd09a69a559c57c2fc5e3d2d`. | Keep release, public-main and local capabilities distinct in the next release notes. | Immutable release/tag; no new publication in this follow-up. |
-| P-02 | P1 / published on main | Cleanup `4683785`, didactic examples `b726a8d`, explanatory plots `370666e`. | Carry these forward when choosing the next release boundary; preserve the pre-existing example-index edit. | Reviewed diff against the last release. |
-| P-03 | P1 / local complete | December 19 robust regression, copula boundaries, portfolio feasibility and one-sided QP fixes; `reports/review-fixes-2026-12-19.md` records 859 tests and 83 notebooks. | Review as its own logical change/evidence entry when preparing commits; do not overwrite its historical results. | Existing working changes and original recovery copy. |
-| P-04 | P1 / local complete | December 20 backtest, credit, econometrics, root/target fixes; `reports/review-fixes-2026-12-20.md`. All 19 findings addressed; 984 tests on Python 3.10/3.12, 125 added cases, 94.76% coverage. | Associate the tested file manifest with the reviewed candidate commit. | P-03; `reports/fix-validation-2026-12-20/tested-package-manifest.json`; historical 157-file checkpoint, superseded by the separately preserved follow-up validation. |
-| P-05 | P1 / preserved | Original defect reproductions and outputs in `reports/review-evidence-2026-12-20/`; final logs in `reports/fix-validation-2026-12-20/`. | Keep original-failure and corrected-pass evidence separately indexed. | Their original source manifests; no scientific rerun needed merely to reorganize planning. |
-| P-06 | P1 / local complete | 95 example checks, 8 guided plot regenerations, Ruff, mypy and strict docs build; individual logs in the final evidence directory. | Repeat only affected checks after edits, then run candidate-level release gates. | Exact source/ref; notebook runner evidence remains a separate entry in the chapter tracker. |
+### Separate work
 
-### Integration, documentation and release gates
-
-| ID | Priority / state | Next concrete action | Dependency / acceptance |
-|---|---|---|---|
-| P-07 | P1 / ready for review | Prepare separate reviewable package and notebook commit sets, retaining existing user changes and evidence links. | P-03/P-04 and notebook manifests; the follow-up does not commit or push. |
-| P-08 | P1 / open release gate | Select the next version and explain changed exceptions, NaN failure results, post-fee wealth, covariance and default boundaries. | Reviewed candidate ref; API compatibility decision. |
-| P-09 | P1 / local artifact check passed; candidate gate open | Wheel/sdist built and installed-wheel imports, metadata, `py.typed`, representative APIs and all 78 Python source files checked outside the checkout. | `reports/replacements-2026-12-20/installed-artifact.json`; repeat against the reviewed release ref/version before publication. |
-| P-10 | P1 / compatibility profile implemented | Minimum Python 3.10 and current Python 3.12 dependency profiles are checked in the replacement batch; CI now includes Python 3.13 and the exact minimum profile. | `tests/minimum-dependencies.txt`; local logs retain upstream warnings. Python 3.11/3.13 CI execution still needs verification on the candidate ref. |
-| P-11 | P1 / open API-doc gate | Add explicit reference coverage for `credit.markov_chain`, `credit.vasicek`, `linalg.rank_reduction`, `optim.l1_minimize`, `portfolio.attribution`, `stats.scoring`, and sustainable-finance `impact`, `physical_risk`, `policy`, `welfare`; decide whether `config` is public. | Export/docstring inventory and stable API policy; strict documentation build after changes. |
-| P-12 | P1 / documentation corrected | Keep Merton calibration prose aligned with dimensionless least squares; replace the obsolete scalar-only SciPy claim with an elementwise-root compatibility comparison. | Current source and linked SciPy documentation; no solver implementation changed. |
-| P-13 | P2 / open workflow gate | Specify release checks matching CI/static/docs checks and installed-wheel validation before changing workflows. | `.github/workflows/release.yml` currently tests only Python 3.12 before building; a `v*` tag triggers publication. A push to main triggers documentation deployment. |
-| P-14 | P1 / blocked on candidate ref | Pin compatible package/notebook refs in setup and consumer handoffs; record the local source hash until then. | P-07/P-09; validated pre-format hash `93bbcf4d69dd3c7656ed508f9a15d6b4b17a26b57c76d718af6a325ae73666ab` (publication formatting manifest: `reports/publication-2026-12-21.json`); the earlier hash remains with the follow-up evidence. |
-
-### Remaining maintenance and scope decisions
-
-| ID | Priority / state | Next concrete action | Dependency / acceptance |
-|---|---|---|---|
-| P-15 | P1 / implemented locally | Preserve the corrected Dykstra acceptance checks and explicit failure propagation; include them in the reviewed release. | Independent projection oracles and 41 regression cases; `reports/followup-2026-12-20/projection.md`. Near-tangential exhaustion still returns failure. |
-| P-16 | P2 / implemented locally | Use optional `calendar="NYSE"` or explicit `sessions=` while preserving default behavior. | `calendars` extra; 48 focused tests and 84 default comparisons; `reports/followup-2026-12-20/calendars.md`. |
-| P-17 | P2 / assessed; wrapper deferred | Reuse `lasso_regularization_path` output for the first-entry ordering shown in 15b; do not duplicate the solver. | Original MATLAB source reviewed; finite-grid order is not feature importance, ties are retained and never-active variables sort last. |
-| P-18 | P2 / teaching implemented | Retain the new 15a NORTA walkthrough: normal draws, then uniforms and the chosen marginals, Pearson calibration and finite-sample behavior. | Analytical lognormal/Kendall identities and fixed-seed checks; companion notebook audit. |
-| P-19 | P2 / reusable QP implemented locally | Review `ReusableQP` beside the unchanged one-shot API; keep root behavior. | Fixed structure, per-call vector updates, independent feasibility and failure recovery; `reports/replacements-2026-12-20/qp.md`. Earlier root comparisons remain separate evidence. |
-| P-20 | P3 / intentionally deferred | Preserve the Gumbel3 PDF omission, dataset-specific CDP-loader omission and lightweight wrappers. | Correct derivation, accessible data or a concrete consumer need respectively; see the original omission table. |
-| P-21 | P1 / protected recovery | Retain the December 19 fix archive, both December 20 merge/fix archives, earlier cleanup manifests, original outputs and data in place. | Recovery manifests under the sibling `_to_delete` directory; its name does not authorize deletion. No further removal is scheduled. |
-| P-22 | P2 / separate ownership | Track NumPy Financial proposals and research requests through the linked lists; do not treat them as toolbox release features. | Upstream review, consumer-owned protocols and datasets; no competition submission or cross-project move is part of this plan. |
-| P-23 | P1 / local complete | Integrate the follow-up projection/calendar fixes, stable OLS fits and diagnostics, and effective Whittle optimizer controls. | 1,130 tests pass on Python 3.10/3.12 (146 added cases), 94.82% statement coverage; 163-file tested manifest and focused reports in `reports/followup-2026-12-20/`. Associate this evidence with the next reviewed candidate ref before release. |
-| P-24 | P1 / implemented locally; validation recorded separately | Integrate the library-backed Lasso/SVM APIs, statsmodels matrix constructors, dependency compatibility profile, and dedicated algorithm notebooks. | [Replacement tracker](library_alternatives.md#current-implementation-status); `reports/replacements-2026-12-20/`. Ordinary VAR, ElasticNet, root/state adapters and specialized estimators remain deferred. |
+[Upstream PRs and ideas](library_alternatives.md#upstream-follow-up-2026-12-20)
+have their own review and acceptance processes. They are not toolbox release
+features. Research protocols, proprietary-data acquisition and empirical studies
+remain in their owning projects. The notebook tracker records unavailable inputs
+without turning those omissions into unconditional package tasks.
 
 <a id="notes-for-translators"></a>
 

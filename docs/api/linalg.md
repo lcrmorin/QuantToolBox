@@ -106,3 +106,9 @@
     ```python
     --8<-- "examples/matrix/reshape1.py"
     ```
+
+## `linalg.rank_reduction`
+
+Reduce redundant equality rows while checking their consistency.
+
+::: quanttoolbox.linalg.rank_reduction

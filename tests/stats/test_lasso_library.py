@@ -129,3 +129,79 @@ def test_path_rejects_unknown_backend_and_invalid_grid():
     for grid in [[-1], [np.nan], [[1, 2]]]:
         with pytest.raises(ValueError, match="lambda_grid"):
             lasso_regularization_path(np.ones(3), np.eye(3), grid)
+
+
+@requires_sklearn
+def test_reused_path_agrees_with_independent_fits_on_correlated_design(rng):
+    x = rng.normal(size=(80, 8))
+    x[:, 1:4] += x[:, :1]
+    y = x @ np.array([2.0, -1.0, 0.5, 0, 0, 0, 0, 0]) + rng.normal(size=80) * 0.1
+    grid = np.array([0.3, 10.0, 1.0, 0.0, 10.0, 0.1])
+    before_x, before_y = x.copy(), y.copy()
+    path = lasso_regularization_path(y, x, grid, backend="sklearn", tol=1e-11)
+    for penalty, beta in zip(grid, path.beta, strict=True):
+        independent = lasso_fit(y, x, penalty, tol=1e-11)
+        np.testing.assert_allclose(x @ beta, independent.fitted, atol=1e-8)
+        objective = 0.5 * np.sum((y - x @ beta) ** 2) + penalty * np.abs(beta).sum()
+        assert objective == pytest.approx(independent.objective, abs=1e-10)
+    np.testing.assert_array_equal(path.beta[1], path.beta[4])
+    np.testing.assert_array_equal(x, before_x)
+    np.testing.assert_array_equal(y, before_y)
+
+
+@requires_sklearn
+def test_reused_path_on_redundant_design_checks_objective_not_unique_coefficients(rng):
+    x = rng.normal(size=(30, 40))
+    x[:, -1] = x[:, 0]
+    x[:, -2] = 0
+    y = 2 * x[:, 0] + rng.normal(size=30) * 0.1
+    grid = np.array([0.5, 1.0, 20.0, 0.5, 0.0])
+    path = lasso_regularization_path(y, x, grid, backend="sklearn", tol=1e-10, n_iters=10000)
+    for penalty, beta in zip(grid, path.beta, strict=True):
+        if penalty == 0:
+            np.testing.assert_allclose(beta, np.linalg.lstsq(x, y, rcond=None)[0])
+            continue
+        correlations = x.T @ (y - x @ beta)
+        active = np.abs(beta) > 1e-8
+        np.testing.assert_allclose(correlations[active], penalty * np.sign(beta[active]), atol=2e-7)
+        assert np.max(np.abs(correlations[~active])) <= penalty + 2e-7
+    np.testing.assert_array_equal(path.beta[0], path.beta[3])
+
+
+def test_zero_only_and_empty_paths_require_no_optional_library(monkeypatch):
+    original_import = builtins.__import__
+
+    def blocked(name, *args, **kwargs):
+        if name.startswith("sklearn"):
+            raise ImportError("test dependency unavailable")
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", blocked)
+    x = np.array([[1.0, 1.0, 0.0], [2.0, 2.0, 0.0]])
+    y = np.array([2.0, 4.0])
+    path = lasso_regularization_path(y, x, [0, 0], backend="sklearn")
+    np.testing.assert_allclose(path.beta, [[1, 1, 0], [1, 1, 0]])
+    empty = lasso_regularization_path(y, x, [], backend="sklearn")
+    assert empty.beta.shape == (0, 3)
+    assert empty.df.shape == empty.complexity.shape == (0,)
+    with pytest.raises(ImportError, match=r"install quanttoolbox\[sklearn\]"):
+        lasso_regularization_path(y, x, [0, 1], backend="sklearn")
+
+
+@requires_sklearn
+def test_nonfinite_path_is_not_returned(monkeypatch):
+    from sklearn import linear_model
+
+    def nonfinite_path(x, y, **kwargs):
+        alphas = kwargs["alphas"]
+        return alphas, np.full((x.shape[1], len(alphas)), np.nan), np.zeros(len(alphas))
+
+    monkeypatch.setattr(linear_model, "lasso_path", nonfinite_path)
+    with pytest.raises(RuntimeError, match="nonfinite"):
+        lasso_regularization_path(np.ones(3), np.eye(3), [1, 2], backend="sklearn")
+
+
+@pytest.mark.parametrize("kwargs", [{"n_iters": 0}, {"n_iters": True}, {"tol": 0}])
+def test_library_path_validates_convergence_controls(kwargs):
+    with pytest.raises(ValueError):
+        lasso_regularization_path(np.ones(3), np.eye(3), [0], backend="sklearn", **kwargs)

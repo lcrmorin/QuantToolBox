@@ -113,3 +113,9 @@ checks complement solver optimality status; they do not prove optimality alone.
     ```python
     --8<-- "examples/optim/explicit2.py"
     ```
+
+## `optim.l1_minimize`
+
+Minimize a smooth approximation to an L1 objective under linear constraints.
+
+::: quanttoolbox.optim.l1_minimize

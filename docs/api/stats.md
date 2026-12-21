@@ -3,7 +3,12 @@
 ## `stats.distributions`
 
 !!! info "Python alternatives"
-    Simple wrappers (normal/t/chi2/F/MVN/beta/skew-normal) are one-liners around `scipy.stats` — **switch**/**keep** as call-site convenience, no reason to avoid calling `scipy.stats` directly either. Skew-normal in particular fully **switches** to `scipy.stats.skewnorm` (verified numerically equivalent — no hand-rolled Newton iteration needed for its quantile function). GQF1/GQF2, skew-t (Azzalini's, not `scipy`'s Jones-Faddy `jf_skew_t`), the Bates distribution, and the normal-ratio (Hinkley) distribution are genuinely niche — nothing in scipy, statsmodels, or elsewhere implements these. **Keep.** Poisson-binomial matches `scipy.stats.poisson_binom` exactly — **switch**. Order-statistic CDF is a thin `scipy.stats.binom.sf`-backed convenience; its quantile counterpart (grid search) has no scipy equivalent — **hybrid**.
+    Standard distributions use SciPy with explicit parameter conventions. Bates
+    CDF/PDF calculations use `scipy.stats.irwinhall(n, scale=1/n)`; Poisson-binomial
+    probabilities use `scipy.stats.poisson_binom`. Order-statistic CDF calculations
+    use `scipy.stats.binom.sf`, while the quantile helper searches a supplied grid.
+    GQF approximations, Azzalini's skew-t and Hinkley's normal-ratio formulas remain
+    local. See [Library alternatives](../library_alternatives.md) for the comparison.
 
 ::: quanttoolbox.stats.distributions
 
@@ -129,7 +134,12 @@ separate econometrics API, which requires an identified free design.
 ## `stats.regression.ridge`
 
 !!! info "Python alternatives"
-    **Hybrid**: `sklearn.linear_model.Ridge`/`RidgeCV` is better optimized for large/sparse problems. Keep `ridge_tau_targeted` — its L2-norm-*budget* (not penalty) parameterization has no sklearn equivalent.
+    `ridge` reuses one SVD across the penalty grid and returns effective
+    degrees of freedom as well as coefficients. Zero penalty gives the
+    minimum-norm fit for redundant predictors. `ridge_tau_targeted` keeps
+    the separate nearest-grid norm-budget interface. Use
+    `sklearn.linear_model.Ridge`/`RidgeCV` directly when estimator pipelines,
+    cross-validation or sparse designs are needed.
 
 ::: quanttoolbox.stats.regression.ridge
 
@@ -143,12 +153,16 @@ separate econometrics API, which requires an identified free design.
 ## `stats.regression.lasso`
 
 !!! info "General fitting and teaching algorithms"
-    Use `lasso_fit` or `lasso_regularization_path(..., backend="sklearn")`
-    for ordinary penalized regression. Follow the [development installation](../index.md#installation)
+    Use `lasso_fit`, `elastic_net_fit`, or
+    `lasso_regularization_path(..., backend="sklearn")` for ordinary penalized
+    regression. Follow the [development installation](../index.md#installation)
     with the `sklearn` extra; these APIs are not in the older PyPI release.
     They use scikit-learn with `alpha=lambda_/n`, no automatic intercept,
-    and no implicit standardization. The path's default remains `backend="ccd"`
-    for compatibility. `lasso_ccd`, `lasso_admm` and `elastic_net_ccd` retain
+    and no implicit standardization. Elastic net's toolbox `alpha` is
+    sklearn's `l1_ratio`; its pure-ridge endpoint uses the shared SVD solver.
+    The sklearn Lasso path reuses fits from stronger to weaker penalties,
+    then restores the requested order and duplicates. Its default remains
+    `backend="ccd"` for compatibility. `lasso_ccd`, `lasso_admm` and `elastic_net_ccd` retain
     their explicit algorithms and iteration histories for teaching;
     `lasso_tau_constrained` retains the separate L1-budget contract.
 
@@ -156,7 +170,7 @@ separate econometrics API, which requires an identified free design.
 
 ### Examples
 
-??? example "Elastic-net regression path — stats/elasticnet1.py"
+??? example "Elastic-net mixing parameters — stats/elasticnet1.py"
     ```python
     --8<-- "examples/stats/elasticnet1.py"
     ```
@@ -228,6 +242,14 @@ separate econometrics API, which requires an identified free design.
     ```python
     --8<-- "examples/svm/svm8.py"
     ```
+
+## `stats.scoring`
+
+Score transformations and aggregation, including quantile, standardized and
+beta-based scores. The functions state their scaling and aggregation order;
+choosing a transformation is part of the scoring model.
+
+::: quanttoolbox.stats.scoring
 
 ## `stats.regression.robust`
 

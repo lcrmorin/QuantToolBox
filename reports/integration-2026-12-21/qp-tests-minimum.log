@@ -1,0 +1,19 @@
+........................................................................ [ 80%]
+..................                                                       [100%]
+=============================== warnings summary ===============================
+tests/portfolio/test_reusable_frontiers.py: 216 warnings
+tests/portfolio/test_mean_variance.py: 728 warnings
+tests/portfolio/test_tracking_error.py: 309 warnings
+  /tmp/hsf-replacement-min-env/lib/python3.10/site-packages/osqp/interface.py:290: DeprecationWarning: "polish" is deprecated. Please use "polishing" instead.
+    warnings.warn(
+
+tests/portfolio/test_reusable_frontiers.py::test_frontier_failure_does_not_return_partial_or_poison_later_calls[mvo]
+tests/portfolio/test_reusable_frontiers.py::test_frontier_failure_does_not_return_partial_or_poison_later_calls[te]
+  /tmp/hsf-replacement-min-env/lib/python3.10/site-packages/cvxpy/problems/problem.py:1481: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+    warnings.warn(
+
+tests/portfolio/test_tracking_error.py::test_solve_mixed_norm_te_portfolio_respects_box_bounds
+  /tmp/hsf-replacement-min-env/lib/python3.10/site-packages/scipy/optimize/_slsqp_py.py:435: RuntimeWarning: Values in x were outside bounds during a minimize step, clipping to bounds
+    fx = wrapped_fun(x)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html

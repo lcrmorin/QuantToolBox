@@ -5,7 +5,7 @@ Python tools for econometrics, portfolio optimization, and risk analytics.
 ## Installation
 
 This README and the published documentation follow development on `main`.
-The new Lasso/SVM APIs and reusable QP solver are available from that source;
+The new Lasso, ElasticNet and SVM APIs and reusable QP solver are available from that source;
 these changes have not been released on PyPI. To run the current examples:
 
 ```bash
@@ -18,7 +18,7 @@ For the separately published release:
 pip install quanttoolbox
 ```
 
-The `sklearn` extra supplies library-backed Lasso and linear soft-hinge SVM
+The `sklearn` extra supplies library-backed Lasso, ElasticNet and linear soft-hinge SVM
 fits; `viz` supplies plotting. Explicit CCD, ADMM and primal/dual teaching functions
 remain available with the core package. The `benchmarks` extra supplies comparison
 tools such as `qpsolvers`; it is not needed to solve toolbox QPs.
@@ -53,6 +53,10 @@ print(result.pct_risk_contribution)  # ~equal, by construction
   worked examples with plots and numerical results.
 - [API reference](https://lcrmorin.github.io/QuantToolBox/api/) —
   generated from the docstrings.
+- [Library interoperability](https://lcrmorin.github.io/QuantToolBox/library_interoperability/) —
+  runnable sklearn, VAR, rolling-statistics and EWMA recipes.
+- [Release preparation](https://lcrmorin.github.io/QuantToolBox/release_preparation/) —
+  compatibility notes, tested versions and publication checks.
 - [Source catalogue](https://lcrmorin.github.io/QuantToolBox/migration_map/)
   — source files, Python implementations, and coverage notes.
 

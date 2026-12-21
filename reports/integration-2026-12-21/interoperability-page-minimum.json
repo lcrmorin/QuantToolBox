@@ -1,0 +1,34 @@
+{
+  "checked_at": "2026-12-21T05:39:37.097837+00:00",
+  "page": "docs/library_interoperability.md",
+  "page_sha256": "4bf4f892770eb82204422a5e66ce60e16b623fed76dbc3668251dc46098237f8",
+  "python": "3.10.21 (main, Aug 14 2026, 15:25:49) [Clang 22.1.3 ]",
+  "python_blocks": 7,
+  "rendered_plots": false,
+  "dependencies": {
+    "numpy": "1.26.0",
+    "scipy": "1.15.0",
+    "pandas": "2.2.2",
+    "statsmodels": "0.14.5",
+    "scikit-learn": "1.4.2",
+    "matplotlib": "3.8.0"
+  },
+  "status": "passed",
+  "checks": {
+    "pipeline_prediction_difference": 1.0658141036401503e-14,
+    "selected_sklearn_alpha": 0.01,
+    "heldout_mse": 0.00986401398776169,
+    "var_max_coefficient_difference": 5.273559366969494e-16,
+    "rolling_max_difference": 3.3306690738754696e-16,
+    "ewma_max_difference": 8.326672684688674e-17
+  },
+  "stdout": "",
+  "stderr": "",
+  "package_sources": {
+    "econometrics/var.py": "54d5ac6133ee2631dc543f5310fa3ba0a7f4d26952e4616bbe519dc4162b4bc5",
+    "stats/moments.py": "50348f9a0897b277cfcd586e4174f0da2de23c7cfacf9d96eae51a8fc867250e",
+    "maths/simulation.py": "e1297703b874d1d3eaf3335fadc625dc35e9b570f2d4e62e014389ed281af016",
+    "stats/regression/lasso.py": "936f56725807f479a03e01bed3a6ec5d247fa0c8561fcae70774e7bcb5042497"
+  },
+  "toolbox_source_directory": "/Users/lucasmorin/Desktop/hsf_project/QuantToolBox/src"
+}

@@ -21,6 +21,7 @@ from scipy.optimize import LinearConstraint, minimize
 
 from quanttoolbox.optim.bisection import bisection
 from quanttoolbox.optim.quadprog import solve_qp
+from quanttoolbox.portfolio._qp import portfolio_qp
 
 
 @dataclass
@@ -88,14 +89,57 @@ def mvo_frontier(
 ) -> list[PortfolioResult]:
     """Evaluate the frontier at each return-weight value in ``gamma_values``.
 
-    This is the "gamma-problem" mode of compute_mvo_portfolio.m.
+    The covariance, constraints and penalty terms are fixed for the whole
+    call. A single QP is compiled and its linear return term is updated for
+    each gamma, preserving the supplied order (including duplicates).
+    Each result owns its weights. Infeasible or failed solves raise rather
+    than returning a previous solution or a partial frontier.
 
-    See ``mvo_target_portfolio`` for the mu-problem/sigma-problem
-    target-matching modes.
+    See ``mvo_target_portfolio`` for return or volatility target matching.
     """
-    return [
-        mvo_portfolio(mu, cov_matrix, gamma=float(g), **kwargs) for g in np.atleast_1d(gamma_values)
-    ]
+    gammas = np.atleast_1d(gamma_values)
+    if len(gammas) == 0:
+        return []
+    solve_gamma = _mvo_solver(mu, cov_matrix, **kwargs)
+    return [solve_gamma(float(g)) for g in gammas]
+
+
+def _mvo_solver(
+    mu,
+    cov_matrix,
+    a_eq=None,
+    b_eq=None,
+    c_ineq=None,
+    d_ineq=None,
+    lb=None,
+    ub=None,
+    ridge_penalty=None,
+    lasso_penalty=None,
+):
+    """Create a solve-local QP for a fixed portfolio structure."""
+    mu = np.asarray(mu, dtype=float).flatten()
+    cov_matrix = np.asarray(cov_matrix, dtype=float)
+    qp = portfolio_qp(
+        cov_matrix,
+        a_eq=a_eq,
+        b_eq=b_eq,
+        c_ineq=c_ineq,
+        d_ineq=d_ineq,
+        lb=lb,
+        ub=ub,
+        ridge_penalty=ridge_penalty,
+        lasso_penalty=lasso_penalty,
+    )
+
+    def solve_gamma(gamma, *, warm_start=True):
+        x = qp.solve(gamma * mu, warm_start=warm_start)
+        return PortfolioResult(
+            weights=x,
+            expected_return=float(x @ mu),
+            volatility=float(np.sqrt(x @ cov_matrix @ x)),
+        )
+
+    return solve_gamma
 
 
 def mvo_target_portfolio(
@@ -138,6 +182,10 @@ def mvo_target_portfolio(
     Boundary portfolios record their actual gamma, including ``gamma_max``;
     an above-limit volatility target returns that capped portfolio rather
     than claiming an exact match to the requested target.
+
+    The fixed covariance and constraints share one compiled QP throughout
+    the target search. Boundary solves start cold; interior solves reuse
+    solver state. No solver state is shared between separate function calls.
     """
     if problem not in ("mu", "sigma"):
         raise ValueError('problem must be "mu" or "sigma"')
@@ -156,8 +204,9 @@ def mvo_target_portfolio(
     cov_matrix = np.asarray(cov_matrix, dtype=float)
     kwargs = dict(a_eq=a_eq, b_eq=b_eq, c_ineq=c_ineq, d_ineq=d_ineq, lb=lb, ub=ub)
 
-    r_min = mvo_portfolio(mu, cov_matrix, gamma=0.0, **kwargs)
-    r_max = mvo_portfolio(mu, cov_matrix, gamma=gamma_max, **kwargs)
+    solve_gamma = _mvo_solver(mu, cov_matrix, **kwargs)
+    r_min = solve_gamma(0.0, warm_start=False)
+    r_max = solve_gamma(gamma_max, warm_start=False)
 
     def nan_result() -> MVOTargetResult:
         return MVOTargetResult(
@@ -176,7 +225,7 @@ def mvo_target_portfolio(
         )
 
     def achieved(gamma: float) -> float:
-        r = mvo_portfolio(mu, cov_matrix, gamma=float(gamma), **kwargs)
+        r = solve_gamma(float(gamma))
         return r.expected_return if problem == "mu" else r.volatility
 
     results = []
@@ -211,11 +260,7 @@ def mvo_target_portfolio(
         if np.isnan(gamma_star):
             results.append(nan_result())
         else:
-            results.append(
-                as_target_result(
-                    mvo_portfolio(mu, cov_matrix, gamma=float(gamma_star), **kwargs), gamma_star
-                )
-            )
+            results.append(as_target_result(solve_gamma(float(gamma_star)), gamma_star))
 
     return results
 

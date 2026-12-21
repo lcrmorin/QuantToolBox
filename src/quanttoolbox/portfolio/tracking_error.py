@@ -20,6 +20,7 @@ from scipy.optimize import linprog, minimize
 
 from quanttoolbox.optim.bisection import bisection
 from quanttoolbox.optim.quadprog import solve_qp
+from quanttoolbox.portfolio._qp import portfolio_qp
 
 
 @dataclass
@@ -184,7 +185,11 @@ def te_portfolio(
         lasso_penalty=lasso_penalty,
         default_budget_constraint=a_eq is None,
     )
+    return _te_result(x, x_benchmark, mu, cov_matrix, a_eq, b_eq, c_ineq, d_ineq, lb, ub)
 
+
+def _te_result(x, x_benchmark, mu, cov_matrix, a_eq, b_eq, c_ineq, d_ineq, lb, ub):
+    """Measure tracking error and retain the original constraint diagnostics."""
     diagnostics = _solver_diagnostics(
         x,
         "convex QP",
@@ -219,13 +224,55 @@ def te_frontier(
     gamma_values: np.ndarray,
     **kwargs,
 ) -> list[TrackingErrorResult]:
-    """Evaluate the tracking-error frontier at each risk-aversion value in
-    gamma_values (the "gamma-problem" mode of compute_te_portfolio.m).
+    """Evaluate the tracking-error frontier at each return-weight value.
+
+    The covariance, benchmark, constraints and penalties stay fixed while
+    one compiled QP updates its linear term for each gamma. Results keep
+    the supplied order and own independent weight arrays. A failed or
+    infeasible solve raises rather than returning a stale or partial result.
     """
-    return [
-        te_portfolio(x_benchmark, mu, cov_matrix, gamma=float(g), **kwargs)
-        for g in np.atleast_1d(gamma_values)
-    ]
+    gammas = np.atleast_1d(gamma_values)
+    if len(gammas) == 0:
+        return []
+    solve_gamma = _te_solver(x_benchmark, mu, cov_matrix, **kwargs)
+    return [solve_gamma(float(g)) for g in gammas]
+
+
+def _te_solver(
+    x_benchmark,
+    mu,
+    cov_matrix,
+    a_eq=None,
+    b_eq=None,
+    c_ineq=None,
+    d_ineq=None,
+    lb=None,
+    ub=None,
+    ridge_penalty=None,
+    lasso_penalty=None,
+):
+    """Create a solve-local QP with fixed benchmark and constraints."""
+    x_benchmark = np.asarray(x_benchmark, dtype=float).flatten()
+    mu = np.asarray(mu, dtype=float).flatten()
+    cov_matrix = np.asarray(cov_matrix, dtype=float)
+    benchmark_term = cov_matrix @ x_benchmark
+    qp = portfolio_qp(
+        cov_matrix,
+        a_eq=a_eq,
+        b_eq=b_eq,
+        c_ineq=c_ineq,
+        d_ineq=d_ineq,
+        lb=lb,
+        ub=ub,
+        ridge_penalty=ridge_penalty,
+        lasso_penalty=lasso_penalty,
+    )
+
+    def solve_gamma(gamma, *, warm_start=True):
+        x = qp.solve(gamma * mu + benchmark_term, warm_start=warm_start)
+        return _te_result(x, x_benchmark, mu, cov_matrix, a_eq, b_eq, c_ineq, d_ineq, lb, ub)
+
+    return solve_gamma
 
 
 def te_target_portfolio(
@@ -255,6 +302,9 @@ def te_target_portfolio(
     is ``[0, gamma_max]``, consistent with the boundary checks. An explicit
     ``gamma_bracket`` overrides the search interval. Boundary portfolios
     record their actual gamma, including ``gamma_max``.
+
+    The target search shares one compiled QP. Boundary solves start cold;
+    interior solves reuse solver state. Separate calls never share state.
     """
     if problem not in ("mu", "sigma"):
         raise ValueError('problem must be "mu" or "sigma"')
@@ -274,8 +324,9 @@ def te_target_portfolio(
     cov_matrix = np.asarray(cov_matrix, dtype=float)
     kwargs = dict(a_eq=a_eq, b_eq=b_eq, c_ineq=c_ineq, d_ineq=d_ineq, lb=lb, ub=ub)
 
-    r_min = te_portfolio(x_benchmark, mu, cov_matrix, gamma=0.0, **kwargs)
-    r_max = te_portfolio(x_benchmark, mu, cov_matrix, gamma=gamma_max, **kwargs)
+    solve_gamma = _te_solver(x_benchmark, mu, cov_matrix, **kwargs)
+    r_min = solve_gamma(0.0, warm_start=False)
+    r_max = solve_gamma(gamma_max, warm_start=False)
 
     def nan_result() -> TETargetResult:
         return TETargetResult(
@@ -295,7 +346,7 @@ def te_target_portfolio(
         )
 
     def achieved(gamma: float) -> float:
-        r = te_portfolio(x_benchmark, mu, cov_matrix, gamma=float(gamma), **kwargs)
+        r = solve_gamma(float(gamma))
         return r.active_return if problem == "mu" else r.tracking_error
 
     results = []
@@ -332,7 +383,7 @@ def te_target_portfolio(
         else:
             results.append(
                 as_target_result(
-                    te_portfolio(x_benchmark, mu, cov_matrix, gamma=float(gamma_star), **kwargs),
+                    solve_gamma(float(gamma_star)),
                     gamma_star,
                 )
             )

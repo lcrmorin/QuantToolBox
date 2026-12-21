@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_call:
 
 jobs:
   test:
@@ -50,3 +51,25 @@ jobs:
         run: pip check
       - name: Test minimum versions
         run: pytest
+
+  documentation-and-artifacts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install documentation and build tools
+        run: pip install -e ".[dev,docs,viz,sklearn,calendars]" build
+      - name: Build documentation
+        run: mkdocs build --strict
+      - name: Check worked examples
+        run: python scripts/check_examples.py --report /tmp/examples.json
+      - name: Check interoperability recipes
+        run: python scripts/check_library_interoperability.py --report /tmp/interoperability.json
+      - name: Build distributions
+        run: python -m build
+      - name: Verify installed distributions outside the checkout
+        run: python scripts/check_installed_artifact.py --dist-dir dist --report /tmp/installed-artifact.json

@@ -13,3 +13,15 @@
     **Keep** -- default-time survival/density/hazard functions implied by a continuous-time Markov generator matrix (via `scipy.linalg.expm`), and the (piecewise-)exponential default-time model (survival/CDF/PDF/quantile/simulation). No general-purpose equivalent found: `lifelines` and `scikit-survival` model *estimation* from observed survival data, not simulation/inversion from an assumed hazard specification given up front.
 
 ::: quanttoolbox.credit.reduced_form
+
+## `credit.markov_chain`
+
+Expected time to reach a target rating set, with infinite times where arrival is not almost sure.
+
+::: quanttoolbox.credit.markov_chain
+
+## `credit.vasicek`
+
+Single-factor credit thresholds and limiting portfolio default-rate distributions.
+
+::: quanttoolbox.credit.vasicek

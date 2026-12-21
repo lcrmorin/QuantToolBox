@@ -104,3 +104,9 @@ Thin re-export convenience module — see `risk_budgeting` (ERC) and
 discussion.
 
 ::: quanttoolbox.portfolio.erc_mdp
+
+## `portfolio.attribution`
+
+Decompose portfolio risk relative to a reference portfolio.
+
+::: quanttoolbox.portfolio.attribution

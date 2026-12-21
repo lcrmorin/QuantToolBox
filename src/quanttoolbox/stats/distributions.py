@@ -27,9 +27,20 @@ from math import factorial
 
 import numpy as np
 from scipy import linalg
-from scipy.special import comb, gammaln
+from scipy.special import gammaln
 from scipy.stats import beta as beta_dist
-from scipy.stats import binom, chi2, f, multivariate_normal, ncx2, norm, poisson_binom, skewnorm, t
+from scipy.stats import (
+    binom,
+    chi2,
+    f,
+    irwinhall,
+    multivariate_normal,
+    ncx2,
+    norm,
+    poisson_binom,
+    skewnorm,
+    t,
+)
 
 from quanttoolbox.config import NewtonConfig
 from quanttoolbox.stats.multivariate import bvn_cdf, bvt_cdf
@@ -348,37 +359,35 @@ def inverse_gaussian_pdf(x: np.ndarray, mu: float, lam: float) -> np.ndarray:
     return np.sqrt(lam / (2 * np.pi * x**3)) * np.exp(-0.5 * lam / mu**2 * (x - mu) ** 2 / x)
 
 
+def _bates_count(n: int) -> int:
+    if isinstance(n, (bool, np.bool_)) or not isinstance(n, (int, np.integer)) or n < 1:
+        raise ValueError("n must be a positive integer")
+    return int(n)
+
+
 def bates_cdf(x: np.ndarray, n: int) -> np.ndarray:
-    """CDF of the Bates distribution: the mean of `n` iid Uniform(0, 1)
-    variables. No scipy equivalent.
+    """CDF of the mean of ``n`` independent Uniform(0, 1) variables.
+
+    Uses SciPy's Irwin–Hall distribution with scale ``1/n``. ``n`` must
+    be a positive integer. Values below zero return zero; values above
+    one return one. Input shape and NaNs are preserved.
     """
-    x = np.asarray(x, dtype=float)
-    cdf = np.zeros_like(x)
-    for k in range(n + 1):
-        s = (n * x > k).astype(float)
-        cdf = cdf + ((-1.0) ** k) * comb(n, k) * (n * x - k) ** n * s
-    cdf = cdf / factorial(n)
-    cdf = np.where(x == 0, 0.0, cdf)
-    cdf = np.where(x == 1, 1.0, cdf)
-    return cdf
+    n = _bates_count(n)
+    cdf = np.asarray(irwinhall.cdf(np.asarray(x, dtype=float), n, scale=1.0 / n))
+    # SciPy's spline evaluation can exceed one by a few rounding units.
+    return np.clip(cdf, 0.0, 1.0)
 
 
 def bates_pdf(x: np.ndarray, n: int) -> np.ndarray:
-    """PDF of the Bates distribution: the mean of `n` iid Uniform(0, 1)
-    variables. No scipy equivalent.
+    """Density of the mean of ``n`` independent Uniform(0, 1) variables.
+
+    Uses SciPy's Irwin–Hall distribution with scale ``1/n``. ``n`` must
+    be a positive integer. The density is zero outside [0, 1]; endpoint
+    densities are one for ``n=1`` and zero otherwise. Input shape and
+    NaNs are preserved.
     """
-    x = np.asarray(x, dtype=float)
-    pdf = np.zeros_like(x)
-    for k in range(n + 1):
-        pdf = pdf + ((-1.0) ** k) * comb(n, k) * (n * x - k) ** (n - 1) * np.sign(n * x - k)
-    pdf = 0.5 * pdf * n / factorial(n - 1)
-    if n > 1:
-        pdf = np.where(x == 0, 0.0, pdf)
-        pdf = np.where(x == 1, 0.0, pdf)
-    else:
-        pdf = np.where(x == 0, 1.0, pdf)
-        pdf = np.where(x == 1, 1.0, pdf)
-    return pdf
+    n = _bates_count(n)
+    return np.asarray(irwinhall.pdf(np.asarray(x, dtype=float), n, scale=1.0 / n))
 
 
 # Poisson-binomial distribution (sum of independent, non-identical Bernoullis)

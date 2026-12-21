@@ -82,3 +82,5 @@ nav:
       - Source catalogue: migration_map.md
       - MATLAB bugs found: matlab_bugs_found.md
       - Library alternatives: library_alternatives.md
+      - Library interoperability: library_interoperability.md
+      - Release preparation: release_preparation.md

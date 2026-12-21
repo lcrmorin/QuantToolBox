@@ -1,24 +1,25 @@
 # Python library alternatives: what to keep, what to switch
 
-**Current replacement tracker — 2026-12-20.** Status below describes the unreleased `main` branch. Install the
+**Current replacement tracker — 2026-12-21.** Status below describes the unreleased `main` branch. Install the
 [source version](index.md#installation) for these additions; PyPI 0.3.0
 does not include them. “Compared” is not “implemented”; named teaching
 algorithms retain their documented algorithm and iterate history. Validation for
-this batch is saved separately under `reports/replacements-2026-12-20/`; earlier
-comparisons remain under `reports/followup-2026-12-20/`.
+the latest batch is recorded in the [integration audit](https://github.com/lcrmorin/QuantToolBox/blob/main/reports/integration-2026-12-21/summary.md).
+The preceding implementation and comparison evidence remains under
+`reports/replacements-2026-12-20/` and `reports/followup-2026-12-20/`.
 
 ## Current implementation status
 
 | Area | State | Current behavior and boundary |
 |---|---|---|
-| Distribution wrappers | Existing delegation | SciPy handles normal/t/chi-square/F/MVN, beta, skew-normal, Poisson-binomial and order-statistic CDF calculations. Lognormal/inverse-Gaussian and bivariate normal PDF still use local formulas. |
+| Distribution wrappers | Existing delegation | SciPy handles normal/t/chi-square/F/MVN, beta, skew-normal, Poisson-binomial and order-statistic CDF calculations. Bates uses scaled SciPy Irwin–Hall. Lognormal/inverse-Gaussian and bivariate normal PDF still use local formulas. |
 | Dependency compatibility | Updated on main | Floors: NumPy 1.26, SciPy 1.15, pandas 2.2.2, statsmodels 0.14.5, CVXPY 1.6; optional sklearn 1.4.2. `qpsolvers` is a benchmark extra, not a runtime dependency. Library-backed Lasso/SVM require the optional `sklearn` extra. |
-| Lasso | Implemented on main | `lasso_fit` uses sklearn with `alpha=lambda_/n`; no implicit intercept or standardization. `lasso_regularization_path(..., backend="sklearn")` opts into that backend; its default stays `"ccd"` for compatibility. |
-| Teaching regression | Retained | `lasso_ccd`, `lasso_admm`, `elastic_net_ccd`, and the L1-budget solver retain their own algorithms. Notebook 15b demonstrates iteration histories and compares the general fit. ElasticNet and budget-form replacement are not implied by Lasso parity. |
+| Lasso | Implemented on main | `lasso_fit` uses sklearn with `alpha=lambda_/n`; no implicit intercept or standardization. The sklearn path solves distinct positive penalties together and restores caller order/duplicates; zero penalties use least squares. The default stays `"ccd"` for compatibility. |
+| Teaching regression | Retained | `lasso_ccd`, `lasso_admm`, `elastic_net_ccd`, and the L1-budget solver retain their own algorithms. Notebook 15b demonstrates iteration histories and compares the general fit. General ElasticNet fitting has a separate library adapter; norm-budget interfaces remain local. |
 | Linear soft-hinge SVM | Implemented on main | `svm_classification` uses sklearn SVC. Explicit primal/dual APIs remain for hard margins, squared hinge, regression and teaching. Notebook 15d explains margins, slacks and dual support; no SVR replacement is claimed. |
-| Repeated QP | Implemented on main | `ReusableQP` reuses a parameterized CVXPY problem for fixed objective/constraint matrices and penalties. Per-solve vectors may change; a structure change needs a new object. `solve_qp` remains the one-shot API. |
+| Repeated QP | Implemented on main | `ReusableQP` reuses fixed structure. Mean-variance and tracking-error frontiers and target searches use it internally; one-shot calls remain available. A structure change needs a new object. |
 | Special matrices | Delegated on main | Commutation, duplication and elimination use statsmodels. Column-wise `vech(..., method=2)` is explicit; default row-wise `vech`/`xpnd` and the other matrix helpers remain local. |
-| Ordinary VAR | Compared; retained | One unrestricted VAR(1) case agrees with statsmodels. No backend switch: broader orders, deterministic terms, missing-row alignment, covariance and result fields still need mapping. Restricted VARX is a separate contract. |
+| Ordinary VAR | Compared; retained | Direct statsmodels recipes now cover orders 0/1/2/4, deterministic terms, missing-row alignment and covariance conventions. The custom VARX result and restrictions remain local; no second backend is introduced. |
 | OLS / weighted-restricted OLS | Compared; retained | Stable NumPy least-squares fitting remains; statsmodels is an independent inference comparison. Missing data, weights, affine restrictions and rank-deficient diagnostics are retained. |
 | Spline package | Compared; retained | The package preserves its spline coefficient object, p/weight normalization, linear extrapolation, derivatives, integration and inversion. No blanket CubicSpline replacement. |
 | Notebook splines | Updated on main | The two heuristic `UnivariateSpline` helpers use csaps p semantics. Existing csaps lessons, natural interpolation in 11de and package inverse splines in 13ef keep their distinct purposes. |
@@ -26,9 +27,15 @@ comparisons remain under `reports/followup-2026-12-20/`.
 | Vector roots | Compared; retained | Failure masks, NaN results and stateful callbacks differ from SciPy elementwise roots. The measured cheap-root workload gave no reason to switch. |
 | Exchange calendars | Existing optional delegation | Named calendars use pandas-market-calendars; date snapping/default behavior remains local. Explicit sessions need no calendar extra. |
 | Quantile regression / ADF / Riccati / Lyapunov | Existing delegation | SciPy HiGHS, statsmodels `adfuller`, and SciPy linear algebra already provide the numerical engines. Their surrounding toolbox result conventions remain. |
-| Rolling statistics / EWMA | Survey only | No pandas rolling/ewm backend has been implemented. Missingness, window boundaries and annualization require contract tests first. |
-| Ridge / robust / kernel / mixtures / Kalman | Survey only | No sklearn/statsmodels estimator replacement. Standard alternatives exist, but the toolbox's loss, weighting, filtering and result contracts need separate comparisons. |
+| Rolling statistics / EWMA | Compared; recipes provided | Tests map window sizes, paired missingness, initialization and annualization. Legacy EWMA uses full-history initial variance and raw second moments; a causal recipe is shown separately. No silent pandas backend substitution. |
+| Ridge | Integrated stable solver | A shared SVD supports fixed-penalty and norm-budget fits, including rank-deficient designs; effective-df outputs remain local. |
+| ElasticNet | Integrated library fit | `elastic_net_fit` delegates routine fitting with explicit penalty/mixing conventions; named CCD remains for teaching. |
+| Robust / kernel / mixtures / Kalman | Survey only | Standard alternatives exist; loss, weighting, filtering and result contracts require separate comparisons. |
 | Copulas / Whittle / portfolio / credit / sustainable finance | Retained | Reuse of numerical primitives is not a wholesale model replacement. Upstream candidates, research studies and NumPy Financial proposals remain separate workstreams. |
+
+See [Library interoperability](library_interoperability.md) for executable recipes
+and exact input/output conventions. Backend substitutions are judged on those
+contracts; a library name alone does not establish equivalence.
 
 ## Reading the earlier alternatives survey
 
@@ -72,7 +79,7 @@ calling convention alone does not establish a missing library capability.
 | `distributions.py` — simple wrappers (normal/t/chi2/F/MVN) | `scipy.stats` (already the backend) | **KEEP** | Thin SciPy wrappers preserve existing calling conventions. | No additional SciPy capability is proposed. |
 | `distributions.py` — GQF1/GQF2 | *(none)* | **KEEP** | Generalized quadratic-form distributions support Delta–Gamma VaR. The survey found no matching implementation. | No suitable host library was identified. Discuss scope and demand before a distribution proposal or separate package. |
 | `distributions.py` — beta/lognormal/inverse-Gaussian wrappers | `scipy.stats.{beta,lognorm,invgauss}` (already the backend, or algebraically equivalent under reparameterization) | **KEEP** (as call-site convenience) | The recorded comparisons agree with SciPy under the corresponding shape and scale conventions. Wrappers handle that reparameterization for callers. | No additional distribution capability is proposed. |
-| `distributions.py` — `bates_cdf`/`bates_pdf` | *(none)* | **KEEP** | The survey found no named SciPy distribution for the mean of independent Uniform(0,1) variables. | A small distribution candidate; discuss scope with SciPy maintainers before implementation. |
+| `distributions.py` — `bates_cdf`/`bates_pdf` | `scipy.stats.irwinhall(n, scale=1/n)` | **SWITCH implemented** | A mean of uniform variables is a scaled Irwin–Hall distribution, available in the supported SciPy 1.15 minimum. Support, shape and moment checks cover the adapter. | Closed as a missing-feature proposal: SciPy already supplies the distribution. |
 | `distributions.py` — `poisson_binomial_pmf` | `scipy.stats.poisson_binom` (available since SciPy 1.15) | **SWITCH** | The recorded comparisons agree with the FFT and direct-recursion implementations. SciPy supplies the calculation. | SciPy already provides this distribution. |
 | `distributions.py` — `order_statistic_cdf`/`order_statistic_ppf` | `scipy.stats.binom.sf` (for the CDF formula) | **HYBRID** | The CDF uses `scipy.stats.binom.sf(i-1, n, F_x)`, avoiding explicit binomial coefficients. The quantile helper retains its search over a supplied sample grid. | The CDF already exists in SciPy; the grid-search quantile convention is too specific for a general proposal. |
 | `distributions.py` — `normal_ratio_cdf`/`normal_ratio_pdf` (Hinkley's ratio distribution) | *(none)* | **KEEP** | The survey found no matching SciPy distribution for the ratio of two independent normal variables. | No suitable host was identified for this risk-model diagnostic. |
@@ -217,7 +224,7 @@ calling convention alone does not establish a missing library capability.
 
 ## Replacement boundaries
 
-General-use Lasso and linear soft-hinge classification now have explicit library
+General-use Lasso, ElasticNet and linear soft-hinge classification have explicit library
 adapters. Functions named for CCD, ADMM, primal or dual algorithms stay available
 for dedicated teaching notebooks and their existing callers. The optional sklearn
 extra is imported only when a caller selects a library-backed fit.
@@ -225,8 +232,8 @@ extra is imported only when a caller selects a library-backed fit.
 The special-matrix delegation reduces duplicate constructors without
 changing VARX estimation. A second ordinary-VAR adapter would currently add a
 parallel result-conversion path while leaving restricted estimation in place;
-one matching case is insufficient to justify that broader change.
-Kalman, robust/kernel estimators and ElasticNet remain separate future decisions.
+the expanded comparisons are provided as direct-library recipes instead.
+Kalman and robust/kernel estimators remain separate future decisions.
 
 ## Current upstream priorities
 
@@ -277,12 +284,12 @@ experiment artifacts separate from toolbox and upstream package changes.
 
 | ID | Priority / state | Next concrete action | Dependency / comparison |
 |---|---|---|---|
-| U-01 | P2 / implemented locally | Review the statsmodels delegation and documented column-wise packing contract. | Independent matrix identities, rectangular/empty shapes and VAR tests; no generic new-feature proposal. |
+| U-01 | Complete / on main | Maintain the statsmodels delegation and documented column-wise packing contract. | Independent matrix identities, rectangular/empty shapes and VAR tests; no generic new-feature proposal. |
 | U-02 | P2 / compared: retain API | Keep current root behavior; require an explicit success-mask/state adapter before reuse. | Eight functional cases plus stateful checks; SciPy elementwise API raises the dependency floor and showed no speed gain on these cheap-root batches. |
 | U-03 | P2 / scoped proposal, not submitted | Use the local weighted/restricted Whittle discussion scope and acceptance checklist. | Independent weighted constant-spectrum optimum; AR/coverage studies remain prerequisites for an upstream estimator. |
 | U-04 | P2 / assessed: interoperability first | Compare a concrete consumer objective with existing skfolio/PyPortfolioOpt capabilities before proposing a solver. | Bounds/constraints/risk measures already overlap; no unrun cross-library numerical parity claim. |
 | U-05 | P2 / scoped proposal, not submitted | Prioritize the numerical Student-t CDF release-level gap; check current upstream development before a patch. | Direct statsmodels 0.14.6 probe and PDF oracle; other families/dependence/inversion helpers remain separate scopes. |
-| U-06 | P3 / deferred | Keep GQF, Bates, Azzalini skew-t and normal-ratio candidates separate; identify demand and a library home before packaging or proposing them. | Independent distribution identities, tail/quantile accuracy and current ecosystem check. |
+| U-06 | P3 / ideas only; Bates closed | Retain GQF, Azzalini skew-t and normal-ratio ideas separately; require demand and a library home. Bates delegates to existing SciPy. | Independent distribution identities, tail/quantile accuracy and a current ecosystem check before any proposal. |
 | U-07 | P2 / assessed; narrower interfaces open | Start simple affine Gaussian regression with the validated statsmodels interoperability recipe. | Coefficients/covariance/restriction residuals agree; GMM/ML/VARX and norm-budget interfaces still need separate requirements. |
 | U-08 | P2 / comparisons complete | Prefer mature standard-model APIs where their contracts fit; retain specialized constraints, state and extrapolation behavior. | Actual OLS/lasso/VAR/SVM/spline comparisons; OLS correctness and lasso/spline prose corrected; no blanket replacement. |
 | U-09 | P3 / deferred | Reassess active-share/illiquid-return measures, generator repair/survival helpers and calendar snapping only when a consumer requests them. | Package P-16; reference calculations and a compatible host library. |

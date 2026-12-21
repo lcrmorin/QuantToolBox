@@ -1,0 +1,322 @@
+{
+  "package_source_sha256": "c43dc213b3765837c511295efaf1eb98f58bf20ce335c67f1246373cf8dcd7ce",
+  "python_files": 79,
+  "files": [
+    {
+      "file": "src/quanttoolbox/__init__.py",
+      "sha256": "7107861c9e4812ba983e62e59e2de54080423e95676e9e426378c234aefd1c4e"
+    },
+    {
+      "file": "src/quanttoolbox/backtest/__init__.py",
+      "sha256": "f291a7bcdf5adf40c8b413f6060fce00f2b618742498e50b15b8cbc5c67cb41d"
+    },
+    {
+      "file": "src/quanttoolbox/backtest/reporting.py",
+      "sha256": "82c32b94ee98a3e0fde67354ac0090d3640e25119e4ebe648445e1c36ae88c19"
+    },
+    {
+      "file": "src/quanttoolbox/backtest/returns.py",
+      "sha256": "3583006dfeea0724f3b2cf4a5a364b25d89c239eaad84f542422ce682c77b9c8"
+    },
+    {
+      "file": "src/quanttoolbox/backtest/stats.py",
+      "sha256": "21bf783021dd2a5615fa8976a0724316a1f4c70ea0e428c4b12e07cfbed934d7"
+    },
+    {
+      "file": "src/quanttoolbox/bond/__init__.py",
+      "sha256": "cb66038588162cd9101157f32cac1e31bf2d91b8bcdd6eb434b64d27da8749bd"
+    },
+    {
+      "file": "src/quanttoolbox/bond/pricing.py",
+      "sha256": "f4125656fd53468934893bdb147949a6d77af3fb42f6d0eb7ec08f82f8998b5e"
+    },
+    {
+      "file": "src/quanttoolbox/config.py",
+      "sha256": "91becdb2f730804d6d9b3448b4a8f5e62cb1ea135d44d3e04fa998bf703a188f"
+    },
+    {
+      "file": "src/quanttoolbox/copula/__init__.py",
+      "sha256": "c4552a72b30f324f02d73de967fd468312210bad8f0f0dec22e5784baf7a3b09"
+    },
+    {
+      "file": "src/quanttoolbox/copula/dependence.py",
+      "sha256": "fbe749cfc4e0e8da34c1cba95de80f7efda07a7f70d4cb270a821e8cbe475356"
+    },
+    {
+      "file": "src/quanttoolbox/copula/families.py",
+      "sha256": "afeffac6ac1e6703f93d6bfaa43c867990b1f6a49a2fde4deebc3b804eb52b8b"
+    },
+    {
+      "file": "src/quanttoolbox/copula/simulate.py",
+      "sha256": "b054e65220d47ee4bb2d59e35dd33cee8c9682af29f4ba076a459afb1a7f63dd"
+    },
+    {
+      "file": "src/quanttoolbox/credit/__init__.py",
+      "sha256": "90e167eecc8cfaf79b26cbf6fd47b3f529a59cacfe54790cc8be561cb7065ad8"
+    },
+    {
+      "file": "src/quanttoolbox/credit/markov_chain.py",
+      "sha256": "cd0523eabf17d221762578ea9d4b0a9f36d1e6437ca2a92c706d78dfb99a44e3"
+    },
+    {
+      "file": "src/quanttoolbox/credit/reduced_form.py",
+      "sha256": "fa823c2e8f6d0ece93e41550719e8a7d0c2ff35c59b7c357a67b1cf29645b82d"
+    },
+    {
+      "file": "src/quanttoolbox/credit/structural.py",
+      "sha256": "da737dc41efcc72647f1b7e84d5ed9c54a4c17ad6b406ff88ad14671ac2242a3"
+    },
+    {
+      "file": "src/quanttoolbox/credit/vasicek.py",
+      "sha256": "62ec60495a58c130aea534e90feb8adbccb7ef432e4883832de887ea1ff4c4a0"
+    },
+    {
+      "file": "src/quanttoolbox/dates/__init__.py",
+      "sha256": "9d3a2edb5afd7363eb11cdde93a466f342645b04b6d1bca1c3486be5ab4962ee"
+    },
+    {
+      "file": "src/quanttoolbox/dates/convert.py",
+      "sha256": "662a64284fc9b5f64169755cb4093db6e641b234d0a2f136efd22f160059d659"
+    },
+    {
+      "file": "src/quanttoolbox/dates/rebalancing.py",
+      "sha256": "cdf39dab2467c37f1b58db63b036cdfa7b98bd6bb499f50111aa375df820f50a"
+    },
+    {
+      "file": "src/quanttoolbox/econometrics/__init__.py",
+      "sha256": "7263cf1b346c7bd2eb647680071a7c8a5d63f180c902cef804334d5296eee334"
+    },
+    {
+      "file": "src/quanttoolbox/econometrics/estimation.py",
+      "sha256": "e385b09a4227af908d39eef16ba04ce8a93d0ad03d5bfdd21c10ea2a0b1fd7b3"
+    },
+    {
+      "file": "src/quanttoolbox/econometrics/kalman.py",
+      "sha256": "ac38dbb5268bab754dbff753cca52c770923e16087d047e9073d2571934208f3"
+    },
+    {
+      "file": "src/quanttoolbox/econometrics/tests.py",
+      "sha256": "ef1334969d00f03511bc42dae91ba781cb988763f8c1cecad7b0c0d453fce5f3"
+    },
+    {
+      "file": "src/quanttoolbox/econometrics/var.py",
+      "sha256": "54d5ac6133ee2631dc543f5310fa3ba0a7f4d26952e4616bbe519dc4162b4bc5"
+    },
+    {
+      "file": "src/quanttoolbox/econometrics/whittle.py",
+      "sha256": "a5ba97fcae693f50c3bff7674a7d58def2f549f89675ba99b7c219157bccf8f8"
+    },
+    {
+      "file": "src/quanttoolbox/linalg/__init__.py",
+      "sha256": "e3687e1c6c83526d6716f1d14304f859f66b94dd552e3b1ac8b285e3071b7afc"
+    },
+    {
+      "file": "src/quanttoolbox/linalg/rank_reduction.py",
+      "sha256": "549b56cf658b7672ebe9d41783205e1fb917ee22e3d7b0d71ae44c97023589e4"
+    },
+    {
+      "file": "src/quanttoolbox/linalg/special_matrices.py",
+      "sha256": "8eb2f45f9a8888c15183dda8f10eaec2a40677e6d2d9f4b853823a06e947586d"
+    },
+    {
+      "file": "src/quanttoolbox/maths/__init__.py",
+      "sha256": "7f8a338249ba57c0d371b5cd3a483c0d16cb7b5312bf9164a25615dfc987bbbd"
+    },
+    {
+      "file": "src/quanttoolbox/maths/numerical_diff.py",
+      "sha256": "89c76c511e2bcad70a669db74f2cd18b8827bd5172e9125511e707d56a1634fc"
+    },
+    {
+      "file": "src/quanttoolbox/maths/simulation.py",
+      "sha256": "e1297703b874d1d3eaf3335fadc625dc35e9b570f2d4e62e014389ed281af016"
+    },
+    {
+      "file": "src/quanttoolbox/mixtures/__init__.py",
+      "sha256": "d168f3897934ab18fa96532b68957f5d66f692b2acaeb9f2cfcc8fdc5d6d27fc"
+    },
+    {
+      "file": "src/quanttoolbox/mixtures/gaussian_mixture.py",
+      "sha256": "e02d0277be74d630cc9666f0eb48ab5af489d8a560eccf1d8013037035986304"
+    },
+    {
+      "file": "src/quanttoolbox/mixtures/jump_diffusion.py",
+      "sha256": "f6c118fb4a96ffb6ec3472d46bec6d1a6dd379b6961b5958606c62b92691dd54"
+    },
+    {
+      "file": "src/quanttoolbox/optim/__init__.py",
+      "sha256": "ba2b426fcfdb0c3f99dfb5c6e72588aa1f41570b0d72b873041dd0c053032cb8"
+    },
+    {
+      "file": "src/quanttoolbox/optim/bisection.py",
+      "sha256": "9b03f3d61de9a7b815ede47e395ed4b7a72e80086ec068c117e580b16a1d7812"
+    },
+    {
+      "file": "src/quanttoolbox/optim/l1_minimize.py",
+      "sha256": "474f265e4dacc2c72148cae6c47d7e4bd2b6e2c51c29efe29966c2f7db9e78be"
+    },
+    {
+      "file": "src/quanttoolbox/optim/projection.py",
+      "sha256": "db82b28f9cdce92432967cfd2f957f16933a5d28eaf0dbbe625734dbc7c0d91f"
+    },
+    {
+      "file": "src/quanttoolbox/optim/proximal.py",
+      "sha256": "d39f2b8155e688a94f1183939942348a4c5ef226b70a0f8021f38e77bb96f3a5"
+    },
+    {
+      "file": "src/quanttoolbox/optim/quadprog.py",
+      "sha256": "df10dfea7ec331cc39e2982fa7848f2ca79b2723ea3793266eeb39312ce6dffa"
+    },
+    {
+      "file": "src/quanttoolbox/portfolio/__init__.py",
+      "sha256": "2e2ad8ecb3b4bb814b6b8c5926e860979ea50743a263a2b8b526a994d346052e"
+    },
+    {
+      "file": "src/quanttoolbox/portfolio/_qp.py",
+      "sha256": "b1e074b33620f99a712c6c426766365ccf15d5ef1a771a35b4c989bc15054224"
+    },
+    {
+      "file": "src/quanttoolbox/portfolio/attribution.py",
+      "sha256": "35e66f755253fe6f4c1a6ef0bce8863c7d9452a19df4b0bb81ed5e12853e6566"
+    },
+    {
+      "file": "src/quanttoolbox/portfolio/black_litterman.py",
+      "sha256": "330c07c0915de225c47eb5001a9e58c224a65ad5204b7e7aff615f136dfe62a1"
+    },
+    {
+      "file": "src/quanttoolbox/portfolio/erc_mdp.py",
+      "sha256": "41300069624335a576a3199653e65ce8daff3889d9a95f7590e71be362f834ad"
+    },
+    {
+      "file": "src/quanttoolbox/portfolio/mean_variance.py",
+      "sha256": "b9834ef5d989a38d165c019d7770f9827896679aa982a62ddf15ffd909e30f8c"
+    },
+    {
+      "file": "src/quanttoolbox/portfolio/risk_budgeting.py",
+      "sha256": "30d5106be89418d86c638729c68f9891e634a5e00707d42a7524cc0973965579"
+    },
+    {
+      "file": "src/quanttoolbox/portfolio/tracking_error.py",
+      "sha256": "065e64a86f9422634da152b171ad8d2c714d2e16c3296b997340065fa1e93e14"
+    },
+    {
+      "file": "src/quanttoolbox/spline/__init__.py",
+      "sha256": "4e7a8df4d8cb18af4e3f3a0f57f43340fd8f641a051fe21cb25b99d3e5b97c49"
+    },
+    {
+      "file": "src/quanttoolbox/spline/spline.py",
+      "sha256": "c7f0b8877ea9d6c8eb4ce6491c97339b75767fe2514e4152e3e84e0ddffc0bd5"
+    },
+    {
+      "file": "src/quanttoolbox/stats/__init__.py",
+      "sha256": "b47a716362e7bbe60fa9359ee9a7206aad87850eb9fd79cc066b7d91226727eb"
+    },
+    {
+      "file": "src/quanttoolbox/stats/distributions.py",
+      "sha256": "af4e9ef29ea58efe24756efc3b02db7129dc943f8af19b73d8193b56af227645"
+    },
+    {
+      "file": "src/quanttoolbox/stats/dose_response.py",
+      "sha256": "a61cd1c7ee89eb9e1f0a2cd5eec90efc63fc9328260b945001cb6f2ebae77287"
+    },
+    {
+      "file": "src/quanttoolbox/stats/moments.py",
+      "sha256": "50348f9a0897b277cfcd586e4174f0da2de23c7cfacf9d96eae51a8fc867250e"
+    },
+    {
+      "file": "src/quanttoolbox/stats/multivariate.py",
+      "sha256": "dbc8277d5c6a9e4aab288b9b681ca12d35510aed56d4aec7592fc9d74769accd"
+    },
+    {
+      "file": "src/quanttoolbox/stats/regression/__init__.py",
+      "sha256": "b5be9803f56f0eaa8f2133cbb483ada08d91c1ed056a4f5fa5e1fbc87d148a8e"
+    },
+    {
+      "file": "src/quanttoolbox/stats/regression/kernel.py",
+      "sha256": "def116127ded8445faf45cedee9e14d0b0bc665275e57388d9a1cd12df53326e"
+    },
+    {
+      "file": "src/quanttoolbox/stats/regression/lasso.py",
+      "sha256": "6a692f8180157b9852fdab0bc8286a3b4ac8503393b998027b04933758c22231"
+    },
+    {
+      "file": "src/quanttoolbox/stats/regression/ols.py",
+      "sha256": "3348581eececc116516901daaa9219f395e0dc41dd4d40309d41aa3eabe96ce6"
+    },
+    {
+      "file": "src/quanttoolbox/stats/regression/quantile.py",
+      "sha256": "b00d7b43e743f82e61097b24ae90f68b45cc829b4b2edd5e2a4d870b2b345ae2"
+    },
+    {
+      "file": "src/quanttoolbox/stats/regression/ridge.py",
+      "sha256": "f4d408fd518e1ab772a88be8026f634418d63869e41be269a31542a08416e53f"
+    },
+    {
+      "file": "src/quanttoolbox/stats/regression/robust.py",
+      "sha256": "4e5372b0958424c68c6b1be9db3add028409561e5e502aced280b908ed463f20"
+    },
+    {
+      "file": "src/quanttoolbox/stats/scoring.py",
+      "sha256": "78bc179dad37366067198bc02b743e8d90727c39d5a2934a80436147122e4fb3"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/__init__.py",
+      "sha256": "8821dee6840048df0f558d5d4f63dc6fbad2d9fe0c563e1d19e7c57fc408b185"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/carbon.py",
+      "sha256": "d1508a518fa9eab58bda01166c9aa55ca248460f674c7c92bc371b93994bd0b9"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/climate.py",
+      "sha256": "eebd84ea7adf970ba5bf3600964181141e6f7065a1ea49eb73a4a5bc70aeee7e"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/ecology.py",
+      "sha256": "844288e2525a29995e40e7959d3c82ddae517fbfc84639d3c0355e9a3a3ea80a"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/entropy.py",
+      "sha256": "1e86ac74c95a90b7551da424e56068ac0bda6720da313d28548146bd92d56eb5"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/esg.py",
+      "sha256": "fac7d9a1e7c79ef66a35caae8e6bf9e1347a9f4c81bea70d11b9ec7c877e482a"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/impact.py",
+      "sha256": "2289e3b9b97147b05de71a8417b4c5dcc5c2e0da001ce7abfe2d1eab30c11539"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/physical_risk.py",
+      "sha256": "88462d45c0a63bc7bc49afe62bbd8995d90fdd18aa9c9cc9a5b3580a6bf99660"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/policy.py",
+      "sha256": "f664213e5e02706ee5ba64888917ba8ec2f04ecbd408fdfaa80147d7f853f30b"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/risk.py",
+      "sha256": "67b5a3610bc7c4a959fdfda6e3581f6d9d5b72c40702eeaecf0a3dea0e4937d8"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/welfare.py",
+      "sha256": "1b1400b20dddf9872a067203d6b23ebe5411a1dad093aca5c876e010867d8aba"
+    },
+    {
+      "file": "src/quanttoolbox/svm/__init__.py",
+      "sha256": "82cc9000b1f74ce9b4e9952c0768a2a8819e99d67d98b2d41f12cd5ea1876b71"
+    },
+    {
+      "file": "src/quanttoolbox/svm/svm.py",
+      "sha256": "a18e5f06fa62146d46a9bae09a51e0b670a51a1f7abe0e25b9d3451e7f984d9c"
+    },
+    {
+      "file": "src/quanttoolbox/viz/__init__.py",
+      "sha256": "c26aedd73f53d224d48757d258b675b884ad8ea3f98031e09831aaddc46742d4"
+    },
+    {
+      "file": "src/quanttoolbox/viz/export.py",
+      "sha256": "82087b5ad470d0602490b62b7cd46647adb433e53a58c8e6dd7875575c6ace94"
+    }
+  ]
+}

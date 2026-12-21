@@ -3,7 +3,26 @@
 All notable changes to this project are documented here. Versions follow
 [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
-## [Unreleased]
+## [Unreleased] — planned 0.4.0
+
+### Integration and release preparation
+
+- Reuse fixed-structure QPs in portfolio frontiers and target searches while
+  retaining one-shot APIs, boundary behavior and independent feasibility checks.
+- Use a shared stable SVD for ridge fits and budget searches, add a general-use
+  ElasticNet fit, and reuse work across sklearn Lasso paths. Explicit teaching
+  algorithms remain available.
+- Delegate Bates CDF/PDF calculations to scaled SciPy Irwin–Hall. Positive integer
+  counts are required; support boundaries, array shapes and NaNs are explicit.
+- Add standard-library recipes and compatibility checks for sklearn workflows,
+  ordinary VAR, rolling statistics and EWMA; retain specialized local behavior.
+- Complete API reference coverage for notebook-derived helpers and solver settings.
+  Close the separate selectLasso wrapper decision; keep source ancestry in the catalogue.
+- Make release validation reuse CI, including supported/minimum dependencies,
+  strict docs, examples and an installed-artifact check outside the checkout.
+  A GitHub release follows successful PyPI publication. No tag is created by
+  these preparation changes.
+
 
 ### Library reuse and teaching APIs
 

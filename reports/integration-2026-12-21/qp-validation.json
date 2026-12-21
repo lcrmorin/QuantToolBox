@@ -1,0 +1,45 @@
+{
+  "new_regression_cases": 24,
+  "checks": [
+    {
+      "profile": "current",
+      "returncode": 0,
+      "tests": 90,
+      "failures": 0,
+      "environment": {
+        "python": "3.12.2 (main, Apr 27 2024, 08:42:29) [Clang 15.0.0 (clang-1500.3.9.4)]",
+        "module": "/Users/lucasmorin/Desktop/hsf_project/QuantToolBox/src/quanttoolbox/portfolio/mean_variance.py",
+        "versions": {
+          "numpy": "2.3.5",
+          "scipy": "1.18.0",
+          "cvxpy": "1.9.2",
+          "osqp": "1.1.3",
+          "clarabel": "0.11.1"
+        }
+      }
+    },
+    {
+      "profile": "minimum",
+      "returncode": 0,
+      "tests": 90,
+      "failures": 0,
+      "environment": {
+        "python": "3.10.21 (main, Aug 14 2026, 15:25:49) [Clang 22.1.3 ]",
+        "module": "/Users/lucasmorin/Desktop/hsf_project/QuantToolBox/src/quanttoolbox/portfolio/mean_variance.py",
+        "versions": {
+          "numpy": "1.26.0",
+          "scipy": "1.15.0",
+          "cvxpy": "1.6.0",
+          "osqp": "1.1.3",
+          "clarabel": "0.11.1"
+        }
+      }
+    }
+  ],
+  "source_sha256": {
+    "src/quanttoolbox/portfolio/_qp.py": "b1e074b33620f99a712c6c426766365ccf15d5ef1a771a35b4c989bc15054224",
+    "src/quanttoolbox/portfolio/mean_variance.py": "b9834ef5d989a38d165c019d7770f9827896679aa982a62ddf15ffd909e30f8c",
+    "src/quanttoolbox/portfolio/tracking_error.py": "065e64a86f9422634da152b171ad8d2c714d2e16c3296b997340065fa1e93e14",
+    "tests/portfolio/test_reusable_frontiers.py": "00085c4b254e07ea7b003b4696a849b27adb697163ea9be559483b9bc291fa7b"
+  }
+}

@@ -1,0 +1,16 @@
+WARNING: The directory '/Users/lucasmorin/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+/Users/lucasmorin/.matplotlib is not a writable directory
+Matplotlib created a temporary cache directory at /var/folders/lq/8xd90y0903s8dnqfzvk2d9c40000gn/T/matplotlib-fnt0789t because there was an issue with the default path (/Users/lucasmorin/.matplotlib); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+Matplotlib is building the font cache; this may take a moment.
+{
+  "version": "0.3.1.dev13+g762ca07d2.d20261221",
+  "module_path": "/private/var/folders/lq/8xd90y0903s8dnqfzvk2d9c40000gn/T/quanttoolbox-installed-18clx1ms/venv/lib/python3.12/site-packages/quanttoolbox/__init__.py",
+  "imported_modules": 78,
+  "smoke_checks": "passed",
+  "probe_stdout": "Polishing not needed - no active set detected at optimal point",
+  "source_files_verified": 79,
+  "wheel": "quanttoolbox-0.3.1.dev13+g762ca07d2.d20261221-py3-none-any.whl",
+  "wheel_sha256": "6bc717e3b360952c0b7c9e48dfe208c570d998982805fc6110957481ccd3d719",
+  "sdist": "quanttoolbox-0.3.1.dev13+g762ca07d2.d20261221.tar.gz",
+  "sdist_sha256": "e875a4f1f1f6d073047aeac6a8d03e46f5c908174e011793752775f27c33f06b"
+}
