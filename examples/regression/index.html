@@ -593,6 +593,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#combine-sparsity-and-ridge-shrinkage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Combine sparsity and ridge shrinkage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ols-and-robust-regression" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1368,6 +1379,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../library_interoperability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Library interoperability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release_preparation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release preparation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1417,6 +1484,17 @@
     <span class="md-ellipsis">
       
         General-use lasso and its sparsity path
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#combine-sparsity-and-ridge-shrinkage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Combine sparsity and ridge shrinkage
       
     </span>
   </a>
@@ -1535,7 +1613,7 @@ of freedom used to estimate an OLS error variance.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 
 <span class="n">penalties</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">logspace</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">90</span><span class="p">)</span>
-<span class="n">coefficients</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">ridge</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">lambda_</span><span class="o">=</span><span class="n">lam</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">lam</span> <span class="ow">in</span> <span class="n">penalties</span><span class="p">])</span>
+<span class="n">coefficients</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">ridge</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">lambda_</span><span class="o">=</span><span class="n">penalties</span><span class="p">)</span>
 <span class="n">training_mse</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">((</span><span class="n">y</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">-</span> <span class="n">x</span> <span class="o">@</span> <span class="n">coefficients</span><span class="o">.</span><span class="n">T</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 <span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
@@ -1560,7 +1638,11 @@ of freedom used to estimate an OLS error variance.</p>
 </details>
 <p>The second coefficient initially moves further from zero. Shrinkage applies
 to the overall coefficient norm, not monotonically to every coordinate.
-The training-error curve cannot tell us which penalty predicts best.</p>
+The training-error curve cannot tell us which penalty predicts best.
+The grid call reuses one SVD. At zero penalty, redundant predictors receive
+the minimum-norm least-squares solution; their individual coefficients are
+not identified. <code>ridge_tau_targeted</code> uses the same calculation to choose the
+closest grid point to a coefficient-norm budget, which need not match exactly.</p>
 <h2 id="general-use-lasso-and-its-sparsity-path">General-use lasso and its sparsity path<a class="headerlink" href="#general-use-lasso-and-its-sparsity-path" title="Permanent link">&para;</a></h2>
 <p>Install <code>quanttoolbox[sklearn]</code> for the library-backed fit. <code>lasso_fit</code> minimizes
 half the residual sum of squares plus <code>lambda_ * sum(abs(beta))</code>, mapping to
@@ -1595,7 +1677,48 @@ fit raises an error rather than returning apparently valid coefficients.</p>
 <code>lasso_ccd</code> and <code>lasso_admm</code> expose iteration histories, and the dedicated HSF
 15b notebook compares their progress with the library fit. The algorithms keep
 their names and outputs. A coefficient's entry order is not a causal ranking;
-correlation and scaling affect which variables enter first.</p>
+correlation and scaling affect which variables enter first.
+The sklearn backend fits distinct positive penalties from largest to smallest,
+reusing the preceding solution, then restores the supplied order and duplicates.
+Zero penalties are handled separately by least squares. With non-unique Lasso
+solutions, compare predictions and objectives as well as individual coefficients.</p>
+<h2 id="combine-sparsity-and-ridge-shrinkage">Combine sparsity and ridge shrinkage<a class="headerlink" href="#combine-sparsity-and-ridge-shrinkage" title="Permanent link">&para;</a></h2>
+<p>Elastic net combines the L1 penalty's exact zeros with L2 shrinkage. Hold the
+overall penalty fixed and vary the mixing fraction from pure ridge (<code>alpha=0</code>)
+to Lasso (<code>alpha=1</code>). Here <code>alpha</code> is a mixing fraction, whereas sklearn calls
+it <code>l1_ratio</code>; sklearn's overall <code>alpha</code> is <code>lambda_/n</code>.</p>
+<p><img alt="Elastic-net coefficients and active predictors as the mixing fraction changes" src="../../assets/examples/regression-elastic-net.png" /></p>
+<details class="example">
+<summary>Python code for this figure (run blocks in page order)</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.stats.regression.lasso</span><span class="w"> </span><span class="kn">import</span> <span class="n">elastic_net_fit</span>
+
+<span class="n">mixing</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">41</span><span class="p">)</span>
+<span class="n">fits</span> <span class="o">=</span> <span class="p">[</span><span class="n">elastic_net_fit</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">lambda_</span><span class="o">=</span><span class="mf">2.5</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">mixing</span><span class="p">]</span>
+<span class="n">coefficients</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">fit</span><span class="o">.</span><span class="n">beta</span> <span class="k">for</span> <span class="n">fit</span> <span class="ow">in</span> <span class="n">fits</span><span class="p">])</span>
+<span class="n">active</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">coefficients</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mf">1e-6</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">coefficients</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">ridge</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">coefficients</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">lasso_fit</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">)</span><span class="o">.</span><span class="n">beta</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">mixing</span><span class="p">,</span> <span class="n">coefficients</span><span class="p">[:,</span> <span class="n">j</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Predictor </span><span class="si">{</span><span class="n">j</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"gray"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"L1 mixing fraction"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Standardized coefficient"</span><span class="p">,</span>
+            <span class="n">title</span><span class="o">=</span><span class="s2">"From ridge shrinkage to Lasso sparsity"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">mixing</span><span class="p">,</span> <span class="n">active</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="s2">"mid"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"tab:purple"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">active</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">active</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"L1 mixing fraction"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Active coefficients"</span><span class="p">,</span>
+            <span class="n">title</span><span class="o">=</span><span class="s2">"More L1 weight can produce exact zeros"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">:</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div>
+</details>
+<p>These are converged fits to the same training sample. The curve is not a rule
+for selecting the mixing fraction: use validation data for that choice.
+The general fit requires no full-rank initialization and supports duplicated
+or zero predictor columns. The dedicated <code>elastic_net_ccd</code> function remains
+available for studying coordinate-descent iterates.</p>
 <h2 id="ols-and-robust-regression">OLS and robust regression<a class="headerlink" href="#ols-and-robust-regression" title="Permanent link">&para;</a></h2>
 <p>Fit OLS, Huber, and LAD regressions to the same small dataset, then compare
 how they respond to an outlier.</p>

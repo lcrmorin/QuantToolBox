@@ -14,6 +14,8 @@
         <link rel="prev" href="../matlab_bugs_found/">
       
       
+        <link rel="next" href="../library_interoperability/">
+      
       
         
       
@@ -1548,6 +1550,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../library_interoperability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Library interoperability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release_preparation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release preparation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1839,12 +1897,13 @@
 
 
 <h1 id="python-library-alternatives-what-to-keep-what-to-switch">Python library alternatives: what to keep, what to switch<a class="headerlink" href="#python-library-alternatives-what-to-keep-what-to-switch" title="Permanent link">&para;</a></h1>
-<p><strong>Current replacement tracker — 2026-12-20.</strong> Status below describes the unreleased <code>main</code> branch. Install the
+<p><strong>Current replacement tracker — 2026-12-21.</strong> Status below describes the unreleased <code>main</code> branch. Install the
 <a href="../#installation">source version</a> for these additions; PyPI 0.3.0
 does not include them. “Compared” is not “implemented”; named teaching
 algorithms retain their documented algorithm and iterate history. Validation for
-this batch is saved separately under <code>reports/replacements-2026-12-20/</code>; earlier
-comparisons remain under <code>reports/followup-2026-12-20/</code>.</p>
+the latest batch is recorded in the <a href="https://github.com/lcrmorin/QuantToolBox/blob/main/reports/integration-2026-12-21/summary.md">integration audit</a>.
+The preceding implementation and comparison evidence remains under
+<code>reports/replacements-2026-12-20/</code> and <code>reports/followup-2026-12-20/</code>.</p>
 <h2 id="current-implementation-status">Current implementation status<a class="headerlink" href="#current-implementation-status" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1858,7 +1917,7 @@ comparisons remain under <code>reports/followup-2026-12-20/</code>.</p>
 <tr>
 <td>Distribution wrappers</td>
 <td>Existing delegation</td>
-<td>SciPy handles normal/t/chi-square/F/MVN, beta, skew-normal, Poisson-binomial and order-statistic CDF calculations. Lognormal/inverse-Gaussian and bivariate normal PDF still use local formulas.</td>
+<td>SciPy handles normal/t/chi-square/F/MVN, beta, skew-normal, Poisson-binomial and order-statistic CDF calculations. Bates uses scaled SciPy Irwin–Hall. Lognormal/inverse-Gaussian and bivariate normal PDF still use local formulas.</td>
 </tr>
 <tr>
 <td>Dependency compatibility</td>
@@ -1868,12 +1927,12 @@ comparisons remain under <code>reports/followup-2026-12-20/</code>.</p>
 <tr>
 <td>Lasso</td>
 <td>Implemented on main</td>
-<td><code>lasso_fit</code> uses sklearn with <code>alpha=lambda_/n</code>; no implicit intercept or standardization. <code>lasso_regularization_path(..., backend="sklearn")</code> opts into that backend; its default stays <code>"ccd"</code> for compatibility.</td>
+<td><code>lasso_fit</code> uses sklearn with <code>alpha=lambda_/n</code>; no implicit intercept or standardization. The sklearn path solves distinct positive penalties together and restores caller order/duplicates; zero penalties use least squares. The default stays <code>"ccd"</code> for compatibility.</td>
 </tr>
 <tr>
 <td>Teaching regression</td>
 <td>Retained</td>
-<td><code>lasso_ccd</code>, <code>lasso_admm</code>, <code>elastic_net_ccd</code>, and the L1-budget solver retain their own algorithms. Notebook 15b demonstrates iteration histories and compares the general fit. ElasticNet and budget-form replacement are not implied by Lasso parity.</td>
+<td><code>lasso_ccd</code>, <code>lasso_admm</code>, <code>elastic_net_ccd</code>, and the L1-budget solver retain their own algorithms. Notebook 15b demonstrates iteration histories and compares the general fit. General ElasticNet fitting has a separate library adapter; norm-budget interfaces remain local.</td>
 </tr>
 <tr>
 <td>Linear soft-hinge SVM</td>
@@ -1883,7 +1942,7 @@ comparisons remain under <code>reports/followup-2026-12-20/</code>.</p>
 <tr>
 <td>Repeated QP</td>
 <td>Implemented on main</td>
-<td><code>ReusableQP</code> reuses a parameterized CVXPY problem for fixed objective/constraint matrices and penalties. Per-solve vectors may change; a structure change needs a new object. <code>solve_qp</code> remains the one-shot API.</td>
+<td><code>ReusableQP</code> reuses fixed structure. Mean-variance and tracking-error frontiers and target searches use it internally; one-shot calls remain available. A structure change needs a new object.</td>
 </tr>
 <tr>
 <td>Special matrices</td>
@@ -1893,7 +1952,7 @@ comparisons remain under <code>reports/followup-2026-12-20/</code>.</p>
 <tr>
 <td>Ordinary VAR</td>
 <td>Compared; retained</td>
-<td>One unrestricted VAR(1) case agrees with statsmodels. No backend switch: broader orders, deterministic terms, missing-row alignment, covariance and result fields still need mapping. Restricted VARX is a separate contract.</td>
+<td>Direct statsmodels recipes now cover orders 0/1/2/4, deterministic terms, missing-row alignment and covariance conventions. The custom VARX result and restrictions remain local; no second backend is introduced.</td>
 </tr>
 <tr>
 <td>OLS / weighted-restricted OLS</td>
@@ -1932,13 +1991,23 @@ comparisons remain under <code>reports/followup-2026-12-20/</code>.</p>
 </tr>
 <tr>
 <td>Rolling statistics / EWMA</td>
-<td>Survey only</td>
-<td>No pandas rolling/ewm backend has been implemented. Missingness, window boundaries and annualization require contract tests first.</td>
+<td>Compared; recipes provided</td>
+<td>Tests map window sizes, paired missingness, initialization and annualization. Legacy EWMA uses full-history initial variance and raw second moments; a causal recipe is shown separately. No silent pandas backend substitution.</td>
 </tr>
 <tr>
-<td>Ridge / robust / kernel / mixtures / Kalman</td>
+<td>Ridge</td>
+<td>Integrated stable solver</td>
+<td>A shared SVD supports fixed-penalty and norm-budget fits, including rank-deficient designs; effective-df outputs remain local.</td>
+</tr>
+<tr>
+<td>ElasticNet</td>
+<td>Integrated library fit</td>
+<td><code>elastic_net_fit</code> delegates routine fitting with explicit penalty/mixing conventions; named CCD remains for teaching.</td>
+</tr>
+<tr>
+<td>Robust / kernel / mixtures / Kalman</td>
 <td>Survey only</td>
-<td>No sklearn/statsmodels estimator replacement. Standard alternatives exist, but the toolbox's loss, weighting, filtering and result contracts need separate comparisons.</td>
+<td>Standard alternatives exist; loss, weighting, filtering and result contracts require separate comparisons.</td>
 </tr>
 <tr>
 <td>Copulas / Whittle / portfolio / credit / sustainable finance</td>
@@ -1947,6 +2016,9 @@ comparisons remain under <code>reports/followup-2026-12-20/</code>.</p>
 </tr>
 </tbody>
 </table>
+<p>See <a href="../library_interoperability/">Library interoperability</a> for executable recipes
+and exact input/output conventions. Backend substitutions are judged on those
+contracts; a library name alone does not establish equivalence.</p>
 <h2 id="reading-the-earlier-alternatives-survey">Reading the earlier alternatives survey<a class="headerlink" href="#reading-the-earlier-alternatives-survey" title="Permanent link">&para;</a></h2>
 <p>The module tables below record directions for evaluation. Their <strong>Verdict</strong> is a
 proposal, not an implementation status or a measured performance guarantee.
@@ -2031,10 +2103,10 @@ calling convention alone does not establish a missing library capability.</p>
 </tr>
 <tr>
 <td><code>distributions.py</code> — <code>bates_cdf</code>/<code>bates_pdf</code></td>
-<td><em>(none)</em></td>
-<td><strong>KEEP</strong></td>
-<td>The survey found no named SciPy distribution for the mean of independent Uniform(0,1) variables.</td>
-<td>A small distribution candidate; discuss scope with SciPy maintainers before implementation.</td>
+<td><code>scipy.stats.irwinhall(n, scale=1/n)</code></td>
+<td><strong>SWITCH implemented</strong></td>
+<td>A mean of uniform variables is a scaled Irwin–Hall distribution, available in the supported SciPy 1.15 minimum. Support, shape and moment checks cover the adapter.</td>
+<td>Closed as a missing-feature proposal: SciPy already supplies the distribution.</td>
 </tr>
 <tr>
 <td><code>distributions.py</code> — <code>poisson_binomial_pmf</code></td>
@@ -2605,15 +2677,15 @@ calling convention alone does not establish a missing library capability.</p>
 </table>
 <hr />
 <h2 id="replacement-boundaries">Replacement boundaries<a class="headerlink" href="#replacement-boundaries" title="Permanent link">&para;</a></h2>
-<p>General-use Lasso and linear soft-hinge classification now have explicit library
+<p>General-use Lasso, ElasticNet and linear soft-hinge classification have explicit library
 adapters. Functions named for CCD, ADMM, primal or dual algorithms stay available
 for dedicated teaching notebooks and their existing callers. The optional sklearn
 extra is imported only when a caller selects a library-backed fit.</p>
 <p>The special-matrix delegation reduces duplicate constructors without
 changing VARX estimation. A second ordinary-VAR adapter would currently add a
 parallel result-conversion path while leaving restricted estimation in place;
-one matching case is insufficient to justify that broader change.
-Kalman, robust/kernel estimators and ElasticNet remain separate future decisions.</p>
+the expanded comparisons are provided as direct-library recipes instead.
+Kalman and robust/kernel estimators remain separate future decisions.</p>
 <h2 id="current-upstream-priorities">Current upstream priorities<a class="headerlink" href="#current-upstream-priorities" title="Permanent link">&para;</a></h2>
 <p>The follow-up assessment narrows the earlier capability-gap claims.
 Special matrices already exist in statsmodels; generic constrained risk budgeting
@@ -2698,8 +2770,8 @@ experiment artifacts separate from toolbox and upstream package changes.</p>
 <tbody>
 <tr>
 <td>U-01</td>
-<td>P2 / implemented locally</td>
-<td>Review the statsmodels delegation and documented column-wise packing contract.</td>
+<td>Complete / on main</td>
+<td>Maintain the statsmodels delegation and documented column-wise packing contract.</td>
 <td>Independent matrix identities, rectangular/empty shapes and VAR tests; no generic new-feature proposal.</td>
 </tr>
 <tr>
@@ -2728,9 +2800,9 @@ experiment artifacts separate from toolbox and upstream package changes.</p>
 </tr>
 <tr>
 <td>U-06</td>
-<td>P3 / deferred</td>
-<td>Keep GQF, Bates, Azzalini skew-t and normal-ratio candidates separate; identify demand and a library home before packaging or proposing them.</td>
-<td>Independent distribution identities, tail/quantile accuracy and current ecosystem check.</td>
+<td>P3 / ideas only; Bates closed</td>
+<td>Retain GQF, Azzalini skew-t and normal-ratio ideas separately; require demand and a library home. Bates delegates to existing SciPy.</td>
+<td>Independent distribution identities, tail/quantile accuracy and a current ecosystem check before any proposal.</td>
 </tr>
 <tr>
 <td>U-07</td>

@@ -1403,6 +1403,56 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#optiml1_minimize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        optim.l1_minimize
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quanttoolbox.optim.l1_minimize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        l1_minimize
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="l1_minimize">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#quanttoolbox.optim.l1_minimize.L1MinimizeResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        L1MinimizeResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#quanttoolbox.optim.l1_minimize.minimize_l1_objective" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        minimize_l1_objective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1710,6 +1760,62 @@
     
   
     Library alternatives
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../library_interoperability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Library interoperability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release_preparation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release preparation
   
 
     
@@ -2155,6 +2261,56 @@
     <span class="md-ellipsis">
       
         Examples
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#optiml1_minimize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        optim.l1_minimize
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quanttoolbox.optim.l1_minimize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        l1_minimize
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="l1_minimize">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#quanttoolbox.optim.l1_minimize.L1MinimizeResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        L1MinimizeResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#quanttoolbox.optim.l1_minimize.minimize_l1_objective" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        minimize_l1_objective
       
     </span>
   </a>
@@ -4951,6 +5107,550 @@ an explicit linear-constraint system (CC @ x = c).</p>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">r:"</span><span class="p">,</span> <span class="n">r2</span><span class="p">)</span>
 </code></pre></div>
 </details>
+<h2 id="optiml1_minimize"><code>optim.l1_minimize</code><a class="headerlink" href="#optiml1_minimize" title="Permanent link">&para;</a></h2>
+<p>Minimize a smooth approximation to an L1 objective under linear constraints.</p>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="quanttoolbox.optim.l1_minimize" class="doc doc-heading">
+            <code>quanttoolbox.optim.l1_minimize</code>
+
+
+<a href="#quanttoolbox.optim.l1_minimize" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Minimize mixed L1 penalties under linear constraints using SLSQP.</p>
+<p>The objective is <code>sum_k weight_k * ||operator_k @ (x - x0)||_1</code>.
+An operator of <code>None</code> denotes the identity. The solver accepts equality
+constraints, optional inequality constraints, and box bounds.</p>
+<p>Adapted from HSF-Notebooks chapter 11h's
+<code>solve_bond_l1_duration_neutral_smooth</code>, corresponding to the <code>fmincon</code>
+branch in <code>HSF/11. Portfolio Optimization/chap11_net_zero5.m</code>. The
+notebook's budget, duration, and carbon constraints are generalized to
+array arguments; the SLSQP algorithm and default tolerances are retained.
+This direct nonsmooth solve remains separate from the LP/QP formulation.</p>
+<p><code>L1MinimizeResult</code> includes solver success and diagnostic information
+alongside the solution so callers can detect non-convergence.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="quanttoolbox.optim.l1_minimize.L1MinimizeResult" class="doc doc-heading">
+              <code class="highlight language-python"><span class="n">L1MinimizeResult</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">objective</span><span class="p">,</span> <span class="n">success</span><span class="p">,</span> <span class="n">message</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#quanttoolbox.optim.l1_minimize.L1MinimizeResult" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Result of <code>minimize_l1_objective</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="quanttoolbox.optim.l1_minimize.minimize_l1_objective" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">minimize_l1_objective</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">weights</span><span class="p">,</span> <span class="n">operators</span><span class="p">,</span> <span class="n">a_eq</span><span class="p">,</span> <span class="n">b_eq</span><span class="p">,</span> <span class="n">a_ub</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">b_ub</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">lb</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">ub</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">x_init</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#quanttoolbox.optim.l1_minimize.minimize_l1_objective" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Minimize a sum of weighted L1-norm penalty terms, each measuring a
+(possibly linearly-transformed) deviation from a reference point <code>x0</code>,
+subject to linear equality/inequality constraints and box bounds, via
+direct nonsmooth SLSQP minimization.</p>
+<p>Solves::</p>
+<div class="highlight"><pre><span></span><code>minimize_x   sum_k weights[k] * ||operators[k] @ (x - x0)||_1
+subject to   a_eq @ x == b_eq
+             a_ub @ x &lt;= b_ub          (if given)
+             lb &lt;= x &lt;= ub
+</code></pre></div>
+<p>where <code>operators[k] is None</code> denotes the identity map for that term
+(i.e. an elementwise L1 penalty on <code>x - x0</code> directly).</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>x0</code>
+            </td>
+            <td>
+                  <code>(array_like, shape(n))</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Reference point each penalty term measures deviation from (e.g. a
+benchmark/baseline allocation).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>weights</code>
+            </td>
+            <td>
+                  <code>sequence of float, length K</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Scalar weight for each of the K penalty terms.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>operators</code>
+            </td>
+            <td>
+                  <code>sequence of (array_like of shape (m_k, n)) or None, length K</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Linear operator for each penalty term; <code>None</code> means the identity
+(so that term reduces to <code>weights[k] * ||x - x0||_1</code>).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>a_eq</code>
+            </td>
+            <td>
+                  <code>(array_like, shape(p, n) and (p,))</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Linear equality constraints <code>a_eq @ x == b_eq</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>b_eq</code>
+            </td>
+            <td>
+                  <code>(array_like, shape(p, n) and (p,))</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Linear equality constraints <code>a_eq @ x == b_eq</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>a_ub</code>
+            </td>
+            <td>
+                  <code>(array_like, shape(q, n) and (q,))</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Linear inequality constraints <code>a_ub @ x &lt;= b_ub</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>b_ub</code>
+            </td>
+            <td>
+                  <code>(array_like, shape(q, n) and (q,))</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Linear inequality constraints <code>a_ub @ x &lt;= b_ub</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>lb</code>
+            </td>
+            <td>
+                  <code>array_like or <span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Box bounds on <code>x</code>, scalar (broadcast to every component) or
+per-component.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.0 / 1.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>ub</code>
+            </td>
+            <td>
+                  <code>array_like or <span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Box bounds on <code>x</code>, scalar (broadcast to every component) or
+per-component.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.0 / 1.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>x_init</code>
+            </td>
+            <td>
+                  <code>(array_like, shape(n))</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Initial guess handed to SLSQP. Defaults to <code>x0</code> (matching the
+notebook's own default, a warm start at the reference point).</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="L1MinimizeResult(x, objective, success, message)
+
+  
+      dataclass
+   (quanttoolbox.optim.l1_minimize.L1MinimizeResult)" href="#quanttoolbox.optim.l1_minimize.L1MinimizeResult">L1MinimizeResult</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>x</code>: the SLSQP solution. <code>objective</code>: the objective value at <code>x</code>.
+<code>success</code>: whether SLSQP reported convergence. <code>message</code>: SLSQP's
+termination message.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/quanttoolbox/optim/l1_minimize.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 37</span>
+<span class="normal"> 38</span>
+<span class="normal"> 39</span>
+<span class="normal"> 40</span>
+<span class="normal"> 41</span>
+<span class="normal"> 42</span>
+<span class="normal"> 43</span>
+<span class="normal"> 44</span>
+<span class="normal"> 45</span>
+<span class="normal"> 46</span>
+<span class="normal"> 47</span>
+<span class="normal"> 48</span>
+<span class="normal"> 49</span>
+<span class="normal"> 50</span>
+<span class="normal"> 51</span>
+<span class="normal"> 52</span>
+<span class="normal"> 53</span>
+<span class="normal"> 54</span>
+<span class="normal"> 55</span>
+<span class="normal"> 56</span>
+<span class="normal"> 57</span>
+<span class="normal"> 58</span>
+<span class="normal"> 59</span>
+<span class="normal"> 60</span>
+<span class="normal"> 61</span>
+<span class="normal"> 62</span>
+<span class="normal"> 63</span>
+<span class="normal"> 64</span>
+<span class="normal"> 65</span>
+<span class="normal"> 66</span>
+<span class="normal"> 67</span>
+<span class="normal"> 68</span>
+<span class="normal"> 69</span>
+<span class="normal"> 70</span>
+<span class="normal"> 71</span>
+<span class="normal"> 72</span>
+<span class="normal"> 73</span>
+<span class="normal"> 74</span>
+<span class="normal"> 75</span>
+<span class="normal"> 76</span>
+<span class="normal"> 77</span>
+<span class="normal"> 78</span>
+<span class="normal"> 79</span>
+<span class="normal"> 80</span>
+<span class="normal"> 81</span>
+<span class="normal"> 82</span>
+<span class="normal"> 83</span>
+<span class="normal"> 84</span>
+<span class="normal"> 85</span>
+<span class="normal"> 86</span>
+<span class="normal"> 87</span>
+<span class="normal"> 88</span>
+<span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span>
+<span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span>
+<span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span>
+<span class="normal">113</span>
+<span class="normal">114</span>
+<span class="normal">115</span>
+<span class="normal">116</span>
+<span class="normal">117</span>
+<span class="normal">118</span>
+<span class="normal">119</span>
+<span class="normal">120</span>
+<span class="normal">121</span>
+<span class="normal">122</span>
+<span class="normal">123</span>
+<span class="normal">124</span>
+<span class="normal">125</span>
+<span class="normal">126</span>
+<span class="normal">127</span>
+<span class="normal">128</span>
+<span class="normal">129</span>
+<span class="normal">130</span>
+<span class="normal">131</span>
+<span class="normal">132</span>
+<span class="normal">133</span>
+<span class="normal">134</span>
+<span class="normal">135</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">minimize_l1_objective</span><span class="p">(</span>
+    <span class="n">x0</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">weights</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
+    <span class="n">operators</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">],</span>
+    <span class="n">a_eq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">b_eq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">a_ub</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">b_ub</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">lb</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+    <span class="n">ub</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">x_init</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">L1MinimizeResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Minimize a sum of weighted L1-norm penalty terms, each measuring a</span>
+<span class="sd">    (possibly linearly-transformed) deviation from a reference point `x0`,</span>
+<span class="sd">    subject to linear equality/inequality constraints and box bounds, via</span>
+<span class="sd">    direct nonsmooth SLSQP minimization.</span>
+
+<span class="sd">    Solves::</span>
+
+<span class="sd">        minimize_x   sum_k weights[k] * ||operators[k] @ (x - x0)||_1</span>
+<span class="sd">        subject to   a_eq @ x == b_eq</span>
+<span class="sd">                     a_ub @ x &lt;= b_ub          (if given)</span>
+<span class="sd">                     lb &lt;= x &lt;= ub</span>
+
+<span class="sd">    where `operators[k] is None` denotes the identity map for that term</span>
+<span class="sd">    (i.e. an elementwise L1 penalty on `x - x0` directly).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    x0 : array_like, shape (n,)</span>
+<span class="sd">        Reference point each penalty term measures deviation from (e.g. a</span>
+<span class="sd">        benchmark/baseline allocation).</span>
+<span class="sd">    weights : sequence of float, length K</span>
+<span class="sd">        Scalar weight for each of the K penalty terms.</span>
+<span class="sd">    operators : sequence of (array_like of shape (m_k, n)) or None, length K</span>
+<span class="sd">        Linear operator for each penalty term; `None` means the identity</span>
+<span class="sd">        (so that term reduces to `weights[k] * ||x - x0||_1`).</span>
+<span class="sd">    a_eq, b_eq : array_like, shape (p, n) and (p,)</span>
+<span class="sd">        Linear equality constraints `a_eq @ x == b_eq`.</span>
+<span class="sd">    a_ub, b_ub : array_like, shape (q, n) and (q,), optional</span>
+<span class="sd">        Linear inequality constraints `a_ub @ x &lt;= b_ub`.</span>
+<span class="sd">    lb, ub : array_like or float, default 0.0 / 1.0</span>
+<span class="sd">        Box bounds on `x`, scalar (broadcast to every component) or</span>
+<span class="sd">        per-component.</span>
+<span class="sd">    x_init : array_like, shape (n,), optional</span>
+<span class="sd">        Initial guess handed to SLSQP. Defaults to `x0` (matching the</span>
+<span class="sd">        notebook's own default, a warm start at the reference point).</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    L1MinimizeResult</span>
+<span class="sd">        `x`: the SLSQP solution. `objective`: the objective value at `x`.</span>
+<span class="sd">        `success`: whether SLSQP reported convergence. `message`: SLSQP's</span>
+<span class="sd">        termination message.</span>
+<span class="sd">    """</span>
+    <span class="n">x0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">x0</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">weights</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">operators</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"minimize_l1_objective: weights and operators must have the same length"</span><span class="p">)</span>
+    <span class="n">ops</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="kc">None</span> <span class="k">if</span> <span class="n">op</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="k">for</span> <span class="n">op</span> <span class="ow">in</span> <span class="n">operators</span>
+    <span class="p">]</span>
+
+    <span class="n">a_eq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a_eq</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">b_eq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">b_eq</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="k">for</span> <span class="n">weight</span><span class="p">,</span> <span class="n">op</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="n">ops</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+            <span class="n">delta</span> <span class="o">=</span> <span class="n">x</span> <span class="o">-</span> <span class="n">x0</span> <span class="k">if</span> <span class="n">op</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">op</span> <span class="o">@</span> <span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">x0</span><span class="p">)</span>
+            <span class="n">total</span> <span class="o">+=</span> <span class="n">weight</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">delta</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">total</span>
+
+    <span class="n">constraints</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"eq"</span><span class="p">,</span> <span class="s2">"fun"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">a_eq</span> <span class="o">@</span> <span class="n">x</span> <span class="o">-</span> <span class="n">b_eq</span><span class="p">}]</span>
+    <span class="k">if</span> <span class="n">a_ub</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">a_ub_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a_ub</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="n">b_ub_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">b_ub</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
+        <span class="n">constraints</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"ineq"</span><span class="p">,</span> <span class="s2">"fun"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">b_ub_arr</span> <span class="o">-</span> <span class="n">a_ub_arr</span> <span class="o">@</span> <span class="n">x</span><span class="p">})</span>
+
+    <span class="n">lb_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">lb</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isscalar</span><span class="p">(</span><span class="n">lb</span><span class="p">)</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">lb</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">ub_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">ub</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isscalar</span><span class="p">(</span><span class="n">ub</span><span class="p">)</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ub</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+
+    <span class="n">x_init_arr</span> <span class="o">=</span> <span class="n">x0</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span> <span class="k">if</span> <span class="n">x_init</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x_init</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+
+    <span class="n">res</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span>
+        <span class="n">objective</span><span class="p">,</span>
+        <span class="n">x_init_arr</span><span class="p">,</span>
+        <span class="n">method</span><span class="o">=</span><span class="s2">"SLSQP"</span><span class="p">,</span>
+        <span class="n">bounds</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">lb_arr</span><span class="p">,</span> <span class="n">ub_arr</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)),</span>
+        <span class="n">constraints</span><span class="o">=</span><span class="n">constraints</span><span class="p">,</span>
+        <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"maxiter"</span><span class="p">:</span> <span class="mi">1000</span><span class="p">,</span> <span class="s2">"ftol"</span><span class="p">:</span> <span class="mf">1e-15</span><span class="p">},</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">L1MinimizeResult</span><span class="p">(</span>
+        <span class="n">x</span><span class="o">=</span><span class="n">res</span><span class="o">.</span><span class="n">x</span><span class="p">,</span>
+        <span class="n">objective</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">fun</span><span class="p">),</span>
+        <span class="n">success</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">success</span><span class="p">),</span>
+        <span class="n">message</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">message</span><span class="p">),</span>
+    <span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
 
 
 

@@ -1091,6 +1091,56 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#linalgrank_reduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        linalg.rank_reduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quanttoolbox.linalg.rank_reduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rank_reduction
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="rank_reduction">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#quanttoolbox.linalg.rank_reduction.FullRowRankSystem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FullRowRankSystem
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#quanttoolbox.linalg.rank_reduction.reduce_to_full_row_rank" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reduce_to_full_row_rank
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1495,6 +1545,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../library_interoperability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Library interoperability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release_preparation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release preparation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1699,6 +1805,56 @@
     <span class="md-ellipsis">
       
         Examples
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#linalgrank_reduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        linalg.rank_reduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quanttoolbox.linalg.rank_reduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rank_reduction
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="rank_reduction">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#quanttoolbox.linalg.rank_reduction.FullRowRankSystem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FullRowRankSystem
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#quanttoolbox.linalg.rank_reduction.reduce_to_full_row_rank" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reduce_to_full_row_rank
       
     </span>
   </a>
@@ -3729,6 +3885,314 @@ method=2 or 'c': column-wise ordering.</p>
 <span class="nb">print</span><span class="p">(</span><span class="n">reshapec</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
 </code></pre></div>
 </details>
+<h2 id="linalgrank_reduction"><code>linalg.rank_reduction</code><a class="headerlink" href="#linalgrank_reduction" title="Permanent link">&para;</a></h2>
+<p>Reduce redundant equality rows while checking their consistency.</p>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="quanttoolbox.linalg.rank_reduction" class="doc doc-heading">
+            <code>quanttoolbox.linalg.rank_reduction</code>
+
+
+<a href="#quanttoolbox.linalg.rank_reduction" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Reducing a linear system to full row rank by dropping redundant rows.</p>
+<p>Motivation: <code>scipy.optimize.minimize(..., method="SLSQP")</code> builds and
+factorizes the Jacobian of the active equality constraints at each step. If
+the equality-constraint matrix <code>A_eq</code> is rank-deficient (e.g. a duplicated
+or linearly-dependent row, easy to end up with when constraints are
+assembled programmatically from overlapping groupings), that Jacobian is
+singular and SLSQP can silently return the initial guess unchanged rather
+than raising -- a hard-to-diagnose failure mode. Pruning <code>A_eq</code>/<code>b_eq</code> down
+to an equivalent full-row-rank system before handing it to the optimizer
+avoids this.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="quanttoolbox.linalg.rank_reduction.FullRowRankSystem" class="doc doc-heading">
+              <code class="highlight language-python"><span class="n">FullRowRankSystem</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">kept_rows</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#quanttoolbox.linalg.rank_reduction.FullRowRankSystem" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>An equality system <code>a @ x == b</code>, reduced to full row rank.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="quanttoolbox.linalg.rank_reduction.reduce_to_full_row_rank" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">reduce_to_full_row_rank</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">)</span></code>
+
+<a href="#quanttoolbox.linalg.rank_reduction.reduce_to_full_row_rank" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Drop rows of the linear equality system <code>a @ x == b</code> that don't
+increase the rank of <code>a</code>, returning an equivalent full-row-rank system.</p>
+<p>Rows are scanned in order and kept greedily: a row is retained only if
+appending it to the rows already kept increases <code>matrix_rank</code>. The
+result <code>a</code> (and correspondingly <code>b</code>) therefore has <code>a.shape[0] ==
+np.linalg.matrix_rank(a)</code>, and the returned system is equivalent to the
+original wherever the original was consistent (dropped rows are exactly
+those linearly dependent on rows already kept).</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>a</code>
+            </td>
+            <td>
+                  <code>(array_like, shape(m, n))</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Equality-constraint matrix.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>b</code>
+            </td>
+            <td>
+                  <code>(array_like, shape(m))</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Equality-constraint right-hand side.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>tol</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Tolerance passed to <code>numpy.linalg.matrix_rank</code> when testing whether
+a candidate row increases rank.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1e-10</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="FullRowRankSystem(a, b, kept_rows)
+
+  
+      dataclass
+   (quanttoolbox.linalg.rank_reduction.FullRowRankSystem)" href="#quanttoolbox.linalg.rank_reduction.FullRowRankSystem">FullRowRankSystem</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>a</code>: the retained rows of the constraint matrix, shape (r, n).
+<code>b</code>: the correspondingly retained entries of the right-hand side,
+shape (r,).
+<code>kept_rows</code>: the 0-indexed row indices (into the original <code>a</code>/<code>b</code>)
+that were retained, shape (r,).</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/quanttoolbox/linalg/rank_reduction.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span>
+<span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span>
+<span class="normal">58</span>
+<span class="normal">59</span>
+<span class="normal">60</span>
+<span class="normal">61</span>
+<span class="normal">62</span>
+<span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span>
+<span class="normal">68</span>
+<span class="normal">69</span>
+<span class="normal">70</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">reduce_to_full_row_rank</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-10</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FullRowRankSystem</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Drop rows of the linear equality system `a @ x == b` that don't</span>
+<span class="sd">    increase the rank of `a`, returning an equivalent full-row-rank system.</span>
+
+<span class="sd">    Rows are scanned in order and kept greedily: a row is retained only if</span>
+<span class="sd">    appending it to the rows already kept increases `matrix_rank`. The</span>
+<span class="sd">    result `a` (and correspondingly `b`) therefore has `a.shape[0] ==</span>
+<span class="sd">    np.linalg.matrix_rank(a)`, and the returned system is equivalent to the</span>
+<span class="sd">    original wherever the original was consistent (dropped rows are exactly</span>
+<span class="sd">    those linearly dependent on rows already kept).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    a : array_like, shape (m, n)</span>
+<span class="sd">        Equality-constraint matrix.</span>
+<span class="sd">    b : array_like, shape (m,)</span>
+<span class="sd">        Equality-constraint right-hand side.</span>
+<span class="sd">    tol : float, default 1e-10</span>
+<span class="sd">        Tolerance passed to `numpy.linalg.matrix_rank` when testing whether</span>
+<span class="sd">        a candidate row increases rank.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    FullRowRankSystem</span>
+<span class="sd">        `a`: the retained rows of the constraint matrix, shape (r, n).</span>
+<span class="sd">        `b`: the correspondingly retained entries of the right-hand side,</span>
+<span class="sd">        shape (r,).</span>
+<span class="sd">        `kept_rows`: the 0-indexed row indices (into the original `a`/`b`)</span>
+<span class="sd">        that were retained, shape (r,).</span>
+<span class="sd">    """</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+    <span class="n">keep</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">rows</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+        <span class="n">cand</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">(</span><span class="n">rows</span> <span class="o">+</span> <span class="p">[</span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]])</span> <span class="k">if</span> <span class="n">rows</span> <span class="k">else</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">matrix_rank</span><span class="p">(</span><span class="n">cand</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="n">tol</span><span class="p">)</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+            <span class="n">keep</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+    <span class="n">kept_rows</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">keep</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">FullRowRankSystem</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="n">kept_rows</span><span class="p">],</span> <span class="n">b</span><span class="o">=</span><span class="n">b</span><span class="p">[</span><span class="n">kept_rows</span><span class="p">],</span> <span class="n">kept_rows</span><span class="o">=</span><span class="n">kept_rows</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
 
 
 

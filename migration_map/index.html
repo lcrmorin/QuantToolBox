@@ -1371,10 +1371,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#stats-19-files-ridgeinc-is-a-shared-data-snippet-not-an-example" class="md-nav__link">
+  <a href="#stats-18-files-ridgeinc-is-a-shared-data-snippet-not-an-example" class="md-nav__link">
     <span class="md-ellipsis">
       
-        stats/ (19 files; ridge.inc is a shared data snippet, not an example)
+        stats/ (18 files; ridge.inc is a shared data snippet, not an example)
       
     </span>
   </a>
@@ -1420,22 +1420,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#current-package-work-plan-2026-12-20" class="md-nav__link">
+  <a href="#package-work-plan" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Current package work plan — 2026-12-20
+        Package work plan
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Current package work plan — 2026-12-20">
+    <nav class="md-nav" aria-label="Package work plan">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#baseline-and-preserved-evidence" class="md-nav__link">
+  <a href="#closed-decisions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Baseline and preserved evidence
+        Closed decisions
       
     </span>
   </a>
@@ -1443,21 +1443,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#integration-documentation-and-release-gates" class="md-nav__link">
+  <a href="#separate-work" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Integration, documentation and release gates
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#remaining-maintenance-and-scope-decisions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Remaining maintenance and scope decisions
+        Separate work
       
     </span>
   </a>
@@ -1532,6 +1521,62 @@
     
   
     Library alternatives
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../library_interoperability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Library interoperability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release_preparation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release preparation
   
 
     
@@ -1701,10 +1746,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#stats-19-files-ridgeinc-is-a-shared-data-snippet-not-an-example" class="md-nav__link">
+  <a href="#stats-18-files-ridgeinc-is-a-shared-data-snippet-not-an-example" class="md-nav__link">
     <span class="md-ellipsis">
       
-        stats/ (19 files; ridge.inc is a shared data snippet, not an example)
+        stats/ (18 files; ridge.inc is a shared data snippet, not an example)
       
     </span>
   </a>
@@ -1750,22 +1795,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#current-package-work-plan-2026-12-20" class="md-nav__link">
+  <a href="#package-work-plan" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Current package work plan — 2026-12-20
+        Package work plan
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Current package work plan — 2026-12-20">
+    <nav class="md-nav" aria-label="Package work plan">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#baseline-and-preserved-evidence" class="md-nav__link">
+  <a href="#closed-decisions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Baseline and preserved evidence
+        Closed decisions
       
     </span>
   </a>
@@ -1773,21 +1818,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#integration-documentation-and-release-gates" class="md-nav__link">
+  <a href="#separate-work" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Integration, documentation and release gates
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#remaining-maintenance-and-scope-decisions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Remaining maintenance and scope decisions
+        Separate work
       
     </span>
   </a>
@@ -2077,7 +2111,7 @@ equivalents listed <a href="#not-ported">below</a>. Python module paths are rela
 <tr>
 <td><code>stats/regression/lasso.py</code></td>
 <td><code>stats/regLassoCCD.m</code>, <code>regLassoADMM.m</code>, <code>regLasso.m</code>, <code>selectLasso.m</code>, <code>regElasticNet.m</code></td>
-<td>🟨</td>
+<td>✅</td>
 <td>Standalone <code>selectLasso</code> wrapper intentionally not added after review: existing coefficient paths provide first-entry ordering, now demonstrated in notebook 15b with ties/never-active caveats</td>
 </tr>
 <tr>
@@ -2288,8 +2322,8 @@ tests without a separate worked example.</p>
 The companion <a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/00_tutorial.ipynb">Python tutorial</a>
 covers introductory Python and NumPy.</p>
 <p><strong>Included?</strong> records whether the example belongs in the package coverage count.
-<strong>Status:</strong> ✅ covered; ⬜ deferred; — excluded. The standalone <code>selectLasso</code>
-wrapper remains deferred; notebook 15b teaches ordering from coefficient paths.
+<strong>Status:</strong> ✅ covered; — excluded. The <code>selectLasso</code> use case is covered by
+existing coefficient paths and notebook 15b; no separate wrapper is planned.
 Some examples retain the calculations without reproducing the original plotting
 or spreadsheet I/O.</p>
 <hr />
@@ -3112,7 +3146,7 @@ or spreadsheet I/O.</p>
 </tr>
 </tbody>
 </table>
-<h3 id="stats-19-files-ridgeinc-is-a-shared-data-snippet-not-an-example">stats/ (19 files; <code>ridge.inc</code> is a shared data snippet, not an example)<a class="headerlink" href="#stats-19-files-ridgeinc-is-a-shared-data-snippet-not-an-example" title="Permanent link">&para;</a></h3>
+<h3 id="stats-18-files-ridgeinc-is-a-shared-data-snippet-not-an-example">stats/ (18 files; <code>ridge.inc</code> is a shared data snippet, not an example)<a class="headerlink" href="#stats-18-files-ridgeinc-is-a-shared-data-snippet-not-an-example" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -3189,10 +3223,10 @@ or spreadsheet I/O.</p>
 </tr>
 <tr>
 <td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/lasso3.m"><code>Examples/stats/lasso3.m</code></a></td>
-<td>Deferred; lesson in notebook 15b</td>
+<td>Existing path API and <a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/15b_lasso_regularization_path.ipynb">lesson 15b</a></td>
 <td>Yes</td>
-<td>⬜</td>
-<td>Standalone <code>selectLasso</code> translation deliberately deferred; notebook 15b derives first-entry order from the existing lasso path, see P-17</td>
+<td>✅</td>
+<td>First-entry ordering is covered without a separate wrapper</td>
 </tr>
 <tr>
 <td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/ml_ols.m"><code>Examples/stats/ml_ols.m</code></a></td>
@@ -3406,9 +3440,9 @@ or spreadsheet I/O.</p>
 <tr>
 <th>Folder</th>
 <th>Total</th>
-<th>Not ported</th>
-<th>To port</th>
-<th>Done</th>
+<th>Excluded</th>
+<th>In scope</th>
+<th>Covered</th>
 <th>Remaining</th>
 </tr>
 </thead>
@@ -3474,8 +3508,8 @@ or spreadsheet I/O.</p>
 <td>18</td>
 <td>4</td>
 <td>14</td>
-<td>13</td>
-<td>1</td>
+<td>14</td>
+<td>0</td>
 </tr>
 <tr>
 <td><code>svm/</code></td>
@@ -3498,225 +3532,93 @@ or spreadsheet I/O.</p>
 <td><strong>138</strong></td>
 <td><strong>20</strong></td>
 <td><strong>118</strong></td>
-<td><strong>117</strong></td>
-<td><strong>1</strong></td>
+<td><strong>118</strong></td>
+<td><strong>0</strong></td>
 </tr>
 </tbody>
 </table>
-<p>The unported original example is <code>stats/lasso3.m</code> / <code>selectLasso.m</code>. Its standalone
-wrapper is deliberately deferred; notebook 15b now teaches first-entry ordering
-with existing path output. The source coverage count is unchanged (P-17).</p>
-<h2 id="current-package-work-plan-2026-12-20">Current package work plan — 2026-12-20<a class="headerlink" href="#current-package-work-plan-2026-12-20" title="Permanent link">&para;</a></h2>
-<p><strong>Publication update — 2026-12-21:</strong> this unreleased main-branch update includes
-the completed correctness, library-reuse, notebook and documentation work below.
-The historical “local complete” labels refer to their validation checkpoints;
-they do not indicate a new PyPI release. Install from source for these APIs.</p>
-<p>This is the package's current actionable list, alongside the source catalogue above. Notebook work and research consumers are tracked in the sibling
-<code>hsf-notebooks/CHAPTERS.md</code>, under <strong>Follow-up plan — 2026-12-20</strong>.
-Public PRs and ecosystem proposals have their own
-<a href="../library_alternatives/#upstream-follow-up-2026-12-20">upstream follow-up list</a>.
-The follow-up implementation has separate reports in <code>reports/followup-2026-12-20/</code>. The later library-reuse batch is tracked in <a href="../library_alternatives/#current-implementation-status">current replacement status</a>, with fresh evidence in <code>reports/replacements-2026-12-20/</code>. Completed local work remains distinct from release gates and unsubmitted upstream proposals.</p>
-<p>Priority: <strong>P1</strong> next integration/release work; <strong>P2</strong> follow-up; <strong>P3</strong> explicitly
-deferred. <strong>Local complete</strong> means implemented and validated, not released.
-<strong>Blocked</strong> names a missing dependency. Three research pilots now have protocols, code and results in the sibling <code>hsf-notebooks/research/</code>; issuer-level empirical extensions remain data-dependent.</p>
-<p>Coverage reviewed: <strong>12 workstreams</strong> — released baseline; local correctness and
-evidence; release/CI/dependencies; docs/examples/API coverage; remaining ports and
-numerical limitations; notebook execution/consolidation; data/provenance;
-recovery/cleanup; public PRs/replies; ecosystem reuse/upstream candidates; nine
-existing research-consumer families; four proposed research extensions.</p>
-<h3 id="baseline-and-preserved-evidence">Baseline and preserved evidence<a class="headerlink" href="#baseline-and-preserved-evidence" title="Permanent link">&para;</a></h3>
-<p>Repository-relative evidence paths below are retained individually. Do not
-replace historical results with the latest counts or rerun old defect scripts
-as though they were current passing tests.</p>
+<p>The 118 covered cases comprise 117 existing implementations/examples and one
+use case covered by existing APIs: <code>selectLasso</code> ordering in notebook 15b.
+Coverage does not imply a separate Python file for every original script.</p>
+<p><a id="current-package-work-plan-2026-12-20"></a></p>
+<h2 id="package-work-plan">Package work plan<a class="headerlink" href="#package-work-plan" title="Permanent link">&para;</a></h2>
+<p>The active list covers integration and release preparation. Completed changes
+and their original validation records remain in the
+<a href="https://github.com/lcrmorin/QuantToolBox/blob/main/reports/roadmap-checkpoint-2026-12-20.md">historical work plan</a>.
+The <a href="../library_alternatives/#current-implementation-status">replacement tracker</a>
+records which numerical engines are used. Source coverage above is a catalogue,
+not a queue of functions to reproduce one for one.</p>
 <table>
 <thead>
 <tr>
-<th>ID</th>
-<th>Priority / state</th>
-<th>Work and evidence</th>
-<th>Next concrete action</th>
-<th>Dependency</th>
+<th>Work</th>
+<th>State</th>
+<th>Next action or acceptance condition</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>P-01</td>
-<td>P1 / shipped</td>
-<td><a href="https://pypi.org/project/quanttoolbox/">PyPI 0.3.0</a> and <a href="https://github.com/lcrmorin/QuantToolBox/releases/tag/v0.3.0">GitHub release</a>; the published baseline before this update was <code>370666eac6431567fd09a69a559c57c2fc5e3d2d</code>.</td>
-<td>Keep release, public-main and local capabilities distinct in the next release notes.</td>
-<td>Immutable release/tag; no new publication in this follow-up.</td>
+<td>Reusable portfolio solves</td>
+<td>Integrated and validated</td>
+<td>Frontier/target parity, feasibility and failure recovery pass; measured construction-inclusive speedups are recorded in the integration audit.</td>
 </tr>
 <tr>
-<td>P-02</td>
-<td>P1 / published on main</td>
-<td>Cleanup <code>4683785</code>, didactic examples <code>b726a8d</code>, explanatory plots <code>370666e</code>.</td>
-<td>Carry these forward when choosing the next release boundary; preserve the pre-existing example-index edit.</td>
-<td>Reviewed diff against the last release.</td>
+<td>Ridge, ElasticNet and Lasso paths</td>
+<td>Integrated and validated</td>
+<td>Current/minimum profiles cover rank-deficient fits, penalty conventions, ordering and endpoints. Named teaching algorithms remain.</td>
 </tr>
 <tr>
-<td>P-03</td>
-<td>P1 / local complete</td>
-<td>December 19 robust regression, copula boundaries, portfolio feasibility and one-sided QP fixes; <code>reports/review-fixes-2026-12-19.md</code> records 859 tests and 83 notebooks.</td>
-<td>Review as its own logical change/evidence entry when preparing commits; do not overwrite its historical results.</td>
-<td>Existing working changes and original recovery copy.</td>
+<td>Bates distribution</td>
+<td>Delegated and validated</td>
+<td>Scaled SciPy Irwin–Hall passes independent support, shape and moment checks. The missing-feature proposal is closed.</td>
 </tr>
 <tr>
-<td>P-04</td>
-<td>P1 / local complete</td>
-<td>December 20 backtest, credit, econometrics, root/target fixes; <code>reports/review-fixes-2026-12-20.md</code>. All 19 findings addressed; 984 tests on Python 3.10/3.12, 125 added cases, 94.76% coverage.</td>
-<td>Associate the tested file manifest with the reviewed candidate commit.</td>
-<td>P-03; <code>reports/fix-validation-2026-12-20/tested-package-manifest.json</code>; historical 157-file checkpoint, superseded by the separately preserved follow-up validation.</td>
+<td>Library interoperability</td>
+<td>Documented and tested</td>
+<td>Seven runnable sklearn/VAR/rolling/EWMA blocks explain the retained convention differences.</td>
 </tr>
 <tr>
-<td>P-05</td>
-<td>P1 / preserved</td>
-<td>Original defect reproductions and outputs in <code>reports/review-evidence-2026-12-20/</code>; final logs in <code>reports/fix-validation-2026-12-20/</code>.</td>
-<td>Keep original-failure and corrected-pass evidence separately indexed.</td>
-<td>Their original source manifests; no scientific rerun needed merely to reorganize planning.</td>
+<td>API reference coverage</td>
+<td>Complete</td>
+<td>All ten notebook-derived helper modules and public configuration dataclasses appear in the strict-built reference.</td>
 </tr>
 <tr>
-<td>P-06</td>
-<td>P1 / local complete</td>
-<td>95 example checks, 8 guided plot regenerations, Ruff, mypy and strict docs build; individual logs in the final evidence directory.</td>
-<td>Repeat only affected checks after edits, then run candidate-level release gates.</td>
-<td>Exact source/ref; notebook runner evidence remains a separate entry in the chapter tracker.</td>
+<td>Release 0.4.0 preparation</td>
+<td>Prepared; publication open</td>
+<td>Release notes, installed-artifact checks and compatible refs are recorded in the release guide. Authorize the release separately before tagging.</td>
+</tr>
+<tr>
+<td>CI and release workflow</td>
+<td>Updated</td>
+<td>Main, pull requests and releases share validation; exact artifacts are checked before publication.</td>
 </tr>
 </tbody>
 </table>
-<h3 id="integration-documentation-and-release-gates">Integration, documentation and release gates<a class="headerlink" href="#integration-documentation-and-release-gates" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>ID</th>
-<th>Priority / state</th>
-<th>Next concrete action</th>
-<th>Dependency / acceptance</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>P-07</td>
-<td>P1 / ready for review</td>
-<td>Prepare separate reviewable package and notebook commit sets, retaining existing user changes and evidence links.</td>
-<td>P-03/P-04 and notebook manifests; the follow-up does not commit or push.</td>
-</tr>
-<tr>
-<td>P-08</td>
-<td>P1 / open release gate</td>
-<td>Select the next version and explain changed exceptions, NaN failure results, post-fee wealth, covariance and default boundaries.</td>
-<td>Reviewed candidate ref; API compatibility decision.</td>
-</tr>
-<tr>
-<td>P-09</td>
-<td>P1 / local artifact check passed; candidate gate open</td>
-<td>Wheel/sdist built and installed-wheel imports, metadata, <code>py.typed</code>, representative APIs and all 78 Python source files checked outside the checkout.</td>
-<td><code>reports/replacements-2026-12-20/installed-artifact.json</code>; repeat against the reviewed release ref/version before publication.</td>
-</tr>
-<tr>
-<td>P-10</td>
-<td>P1 / compatibility profile implemented</td>
-<td>Minimum Python 3.10 and current Python 3.12 dependency profiles are checked in the replacement batch; CI now includes Python 3.13 and the exact minimum profile.</td>
-<td><code>tests/minimum-dependencies.txt</code>; local logs retain upstream warnings. Python 3.11/3.13 CI execution still needs verification on the candidate ref.</td>
-</tr>
-<tr>
-<td>P-11</td>
-<td>P1 / open API-doc gate</td>
-<td>Add explicit reference coverage for <code>credit.markov_chain</code>, <code>credit.vasicek</code>, <code>linalg.rank_reduction</code>, <code>optim.l1_minimize</code>, <code>portfolio.attribution</code>, <code>stats.scoring</code>, and sustainable-finance <code>impact</code>, <code>physical_risk</code>, <code>policy</code>, <code>welfare</code>; decide whether <code>config</code> is public.</td>
-<td>Export/docstring inventory and stable API policy; strict documentation build after changes.</td>
-</tr>
-<tr>
-<td>P-12</td>
-<td>P1 / documentation corrected</td>
-<td>Keep Merton calibration prose aligned with dimensionless least squares; replace the obsolete scalar-only SciPy claim with an elementwise-root compatibility comparison.</td>
-<td>Current source and linked SciPy documentation; no solver implementation changed.</td>
-</tr>
-<tr>
-<td>P-13</td>
-<td>P2 / open workflow gate</td>
-<td>Specify release checks matching CI/static/docs checks and installed-wheel validation before changing workflows.</td>
-<td><code>.github/workflows/release.yml</code> currently tests only Python 3.12 before building; a <code>v*</code> tag triggers publication. A push to main triggers documentation deployment.</td>
-</tr>
-<tr>
-<td>P-14</td>
-<td>P1 / blocked on candidate ref</td>
-<td>Pin compatible package/notebook refs in setup and consumer handoffs; record the local source hash until then.</td>
-<td>P-07/P-09; validated pre-format hash <code>93bbcf4d69dd3c7656ed508f9a15d6b4b17a26b57c76d718af6a325ae73666ab</code> (publication formatting manifest: <code>reports/publication-2026-12-21.json</code>); the earlier hash remains with the follow-up evidence.</td>
-</tr>
-</tbody>
-</table>
-<h3 id="remaining-maintenance-and-scope-decisions">Remaining maintenance and scope decisions<a class="headerlink" href="#remaining-maintenance-and-scope-decisions" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>ID</th>
-<th>Priority / state</th>
-<th>Next concrete action</th>
-<th>Dependency / acceptance</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>P-15</td>
-<td>P1 / implemented locally</td>
-<td>Preserve the corrected Dykstra acceptance checks and explicit failure propagation; include them in the reviewed release.</td>
-<td>Independent projection oracles and 41 regression cases; <code>reports/followup-2026-12-20/projection.md</code>. Near-tangential exhaustion still returns failure.</td>
-</tr>
-<tr>
-<td>P-16</td>
-<td>P2 / implemented locally</td>
-<td>Use optional <code>calendar="NYSE"</code> or explicit <code>sessions=</code> while preserving default behavior.</td>
-<td><code>calendars</code> extra; 48 focused tests and 84 default comparisons; <code>reports/followup-2026-12-20/calendars.md</code>.</td>
-</tr>
-<tr>
-<td>P-17</td>
-<td>P2 / assessed; wrapper deferred</td>
-<td>Reuse <code>lasso_regularization_path</code> output for the first-entry ordering shown in 15b; do not duplicate the solver.</td>
-<td>Original MATLAB source reviewed; finite-grid order is not feature importance, ties are retained and never-active variables sort last.</td>
-</tr>
-<tr>
-<td>P-18</td>
-<td>P2 / teaching implemented</td>
-<td>Retain the new 15a NORTA walkthrough: normal draws, then uniforms and the chosen marginals, Pearson calibration and finite-sample behavior.</td>
-<td>Analytical lognormal/Kendall identities and fixed-seed checks; companion notebook audit.</td>
-</tr>
-<tr>
-<td>P-19</td>
-<td>P2 / reusable QP implemented locally</td>
-<td>Review <code>ReusableQP</code> beside the unchanged one-shot API; keep root behavior.</td>
-<td>Fixed structure, per-call vector updates, independent feasibility and failure recovery; <code>reports/replacements-2026-12-20/qp.md</code>. Earlier root comparisons remain separate evidence.</td>
-</tr>
-<tr>
-<td>P-20</td>
-<td>P3 / intentionally deferred</td>
-<td>Preserve the Gumbel3 PDF omission, dataset-specific CDP-loader omission and lightweight wrappers.</td>
-<td>Correct derivation, accessible data or a concrete consumer need respectively; see the original omission table.</td>
-</tr>
-<tr>
-<td>P-21</td>
-<td>P1 / protected recovery</td>
-<td>Retain the December 19 fix archive, both December 20 merge/fix archives, earlier cleanup manifests, original outputs and data in place.</td>
-<td>Recovery manifests under the sibling <code>_to_delete</code> directory; its name does not authorize deletion. No further removal is scheduled.</td>
-</tr>
-<tr>
-<td>P-22</td>
-<td>P2 / separate ownership</td>
-<td>Track NumPy Financial proposals and research requests through the linked lists; do not treat them as toolbox release features.</td>
-<td>Upstream review, consumer-owned protocols and datasets; no competition submission or cross-project move is part of this plan.</td>
-</tr>
-<tr>
-<td>P-23</td>
-<td>P1 / local complete</td>
-<td>Integrate the follow-up projection/calendar fixes, stable OLS fits and diagnostics, and effective Whittle optimizer controls.</td>
-<td>1,130 tests pass on Python 3.10/3.12 (146 added cases), 94.82% statement coverage; 163-file tested manifest and focused reports in <code>reports/followup-2026-12-20/</code>. Associate this evidence with the next reviewed candidate ref before release.</td>
-</tr>
-<tr>
-<td>P-24</td>
-<td>P1 / implemented locally; validation recorded separately</td>
-<td>Integrate the library-backed Lasso/SVM APIs, statsmodels matrix constructors, dependency compatibility profile, and dedicated algorithm notebooks.</td>
-<td><a href="../library_alternatives/#current-implementation-status">Replacement tracker</a>; <code>reports/replacements-2026-12-20/</code>. Ordinary VAR, ElasticNet, root/state adapters and specialized estimators remain deferred.</td>
-</tr>
-</tbody>
-</table>
+<p>The <a href="https://github.com/lcrmorin/QuantToolBox/blob/main/reports/integration-2026-12-21/summary.md">integration audit</a>
+records 1,383 passing tests on both dependency profiles, 96 examples and the
+72-notebook run. See <a href="../release_preparation/">release preparation</a> for reproduction.</p>
+<h3 id="closed-decisions">Closed decisions<a class="headerlink" href="#closed-decisions" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Publication, Python 3.10–3.13 and minimum-dependency CI, calendar integration,
+  projection fixes, special matrices, general Lasso/SVM APIs and the wording
+  review are complete. They are maintained features, not recurring porting tasks.</li>
+<li><code>selectLasso</code> needs no separate wrapper. Coefficient paths and notebook 15b cover
+  first-entry ordering, including ties and variables that never enter the path.</li>
+<li>Display/export helpers, duplicate examples and standard NumPy utilities remain
+  excluded. Reopen an exclusion only for a specific user requirement.</li>
+<li>The Gumbel3 PDF remains omitted pending a verified formula. Dataset-specific CDP
+  loading remains outside the general package until a concrete data consumer exists.</li>
+<li>OLS, restricted VARX, spline and root contracts remain supported. New numerical
+  backends require demonstrated compatibility and a measurable maintenance or user benefit.</li>
+<li>Historical audits, outputs and recovery copies are retained as evidence. Their
+  preservation does not imply active implementation work or authorize deletion.</li>
+</ul>
+<h3 id="separate-work">Separate work<a class="headerlink" href="#separate-work" title="Permanent link">&para;</a></h3>
+<p><a href="../library_alternatives/#upstream-follow-up-2026-12-20">Upstream PRs and ideas</a>
+have their own review and acceptance processes. They are not toolbox release
+features. Research protocols, proprietary-data acquisition and empirical studies
+remain in their owning projects. The notebook tracker records unavailable inputs
+without turning those omissions into unconditional package tasks.</p>
 <p><a id="notes-for-translators"></a></p>
 <h2 id="implementation-conventions">Implementation conventions<a class="headerlink" href="#implementation-conventions" title="Permanent link">&para;</a></h2>
 <ul>

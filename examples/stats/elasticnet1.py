@@ -16,7 +16,7 @@ Add intermediate mixing parameters while holding the overall penalty fixed.
 
 import numpy as np
 
-from quanttoolbox.stats.regression.lasso import elastic_net_ccd
+from quanttoolbox.stats.regression.lasso import elastic_net_fit
 from quanttoolbox.stats.regression.ols import standardize
 
 data = np.array(
@@ -42,5 +42,5 @@ y = standardize(data[:, 0])
 x = standardize(data[:, 1:6])
 
 for alpha, lam in [(0.50, 1.0), (0.25, 1.0)]:
-    beta, path = elastic_net_ccd(y, x, lambda_=lam, alpha=alpha, n_iters=200)
-    print(f"alpha={alpha}, lambda={lam}: beta={np.round(beta, 4)}")
+    result = elastic_net_fit(y, x, lambda_=lam, alpha=alpha)
+    print(f"alpha={alpha}, lambda={lam}: beta={np.round(result.beta, 4)}")
