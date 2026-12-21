@@ -1377,6 +1377,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#positive-distributions-keep-parameter-conventions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Positive distributions: keep parameter conventions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ewma-distinguish-historical-initialization-from-a-causal-estimate" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1506,6 +1517,17 @@
     <span class="md-ellipsis">
       
         Rolling statistics: match windows and missing pairs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#positive-distributions-keep-parameter-conventions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Positive distributions: keep parameter conventions
       
     </span>
   </a>
@@ -1749,7 +1771,10 @@ for lag selection, forecasts and diagnostics.</p>
 <h2 id="rolling-statistics-match-windows-and-missing-pairs">Rolling statistics: match windows and missing pairs<a class="headerlink" href="#rolling-statistics-match-windows-and-missing-pairs" title="Permanent link">&para;</a></h2>
 <p>The current toolbox's <code>n_lags</code> includes the current observation plus that many
 preceding rows, giving a window length of <code>n_lags + 1</code>. It suppresses the first
-<code>n_lags</code> results even when a shorter initial window has enough observations.</p>
+<code>n_lags</code> results even when a shorter initial window has enough observations.
+Rolling volatility now delegates to pandas with these conventions. The adapter
+shifts each column before evaluation to limit rounding error from a large level,
+and keeps windows containing infinity undefined rather than omitting it as NaN.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.stats.moments</span><span class="w"> </span><span class="kn">import</span> <span class="n">rolling_volatility</span>
 
 <span class="n">observations</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
@@ -1798,6 +1823,51 @@ preceding rows, giving a window length of <code>n_lags + 1</code>. It suppresses
 <code>method=1</code> output alignment should be resolved through an explicit API change,
 not an unnoticed backend substitution. The focused comparisons cover the standard
 modes and the within-window gap convention.</p>
+<p>Rolling correlation still uses centered calculations in the toolbox. In the
+recorded pandas 2.2.2 and 3.0.5 comparison, <code>x = 1e9 + arange(12)</code> and
+<code>y = 2e9 + 2*arange(12)</code> produced pandas rolling correlations of zero and even
+−64 for five-row windows, although the exact answer is one. The local calculation
+retains that answer. Matching ordinary random-data examples alone was insufficient
+to justify this replacement.</p>
+<h2 id="positive-distributions-keep-parameter-conventions">Positive distributions: keep parameter conventions<a class="headerlink" href="#positive-distributions-keep-parameter-conventions" title="Permanent link">&para;</a></h2>
+<p>For the inverse Gaussian, the toolbox uses mean <code>mu</code> and shape <code>lam</code>. SciPy uses
+shape <code>mu/lam</code> and scale <code>lam</code>; this mapping is documented in
+<a href="https://docs.scipy.org/doc/scipy-1.15.0/reference/generated/scipy.stats.invgauss.html">SciPy's inverse-Gaussian reference</a>.
+Increasing <code>lam</code> at fixed mean concentrates the distribution: its variance is
+<code>mu**3/lam</code>. The plot shows both the density and the resulting sharper CDF.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.stats.distributions</span><span class="w"> </span><span class="kn">import</span> <span class="n">inverse_gaussian_cdf</span><span class="p">,</span> <span class="n">inverse_gaussian_pdf</span>
+
+<span class="n">grid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">3.8</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">shape</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">1000</span><span class="p">):</span>
+    <span class="n">density</span> <span class="o">=</span> <span class="n">inverse_gaussian_pdf</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">mu</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">lam</span><span class="o">=</span><span class="n">shape</span><span class="p">)</span>
+    <span class="n">probability</span> <span class="o">=</span> <span class="n">inverse_gaussian_cdf</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">mu</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">lam</span><span class="o">=</span><span class="n">shape</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">density</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">probability</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">probability</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">density</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"shape = </span><span class="si">{</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">probability</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"shape = </span><span class="si">{</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">:</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.5"</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Observation"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Density concentrates around the mean"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Density"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"CDF becomes steeper"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Cumulative probability"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="n">checks</span><span class="p">[</span><span class="s2">"concentrated_inverse_gaussian_cdf_at_mean"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">inverse_gaussian_cdf</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1000</span><span class="p">))</span>
+</code></pre></div>
+<p><img alt="Inverse-Gaussian density and cumulative probability at three concentration levels" src="../assets/examples/library-interoperability-inverse-gaussian.png" /></p>
+<p>The former direct CDF formula multiplied a tiny normal probability by
+<code>exp(2*lam/mu)</code>, which overflowed for the most concentrated curve. SciPy's
+implementation avoids that product. Both CDF and density now handle nonpositive
+observations and infinite support endpoints explicitly through the backend.</p>
+<p>Lognormal functions retain <code>log(X) ~ N(mu, sigma**2)</code>. They use SciPy's normal
+CDF and log-density after transforming the observation, so even finite <code>mu</code>
+values whose exponential cannot be represented remain usable. The PDF includes
+the change-of-variable factor <code>1/x</code>; it is zero for nonpositive observations.
+Sample skewness and raw kurtosis similarly use SciPy, retaining column-wise NaN
+omission and <code>bias=True</code>; kurtosis uses <code>fisher=False</code>, so normal kurtosis is three.</p>
 <h2 id="ewma-distinguish-historical-initialization-from-a-causal-estimate">EWMA: distinguish historical initialization from a causal estimate<a class="headerlink" href="#ewma-distinguish-historical-initialization-from-a-causal-estimate" title="Permanent link">&para;</a></h2>
 <p><code>compute_ewma</code> estimates an annualized mean and the square root of an annualized
 raw second moment. It does <strong>not</strong> subtract the squared estimated mean. Its
@@ -1874,7 +1944,7 @@ uses the full sample. The zero-seeded estimate is unchanged before row 70 but ha
 startup bias. This is why a pandas rewrite alone cannot establish causal behavior.</p>
 <h2 id="reproduce-the-checks">Reproduce the checks<a class="headerlink" href="#reproduce-the-checks" title="Permanent link">&para;</a></h2>
 <p>Run <code>python scripts/check_library_interoperability.py --report /tmp/interop-check.json</code>
-from a checkout; add <code>--render-plots</code> to refresh the figure from this page's code.
+from a checkout; add <code>--render-plots</code> to refresh the figures from this page's code.
 The runner refuses to overwrite an existing report. Focused tests in
 <code>tests/integration/test_library_interoperability.py</code> compare VAR orders 0, 1, 2
 and 4, deterministic terms, missing-row alignment, covariance normalization,

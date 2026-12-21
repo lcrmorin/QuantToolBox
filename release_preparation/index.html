@@ -1524,6 +1524,11 @@ main; a documentation deployment does not publish a PyPI release.</p>
   Failed solves never supply a previous portfolio as a new solution.</li>
 <li>Bates CDF/PDF functions require a positive integer count and use SciPy's
   scaled Irwin–Hall distribution, including support boundaries and NaN handling.</li>
+<li>Standard-statistics adapters preserve raw kurtosis, column-wise missingness and
+  rolling-volatility alignment. Invalid lag counts now fail explicitly. Positive
+  distributions return zero outside their support; concentrated inverse-Gaussian
+  CDFs avoid the former exponential overflow. Centering and scale normalization
+  retain meaningful sample moments and volatility at extreme locations/scales.</li>
 <li>Earlier reliability changes affect invalid-input exceptions, explicit NaN
   failure results, post-fee backtest wealth, regression covariance and credit
   boundaries. Review the <a href="https://github.com/lcrmorin/QuantToolBox/blob/main/CHANGELOG.md">changelog</a>
@@ -1557,21 +1562,21 @@ inherits dependencies but must import QuantToolBox from its own installed wheel.
 <tbody>
 <tr>
 <td>QuantToolBox</td>
-<td><a href="https://github.com/lcrmorin/QuantToolBox/commit/eb3b3ace98ebebb5516059e1bc851794d62a655b"><code>eb3b3ac</code></a></td>
+<td><a href="https://github.com/lcrmorin/QuantToolBox/commit/94424d57101dec2f026e2b99b062d8e1cebb1206"><code>94424d5</code></a></td>
 </tr>
 <tr>
 <td>HSF-Notebooks</td>
-<td><a href="https://github.com/lcrmorin/HSF-Notebooks/commit/18ca6f3c3b76ac25d20097b8d2b9b89d356f2b93"><code>18ca6f3</code></a></td>
+<td><a href="https://github.com/lcrmorin/HSF-Notebooks/commit/389c781a20aaa24ea530bb41a3117d603eeceebf"><code>389c781</code></a></td>
 </tr>
 </tbody>
 </table>
-<p>The <a href="https://github.com/lcrmorin/QuantToolBox/blob/eb3b3ace98ebebb5516059e1bc851794d62a655b/reports/integration-2026-12-21/summary.md">package audit</a>
-records 1,383 passing tests on both dependency profiles and 96 worked examples.
-The <a href="https://github.com/lcrmorin/HSF-Notebooks/blob/18ca6f3c3b76ac25d20097b8d2b9b89d356f2b93/reports/integration-2026-12-21/summary.md">notebook audit</a>
+<p>The <a href="https://github.com/lcrmorin/QuantToolBox/blob/94424d57101dec2f026e2b99b062d8e1cebb1206/reports/standard-statistics-2026-12-21/summary.md">package audit</a>
+records 1,427 passing tests on both dependency profiles and 96 worked examples.
+The <a href="https://github.com/lcrmorin/HSF-Notebooks/blob/389c781a20aaa24ea530bb41a3117d603eeceebf/reports/standard-statistics-2026-12-21/summary.md">notebook audit</a>
 records 72 passing lessons, 949 executed cells and 435 figures. Numerical audits
 retain source hashes and actual kernel environments. Later documentation-only
 commits may refer to this pair without changing its numerical implementation.</p>
-<p>Use the <a href="https://github.com/lcrmorin/HSF-Notebooks/blob/18ca6f3c3b76ac25d20097b8d2b9b89d356f2b93/README.md#setup">pinned notebook setup</a>
+<p>Use the <a href="https://github.com/lcrmorin/HSF-Notebooks/blob/389c781a20aaa24ea530bb41a3117d603eeceebf/README.md#setup">pinned notebook setup</a>
 for reproduction and its separate editable setup when developing changes together.</p>
 <h2 id="publication-boundary">Publication boundary<a class="headerlink" href="#publication-boundary" title="Permanent link">&para;</a></h2>
 <p>Release preparation does not create a tag or publish artifacts. A <code>v*</code> tag starts

@@ -1901,7 +1901,8 @@
 <a href="../#installation">source version</a> for these additions; PyPI 0.3.0
 does not include them. “Compared” is not “implemented”; named teaching
 algorithms retain their documented algorithm and iterate history. Validation for
-the latest batch is recorded in the <a href="https://github.com/lcrmorin/QuantToolBox/blob/main/reports/integration-2026-12-21/summary.md">integration audit</a>.
+the latest batch is recorded in the <a href="https://github.com/lcrmorin/QuantToolBox/blob/main/reports/standard-statistics-2026-12-21/summary.md">standard-statistics audit</a>.
+The previous <a href="https://github.com/lcrmorin/QuantToolBox/blob/main/reports/integration-2026-12-21/summary.md">integration audit</a> remains available.
 The preceding implementation and comparison evidence remains under
 <code>reports/replacements-2026-12-20/</code> and <code>reports/followup-2026-12-20/</code>.</p>
 <h2 id="current-implementation-status">Current implementation status<a class="headerlink" href="#current-implementation-status" title="Permanent link">&para;</a></h2>
@@ -1917,7 +1918,7 @@ The preceding implementation and comparison evidence remains under
 <tr>
 <td>Distribution wrappers</td>
 <td>Existing delegation</td>
-<td>SciPy handles normal/t/chi-square/F/MVN, beta, skew-normal, Poisson-binomial and order-statistic CDF calculations. Bates uses scaled SciPy Irwin–Hall. Lognormal/inverse-Gaussian and bivariate normal PDF still use local formulas.</td>
+<td>SciPy handles normal/t/chi-square/F/MVN, beta, skew-normal, Poisson-binomial and order-statistic CDF calculations. Bates uses scaled SciPy Irwin–Hall; inverse Gaussian uses <code>invgauss</code>. Lognormal uses normal CDF/log-density kernels in log coordinates. Bivariate normal PDF retains its broadcast closed form.</td>
 </tr>
 <tr>
 <td>Dependency compatibility</td>
@@ -1990,9 +1991,19 @@ The preceding implementation and comparison evidence remains under
 <td>SciPy HiGHS, statsmodels <code>adfuller</code>, and SciPy linear algebra already provide the numerical engines. Their surrounding toolbox result conventions remain.</td>
 </tr>
 <tr>
-<td>Rolling statistics / EWMA</td>
-<td>Compared; recipes provided</td>
-<td>Tests map window sizes, paired missingness, initialization and annualization. Legacy EWMA uses full-history initial variance and raw second moments; a causal recipe is shown separately. No silent pandas backend substitution.</td>
+<td>Rolling volatility</td>
+<td>Delegated on main</td>
+<td>pandas supplies sample standard deviation; the adapter preserves inclusive windows, missingness thresholds, infinity handling and price-return alignment. Columns are shifted and extreme scales normalized for numerical stability.</td>
+</tr>
+<tr>
+<td>Sample skewness / kurtosis</td>
+<td>Delegated on main</td>
+<td>SciPy supplies biased standardized moments after centering, with per-column NaN omission and raw Pearson kurtosis.</td>
+</tr>
+<tr>
+<td>Rolling correlation / EWMA</td>
+<td>Compared; retained</td>
+<td>Direct pandas correlation failed a large-offset invariance check; centered local calculations and within-window returns remain. Legacy EWMA uses full-history initial variance and raw second moments; a causal recipe is shown separately.</td>
 </tr>
 <tr>
 <td>Ridge</td>
@@ -2158,11 +2169,11 @@ calling convention alone does not establish a missing library capability.</p>
 <td>SciPy already provides the required probability calculations.</td>
 </tr>
 <tr>
-<td><code>moments.py</code> — <code>rolling_correlation</code>/<code>rolling_volatility</code></td>
+<td><code>moments.py</code> — rolling statistics</td>
 <td><code>pandas.DataFrame.rolling().corr()</code>/<code>.std()</code></td>
-<td><strong>SWITCH</strong></td>
-<td>Pandas offers compiled rolling operations. A replacement must preserve window semantics, including <code>method=2</code>, which computes returns within each window for illiquid series.</td>
-<td>The illiquid-series convention may suit a documented recipe; a pandas API proposal would need a broader use case.</td>
+<td><strong>Partial delegation</strong></td>
+<td>Volatility delegates with compatibility and numerical checks. Correlation stays local after the high-offset counterexample; <code>method=2</code> also computes returns within each paired-valid window.</td>
+<td>A different window convention alone does not establish a missing upstream feature.</td>
 </tr>
 <tr>
 <td><code>moments.py</code> — <code>active_share</code>, <code>herfindahl_index</code>, <code>asynchronous_cov</code>, <code>weekly_cov</code></td>

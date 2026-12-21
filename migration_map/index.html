@@ -3575,12 +3575,17 @@ not a queue of functions to reproduce one for one.</p>
 <tr>
 <td>Library interoperability</td>
 <td>Documented and tested</td>
-<td>Seven runnable sklearn/VAR/rolling/EWMA blocks explain the retained convention differences.</td>
+<td>Eight runnable blocks explain statistical conventions and library mappings.</td>
 </tr>
 <tr>
 <td>API reference coverage</td>
 <td>Complete</td>
 <td>All ten notebook-derived helper modules and public configuration dataclasses appear in the strict-built reference.</td>
+</tr>
+<tr>
+<td>Standard statistics</td>
+<td>Integrated; validation recorded separately</td>
+<td>SciPy handles inverse-Gaussian and sample-moment calculations; normal log-density supplies the lognormal PDF. pandas handles rolling volatility. Centered rolling correlation remains local after the high-offset comparison.</td>
 </tr>
 <tr>
 <td>Release 0.4.0 preparation</td>
@@ -3595,8 +3600,10 @@ not a queue of functions to reproduce one for one.</p>
 </tbody>
 </table>
 <p>The <a href="https://github.com/lcrmorin/QuantToolBox/blob/main/reports/integration-2026-12-21/summary.md">integration audit</a>
-records 1,383 passing tests on both dependency profiles, 96 examples and the
-72-notebook run. See <a href="../release_preparation/">release preparation</a> for reproduction.</p>
+records the earlier 1,383-test implementation and its notebook run. The later
+<a href="https://github.com/lcrmorin/QuantToolBox/blob/main/reports/standard-statistics-2026-12-21/summary.md">standard-statistics audit</a>
+records the additional replacements and compatibility checks. See
+<a href="../release_preparation/">release preparation</a> for reproduction.</p>
 <h3 id="closed-decisions">Closed decisions<a class="headerlink" href="#closed-decisions" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Publication, Python 3.10–3.13 and minimum-dependency CI, calendar integration,
