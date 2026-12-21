@@ -132,7 +132,7 @@ groups shared techniques in the pre-course and keeps one applied notebook per
 main-course lesson. The source-to-destination mappings above retain the existing
 application filenames; each lesson links to the relevant technical prerequisites.
 
-The [numerical-foundations tutorial](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/implementations/00_tutorial.ipynb)
+The [numerical-foundations tutorial](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/00_tutorial.ipynb#methods)
 covers introductory Python and NumPy.
 
 **Included?** records whether the example belongs in the package coverage count.
@@ -370,7 +370,7 @@ not a queue of functions to reproduce one for one.
 | Ridge, ElasticNet and Lasso paths | Integrated and validated | Current/minimum profiles cover rank-deficient fits, penalty conventions, ordering and endpoints. Named teaching algorithms remain. |
 | Bates distribution | Delegated and validated | Scaled SciPy Irwin–Hall passes independent support, shape and moment checks. The missing-feature proposal is closed. |
 | Library interoperability | Documented and tested | Eight runnable blocks explain statistical conventions and library mappings. |
-| Technical pre-course and applied lessons | Validated | Seven technical pairs and 54 main-course notebooks: 68 files. All 68 notebooks and 21 runner/navigation/structure tests pass. Related topics have Markdown part headings; DICE stays in Chapter 8. See the [course-flow audit](https://github.com/lcrmorin/HSF-Notebooks/blob/main/reports/course-flow-2026-12-21/summary.md). |
+| Technical pre-course and applied lessons | Validated | Seven combined technical lessons and 54 main-course notebooks. Student guides focus on learning; execution evidence stays in maintenance records. |
 | API reference coverage | Complete | All ten notebook-derived helper modules and public configuration dataclasses appear in the strict-built reference. |
 | Standard statistics | Integrated; validation recorded separately | SciPy handles inverse-Gaussian and sample-moment calculations; normal log-density supplies the lognormal PDF. pandas handles rolling volatility. Centered rolling correlation remains local after the high-offset comparison. |
 | Release 0.4.0 preparation | Prepared; publication open | Release notes, installed-artifact checks and compatible refs are recorded in the release guide. Authorize the release separately before tagging. |

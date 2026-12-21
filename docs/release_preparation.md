@@ -56,26 +56,25 @@ The validated pair is:
 | Repository | Compatible commit |
 |---|---|
 | QuantToolBox | [`94424d5`](https://github.com/lcrmorin/QuantToolBox/commit/94424d57101dec2f026e2b99b062d8e1cebb1206) |
-| HSF-Notebooks | [`96f3a40`](https://github.com/lcrmorin/HSF-Notebooks/commit/96f3a4091db3a2bb3c031123b62179e4abd0e58d) |
+| HSF-Notebooks | [`c631ae3`](https://github.com/lcrmorin/HSF-Notebooks/commit/c631ae3b88fbbc92b313d10003b36adcc4d286dd) |
 
 The [package audit](https://github.com/lcrmorin/QuantToolBox/blob/main/reports/technical-precourse-2026-12-21/summary.md)
 records 1,427 passing tests on both dependency profiles, 96 worked examples, eight
 interoperability blocks, strict documentation and installed-artifact checks.
-The [notebook audit](https://github.com/lcrmorin/HSF-Notebooks/blob/96f3a4091db3a2bb3c031123b62179e4abd0e58d/reports/course-flow-2026-12-21/summary.md)
-records **68 passing notebooks**, with 1,125 executed cells and 456 figures,
-plus 21 runner/navigation/structure tests. All 166 data files are unchanged.
-Main-course calculations are preserved, apart from two repeated plot cells;
-original section anchors remain or have mapped destinations.
-The [technical pre-course](https://github.com/lcrmorin/HSF-Notebooks/blob/96f3a4091db3a2bb3c031123b62179e4abd0e58d/PRECOURSE.md) contains seven paired topics;
-the main course has 54 notebooks, with related topics grouped into Markdown parts.
-The full course retains all 74 previous topic units. DICE stays in Chapter 8.
-Common methods are grouped in the pre-course; model-specific definitions and checks
-stay beside their applications. No notebook executes another notebook's code.
-Numerical audits retain source hashes and actual kernel environments. Later
-documentation-only commits may refer to this pair without changing its numerical
-implementation.
+The [notebook execution record](https://github.com/lcrmorin/HSF-Notebooks/blob/c631ae3b88fbbc92b313d10003b36adcc4d286dd/reports/course-reading-2026-12-21/summary.md)
+contains successful fresh-kernel results for all **61 notebooks**, with 1,027
+executed cells and 455 figures. All 21 runner/navigation/structure tests passed.
+The seven technical lessons combine methods and worked examples; the main course
+contains 54 notebooks. Repetitive check appendices were removed, while relevant
+probability, accounting and solver-feasibility checks remain. All 166 data files
+are unchanged; retired files have verified recovery copies.
 
-Use the [pinned notebook setup](https://github.com/lcrmorin/HSF-Notebooks/blob/96f3a4091db3a2bb3c031123b62179e4abd0e58d/README.md#setup)
+The [student guide](https://github.com/lcrmorin/HSF-Notebooks/blob/c631ae3b88fbbc92b313d10003b36adcc4d286dd/PRECOURSE.md)
+contains the learning route. Execution history and source-preservation records are
+in [repository maintenance](https://github.com/lcrmorin/HSF-Notebooks/blob/c631ae3b88fbbc92b313d10003b36adcc4d286dd/MAINTENANCE.md).
+Package numerical code is unchanged by this course revision.
+
+Use the [pinned notebook setup](https://github.com/lcrmorin/HSF-Notebooks/blob/c631ae3b88fbbc92b313d10003b36adcc4d286dd/README.md#setup)
 for reproduction and its separate editable setup when developing changes together.
 
 ## Publication boundary

@@ -8,26 +8,16 @@ different. Explicit CCD, ADMM and primal/dual algorithms remain available for te
 
 ## Learning the methods and applying them
 
-The [HSF lesson catalogue](https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md)
-lists 61 reading units in 68 notebooks. The seven-topic
-[technical pre-course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/PRECOURSE.md)
-contains shared derivations, numerical comparisons and paired library-based use
-cases. The 54 main HSF notebooks group related topics under Markdown part headings, with their own
-model-specific definitions, data, scenarios and interpretation. No notebook
-executes another notebook's code.
+The [HSF technical pre-course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/PRECOURSE.md)
+combines methods, algorithm explanations and worked library examples in each
+lesson. The [main course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md#main-hsf-course)
+applies those techniques to financial and environmental questions.
 
-For example, calculating carbon budgets and comparing emissions pathways remain
-in the [carbon-budget lesson](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/09ae_emissions_forecasts_and_carbon_budgets.ipynb#part-09a).
-Its model notes check the specific pathway formulas; general quadrature and
-interpolation are taught in the numerical-method pre-course. DICE stays in Chapter 8.
-
-Lasso and SVM applications use library-backed estimators, while
-[CCD/ADMM convergence](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/implementations/15b_lasso_regularization_path.ipynb)
-and [primal/dual SVM formulations](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/implementations/15d_svm_margins_and_duality.ipynb)
-remain explicit in the pre-course. Probability transforms, Markov chains and
-event-count algorithms are grouped in probability and simulation. See the
-[reading guide](https://github.com/lcrmorin/HSF-Notebooks/blob/main/LESSONS.md) and
-[migration catalogue](https://github.com/lcrmorin/HSF-Notebooks/blob/main/COURSE_MIGRATION.md).
+[Regularization](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/15b_lasso_regularization_path.ipynb)
+connects coefficient paths and CCD/ADMM convergence to model selection.
+[Classification](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/15d_svm_margins_and_duality.ipynb)
+connects logistic probabilities and SVM margins to a held-out evaluation.
+The recipes below focus on matching conventions between library calls.
 
 ## Running the recipes
 
