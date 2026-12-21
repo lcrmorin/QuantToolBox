@@ -11,6 +11,8 @@ def test_solve_qp_unconstrained_matches_closed_form():
     x = solve_qp(q, r)
     # unconstrained min of 0.5 x'Qx - R'x -> x = Q^-1 R
     expected = np.linalg.solve(q, r)
+    assert x.shape == (2,)
+    assert x.dtype == np.dtype(float)
     assert np.allclose(x, expected, atol=1e-5)
 
 

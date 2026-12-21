@@ -176,7 +176,7 @@ def solve_qp(
     if x.value is None:
         raise RuntimeError("solve_qp: solver returned no solution")
 
-    return x.value
+    return np.asarray(x.value, dtype=float)
 
 
 def _fixed_array(value, name, shape=None):
