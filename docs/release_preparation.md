@@ -46,10 +46,22 @@ inherits dependencies but must import QuantToolBox from its own installed wheel.
 
 ## Notebook compatibility
 
-The integration report and companion notebook setup identify the tested package
-and notebook refs. Numerical audits retain source hashes and actual kernel
-environments. Use the pinned setup for reproduction and the editable setup when
-developing changes together.
+The validated pair is:
+
+| Repository | Compatible commit |
+|---|---|
+| QuantToolBox | [`eb3b3ac`](https://github.com/lcrmorin/QuantToolBox/commit/eb3b3ace98ebebb5516059e1bc851794d62a655b) |
+| HSF-Notebooks | [`18ca6f3`](https://github.com/lcrmorin/HSF-Notebooks/commit/18ca6f3c3b76ac25d20097b8d2b9b89d356f2b93) |
+
+The [package audit](https://github.com/lcrmorin/QuantToolBox/blob/eb3b3ace98ebebb5516059e1bc851794d62a655b/reports/integration-2026-12-21/summary.md)
+records 1,383 passing tests on both dependency profiles and 96 worked examples.
+The [notebook audit](https://github.com/lcrmorin/HSF-Notebooks/blob/18ca6f3c3b76ac25d20097b8d2b9b89d356f2b93/reports/integration-2026-12-21/summary.md)
+records 72 passing lessons, 949 executed cells and 435 figures. Numerical audits
+retain source hashes and actual kernel environments. Later documentation-only
+commits may refer to this pair without changing its numerical implementation.
+
+Use the [pinned notebook setup](https://github.com/lcrmorin/HSF-Notebooks/blob/18ca6f3c3b76ac25d20097b8d2b9b89d356f2b93/README.md#setup)
+for reproduction and its separate editable setup when developing changes together.
 
 ## Publication boundary
 
