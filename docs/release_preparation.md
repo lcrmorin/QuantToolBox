@@ -56,25 +56,27 @@ The validated pair is:
 | Repository | Compatible commit |
 |---|---|
 | QuantToolBox | [`94424d5`](https://github.com/lcrmorin/QuantToolBox/commit/94424d57101dec2f026e2b99b062d8e1cebb1206) |
-| HSF-Notebooks | [`c631ae3`](https://github.com/lcrmorin/HSF-Notebooks/commit/c631ae3b88fbbc92b313d10003b36adcc4d286dd) |
+| HSF-Notebooks | [`9293969`](https://github.com/lcrmorin/HSF-Notebooks/commit/929396997531e6240e578b74edf5024d1891f40e) |
 
 The [package audit](https://github.com/lcrmorin/QuantToolBox/blob/main/reports/technical-precourse-2026-12-21/summary.md)
 records 1,427 passing tests on both dependency profiles, 96 worked examples, eight
 interoperability blocks, strict documentation and installed-artifact checks.
-The [notebook execution record](https://github.com/lcrmorin/HSF-Notebooks/blob/c631ae3b88fbbc92b313d10003b36adcc4d286dd/reports/course-reading-2026-12-21/summary.md)
-contains successful fresh-kernel results for all **61 notebooks**, with 1,027
+The [notebook execution record](https://github.com/lcrmorin/HSF-Notebooks/blob/929396997531e6240e578b74edf5024d1891f40e/reports/main-course-editorial-2026-12-21/summary.md)
+contains successful fresh-kernel results for all **59 notebooks**, with 1,029
 executed cells and 455 figures. All 21 runner/navigation/structure tests passed.
 The seven technical lessons combine methods and worked examples; the main course
-contains 54 notebooks. Repetitive check appendices were removed, while relevant
-probability, accounting and solver-feasibility checks remain. All 166 data files
-are unchanged; retired files have verified recovery copies.
+contains 52 notebooks. Related emissions and scenario applications in Chapter 8
+share lessons with named parts. Main-course prose uses descriptive headings and
+keeps review exercises and suggested answers at the end. Data limitations and
+useful probability, accounting and feasibility checks remain beside the results.
+All 166 data files are unchanged; retired files have verified recovery copies.
 
-The [student guide](https://github.com/lcrmorin/HSF-Notebooks/blob/c631ae3b88fbbc92b313d10003b36adcc4d286dd/PRECOURSE.md)
+The [student guide](https://github.com/lcrmorin/HSF-Notebooks/blob/929396997531e6240e578b74edf5024d1891f40e/PRECOURSE.md)
 contains the learning route. Execution history and source-preservation records are
-in [repository maintenance](https://github.com/lcrmorin/HSF-Notebooks/blob/c631ae3b88fbbc92b313d10003b36adcc4d286dd/MAINTENANCE.md).
+in [repository maintenance](https://github.com/lcrmorin/HSF-Notebooks/blob/929396997531e6240e578b74edf5024d1891f40e/MAINTENANCE.md).
 Package numerical code is unchanged by this course revision.
 
-Use the [pinned notebook setup](https://github.com/lcrmorin/HSF-Notebooks/blob/c631ae3b88fbbc92b313d10003b36adcc4d286dd/README.md#setup)
+Use the [pinned notebook setup](https://github.com/lcrmorin/HSF-Notebooks/blob/929396997531e6240e578b74edf5024d1891f40e/README.md#setup)
 for reproduction and its separate editable setup when developing changes together.
 
 ## Publication boundary

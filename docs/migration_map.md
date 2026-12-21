@@ -370,7 +370,7 @@ not a queue of functions to reproduce one for one.
 | Ridge, ElasticNet and Lasso paths | Integrated and validated | Current/minimum profiles cover rank-deficient fits, penalty conventions, ordering and endpoints. Named teaching algorithms remain. |
 | Bates distribution | Delegated and validated | Scaled SciPy Irwin–Hall passes independent support, shape and moment checks. The missing-feature proposal is closed. |
 | Library interoperability | Documented and tested | Eight runnable blocks explain statistical conventions and library mappings. |
-| Technical pre-course and applied lessons | Validated | Seven combined technical lessons and 54 main-course notebooks. Student guides focus on learning; execution evidence stays in maintenance records. |
+| Technical pre-course and applied lessons | Validated | Seven combined technical lessons and 52 main-course notebooks. Chapter 8 groups related emissions and scenario applications; lesson titles describe their content. Execution evidence stays in maintenance records. |
 | API reference coverage | Complete | All ten notebook-derived helper modules and public configuration dataclasses appear in the strict-built reference. |
 | Standard statistics | Integrated; validation recorded separately | SciPy handles inverse-Gaussian and sample-moment calculations; normal log-density supplies the lognormal PDF. pandas handles rolling volatility. Centered rolling correlation remains local after the high-offset comparison. |
 | Release 0.4.0 preparation | Prepared; publication open | Release notes, installed-artifact checks and compatible refs are recorded in the release guide. Authorize the release separately before tagging. |

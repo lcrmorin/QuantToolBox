@@ -11,7 +11,9 @@ different. Explicit CCD, ADMM and primal/dual algorithms remain available for te
 The [HSF technical pre-course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/PRECOURSE.md)
 combines methods, algorithm explanations and worked library examples in each
 lesson. The [main course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md#main-hsf-course)
-applies those techniques to financial and environmental questions.
+applies those techniques to financial and environmental questions. Its lessons
+use named parts for related applications and end with review exercises and
+suggested answers.
 
 [Regularization](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/15b_lasso_regularization_path.ipynb)
 connects coefficient paths and CCD/ADMM convergence to model selection.
