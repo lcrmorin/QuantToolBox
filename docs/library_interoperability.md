@@ -9,15 +9,15 @@ different. Explicit CCD, ADMM and primal/dual algorithms remain available for te
 ## Learning the methods and applying them
 
 The [HSF lesson catalogue](https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md)
-lists 74 lessons in 81 notebooks. The seven-topic
+lists 61 reading units in 68 notebooks. The seven-topic
 [technical pre-course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/PRECOURSE.md)
 contains shared derivations, numerical comparisons and paired library-based use
-cases. Each of the 67 main HSF lessons has one applied notebook with its own
+cases. The 54 main HSF notebooks group related topics under Markdown part headings, with their own
 model-specific definitions, data, scenarios and interpretation. No notebook
 executes another notebook's code.
 
 For example, calculating carbon budgets and comparing emissions pathways remain
-in the [carbon-budget lesson](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/09a_carbon_budget_accounting.ipynb).
+in the [carbon-budget lesson](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/09ae_emissions_forecasts_and_carbon_budgets.ipynb#part-09a).
 Its model notes check the specific pathway formulas; general quadrature and
 interpolation are taught in the numerical-method pre-course. DICE stays in Chapter 8.
 
