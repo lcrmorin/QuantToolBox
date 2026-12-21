@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -53,7 +53,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1624,15 +1624,19 @@
 <p>The guided pages include rendered plots and expandable code that creates them.
 Read the charts first; expand the code to reproduce them, running blocks in page order.
 Start with a guided example, then use the standalone scripts to investigate
-one assumption at a time. There are <strong>eight guided pages and 87 runnable scripts</strong>.
+one assumption at a time. There are <strong>eight guided pages and 88 runnable scripts</strong>.
 The scripts retain their historical filenames; the titles below describe what
 you will learn. Original MATLAB coverage is tracked separately in the
 <a href="../migration_map/#example-translation-tracker">translation map</a>.</p>
 <h2 id="set-up-and-run">Set up and run<a class="headerlink" href="#set-up-and-run" title="Permanent link">&para;</a></h2>
-<p>From a local checkout, install the package and plotting dependencies:</p>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[viz]"</span>
+<p>These examples follow the unreleased <code>main</code> branch. Use a current local checkout,
+then install the package, plotting tools and optional estimator backend:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[viz,sklearn]"</span>
 python<span class="w"> </span>docs/examples/backtest/backtest3.py
 </code></pre></div>
+<p>To use the package without a checkout, see the
+<a href="../#installation">source installation command</a>. A documentation update
+does not make the new APIs available in an older PyPI release.</p>
 <p>Guided pages contain Python blocks meant to run <strong>in order in one session</strong>.
 Each standalone script starts fresh and embeds its data or uses a fixed random
 seed. Numerical results may differ slightly with solver and library versions.
@@ -1643,9 +1647,17 @@ A seed makes a demonstration reproducible; it does not validate the model.</p>
 <p>To regenerate the guided pages’ figures directly from their displayed code:</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/check_examples.py<span class="w"> </span>--render-plots<span class="w"> </span>--pattern<span class="w"> </span><span class="s2">"*.md"</span><span class="w"> </span>--report<span class="w"> </span>reports/guided-examples-execution.json
 </code></pre></div>
+<p>Run these commands from the <code>QuantToolBox</code> repository root. The checker uses
+this checkout's <code>src/</code> directory, starts a fresh process for each script or
+guided page, and executes a page's Python blocks in reading order.</p>
 <p>The report in <code>reports/examples-execution.json</code> records output, warnings,
-completion status, and duration. A successful exit is an execution check;
-read convergence flags and model diagnostics before interpreting estimates.</p>
+completion status, source hashes, dependency versions, and duration. Each run
+replaces the selected report, including subset runs. To preserve an existing
+audit, pass a different <code>--report</code> path. <code>--render-plots</code> also overwrites the
+referenced figures in <code>docs/assets/examples/</code>; ordinary checks render figures
+without saving them or opening windows.</p>
+<p>A successful exit is an execution check, not independent validation of a model.
+Read convergence flags and model diagnostics before interpreting estimates.</p>
 <h2 id="choose-a-learning-path">Choose a learning path<a class="headerlink" href="#choose-a-learning-path" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1688,7 +1700,7 @@ Keep return and covariance horizons consistent. For fitted models, distinguish
 training fit, numerical convergence, and performance on unseen observations.</p>
 <h2 id="standalone-catalog">Standalone catalog<a class="headerlink" href="#standalone-catalog" title="Permanent link">&para;</a></h2>
 <p>Each script opens with a learning goal, output interpretation, and a small
-experiment. The <a href="../api/econometrics/">API reference</a> and other module pages
+experiment. The <a href="../api/">API reference</a> and other module pages
 embed the same source files alongside the relevant functions.</p>
 <h3 id="backtesting">Backtesting<a class="headerlink" href="#backtesting" title="Permanent link">&para;</a></h3>
 <table>
@@ -1959,6 +1971,10 @@ embed the same source files alongside the relevant functions.</p>
 <td><a href="optim/proximal1.py">proximal1.py</a></td>
 <td>Projection onto intersecting constraints</td>
 </tr>
+<tr>
+<td><a href="optim/reusable_qp.py">reusable_qp.py</a></td>
+<td>Reusing a portfolio QP as the carbon cap changes</td>
+</tr>
 </tbody>
 </table>
 <h3 id="portfolio-construction">Portfolio construction<a class="headerlink" href="#portfolio-construction" title="Permanent link">&para;</a></h3>
@@ -2181,10 +2197,10 @@ embed the same source files alongside the relevant functions.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -53,7 +53,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1409,6 +1409,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#current-package-work-plan-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Current package work plan — 2026-12-20
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Current package work plan — 2026-12-20">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#baseline-and-preserved-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Baseline and preserved evidence
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#integration-documentation-and-release-gates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Integration, documentation and release gates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remaining-maintenance-and-scope-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Remaining maintenance and scope decisions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#notes-for-translators" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1678,6 +1728,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#current-package-work-plan-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Current package work plan — 2026-12-20
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Current package work plan — 2026-12-20">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#baseline-and-preserved-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Baseline and preserved evidence
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#integration-documentation-and-release-gates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Integration, documentation and release gates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remaining-maintenance-and-scope-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Remaining maintenance and scope decisions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#notes-for-translators" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1724,8 +1824,9 @@ source during porting.</p>
 <h2 id="module-map">Module map<a class="headerlink" href="#module-map" title="Permanent link">&para;</a></h2>
 <p>Status: ✅ ported &amp; tested · 🟨 partially ported (see Notes). Every
 MATLAB source file is accounted for below, either with a Python module
-or in the <a href="#not-ported">Not ported</a> list — so the only outstanding work
-in the whole port is whatever isn't ✅ here.</p>
+or in the <a href="#not-ported">Not ported</a> list. This tracks original MATLAB
+translation coverage; maintenance, release gates and research follow-up
+are tracked in the <a href="#current-package-work-plan-2026-12-20">current package work plan</a>.</p>
 <table>
 <thead>
 <tr>
@@ -1878,7 +1979,7 @@ in the whole port is whatever isn't ✅ here.</p>
 <td><code>optim/proximal.py</code></td>
 <td><code>optim/proximal_L1.m</code>, <code>proximal_L2.m</code>, <code>proximal_Linfinity.m</code>, <code>proximal_bounds.m</code>, <code>proximal_equality.m</code>, <code>proximal_inequality.m</code>, <code>proximal_linear_constraints.m</code>, <code>proximal_max.m</code>, <code>proximal_turnover.m</code>, <code>soft_thresholding.m</code></td>
 <td>✅</td>
-<td>Known convergence-check limitation kept as-is, see MATLAB bugs found #5</td>
+<td>Python convergence checks corrected on 2026-12-20; independent feasibility/nearest-point tests, see MATLAB bugs found #5</td>
 </tr>
 <tr>
 <td><code>optim/quadprog.py</code></td>
@@ -1956,7 +2057,7 @@ in the whole port is whatever isn't ✅ here.</p>
 <td><code>stats/regression/lasso.py</code></td>
 <td><code>stats/regLassoCCD.m</code>, <code>regLassoADMM.m</code>, <code>regLasso.m</code>, <code>selectLasso.m</code>, <code>regElasticNet.m</code></td>
 <td>🟨</td>
-<td><code>selectLasso.m</code> (lasso-path variable-selection ordering) not yet a standalone function — the one open item in the whole port</td>
+<td>Standalone <code>selectLasso</code> wrapper intentionally not added after review: existing coefficient paths provide first-entry ordering, now demonstrated in notebook 15b with ties/never-active caveats</td>
 </tr>
 <tr>
 <td><code>stats/regression/ols.py</code></td>
@@ -2032,10 +2133,10 @@ in the whole port is whatever isn't ✅ here.</p>
 </tr>
 </tbody>
 </table>
-<p>Two loose scripts sit outside any module and aren't tracked above:
-<code>copula1.m</code>-<code>copula4.m</code> (worked NORTA examples, in French, at the
-<code>hfs-archive</code> toolbox root) are future material for an HSF-Notebooks
-notebook rather than library code, and <code>maths/arccosh.m</code>/<code>arcsinh.m</code>
+<p>Two groups of loose scripts sit outside the module tracker above:
+<code>copula1.m</code>–<code>copula4.m</code> (worked NORTA examples, in French, at the
+<code>hfs-archive</code> toolbox root) informed the NORTA teaching extension in companion
+notebook 15a; they do not require new library code. <code>maths/arccosh.m</code>/<code>arcsinh.m</code>
 appear in both source trees but are covered by the <a href="#not-ported">Not
 ported</a> list below (superseded by NumPy either way).</p>
 <h2 id="not-ported">Not ported<a class="headerlink" href="#not-ported" title="Permanent link">&para;</a></h2>
@@ -2090,7 +2191,8 @@ files across 10 subfolders) against its Python translation. The
 intentionally skipped (reason in Notes) and excluded from remaining-work
 counts. <strong>Status</strong> ✅ done · ⬜ not done. The only cell that's <code>Port:
 Yes</code> and <code>Status: ⬜</code> anywhere in this tracker is <code>stats/lasso3.m</code> — the
-same open item as <code>stats/regression/lasso.py</code> above.</p>
+same deliberately deferred standalone wrapper as <code>stats/regression/lasso.py</code>
+above; its ordering lesson is covered in companion notebook 15b (P-17).</p>
 <p>The <strong>Notes</strong> column also flags examples that called <code>plot</code>/<code>figure</code> or
 <code>xlsread</code>/<code>xlswrite</code>/<code>readtable</code>/<code>writetable</code> in the original: these are
 translated for their <em>numeric</em> logic only, with plotting/Excel I/O
@@ -2874,7 +2976,7 @@ dropped.</p>
 <td><code>lasso3.m</code></td>
 <td>Yes</td>
 <td>⬜</td>
-<td>Uses <code>selectLasso</code> (lasso-path variable-selection ordering) — the one open item, see <code>stats/regression/lasso.py</code> above</td>
+<td>Standalone <code>selectLasso</code> translation deliberately deferred; notebook 15b derives first-entry order from the existing lasso path, see P-17</td>
 </tr>
 <tr>
 <td><code>ml_ols.m</code></td>
@@ -3158,8 +3260,221 @@ dropped.</p>
 </tr>
 </tbody>
 </table>
-<p>The single remaining item is <code>stats/lasso3.m</code> / <code>selectLasso.m</code> — the
-same gap as <code>stats/regression/lasso.py</code>'s 🟨 status above.</p>
+<p>The unported original example is <code>stats/lasso3.m</code> / <code>selectLasso.m</code>. Its standalone
+wrapper is deliberately deferred; notebook 15b now teaches first-entry ordering
+with existing path output. The literal translation count is unchanged (P-17).</p>
+<h2 id="current-package-work-plan-2026-12-20">Current package work plan — 2026-12-20<a class="headerlink" href="#current-package-work-plan-2026-12-20" title="Permanent link">&para;</a></h2>
+<p><strong>Publication update — 2026-12-21:</strong> this unreleased main-branch update includes
+the completed correctness, library-reuse, notebook and documentation work below.
+The historical “local complete” labels refer to their validation checkpoints;
+they do not indicate a new PyPI release. Install from source for these APIs.</p>
+<p>This is the package's current actionable list, alongside the original translation
+tracker above. Notebook work and research consumers are tracked in the sibling
+<code>hsf-notebooks/CHAPTERS.md</code>, under <strong>Follow-up plan — 2026-12-20</strong>.
+Public PRs and ecosystem proposals have their own
+<a href="../library_alternatives/#upstream-follow-up-2026-12-20">upstream follow-up list</a>.
+The follow-up implementation has separate reports in <code>reports/followup-2026-12-20/</code>. The later library-reuse batch is tracked in <a href="../library_alternatives/#current-implementation-status">current replacement status</a>, with fresh evidence in <code>reports/replacements-2026-12-20/</code>. Completed local work remains distinct from release gates and unsubmitted upstream proposals.</p>
+<p>Priority: <strong>P1</strong> next integration/release work; <strong>P2</strong> follow-up; <strong>P3</strong> explicitly
+deferred. <strong>Local complete</strong> means implemented and validated, not released.
+<strong>Blocked</strong> names a missing dependency. Three research pilots now have protocols, code and results in the sibling <code>hsf-notebooks/research/</code>; issuer-level empirical extensions remain data-dependent.</p>
+<p>Coverage reviewed: <strong>12 workstreams</strong> — released baseline; local correctness and
+evidence; release/CI/dependencies; docs/examples/API coverage; remaining ports and
+numerical limitations; notebook execution/consolidation; data/provenance;
+recovery/cleanup; public PRs/replies; ecosystem reuse/upstream candidates; nine
+existing research-consumer families; four proposed research extensions.</p>
+<h3 id="baseline-and-preserved-evidence">Baseline and preserved evidence<a class="headerlink" href="#baseline-and-preserved-evidence" title="Permanent link">&para;</a></h3>
+<p>Repository-relative evidence paths below are retained individually. Do not
+replace historical results with the latest counts or rerun old defect scripts
+as though they were current passing tests.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Priority / state</th>
+<th>Work and evidence</th>
+<th>Next concrete action</th>
+<th>Dependency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-01</td>
+<td>P1 / shipped</td>
+<td><a href="https://pypi.org/project/quanttoolbox/">PyPI 0.3.0</a> and <a href="https://github.com/lcrmorin/QuantToolBox/releases/tag/v0.3.0">GitHub release</a>; the published baseline before this update was <code>370666eac6431567fd09a69a559c57c2fc5e3d2d</code>.</td>
+<td>Keep release, public-main and local capabilities distinct in the next release notes.</td>
+<td>Immutable release/tag; no new publication in this follow-up.</td>
+</tr>
+<tr>
+<td>P-02</td>
+<td>P1 / published on main</td>
+<td>Cleanup <code>4683785</code>, didactic examples <code>b726a8d</code>, explanatory plots <code>370666e</code>.</td>
+<td>Carry these forward when choosing the next release boundary; preserve the pre-existing example-index edit.</td>
+<td>Reviewed diff against the last release.</td>
+</tr>
+<tr>
+<td>P-03</td>
+<td>P1 / local complete</td>
+<td>December 19 robust regression, copula boundaries, portfolio feasibility and one-sided QP fixes; <code>reports/review-fixes-2026-12-19.md</code> records 859 tests and 83 notebooks.</td>
+<td>Review as its own logical change/evidence entry when preparing commits; do not overwrite its historical results.</td>
+<td>Existing working changes and original recovery copy.</td>
+</tr>
+<tr>
+<td>P-04</td>
+<td>P1 / local complete</td>
+<td>December 20 backtest, credit, econometrics, root/target fixes; <code>reports/review-fixes-2026-12-20.md</code>. All 19 findings addressed; 984 tests on Python 3.10/3.12, 125 added cases, 94.76% coverage.</td>
+<td>Associate the tested file manifest with the reviewed candidate commit.</td>
+<td>P-03; <code>reports/fix-validation-2026-12-20/tested-package-manifest.json</code>; historical 157-file checkpoint, superseded by the separately preserved follow-up validation.</td>
+</tr>
+<tr>
+<td>P-05</td>
+<td>P1 / preserved</td>
+<td>Original defect reproductions and outputs in <code>reports/review-evidence-2026-12-20/</code>; final logs in <code>reports/fix-validation-2026-12-20/</code>.</td>
+<td>Keep original-failure and corrected-pass evidence separately indexed.</td>
+<td>Their original source manifests; no scientific rerun needed merely to reorganize planning.</td>
+</tr>
+<tr>
+<td>P-06</td>
+<td>P1 / local complete</td>
+<td>95 example checks, 8 guided plot regenerations, Ruff, mypy and strict docs build; individual logs in the final evidence directory.</td>
+<td>Repeat only affected checks after edits, then run candidate-level release gates.</td>
+<td>Exact source/ref; notebook runner evidence remains a separate entry in the chapter tracker.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="integration-documentation-and-release-gates">Integration, documentation and release gates<a class="headerlink" href="#integration-documentation-and-release-gates" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Priority / state</th>
+<th>Next concrete action</th>
+<th>Dependency / acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-07</td>
+<td>P1 / ready for review</td>
+<td>Prepare separate reviewable package and notebook commit sets, retaining existing user changes and evidence links.</td>
+<td>P-03/P-04 and notebook manifests; the follow-up does not commit or push.</td>
+</tr>
+<tr>
+<td>P-08</td>
+<td>P1 / open release gate</td>
+<td>Select the next version and explain changed exceptions, NaN failure results, post-fee wealth, covariance and default boundaries.</td>
+<td>Reviewed candidate ref; API compatibility decision.</td>
+</tr>
+<tr>
+<td>P-09</td>
+<td>P1 / local artifact check passed; candidate gate open</td>
+<td>Wheel/sdist built and installed-wheel imports, metadata, <code>py.typed</code>, representative APIs and all 78 Python source files checked outside the checkout.</td>
+<td><code>reports/replacements-2026-12-20/installed-artifact.json</code>; repeat against the reviewed release ref/version before publication.</td>
+</tr>
+<tr>
+<td>P-10</td>
+<td>P1 / compatibility profile implemented</td>
+<td>Minimum Python 3.10 and current Python 3.12 dependency profiles are checked in the replacement batch; CI now includes Python 3.13 and the exact minimum profile.</td>
+<td><code>tests/minimum-dependencies.txt</code>; local logs retain upstream warnings. Python 3.11/3.13 CI execution still needs verification on the candidate ref.</td>
+</tr>
+<tr>
+<td>P-11</td>
+<td>P1 / open API-doc gate</td>
+<td>Add explicit reference coverage for <code>credit.markov_chain</code>, <code>credit.vasicek</code>, <code>linalg.rank_reduction</code>, <code>optim.l1_minimize</code>, <code>portfolio.attribution</code>, <code>stats.scoring</code>, and sustainable-finance <code>impact</code>, <code>physical_risk</code>, <code>policy</code>, <code>welfare</code>; decide whether <code>config</code> is public.</td>
+<td>Export/docstring inventory and stable API policy; strict documentation build after changes.</td>
+</tr>
+<tr>
+<td>P-12</td>
+<td>P1 / documentation corrected</td>
+<td>Keep Merton calibration prose aligned with dimensionless least squares; replace the obsolete scalar-only SciPy claim with an elementwise-root compatibility comparison.</td>
+<td>Current source and linked SciPy documentation; no solver implementation changed.</td>
+</tr>
+<tr>
+<td>P-13</td>
+<td>P2 / open workflow gate</td>
+<td>Specify release checks matching CI/static/docs checks and installed-wheel validation before changing workflows.</td>
+<td><code>.github/workflows/release.yml</code> currently tests only Python 3.12 before building; a <code>v*</code> tag triggers publication. A push to main triggers documentation deployment.</td>
+</tr>
+<tr>
+<td>P-14</td>
+<td>P1 / blocked on candidate ref</td>
+<td>Pin compatible package/notebook refs in setup and consumer handoffs; record the local source hash until then.</td>
+<td>P-07/P-09; validated pre-format hash <code>93bbcf4d69dd3c7656ed508f9a15d6b4b17a26b57c76d718af6a325ae73666ab</code> (publication formatting manifest: <code>reports/publication-2026-12-21.json</code>); the earlier hash remains with the follow-up evidence.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="remaining-maintenance-and-scope-decisions">Remaining maintenance and scope decisions<a class="headerlink" href="#remaining-maintenance-and-scope-decisions" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Priority / state</th>
+<th>Next concrete action</th>
+<th>Dependency / acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-15</td>
+<td>P1 / implemented locally</td>
+<td>Preserve the corrected Dykstra acceptance checks and explicit failure propagation; include them in the reviewed release.</td>
+<td>Independent projection oracles and 41 regression cases; <code>reports/followup-2026-12-20/projection.md</code>. Near-tangential exhaustion still returns failure.</td>
+</tr>
+<tr>
+<td>P-16</td>
+<td>P2 / implemented locally</td>
+<td>Use optional <code>calendar="NYSE"</code> or explicit <code>sessions=</code> while preserving default behavior.</td>
+<td><code>calendars</code> extra; 48 focused tests and 84 default comparisons; <code>reports/followup-2026-12-20/calendars.md</code>.</td>
+</tr>
+<tr>
+<td>P-17</td>
+<td>P2 / assessed; wrapper deferred</td>
+<td>Reuse <code>lasso_regularization_path</code> output for the first-entry ordering shown in 15b; do not duplicate the solver.</td>
+<td>Original MATLAB source reviewed; finite-grid order is not feature importance, ties are retained and never-active variables sort last.</td>
+</tr>
+<tr>
+<td>P-18</td>
+<td>P2 / teaching implemented</td>
+<td>Retain the new 15a NORTA walkthrough: normal → uniform → arbitrary marginals, Pearson calibration and finite-sample behavior.</td>
+<td>Analytical lognormal/Kendall identities and fixed-seed checks; companion notebook audit.</td>
+</tr>
+<tr>
+<td>P-19</td>
+<td>P2 / reusable QP implemented locally</td>
+<td>Review <code>ReusableQP</code> beside the unchanged one-shot API; keep root behavior.</td>
+<td>Fixed structure, per-call vector updates, independent feasibility and failure recovery; <code>reports/replacements-2026-12-20/qp.md</code>. Earlier root comparisons remain separate evidence.</td>
+</tr>
+<tr>
+<td>P-20</td>
+<td>P3 / intentionally deferred</td>
+<td>Preserve the Gumbel3 PDF omission, dataset-specific CDP-loader omission and lightweight wrappers.</td>
+<td>Correct derivation, accessible data or a concrete consumer need respectively; see the original omission table.</td>
+</tr>
+<tr>
+<td>P-21</td>
+<td>P1 / protected recovery</td>
+<td>Retain the December 19 fix archive, both December 20 merge/fix archives, earlier cleanup manifests, original outputs and data in place.</td>
+<td>Recovery manifests under the sibling <code>_to_delete</code> directory; its name does not authorize deletion. No further removal is scheduled.</td>
+</tr>
+<tr>
+<td>P-22</td>
+<td>P2 / separate ownership</td>
+<td>Track NumPy Financial proposals and research requests through the linked lists; do not treat them as toolbox release features.</td>
+<td>Upstream review, consumer-owned protocols and datasets; no competition submission or cross-project move is part of this plan.</td>
+</tr>
+<tr>
+<td>P-23</td>
+<td>P1 / local complete</td>
+<td>Integrate the follow-up projection/calendar fixes, stable OLS fits and diagnostics, and effective Whittle optimizer controls.</td>
+<td>1,130 tests pass on Python 3.10/3.12 (146 added cases), 94.82% statement coverage; 163-file tested manifest and focused reports in <code>reports/followup-2026-12-20/</code>. Associate this evidence with the next reviewed candidate ref before release.</td>
+</tr>
+<tr>
+<td>P-24</td>
+<td>P1 / implemented locally; validation recorded separately</td>
+<td>Integrate the library-backed Lasso/SVM APIs, statsmodels matrix constructors, dependency compatibility profile, and dedicated algorithm notebooks.</td>
+<td><a href="../library_alternatives/#current-implementation-status">Replacement tracker</a>; <code>reports/replacements-2026-12-20/</code>. Ordinary VAR, ElasticNet, root/state adapters and specialized estimators remain deferred.</td>
+</tr>
+</tbody>
+</table>
 <h2 id="notes-for-translators">Notes for translators<a class="headerlink" href="#notes-for-translators" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Every module still using MATLAB <code>global</code> state (ADMM/CCD tolerances,
@@ -3241,10 +3556,10 @@ same gap as <code>stats/regression/lasso.py</code>'s 🟨 status above.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

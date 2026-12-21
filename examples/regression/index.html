@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -53,7 +53,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -78,7 +78,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#ridge-regression-path" class="md-skip">
+        <a href="#ridge-lasso-and-robust-regression" class="md-skip">
           Skip to content
         </a>
       
@@ -575,6 +575,17 @@
     <span class="md-ellipsis">
       
         See the entire ridge path
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#general-use-lasso-and-its-sparsity-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        General-use lasso and its sparsity path
       
     </span>
   </a>
@@ -1402,6 +1413,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#general-use-lasso-and-its-sparsity-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        General-use lasso and its sparsity path
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ols-and-robust-regression" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1454,7 +1476,7 @@
   
 
 
-<h1 id="ridge-regression-path">Ridge regression path<a class="headerlink" href="#ridge-regression-path" title="Permanent link">&para;</a></h1>
+<h1 id="ridge-lasso-and-robust-regression">Ridge, lasso and robust regression<a class="headerlink" href="#ridge-lasso-and-robust-regression" title="Permanent link">&para;</a></h1>
 <p><strong>Goal:</strong> distinguish regularization from robust loss functions.
 First fit standardized predictors with a ridge penalty; then change the loss
 used to handle response outliers. Familiarity with least squares is enough.</p>
@@ -1499,12 +1521,14 @@ shrinks toward zero as the penalty <code>lambda</code> increases.</p>
 lambda=1.0: beta=[ 0.426 -0.205  0.762 -0.166  0.063], df=4.59, mse=0.0164
 lambda=10.0: beta=[ 0.267 -0.198  0.454 -0.088 -0.004], df=2.77, mse=0.1648
 </code></pre></div>
-<p><code>lambda=0</code> recovers plain OLS exactly (5 effective degrees of freedom,
-one per coefficient); as <code>lambda</code> grows, the coefficient norm and effective degrees of freedom
+<p>For this full-rank dataset, <code>lambda=0</code> recovers plain OLS (5 effective model
+degrees of freedom, one per coefficient); as <code>lambda</code> grows, the coefficient norm and effective degrees of freedom
 decrease, while training MSE increases. Individual coefficient magnitudes
 need not decrease monotonically: inspect the second coefficient above.
 Ridge usually does not produce exact zeros. A test set is needed to assess
-whether this loss of training fit improves prediction.</p>
+whether this loss of training fit improves prediction.
+The model degrees of freedom shown here are distinct from the residual degrees
+of freedom used to estimate an OLS error variance.</p>
 <h2 id="see-the-entire-ridge-path">See the entire ridge path<a class="headerlink" href="#see-the-entire-ridge-path" title="Permanent link">&para;</a></h2>
 <p><img alt="Ridge coefficient paths and training error as the penalty increases" src="../../assets/examples/ridge-path.png" /></p>
 <details class="example">
@@ -1538,6 +1562,41 @@ whether this loss of training fit improves prediction.</p>
 <p>The second coefficient initially moves further from zero. Shrinkage applies
 to the overall coefficient norm, not monotonically to every coordinate.
 The training-error curve cannot tell us which penalty predicts best.</p>
+<h2 id="general-use-lasso-and-its-sparsity-path">General-use lasso and its sparsity path<a class="headerlink" href="#general-use-lasso-and-its-sparsity-path" title="Permanent link">&para;</a></h2>
+<p>Install <code>quanttoolbox[sklearn]</code> for the library-backed fit. <code>lasso_fit</code> minimizes
+half the residual sum of squares plus <code>lambda_ * sum(abs(beta))</code>, mapping to
+scikit-learn's <code>alpha=lambda_/n</code>. The standardized data above already have zero
+means; neither this function nor the path adds an intercept or standardizes
+again. Zero penalty uses stable least squares. An unfinished positive-penalty
+fit raises an error rather than returning apparently valid coefficients.</p>
+<p><img alt="Lasso coefficient paths and number of active coefficients" src="../../assets/examples/regression-lasso-path.png" /></p>
+<details class="example">
+<summary>Python code for this figure (run blocks in page order)</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.stats.regression.lasso</span><span class="w"> </span><span class="kn">import</span> <span class="n">lasso_fit</span><span class="p">,</span> <span class="n">lasso_regularization_path</span>
+
+<span class="n">lasso_penalties</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">y</span><span class="p">)),</span> <span class="mi">100</span><span class="p">)</span>
+<span class="n">path</span> <span class="o">=</span> <span class="n">lasso_regularization_path</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">lasso_penalties</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="s2">"sklearn"</span><span class="p">)</span>
+<span class="n">reference</span> <span class="o">=</span> <span class="n">lasso_fit</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">lambda_</span><span class="o">=</span><span class="mf">2.5</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"lambda=2.5: objective=</span><span class="si">{</span><span class="n">reference</span><span class="o">.</span><span class="n">objective</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">, dual gap=</span><span class="si">{</span><span class="n">reference</span><span class="o">.</span><span class="n">dual_gap</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">lambda_grid</span><span class="p">,</span> <span class="n">path</span><span class="o">.</span><span class="n">beta</span><span class="p">[:,</span> <span class="n">j</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Predictor </span><span class="si">{</span><span class="n">j</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"gray"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Lasso penalty"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Standardized coefficient"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Coefficients can reach exact zero"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">lambda_grid</span><span class="p">,</span> <span class="n">path</span><span class="o">.</span><span class="n">df</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="s2">"mid"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Lasso penalty"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Active coefficients"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"A sparsity count, not a prediction score"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">:</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div>
+</details>
+<p>This example uses the library backend explicitly. The path's default remains
+<code>backend="ccd"</code> for compatibility. For the numerical algorithms themselves,
+<code>lasso_ccd</code> and <code>lasso_admm</code> expose iteration histories, and the dedicated HSF
+15b notebook compares their progress with the library fit. The algorithms keep
+their names and outputs. A coefficient's entry order is not a causal ranking;
+correlation and scaling affect which variables enter first.</p>
 <h2 id="ols-and-robust-regression">OLS and robust regression<a class="headerlink" href="#ols-and-robust-regression" title="Permanent link">&para;</a></h2>
 <p>Translated from <code>Examples/ects/ols1.m</code> and <code>Examples/ects/robust1.m</code>,
 which share the same small dataset.</p>
@@ -1570,9 +1629,32 @@ which share the same small dataset.</p>
 <p>Output:</p>
 <div class="highlight"><pre><span></span><code>OLS beta: [ 3.4461  1.5442 -1.6454  2.8951]
 R2: 0.9913
-Huber beta: [ 3.4144  1.5276 -1.7484  2.8624]
-LAD beta: [ 2.3756  1.8841 -1.7415  2.9071]
+Huber beta: [ 2.7533  1.6542 -1.6258  2.8471]
+LAD beta: [ 2.374   1.8844 -1.7413  2.9071]
 </code></pre></div>
+<p>The design contains an explicit intercept and four independent columns.
+OLS therefore has <code>10 - 4 = 6</code> residual degrees of freedom; its homoskedastic
+covariance uses the residual sum of squares divided by 6. The printed
+<code>result.r_squared</code> is the uncentered measure; use <code>result.r_squared_centered</code>
+for the usual comparison with the response mean in this intercept model.
+The omnibus F-test uses that centered baseline when a free intercept is present
+and a zero-response baseline otherwise. Inspect <code>has_intercept</code>, <code>df_model</code>
+and <code>f_test_available</code>; nonzero affine restrictions leave the omnibus F-test
+unavailable because a suitable comparison null is not assumed.
+<code>ols_estimation</code> rejects an unidentified free design or a fit with no residual
+degrees of freedom. The simpler <code>stats.regression.ols.ols</code> instead permits a
+minimum-norm rank-deficient fit, with NaN coefficient covariance and standard
+errors; finite predictions alone do not identify duplicate coefficients.</p>
+<p>Huber's loss is quadratic for residuals within <code>c</code> and linear beyond that
+cutoff. Here <code>c=1.345</code> is measured in the same units as <code>y</code>; the function
+does not estimate a residual scale. If you rescale the response, rescale
+<code>c</code> too. This example compares fitted coefficients, not predictive accuracy.</p>
+<p>Check <code>converged</code> before interpreting an iterative fit. For a converged
+Huber fit, <code>vcv</code> is an HC1 sandwich covariance for independent observations
+and coefficient p-values use a normal approximation. LAD and quantile IRLS
+do not supply the density estimate their inference needs: their standard
+errors and p-values are NaN and <code>inference_available</code> is false. Use the
+exact quantile-regression LP below to check LAD coefficient estimates.</p>
 <h2 id="a-controlled-outlier-experiment">A controlled outlier experiment<a class="headerlink" href="#a-controlled-outlier-experiment" title="Permanent link">&para;</a></h2>
 <p>Keep the predictors fixed and add one response outlier. Compare each method
 with its own clean-data fit; the norms measure sensitivity, not forecasting quality.</p>
@@ -1710,10 +1792,10 @@ not out-of-sample accuracy; any crosses flag unfinished Huber iterations.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "search.suggest", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "search.suggest", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -53,7 +53,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1329,6 +1329,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="5. Corner-case false-early-termination in the Dykstra projection loop">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#python-correction-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python correction — 2026-12-20
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1487,6 +1504,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="5. Corner-case false-early-termination in the Dykstra projection loop">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#python-correction-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python correction — 2026-12-20
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1580,18 +1614,13 @@ analytical gradient was wrong. Directly comparing the two gradients at
 the same point confirmed it: they differed by a factor of almost exactly
 <code>2π</code> (6.283...) at every point checked, which is exactly what an omitted
 <code>1/(2π)</code> scaling factor would produce.</p>
-<p><strong>Practical impact:</strong> any code path in the original MATLAB toolbox that
-supplied the analytical Jacobian to <code>fminunc</code>/<code>fmincon</code> for these two
-models (the <code>nb_functions == 2</code> branch in
-<code>whittle_constrained_estimation.m</code>) would converge to the correct
-optimum eventually regardless, since a Newton-type optimizer will still
-find the same stationary point as long as the gradient's zero-crossing is
-correct — but convergence would be slower and less numerically stable
-than intended, since the reported gradient magnitude is off by a factor
-of ~6.28, which throws off step-size heuristics and convergence-tolerance
-checks. It would also make the "method of scoring" branch (which uses
-the gradient directly in a Newton step, not just its sign) converge to a
-step of the wrong size on each iteration.</p>
+<p><strong>Practical impact:</strong> supplying this incorrectly scaled analytical Jacobian to
+<code>fminunc</code>/<code>fmincon</code> can alter steps, line searches and stopping decisions. Scaling
+a gradient preserves its zeros but does not guarantee that an optimizer reaches
+the correct solution, or converges at all. The original observation of slower,
+less stable fitting is a diagnostic finding, not an eventual-convergence
+promise. Scoring updates also receive steps of the wrong magnitude when their
+gradient and curvature scaling are inconsistent.</p>
 <p><strong>Fix in the Python port:</strong> <code>quanttoolbox.econometrics.whittle</code>'s
 <code>_local_level_sdf_jacobian</code> and <code>_local_linear_trend_sdf_jacobian</code>
 include the missing <code>1/(2*pi)</code> factor, with the derivation documented
@@ -1735,7 +1764,7 @@ MATLAB's proximal-projection-based constrained solvers could return an
 answer that looks converged (no error raised) but doesn't actually
 satisfy the constraints it was supposed to enforce — a silent
 correctness bug rather than a crash, which is the more dangerous kind.</p>
-<p><strong>Fix in the Python port:</strong> this one is <strong>not fixed</strong> — the same exact
+<p><strong>Historical port decision (superseded by the 2026-12-20 correction below):</strong> this was <strong>not fixed</strong> — the same exact
 floating-point equality check (via <code>np.allclose</code>, which has the same
 plateau-blindness) is used in
 <code>quanttoolbox.optim.proximal.proximal_linear_constraints</code>, to stay
@@ -1754,6 +1783,20 @@ lambda-bisection now auto-expands its search bracket if the default
 window doesn't contain a sign change, since that specific failure mode
 (as opposed to this one) was straightforward to detect and fix safely.</p>
 <hr />
+<h3 id="python-correction-2026-12-20">Python correction — 2026-12-20<a class="headerlink" href="#python-correction-2026-12-20" title="Permanent link">&para;</a></h3>
+<p>The historical reproduction above is retained. The Python projection routines now
+require feasibility, correction-state normal-cone residuals and a conservative
+primal-dual gap; a repeated iterate alone is insufficient. Individual inequalities
+are projected as exact halfspaces. Upper-only bounds, zero-radius constraints and
+failed inner projections are handled explicitly. Risk budgeting propagates failed
+projections rather than consuming them as valid portfolios.</p>
+<p>The symmetric regression <code>v=[2,-1,2]</code>, <code>sum(x)=1</code>, <code>0&lt;=x&lt;=1</code> now returns
+<code>[0.5,0,0.5]</code>, not the falsely successful <code>[1,0,1]</code>. Independent CLARABEL programs
+agree within 2.90e-10 per coordinate across the recorded cases. Forty-one added
+regressions and 85 focused tests pass on Python 3.10/3.12. Evidence is retained in
+<code>reports/followup-2026-12-20/projection.md</code> and its neighboring logs/JSON, relative
+to the repository root. Nearly tangential sets can still exhaust iterations;
+that is an explicit failure, not a certified projection.</p>
 <h2 id="6-test_mvo3m-silently-returns-wrong-portfolios-by-skipping-init_global">6. <code>test_mvo3.m</code> silently returns wrong portfolios by skipping <code>init_global</code><a class="headerlink" href="#6-test_mvo3m-silently-returns-wrong-portfolios-by-skipping-init_global" title="Permanent link">&para;</a></h2>
 <p><strong>File:</strong> <code>Examples/rpb/test_mvo3.m</code></p>
 <p><strong>The bug:</strong> every other example in this cluster (<code>test_mvo2.m</code>, <code>test_bl3.m</code>
@@ -1878,7 +1921,7 @@ on an unverified from-scratch derivation.</p>
 <td>5</td>
 <td><code>proximal_linear_constraints.m</code></td>
 <td>Exact-equality convergence check can false-exit on a plateau</td>
-<td>⚠️ Not fixed — faithfully reproduced and documented</td>
+<td>✅ Python fixed 2026-12-20; historical reproduction retained</td>
 </tr>
 <tr>
 <td>6</td>
@@ -1949,10 +1992,10 @@ on an unverified from-scratch derivation.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

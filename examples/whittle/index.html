@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -53,7 +53,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1468,6 +1468,7 @@ approximate log-likelihood of the first-differenced series against the
 model's spectral density — recovering <code>(sigma_epsilon, sigma_eta)</code>
 without ever running a Kalman filter.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">EstimationConfig</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.econometrics.whittle</span><span class="w"> </span><span class="kn">import</span> <span class="n">whittle_local_level</span>
 
 <span class="c1"># Simulate a local-level series with known standard deviations</span>
@@ -1477,7 +1478,8 @@ without ever running a Kalman filter.</p>
 <span class="n">mu</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">sigma_eta_true</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
 <span class="n">y</span> <span class="o">=</span> <span class="n">mu</span> <span class="o">+</span> <span class="n">sigma_epsilon_true</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
 
-<span class="n">result</span> <span class="o">=</span> <span class="n">whittle_local_level</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">sv</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]))</span>
+<span class="n">fit_config</span> <span class="o">=</span> <span class="n">EstimationConfig</span><span class="p">(</span><span class="n">tol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">max_iters</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">whittle_local_level</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">sv</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]),</span> <span class="n">config</span><span class="o">=</span><span class="n">fit_config</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"estimated (sigma_epsilon, sigma_eta):"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">theta</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"converged:"</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">converged</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"stderr:                             "</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">stderr</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
@@ -1489,6 +1491,17 @@ converged: True
 stderr:                              [0.0424 0.0495]
 true      (sigma_epsilon, sigma_eta): [1.0, 0.5]
 </code></pre></div>
+<p>The fit uses BFGS. <code>tol</code> is the stopping threshold for the largest absolute
+gradient component of the <strong>total weighted negative log likelihood</strong> in the
+free parameters. It is not a bound on parameter error or a measure of how
+close the estimate is to the simulation truth. <code>max_iters</code> caps optimizer
+iterations.</p>
+<p>We choose a fixed <code>tol=1e-6</code> for this lesson: the tighter package default
+<code>1e-8</code> can report nonconvergence on this series even though the estimates
+are identical at the four decimal places shown. The displayed accuracy is
+ample for comparing the much larger sampling variation below. Every fit
+uses the same settings; an unsuccessful fit is recorded without retrying
+at a looser tolerance.</p>
 <p>These are <strong>standard deviations</strong>, not variances. The observation-noise
 estimate is about two estimated standard errors below its true value; the
 state-noise estimate is about half a standard error above. A single simulation
@@ -1517,7 +1530,9 @@ monotonically for every seed.</p>
         <span class="n">simulation</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span> <span class="o">+</span> <span class="mi">100</span><span class="p">)</span>
         <span class="n">level</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">sigma_eta_true</span> <span class="o">*</span> <span class="n">simulation</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">size</span><span class="p">))</span>
         <span class="n">observations</span> <span class="o">=</span> <span class="n">level</span> <span class="o">+</span> <span class="n">sigma_epsilon_true</span> <span class="o">*</span> <span class="n">simulation</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">size</span><span class="p">)</span>
-        <span class="n">fit</span> <span class="o">=</span> <span class="n">whittle_local_level</span><span class="p">(</span><span class="n">observations</span><span class="p">,</span> <span class="n">sv</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]))</span>
+        <span class="n">fit</span> <span class="o">=</span> <span class="n">whittle_local_level</span><span class="p">(</span>
+            <span class="n">observations</span><span class="p">,</span> <span class="n">sv</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]),</span> <span class="n">config</span><span class="o">=</span><span class="n">fit_config</span>
+        <span class="p">)</span>
         <span class="n">estimates</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">seed</span><span class="p">]</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">theta</span>
         <span class="n">converged</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">seed</span><span class="p">]</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">converged</span>
 <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">estimates</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
@@ -1620,10 +1635,10 @@ reproduces the textbook numbers directly.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "search.suggest", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "search.suggest", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
