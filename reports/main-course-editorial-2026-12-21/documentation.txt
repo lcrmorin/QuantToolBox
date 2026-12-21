@@ -16,4 +16,4 @@
 [0m
 INFO    -  Cleaning site directory
 INFO    -  Building documentation to directory: /Users/lucasmorin/Desktop/hsf_project/QuantToolBox/site
-INFO    -  Documentation built in 4.92 seconds
+INFO    -  Documentation built in 5.05 seconds

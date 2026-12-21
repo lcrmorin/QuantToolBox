@@ -1,6 +1,6 @@
 # Main-course documentation compatibility
 
-The revised HSF course is pinned at `929396997531e6240e578b74edf5024d1891f40e`.
+The revised HSF course is pinned at `cf7dd4d698eef7ce6ec3ff3fe0ce92213e38d36e`.
 It contains seven technical lessons and 52 main-course notebooks. All 59 ran
 successfully in fresh kernels, with 1,029 code cells and 455 PNG figures;
 21 runner/navigation/structure tests passed.
@@ -12,6 +12,6 @@ The eight interoperability code blocks passed and the strict documentation build
 passed. Existing current/minimum-profile package tests and 96-example results are
 recorded in the previous release evidence; they were not relabelled as new local runs.
 
-See the [course record](https://github.com/lcrmorin/HSF-Notebooks/blob/929396997531e6240e578b74edf5024d1891f40e/reports/main-course-editorial-2026-12-21/summary.md),
+See the [course record](https://github.com/lcrmorin/HSF-Notebooks/blob/cf7dd4d698eef7ce6ec3ff3fe0ce92213e38d36e/reports/main-course-editorial-2026-12-21/summary.md),
 [recipe execution](interoperability.json) and [documentation build](documentation.txt).
 No PyPI release was made.
