@@ -170,3 +170,62 @@ def test_mvo_target_portfolio_matches_frontier_at_recovered_gamma(roncalli_data)
     result = mvo_target_portfolio(mu, cov, 0.18, problem="sigma", lb=-100.0, ub=100.0)[0]
     direct = mvo_portfolio(mu, cov, gamma=result.gamma, lb=-100.0, ub=100.0)
     assert np.allclose(result.weights, direct.weights, atol=1e-4)
+
+
+@pytest.mark.parametrize("problem,target", [("mu", 0.016), ("sigma", np.sqrt(0.52))])
+@pytest.mark.parametrize("gamma_max", [30.0, 100.0])
+def test_target_search_covers_full_default_range(problem, target, gamma_max):
+    # Closed-form budget-constrained solution is [.5-.005*gamma, .5+.005*gamma].
+    result = mvo_target_portfolio(
+        np.array([0.01, 0.02]),
+        np.eye(2),
+        target,
+        problem=problem,
+        lb=0,
+        ub=1,
+        gamma_max=gamma_max,
+    )[0]
+    np.testing.assert_allclose(result.weights, [0.4, 0.6], atol=1e-7)
+    assert result.gamma == pytest.approx(20.0, abs=1e-5)
+
+
+def test_target_search_honors_explicit_restricted_bracket():
+    result = mvo_target_portfolio(
+        np.array([0.01, 0.02]),
+        np.eye(2),
+        0.016,
+        problem="mu",
+        lb=0,
+        ub=1,
+        gamma_bracket=(0, 10),
+    )[0]
+    assert np.isnan(result.weights).all()
+
+
+def test_capped_target_records_actual_gamma():
+    result = mvo_target_portfolio(
+        np.array([0.01, 0.02]),
+        np.eye(2),
+        1.0,
+        problem="sigma",
+        lb=0,
+        ub=1,
+        gamma_max=20,
+    )[0]
+    assert result.gamma == 20
+    np.testing.assert_allclose(result.weights, [0.4, 0.6], atol=1e-7)
+    assert result.volatility == pytest.approx(np.sqrt(0.52))
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"gamma_max": 0},
+        {"gamma_max": np.inf},
+        {"gamma_bracket": (2, 1)},
+        {"gamma_bracket": (0, np.nan)},
+    ],
+)
+def test_target_search_rejects_invalid_gamma_range(kwargs):
+    with pytest.raises(ValueError, match="gamma"):
+        mvo_target_portfolio(np.array([0.01, 0.02]), np.eye(2), 0.016, problem="mu", **kwargs)

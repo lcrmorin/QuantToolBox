@@ -101,20 +101,29 @@ def simulate_amh(
     theta: float, n_samples: int, random_state: object = None
 ) -> tuple[np.ndarray, np.ndarray]:
     """Simulate from the AMH copula via its closed-form conditional-CDF
-    inversion (the smaller root of a quadratic in `u2`).
+    inversion. ``theta`` must be finite and in ``[-1, 1]``; zero gives
+    independent uniforms. The quadratic root is evaluated without the
+    cancellation that otherwise occurs near independence.
 
     Original: copula/rndCopulaAMH.m
     """
+    if not np.isfinite(theta) or not -1.0 <= theta <= 1.0:
+        raise ValueError("AMH theta must be finite and in [-1, 1]")
     rng = np.random.default_rng(random_state)
     u1 = rng.random(n_samples)
     v = rng.random(n_samples)
+    if theta == 0.0:
+        return u1, v
 
     a = v * theta**2 * (1.0 - u1) ** 2 - theta
     b = 2.0 * theta * v * (1.0 - theta + theta * u1) * (1.0 - u1) - (1.0 - theta)
     c = v * (1.0 - theta + theta * u1) ** 2
-    delta = b**2 - 4.0 * a * c
-
-    u2 = (-b - np.sqrt(delta)) / (2.0 * a)
+    # This equivalent sum of squares avoids cancellation in the discriminant.
+    root_delta = np.sqrt((1.0 - v) * (1.0 - theta) ** 2 + v * (1.0 - theta + 2.0 * theta * u1) ** 2)
+    u2 = np.empty_like(u1)
+    rationalized = b < 0
+    u2[rationalized] = 2.0 * c[rationalized] / (root_delta[rationalized] - b[rationalized])
+    u2[~rationalized] = (-b[~rationalized] - root_delta[~rationalized]) / (2.0 * a[~rationalized])
     return u1, u2
 
 
@@ -122,17 +131,39 @@ def simulate_frank(
     theta: float, n_samples: int, random_state: object = None
 ) -> tuple[np.ndarray, np.ndarray]:
     """Simulate from the Frank copula via its closed-form conditional-CDF
-    inversion.
+    inversion for any finite ``theta``. Zero gives independent uniforms;
+    log-space evaluation supports strong positive or negative dependence.
 
     Original: copula/rndCopulaFrank.m
     """
+    if not np.isfinite(theta):
+        raise ValueError("Frank theta must be finite")
     rng = np.random.default_rng(random_state)
     u1 = rng.random(n_samples)
     v2 = rng.random(n_samples)
 
-    u2 = (
-        -np.log(1.0 + v2 * (np.exp(-theta) - 1.0) / (v2 + (1.0 - v2) * np.exp(-theta * u1))) / theta
-    )
+    if theta == 0.0:
+        return u1, v2
+    if abs(theta) < 1e-8:
+        # The omitted term is O(theta**2), below double precision here.
+        u2 = v2 + 0.5 * theta * v2 * (1.0 - v2) * (2.0 * u1 - 1.0)
+        return u1, u2
+
+    # Reflect the second coordinate for negative dependence. Reflecting the
+    # conditional probability too preserves the inverse-CDF random stream.
+    positive_theta = abs(theta)
+    v = v2 if theta > 0 else 1.0 - v2
+    if positive_theta < 1.0:
+        denominator = v + (1.0 - v) * np.exp(-positive_theta * u1)
+        u2 = -np.log1p(v * np.expm1(-positive_theta) / denominator) / positive_theta
+    else:
+        with np.errstate(divide="ignore"):
+            log_v, log_one_minus_v = np.log(v), np.log1p(-v)
+        log_numerator = np.logaddexp(log_v - positive_theta, log_one_minus_v - positive_theta * u1)
+        log_denominator = np.logaddexp(log_v, log_one_minus_v - positive_theta * u1)
+        u2 = (log_denominator - log_numerator) / positive_theta
+    if theta < 0:
+        u2 = 1.0 - u2
     return u1, u2
 
 

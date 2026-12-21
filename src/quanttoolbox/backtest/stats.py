@@ -9,10 +9,9 @@ Translation notes:
 - ``maximum_drawdown`` returns 0-indexed start/end row positions (not
   MATLAB's 1-indexed), so downstream code should adjust index arithmetic
   accordingly (e.g. when mapping back to a Dates array).
-- ``monthly_statistics``/``yearly_statistics`` reproduce the originals'
-  "reindex onto a full trading calendar, forward-fill gaps" pattern using
-  pandas (``reindex`` + ``ffill``) instead of MATLAB's manual
-  ``indnv``/``fillmiss`` combination.
+- Statistics use the observed calendar without inserting weekend/holiday
+  zero returns. Monthly/yearly returns carry the preceding observed close
+  across period boundaries; risk statistics retain missing observations.
 - Both statistics functions accept a ``begin_date``/``end_date`` as either
   a ``pandas.Timestamp`` or an integer YYYYMMDD (0 meaning "use the full
   available range"), matching the original's dual calling convention.
@@ -21,11 +20,10 @@ Translation notes:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from numbers import Integral
 
 import numpy as np
 import pandas as pd
-
-from quanttoolbox.dates.rebalancing import generate_trading_dates
 
 
 def maximum_drawdown(
@@ -185,17 +183,99 @@ class YearlyStats:
     rho: np.ndarray = field(default_factory=lambda: np.array([]))
 
 
-def _reindex_to_full_calendar(
-    dates: pd.DatetimeIndex, values: np.ndarray, begin: pd.Timestamp, end: pd.Timestamp
-) -> tuple[pd.DatetimeIndex, np.ndarray]:
-    """Reindex values onto a full daily calendar between begin/end, then
-    forward/back-fill gaps -- mirrors the original's generate_trading_dates
-    + indnv + fillmiss(...,4) pattern.
-    """
-    _, full_dates = generate_trading_dates(begin, end)
-    series = pd.DataFrame(values, index=dates).reindex(full_dates)
-    series = series.ffill().bfill()
-    return full_dates, series.to_numpy()
+def _date_bounds(
+    dates: pd.DatetimeIndex, begin_date: pd.Timestamp | int, end_date: pd.Timestamp | int
+) -> tuple[pd.Timestamp, pd.Timestamp]:
+    """Parse YYYYMMDD bounds and require an observed, ordered date window."""
+    if len(dates) == 0 or not dates.is_unique or not dates.is_monotonic_increasing:
+        raise ValueError("dates must be nonempty, unique and increasing")
+
+    def parse(value: pd.Timestamp | int, default: pd.Timestamp) -> pd.Timestamp:
+        if value is None or value == 0:
+            return default
+        if isinstance(value, Integral):
+            if len(str(value)) != 8:
+                raise ValueError("integer date bounds must use YYYYMMDD format")
+            return pd.to_datetime(str(value), format="%Y%m%d")
+        return pd.Timestamp(value)
+
+    begin, end = parse(begin_date, dates[0]), parse(end_date, dates[-1])
+    if pd.isna(begin) or pd.isna(end) or not np.any((dates >= begin) & (dates <= end)):
+        raise ValueError("date window contains no observations")
+    return max(begin, dates[0]), min(end, dates[-1])
+
+
+def _detect_frequency(dates: pd.DatetimeIndex) -> tuple[int, str] | None:
+    if len(dates) < 2:
+        return None
+    gaps = np.diff(dates.to_numpy().astype("datetime64[D]").astype(float))
+    mean_gap = np.mean(gaps)
+    if 0.9 < mean_gap < 1.7:
+        return 260, "daily"
+    if 5 < mean_gap < 9:
+        return 52, "weekly"
+    if 27 < mean_gap < 33:
+        return 12, "monthly"
+    return None
+
+
+def _period_slice(periods: np.ndarray, period: int) -> slice:
+    """Include the previous observed close, when there is one."""
+    rows = np.flatnonzero(periods == period)
+    return slice(max(rows[0] - 1, 0), rows[-1] + 1)
+
+
+def _annual_statistics(
+    dates: pd.DatetimeIndex, backtests: np.ndarray, benchmark: np.ndarray | None = None
+) -> YearlyStats:
+    years = dates.year.to_numpy()
+    unique_years = np.unique(years)
+    shape = (len(unique_years), backtests.shape[1])
+    mu, sigma, max_dd, mu_te, sigma_te, beta, rho = [np.full(shape, np.nan) for _ in range(7)]
+    detected = _detect_frequency(dates)
+    annual_factor = np.sqrt(detected[0]) if detected is not None else np.nan
+
+    for t, year in enumerate(unique_years):
+        period = _period_slice(years, year)
+        for j in range(backtests.shape[1]):
+            prices = backtests[period, j]
+            finite_prices = prices[np.isfinite(prices)]
+            if finite_prices.size > 1:
+                mu[t, j] = finite_prices[-1] / finite_prices[0] - 1.0
+                max_dd[t, j] = maximum_drawdown(finite_prices, relative=True)[0][0]
+            returns = price_to_return_1d(prices)
+            valid_returns = returns[np.isfinite(returns)]
+            if valid_returns.size > 1:
+                sigma[t, j] = annual_factor * np.std(valid_returns, ddof=1)
+            if benchmark is None:
+                continue
+            bench = benchmark[period]
+            joint_prices = np.isfinite(prices) & np.isfinite(bench)
+            if joint_prices.sum() > 1:
+                p, b = prices[joint_prices], bench[joint_prices]
+                mu_te[t, j] = (p[-1] / p[0]) / (b[-1] / b[0]) - 1.0
+            benchmark_returns = price_to_return_1d(bench)
+            joint_valid = np.isfinite(returns) & np.isfinite(benchmark_returns)
+            if joint_valid.sum() > 1:
+                r, rb = returns[joint_valid], benchmark_returns[joint_valid]
+                sigma_te[t, j] = annual_factor * np.std(r - rb, ddof=1)
+                cov = np.cov(rb, r)
+                with np.errstate(invalid="ignore", divide="ignore"):
+                    beta[t, j] = cov[1, 0] / cov[0, 0]
+                    rho[t, j] = cov[1, 0] / np.sqrt(cov[0, 0] * cov[1, 1])
+
+    if benchmark is None:
+        return YearlyStats(years=unique_years, mu=mu, sigma=sigma, max_dd=max_dd)
+    return YearlyStats(
+        years=unique_years,
+        mu=mu,
+        sigma=sigma,
+        max_dd=max_dd,
+        mu_te=mu_te,
+        sigma_te=sigma_te,
+        beta=beta,
+        rho=rho,
+    )
 
 
 def monthly_statistics(
@@ -204,8 +284,13 @@ def monthly_statistics(
     begin_date: pd.Timestamp | int = 0,
     end_date: pd.Timestamp | int = 0,
 ) -> tuple[MonthlyStats, YearlyStats]:
-    """Monthly and yearly returns/volatility/drawdown statistics for one or
-    more backtest series.
+    """Monthly returns and yearly return/volatility/drawdown statistics.
+
+    Uses only supplied dates, without adding weekend or holiday zero returns.
+    Risk is annualized with 260, 52 or 12 observations for detected daily,
+    weekly or monthly calendars; an unclassified calendar has NaN volatility.
+    Returns include the preceding observed close across period boundaries.
+    Bounds accept timestamps or YYYYMMDD integers (0 selects the full range).
 
     Original: backtest/monthly_statistics.m
     """
@@ -213,66 +298,22 @@ def monthly_statistics(
     backtests = np.asarray(backtests, dtype=float)
     if backtests.ndim == 1:
         backtests = backtests[:, None]
-
-    begin = dates[0] if begin_date in (0, None) else pd.Timestamp(begin_date)
-    end = dates[-1] if end_date in (0, None) else pd.Timestamp(end_date)
-
+    if backtests.shape[0] != len(dates):
+        raise ValueError("backtests must have one row per date")
+    begin, end = _date_bounds(dates, begin_date, end_date)
     mask = (dates >= begin) & (dates <= end)
     dates, backtests = dates[mask], backtests[mask]
-
-    full_dates, backtests = _reindex_to_full_calendar(dates, backtests, begin, end)
-    n_cols = backtests.shape[1]
-
-    monthly_period = full_dates.year * 100 + full_dates.month
-    unique_months = np.unique(monthly_period)
-    n_months = unique_months.shape[0]
-    month_to_row = {m: i for i, m in enumerate(unique_months)}
-
-    mu = np.full((n_months, n_cols), np.nan)
-    for j in range(n_cols):
-        col = backtests[:, j]
-        valid = np.where(~np.isnan(col))[0]
-        if valid.size == 0:
-            continue
-        fnm, lnm = valid[0], valid[-1]
-        x0 = col[fnm]
-        for t in range(fnm + 1, lnm + 1):
-            if monthly_period[t] != monthly_period[t - 1]:
-                x1 = col[t - 1]
-                mu[month_to_row[monthly_period[t - 1]], j] = x1 / x0 - 1.0
-                x0 = x1
-        if lnm > fnm and monthly_period[lnm] == monthly_period[lnm - 1]:
-            mu[month_to_row[monthly_period[lnm]], j] = col[lnm] / x0 - 1.0
-
-    years_arr = unique_months // 100
-    months_arr = unique_months % 100
-    monthly_stats = MonthlyStats(years=years_arr, months=months_arr, mu=mu)
-
-    unique_years = np.unique(years_arr)
-    n_years = unique_years.shape[0]
-    mu_y = np.full((n_years, n_cols), np.nan)
-    sigma_y = np.full((n_years, n_cols), np.nan)
-    max_dd_y = np.full((n_years, n_cols), np.nan)
-
-    num_dates_full = full_dates.year * 10000 + full_dates.month * 100 + full_dates.day
-    for j in range(n_cols):
-        for t, yr in enumerate(unique_years):
-            begin_year = (yr - 1) * 10000 + 1231
-            end_year = begin_year + 10000
-            mask_y = (num_dates_full >= begin_year) & (num_dates_full <= end_year)
-            data = backtests[mask_y, j]
-            data = data[~np.isnan(data)]
-            if data.size == 0:
-                continue
-            mu_y[t, j] = data[-1] / data[0] - 1.0
-            r = price_to_return_1d(data)
-            sigma_y[t, j] = np.sqrt(260) * np.nanstd(r[1:], ddof=1)
-            prices = return_to_price_1d(r)
-            dd_result = maximum_drawdown(prices, relative=True)
-            max_dd_y[t, j] = dd_result[0][0]
-
-    yearly_stats = YearlyStats(years=unique_years, mu=mu_y, sigma=sigma_y, max_dd=max_dd_y)
-    return monthly_stats, yearly_stats
+    periods = (dates.year * 100 + dates.month).to_numpy()
+    unique_months = np.unique(periods)
+    mu = np.full((len(unique_months), backtests.shape[1]), np.nan)
+    for t, month in enumerate(unique_months):
+        for j in range(backtests.shape[1]):
+            prices = backtests[_period_slice(periods, month), j]
+            prices = prices[np.isfinite(prices)]
+            if prices.size > 1:
+                mu[t, j] = prices[-1] / prices[0] - 1.0
+    monthly = MonthlyStats(years=unique_months // 100, months=unique_months % 100, mu=mu)
+    return monthly, _annual_statistics(dates, backtests)
 
 
 def yearly_statistics(
@@ -282,8 +323,12 @@ def yearly_statistics(
     begin_date: pd.Timestamp | int = 0,
     end_date: pd.Timestamp | int = 0,
 ) -> YearlyStats:
-    """Yearly return/volatility/tracking-error/beta/correlation statistics
-    for one or more backtest series against a benchmark.
+    """Yearly return, risk and benchmark-relative statistics on observed dates.
+
+    Uses the same calendar and annualization rules as ``monthly_statistics``.
+    Beta is covariance(portfolio, benchmark) / variance(benchmark). Missing
+    prices do not create synthetic zero returns or bridge return gaps.
+    Bounds accept timestamps or YYYYMMDD integers (0 selects the full range).
 
     Original: backtest/yearly_statistics.m
     """
@@ -292,74 +337,11 @@ def yearly_statistics(
     if backtests.ndim == 1:
         backtests = backtests[:, None]
     benchmark = np.asarray(benchmark, dtype=float).flatten()
-
-    begin = dates[0] if begin_date in (0, None) else pd.Timestamp(begin_date)
-    end = dates[-1] if end_date in (0, None) else pd.Timestamp(end_date)
-
+    if backtests.shape[0] != len(dates) or benchmark.shape[0] != len(dates):
+        raise ValueError("backtests and benchmark must have one row per date")
+    begin, end = _date_bounds(dates, begin_date, end_date)
     mask = (dates >= begin) & (dates <= end)
-    dates, backtests, benchmark = dates[mask], backtests[mask], benchmark[mask]
-
-    full_dates, backtests = _reindex_to_full_calendar(dates, backtests, begin, end)
-    _, benchmark_2d = _reindex_to_full_calendar(dates, benchmark[:, None], begin, end)
-    benchmark = benchmark_2d.flatten()
-    n_cols = backtests.shape[1]
-
-    years_full = full_dates.year.to_numpy()
-    unique_years = np.unique(years_full)
-    n_years = unique_years.shape[0]
-
-    mu = np.full((n_years, n_cols), np.nan)
-    sigma = np.full((n_years, n_cols), np.nan)
-    mu_te = np.full((n_years, n_cols), np.nan)
-    sigma_te = np.full((n_years, n_cols), np.nan)
-    max_dd = np.full((n_years, n_cols), np.nan)
-    beta = np.full((n_years, n_cols), np.nan)
-    rho = np.full((n_years, n_cols), np.nan)
-
-    num_dates_full = full_dates.year * 10000 + full_dates.month * 100 + full_dates.day
-    for j in range(n_cols):
-        for t, yr in enumerate(unique_years):
-            begin_year = (yr - 1) * 10000 + 1231
-            end_year = begin_year + 10000
-            mask_y = (num_dates_full >= begin_year) & (num_dates_full <= end_year)
-            b = backtests[mask_y, j]
-            bench = benchmark[mask_y]
-            valid = ~np.isnan(b) & ~np.isnan(bench)
-            b, bench = b[valid], bench[valid]
-            if b.size <= 1:
-                continue
-
-            mu[t, j] = b[-1] / b[0] - 1.0
-            mu_te[t, j] = (b[-1] / b[0]) / (bench[-1] / bench[0]) - 1.0
-
-            r_b = price_to_return_1d(b)
-            r_bench = price_to_return_1d(bench)
-            sigma[t, j] = np.sqrt(260) * np.nanstd(r_b[1:], ddof=1)
-            prices = return_to_price_1d(r_b)
-            dd_result = maximum_drawdown(prices, relative=True)
-            max_dd[t, j] = dd_result[0][0]
-
-            e = r_b - r_bench
-            sigma_te[t, j] = np.sqrt(260) * np.nanstd(e[1:], ddof=1)
-
-            joint = np.column_stack([r_bench, r_b])
-            joint = joint[~np.isnan(joint).any(axis=1)]
-            if joint.shape[0] > 1:
-                cov = np.cov(joint, rowvar=False)
-                with np.errstate(invalid="ignore", divide="ignore"):
-                    beta[t, j] = cov[1, 0] / cov[1, 1]
-                    rho[t, j] = cov[1, 0] / np.sqrt(cov[0, 0] * cov[1, 1])
-
-    return YearlyStats(
-        years=unique_years,
-        mu=mu,
-        sigma=sigma,
-        mu_te=mu_te,
-        sigma_te=sigma_te,
-        max_dd=max_dd,
-        beta=beta,
-        rho=rho,
-    )
+    return _annual_statistics(dates[mask], backtests[mask], benchmark[mask])
 
 
 def price_to_return_1d(x: np.ndarray) -> np.ndarray:

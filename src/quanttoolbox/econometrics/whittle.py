@@ -16,9 +16,9 @@ Translation notes:
 - MATLAB's "method of scoring" custom Newton-Raphson-with-information-
   matrix optimizer (used only when analytical gradients are supplied) is
   not ported as a separate code path; ``scipy.optimize.minimize`` (BFGS,
-  using the analytical gradient if supplied) is used throughout instead
-  -- both converge to the same MLE for this smooth, well-behaved
-  objective, and BFGS is the standard choice.
+  using the analytical gradient if supplied) is used throughout instead.
+  Check ``converged`` before using a fit; convergence depends on the
+  spectral model, starting values and requested tolerance.
 - ``whittle_estimation.m``'s nargin-dispatch wrapper is not ported
   separately; call ``whittle_estimation`` directly with
   ``restriction=None`` for the unconstrained case.
@@ -28,6 +28,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from numbers import Integral, Real
 
 import numpy as np
 from scipy.optimize import minimize
@@ -85,10 +86,34 @@ def whittle_estimation(
     Whittle log-likelihood sum(-log(2*pi) - 0.5*log(f) - 0.5*I/f), with
     theta = RR @ gamma + r.
 
+    ``config.algorithm`` supports only ``"bfgs"`` (case-insensitive).
+    ``config.tol`` is the positive finite BFGS gradient tolerance for the
+    weighted negative log likelihood in free parameters, and
+    ``config.max_iters`` is a positive integer iteration limit. A tight
+    tolerance, especially with numerical gradients, may result in
+    ``converged=False`` even when the parameter estimate is close to an
+    optimum. The local-level and local-linear-trend wrappers accept the
+    same configuration through ``config=...``.
+
     Original: ects/{whittle_estimation,whittle_constrained_estimation}.m
     """
     if config is None:
         config = EstimationConfig()
+    if not isinstance(config.algorithm, str) or config.algorithm.lower() != "bfgs":
+        raise ValueError("whittle_estimation: config.algorithm must be 'bfgs'")
+    if (
+        isinstance(config.tol, (bool, np.bool_))
+        or not isinstance(config.tol, Real)
+        or not np.isfinite(config.tol)
+        or config.tol <= 0
+    ):
+        raise ValueError("whittle_estimation: config.tol must be finite and positive")
+    if (
+        isinstance(config.max_iters, (bool, np.bool_))
+        or not isinstance(config.max_iters, Integral)
+        or config.max_iters <= 0
+    ):
+        raise ValueError("whittle_estimation: config.max_iters must be a positive integer")
 
     sv = np.asarray(sv, dtype=float).flatten()
     n_params = sv.shape[0]
@@ -122,13 +147,18 @@ def whittle_estimation(
             f_sdf = sdf_fn(lam, theta)
             f_sdf = np.where(f_sdf == 0, 0.01, f_sdf)
             j = sdf_jacobian_fn(lam, theta)
-            j = w[:, None] * j
             inv_f = 1.0 / f_sdf
             grad_terms = 0.5 * (intensity * inv_f - 1.0)[:, None] * (j * inv_f[:, None])
             grad_terms = w[:, None] * grad_terms
             return -rr.T @ np.sum(grad_terms[~np.isnan(grad_terms).any(axis=1)], axis=0)
 
-    result = minimize(_neg_sum_logl, sv, method="BFGS", jac=jac_for_opt)
+    result = minimize(
+        _neg_sum_logl,
+        sv,
+        method="BFGS",
+        jac=jac_for_opt,
+        options={"gtol": float(config.tol), "maxiter": int(config.max_iters)},
+    )
     gamma = result.x
     theta = rr @ gamma + r
 
@@ -202,7 +232,7 @@ def _local_level_sdf_jacobian(lam: np.ndarray, theta: np.ndarray) -> np.ndarray:
     # the numerical gradient (verified directly: this fix brings them to
     # within 1e-5 agreement, whereas the unscaled version was ~6.28x too
     # large). The 1/(2*pi) factor below corrects this.
-    sigma1, sigma2 = abs(theta[0]), abs(theta[1])
+    sigma1, sigma2 = theta[0], theta[1]
     j1 = 4 * (1 - np.cos(lam)) * sigma1 / (2 * np.pi)
     j2 = 2 * sigma2 * np.ones_like(lam) / (2 * np.pi)
     return np.column_stack([j1, j2])
@@ -237,7 +267,7 @@ def _local_linear_trend_sdf(lam: np.ndarray, theta: np.ndarray) -> np.ndarray:
 def _local_linear_trend_sdf_jacobian(lam: np.ndarray, theta: np.ndarray) -> np.ndarray:
     # NOTE: same 1/(2*pi) correction as _local_level_sdf_jacobian -- see
     # that function's docstring/comment for the derivation.
-    sigma1, sigma2, sigma3 = abs(theta[0]), abs(theta[1]), abs(theta[2])
+    sigma1, sigma2, sigma3 = theta[0], theta[1], theta[2]
     w = 2 * (1 - np.cos(lam))
     j1 = 2 * w**2 * sigma1 / (2 * np.pi)
     j2 = 2 * w * sigma2 / (2 * np.pi)

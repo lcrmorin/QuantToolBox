@@ -1,0 +1,7 @@
+{
+  "stats_rank_deficient_prediction_error": 0.0,
+  "stats_rank": 6,
+  "stats_covariance_unavailable": true,
+  "econometrics_near_collinear_qr_prediction_error": 4.547473508864641e-13,
+  "econometrics_near_stderr_finite": true
+}

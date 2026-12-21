@@ -131,3 +131,68 @@ def test_kalman_filter_time_varying_matches_time_invariant(rng):
     r_tv = kalman_filter(ssm_tv, y[:, None], a0=np.array([0.0]), p0=np.array([[1.0]]))
     assert np.allclose(r_const.a_filt, r_tv.a_filt)
     assert np.allclose(r_const.log_l, r_tv.log_l)
+
+
+def _scalar_model(phi=1.0, q=0.0, h=0.0):
+    return StateSpaceModel(
+        z=np.ones((1, 1)),
+        d=np.zeros(1),
+        h=np.array([[h]]),
+        t=np.array([[phi]]),
+        c=np.zeros(1),
+        r=np.ones((1, 1)),
+        q=np.array([[q]]),
+    )
+
+
+def test_deterministic_kalman_has_unit_mass_at_prediction():
+    result = kalman_filter(_scalar_model(), np.zeros((2, 1)), np.zeros(1), np.zeros((1, 1)))
+    np.testing.assert_array_equal(result.log_l, [0.0, 0.0])
+    np.testing.assert_array_equal(result.p_filt, np.zeros((1, 1, 2)))
+
+
+def test_deterministic_kalman_rejects_impossible_observation():
+    with pytest.raises(ValueError, match="support"):
+        kalman_filter(_scalar_model(), np.array([[100.0]]), np.zeros(1), np.zeros((1, 1)))
+
+
+def test_singular_kalman_likelihood_matches_degenerate_normal():
+    from scipy.stats import multivariate_normal
+
+    model = StateSpaceModel(
+        z=np.ones((2, 1)),
+        d=np.zeros(2),
+        h=np.zeros((2, 2)),
+        t=np.ones((1, 1)),
+        c=np.zeros(1),
+        r=np.ones((1, 1)),
+        q=np.ones((1, 1)),
+    )
+    observed = np.array([[2.0, 2.0]])
+    result = kalman_filter(model, observed, np.zeros(1), np.zeros((1, 1)))
+    expected = multivariate_normal.logpdf(
+        observed[0], mean=np.zeros(2), cov=np.ones((2, 2)), allow_singular=True
+    )
+    np.testing.assert_allclose(result.log_l, [expected], atol=1e-12)
+    np.testing.assert_allclose(result.a_filt, [[2.0]], atol=1e-12)
+    np.testing.assert_allclose(result.p_filt, 0, atol=1e-12)
+    with pytest.raises(ValueError, match="support"):
+        kalman_filter(model, np.array([[2.0, 3.0]]), np.zeros(1), np.zeros((1, 1)))
+
+
+def test_kalman_rejects_indefinite_innovation_covariance():
+    with pytest.raises(ValueError, match="positive semidefinite"):
+        kalman_filter(_scalar_model(h=-1.0), np.zeros((1, 1)), np.zeros(1), np.zeros((1, 1)))
+
+
+@pytest.mark.parametrize("phi", [-2.0, -1.0, 1.0, 1.1, 2.0])
+@pytest.mark.parametrize("q", [0.0, 1.0])
+def test_steady_state_requires_spectral_stability(phi, q):
+    with pytest.raises(ValueError, match="stable"):
+        steady_state(_scalar_model(phi=phi, q=q))
+
+
+def test_steady_state_preserves_small_variances_and_near_unit_stable_roots():
+    for phi, q in ((0.5, 1e-12), (1 - 1e-10, 1.0)):
+        _, covariance = steady_state(_scalar_model(phi=phi, q=q))
+        np.testing.assert_allclose(covariance, [[q / (1 - phi**2)]], rtol=1e-10)

@@ -18,7 +18,14 @@ from __future__ import annotations
 import numpy as np
 
 from quanttoolbox.config import ProximalConfig
-from quanttoolbox.optim.proximal import proximal_bounds, proximal_l2, proximal_max
+from quanttoolbox.optim.proximal import (
+    _dykstra_projection,
+    _linear_projectors,
+    _projection_config,
+    _projection_vector,
+    proximal_l2,
+    proximal_max,
+)
 
 
 def projection_l1(v: np.ndarray, radius: float, method: int = 1) -> np.ndarray:
@@ -74,36 +81,34 @@ def projection_box_l2(
     lambda_: float,
     config: ProximalConfig | None = None,
 ) -> tuple[np.ndarray, int]:
-    """Projection onto the intersection of a box [x_minus, x_plus] and an L2
-    ball of radius lambda_ centered at c, via Dykstra's alternating
-    projection algorithm.
+    """Project onto a box and an L2 ball of radius lambda_ centered at c.
+
+    Dykstra feasibility and correction-state checks certify convergence;
+    repeating intermediate projections alone does not. Returns (x, 1) on
+    success (the historical success code), or (last_iterate, -1) on
+    infeasibility or iteration exhaustion. A failed candidate is not a
+    successful projection. A zero radius fixes x to c.
 
     Original: optim/projection_box_L2.m
     """
-    if config is None:
-        config = ProximalConfig()
+    v = _projection_vector(v)
+    c = _projection_vector(c)
+    config = _projection_config(config)
+    if c.shape != v.shape or not np.isfinite(lambda_) or lambda_ < 0:
+        raise ValueError("L2 projection needs a matching center and a finite nonnegative radius")
+    projectors, possible = _linear_projectors(v, config, lb=x_minus, ub=x_plus)
 
-    v = np.asarray(v, dtype=float)
-    c = np.asarray(c, dtype=float)
-    n = v.shape[0]
+    def ball_projection(x):
+        displacement = x - c
+        scale = np.max(np.abs(displacement))
+        if scale == 0:
+            return x.copy()
+        direction = displacement / scale
+        norm = np.linalg.norm(direction)
+        if scale <= lambda_ / norm:
+            return x.copy()
+        return c + (lambda_ / norm) * direction
 
-    x2 = v.copy()
-    delta1 = np.zeros(n)
-    delta2 = np.zeros(n)
-    retcode = 1
-
-    for _it in range(config.max_iters):
-        x1 = proximal_bounds(x2 + delta1, x_minus, x_plus)
-        delta1 = x2 + delta1 - x1
-
-        x2_new = c + projection_l2((x1 + delta2 - c), lambda_)
-        delta2 = x1 + delta2 - x2_new
-
-        if np.allclose(x1, x2_new):
-            x2 = x2_new
-            break
-        x2 = x2_new
-    else:
-        retcode = -1
-
-    return x1, retcode
+    projectors.append(ball_projection)
+    x, status = _dykstra_projection(v, projectors, config) if possible else (v.copy(), -1)
+    return x, 1 if status == 0 else -1

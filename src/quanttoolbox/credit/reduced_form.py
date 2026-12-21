@@ -54,7 +54,8 @@ def survival_markov_generator(t: np.ndarray | float, lambda_matrix: np.ndarray) 
     K is the absorbing "default" state: ``S(t) = 1 - expm(t * Lambda)[:,
     K-1]``.
 
-    Returns an array of shape ``(len(t), K)``.
+    Returns an array of shape ``(len(t), K)``. The already-defaulted state
+    has zero survival probability at every nonnegative time, including zero.
 
     Original: credit/Survival_Markov_Generator.m
     """
@@ -65,11 +66,8 @@ def survival_markov_generator(t: np.ndarray | float, lambda_matrix: np.ndarray) 
 
     s = np.zeros((n, k))
     for i in range(n):
-        if t_arr[i] == 0.0:
-            s[i, :] = 1.0
-        else:
-            m = expm(t_arr[i] * lambda_matrix)
-            s[i, :] = 1.0 - m[:, k - 1]
+        m = expm(t_arr[i] * lambda_matrix)
+        s[i, :] = 1.0 - m[:, k - 1]
     return s
 
 

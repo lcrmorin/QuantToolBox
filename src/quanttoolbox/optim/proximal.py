@@ -30,6 +30,8 @@ Translation notes:
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import numpy as np
 
 from quanttoolbox.config import ProximalConfig
@@ -103,61 +105,185 @@ def proximal_bounds(v: np.ndarray, lb: np.ndarray | float, ub: np.ndarray | floa
     return np.clip(v, lb, ub)
 
 
+def _projection_vector(v: np.ndarray) -> np.ndarray:
+    """Require a finite, nonempty Euclidean vector."""
+    v = np.asarray(v, dtype=float)
+    if v.ndim != 1 or v.size == 0 or not np.all(np.isfinite(v)):
+        raise ValueError("Projection input must be a nonempty finite one-dimensional vector")
+    return v
+
+
+def _projection_config(config: ProximalConfig | None) -> ProximalConfig:
+    config = config or ProximalConfig()
+    if (
+        isinstance(config.max_iters, (bool, np.bool_))
+        or not isinstance(config.max_iters, (int, np.integer))
+        or config.max_iters < 1
+        or not np.isfinite(config.tol)
+        or config.tol <= 0
+    ):
+        raise ValueError("Projection needs max_iters >= 1 and a finite positive tolerance")
+    return config
+
+
+def _constraint_rows(a, b, n: int, equality: bool) -> tuple[np.ndarray, np.ndarray, bool]:
+    """Normalize rows without squaring very small or very large coefficients."""
+    a = np.asarray(a, dtype=float)
+    b = np.asarray(b, dtype=float).reshape(-1)
+    if a.ndim != 2 or a.shape != (b.size, n):
+        raise ValueError("Constraint matrix and right-hand side have incompatible shapes")
+    if not np.all(np.isfinite(a)) or not np.all(np.isfinite(b)):
+        raise ValueError("Linear constraints must be finite")
+    row_scale = np.max(np.abs(a), axis=1)
+    nonzero = row_scale > 0
+    possible = bool(np.all(b[~nonzero] == 0 if equality else b[~nonzero] >= 0))
+    a = a[nonzero] / row_scale[nonzero, None]
+    with np.errstate(over="ignore"):
+        b = b[nonzero] / row_scale[nonzero]
+    row_norm = np.linalg.norm(a, axis=1)
+    a = a / row_norm[:, None]
+    b = b / row_norm
+    if not np.all(np.isfinite(b)):
+        raise ValueError("Normalized constraint exceeds floating-point range")
+    return a, b, possible
+
+
+def _linear_projectors(
+    v: np.ndarray,
+    config: ProximalConfig,
+    a_eq=None,
+    b_eq=None,
+    c_ineq=None,
+    d_ineq=None,
+    lb=None,
+    ub=None,
+) -> tuple[list[Callable[[np.ndarray], np.ndarray]], bool]:
+    """Build exact projections onto an affine set, individual halfspaces and a box."""
+    projectors: list[Callable[[np.ndarray], np.ndarray]] = []
+    possible = True
+    if (a_eq is None) != (b_eq is None) or (c_ineq is None) != (d_ineq is None):
+        raise ValueError("Each constraint matrix needs its corresponding right-hand side")
+    if a_eq is not None:
+        a, b, valid = _constraint_rows(a_eq, b_eq, v.size, equality=True)
+        possible &= valid
+        if b.size:
+            inverse = np.linalg.pinv(a)
+            residual = a @ (inverse @ b) - b
+            possible &= bool(np.max(np.abs(residual)) <= config.tol * max(1.0, np.max(np.abs(b))))
+
+            def project_affine(
+                x: np.ndarray, a: np.ndarray = a, b: np.ndarray = b, inverse: np.ndarray = inverse
+            ) -> np.ndarray:
+                return x - inverse @ (a @ x - b)
+
+            projectors.append(project_affine)
+    if c_ineq is not None:
+        c, d, valid = _constraint_rows(c_ineq, d_ineq, v.size, equality=False)
+        possible &= valid
+        for row, bound in zip(c, d, strict=True):
+
+            def project_halfspace(
+                x: np.ndarray, row: np.ndarray = row, bound: float = float(bound)
+            ) -> np.ndarray:
+                return x - max(float(row @ x - bound), 0.0) * row
+
+            projectors.append(project_halfspace)
+    if lb is not None or ub is not None:
+        lower = np.broadcast_to(np.asarray(-np.inf if lb is None else lb, dtype=float), v.shape)
+        upper = np.broadcast_to(np.asarray(np.inf if ub is None else ub, dtype=float), v.shape)
+        if np.any(np.isnan(lower)) or np.any(np.isnan(upper)):
+            raise ValueError("Bounds must not contain NaN")
+        if np.any(lower > upper):
+            raise ValueError("Lower bounds must not exceed upper bounds")
+        possible &= bool(not np.any(np.isposinf(lower) | np.isneginf(upper)))
+
+        def project_box(
+            x: np.ndarray, lower: np.ndarray = lower, upper: np.ndarray = upper
+        ) -> np.ndarray:
+            return np.clip(x, lower, upper)
+
+        projectors.append(project_box)
+    return projectors, bool(possible)
+
+
+def _dykstra_projection(
+    v: np.ndarray,
+    projectors: list[Callable[[np.ndarray], np.ndarray]],
+    config: ProximalConfig,
+) -> tuple[np.ndarray, int]:
+    """Stop only after primal feasibility and the Dykstra dual state agree.
+
+    Each correction is a normal to its set at that set's last projection.
+    Their sum equals v-x. Their normal-cone residuals and support-value
+    gap therefore check nearest-point optimality as well as feasibility.
+    """
+    x = v.copy()
+    if not projectors:
+        return x, 0
+    corrections = np.zeros((len(projectors), v.size))
+    points = np.zeros_like(corrections)
+    for _ in range(config.max_iters):
+        for i, project in enumerate(projectors):
+            shifted = x + corrections[i]
+            projected = project(shifted)
+            if not np.all(np.isfinite(projected)):
+                return x, -1
+            correction = shifted - projected
+            corrections[i] = correction
+            points[i] = projected
+            x = projected
+        scale = max(1.0, float(np.max(np.abs(x))))
+        tolerance = config.tol * scale
+        feasible = all(np.max(np.abs(project(x) - x)) <= tolerance for project in projectors)
+        stationary = feasible and all(
+            np.max(np.abs(project(x + correction) - x)) <= tolerance
+            for project, correction in zip(projectors, corrections, strict=True)
+        )
+        # Scale the primal-dual gap before dot products to avoid overflow.
+        # Absolute terms cannot cancel while feasibility is only approximate.
+        objective_scale = max(scale, float(np.max(np.abs(v))))
+        scaled_x = x / objective_scale
+        gap = sum(
+            abs(float((correction / objective_scale) @ (point / objective_scale - scaled_x)))
+            for correction, point in zip(corrections, points, strict=True)
+        )
+        displacement = scaled_x - v / objective_scale
+        gap_tolerance = config.tol * max(
+            (1.0 / objective_scale) ** 2, float(displacement @ displacement)
+        )
+        if feasible and stationary and np.isfinite(gap) and gap <= gap_tolerance:
+            return x, 0
+    return x, -1
+
+
 def proximal_equality(v: np.ndarray, a_eq: np.ndarray, b_eq: np.ndarray) -> tuple[np.ndarray, int]:
-    """Projection onto the affine subspace {x : A_eq @ x == b_eq}.
+    """Project onto {x : A_eq @ x == b_eq} using a pseudoinverse.
+
+    Returns (x, 0) on success and (v, -1) for inconsistent equalities.
+    Invalid shapes or nonfinite inputs raise ValueError.
 
     Original: optim/proximal_equality.m
-
-    Returns (x, retcode) with retcode always 0 (kept for API parity with
-    proximal_inequality/proximal_linear_constraints, which can fail).
     """
-    v = np.asarray(v, dtype=float)
-    a_eq = np.asarray(a_eq, dtype=float)
-    b_eq = np.asarray(b_eq, dtype=float).flatten()
-    x = v - np.linalg.pinv(a_eq) @ (a_eq @ v - b_eq)
-    return x, 0
+    v = _projection_vector(v)
+    projectors, possible = _linear_projectors(v, ProximalConfig(), a_eq=a_eq, b_eq=b_eq)
+    if not possible:
+        return v.copy(), -1
+    return (projectors[0](v) if projectors else v.copy()), 0
 
 
 def proximal_inequality(
     v: np.ndarray, c_ineq: np.ndarray, d_ineq: np.ndarray, config: ProximalConfig | None = None
 ) -> tuple[np.ndarray, int]:
-    """Projection onto a polyhedron {x : C_ineq @ x <= D_ineq} via Dykstra's
-    alternating projection algorithm (cycling through each row/half-space).
+    """Project onto {x : C_ineq @ x <= D_ineq} by Dykstra halfspace cycles.
+
+    Returns (x, 0) only when feasibility and the correction-state optimality
+    checks converge. Returns the last iterate with retcode -1 on exhaustion
+    or an infeasible intersection; that candidate is not a successful projection.
+    Zero rows are harmless when their bounds permit zero, otherwise infeasible.
 
     Original: optim/proximal_inequality.m
-
-    Returns (x, retcode); retcode is -1 if max_iters was reached without
-    convergence, 0 otherwise.
     """
-    if config is None:
-        config = ProximalConfig()
-
-    v = np.asarray(v, dtype=float)
-    c_ineq = np.asarray(c_ineq, dtype=float)
-    d_ineq = np.asarray(d_ineq, dtype=float).flatten()
-    n = v.shape[0]
-    n_ineq = c_ineq.shape[0]
-
-    x = v.copy()
-    z = np.zeros((n, n_ineq))
-    retcode = 0
-
-    for _it in range(config.max_iters):
-        x_old = x.copy()
-        for i in range(n_ineq):
-            vi = x + z[:, i]
-            c = c_ineq[i, :]
-            d = d_ineq[i]
-            u = np.dot(c, vi) - d
-            x_new = vi - u * (u >= 0) * c / np.dot(c, c)
-            z[:, i] = x + z[:, i] - x_new
-            x = x_new
-        if np.allclose(x_old, x):
-            break
-    else:
-        retcode = -1
-
-    return x, retcode
+    return proximal_linear_constraints(v, c_ineq=c_ineq, d_ineq=d_ineq, config=config)
 
 
 def proximal_linear_constraints(
@@ -170,60 +296,24 @@ def proximal_linear_constraints(
     ub: np.ndarray | float | None = None,
     config: ProximalConfig | None = None,
 ) -> tuple[np.ndarray, int]:
-    """Projection onto the intersection of an affine subspace, a polyhedron,
-    and a box, via Dykstra's alternating projection algorithm. Pass None
-    for any constraint set to omit it.
+    """Project onto an affine set, halfspaces and optional one-sided box bounds.
+
+    Dykstra's corrections are checked along with feasibility, normal-cone
+    residuals and the primal-dual objective gap. Repeating an iterate alone
+    does not establish convergence. Each halfspace is projected directly;
+    there is no nested, potentially unfinished polyhedron solve.
+
+    Returns (x, 0) on convergence, or (last_iterate, -1) when the constraints
+    are inconsistent or max_iters is exhausted. A failed iterate is not a
+    usable projection. Invalid input shapes, bounds or config raise ValueError.
+    ``config.tol`` scales residuals by max(1, ||x||_infinity).
 
     Original: optim/proximal_linear_constraints.m
-
-    Note: like the original, the exact-equality convergence check
-    (``x1 == x4`` in MATLAB, ``np.allclose`` here) can occasionally exit
-    early during a temporary plateau in the iterate sequence, before
-    reaching the true intersection point -- this is most likely for
-    inputs sitting near a "corner" where the constraint sets meet
-    tangentially. If a result looks suspicious, verify constraint
-    satisfaction directly and re-run with a larger ``max_iters`` and a
-    perturbed starting point if needed.
     """
-    if config is None:
-        config = ProximalConfig()
-
-    v = np.asarray(v, dtype=float)
-    n = v.shape[0]
-
-    x1 = v.copy()
-    delta1 = np.zeros(n)
-    delta2 = np.zeros(n)
-    delta3 = np.zeros(n)
-    retcode = 0
-
-    for _it in range(config.max_iters):
-        if a_eq is not None:
-            x2, _ = proximal_equality(x1 + delta1, a_eq, b_eq)
-            delta1 = x1 + delta1 - x2
-        else:
-            x2 = x1
-
-        if c_ineq is not None:
-            x3, _ = proximal_inequality(x2 + delta2, c_ineq, d_ineq, config)
-            delta2 = x2 + delta2 - x3
-        else:
-            x3 = x2
-
-        if lb is not None:
-            x4 = proximal_bounds(x3 + delta3, lb, ub)
-            delta3 = x3 + delta3 - x4
-        else:
-            x4 = x3
-
-        if np.allclose(x1, x4):
-            x1 = x4
-            break
-        x1 = x4
-    else:
-        retcode = -1
-
-    return x1, retcode
+    v = _projection_vector(v)
+    config = _projection_config(config)
+    projectors, possible = _linear_projectors(v, config, a_eq, b_eq, c_ineq, d_ineq, lb, ub)
+    return _dykstra_projection(v, projectors, config) if possible else (v.copy(), -1)
 
 
 def proximal_turnover(
@@ -238,58 +328,26 @@ def proximal_turnover(
     tau: float | None,
     config: ProximalConfig | None = None,
 ) -> tuple[np.ndarray, int]:
-    """Projection onto the intersection of an affine subspace, a polyhedron,
-    a box, and a turnover constraint (||x - x0||_1 <= tau), via Dykstra's
-    alternating projection algorithm.
+    """Project onto linear/box constraints and ||x - x0||_1 <= tau.
+
+    Uses the same feasibility and correction-state convergence checks as
+    proximal_linear_constraints. Returns (x, 0) on convergence and
+    (last_iterate, -1) on infeasibility or exhausted iterations.
+    A zero turnover budget fixes x to x0; None omits the turnover set.
 
     Original: optim/proximal_turnover.m
     """
-    if config is None:
-        config = ProximalConfig()
-
     from quanttoolbox.optim.projection import projection_l1
 
-    v = np.asarray(v, dtype=float)
-    x0 = np.asarray(x0, dtype=float)
-    n = v.shape[0]
-
-    x1 = v.copy()
-    delta1 = np.zeros(n)
-    delta2 = np.zeros(n)
-    delta3 = np.zeros(n)
-    delta4 = np.zeros(n)
-    retcode = 0
-
-    for _it in range(config.max_iters):
-        if a_eq is not None:
-            x2, _ = proximal_equality(x1 + delta1, a_eq, b_eq)
-            delta1 = x1 + delta1 - x2
+    v = _projection_vector(v)
+    config = _projection_config(config)
+    projectors, possible = _linear_projectors(v, config, a_eq, b_eq, c_ineq, d_ineq, lb, ub)
+    if tau is not None:
+        x0 = _projection_vector(x0)
+        if x0.shape != v.shape or not np.isfinite(tau) or tau < 0:
+            raise ValueError("Turnover needs a matching center and a finite nonnegative radius")
+        if tau == 0:
+            projectors.append(lambda x: x0.copy())
         else:
-            x2 = x1
-
-        if c_ineq is not None:
-            x3, _ = proximal_inequality(x2 + delta2, c_ineq, d_ineq, config)
-            delta2 = x2 + delta2 - x3
-        else:
-            x3 = x2
-
-        if lb is not None:
-            x4 = proximal_bounds(x3 + delta3, lb, ub)
-            delta3 = x3 + delta3 - x4
-        else:
-            x4 = x3
-
-        if tau is not None:
-            x5 = projection_l1((x4 - x0) + delta4, tau) + x0
-            delta4 = x4 + delta4 - x5
-        else:
-            x5 = x4
-
-        if np.allclose(x1, x5):
-            x1 = x5
-            break
-        x1 = x5
-    else:
-        retcode = -1
-
-    return x1, retcode
+            projectors.append(lambda x: x0 + projection_l1(x - x0, tau))
+    return _dykstra_projection(v, projectors, config) if possible else (v.copy(), -1)

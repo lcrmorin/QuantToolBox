@@ -5,8 +5,93 @@ All notable changes to this project are documented here. Versions follow
 
 ## [Unreleased]
 
+### Library reuse and teaching APIs
+
+- Add optional sklearn-backed `lasso_fit` and linear soft-hinge
+  `svm_classification`, with explicit normalization, convergence failures and
+  diagnostics. `lasso_regularization_path` accepts an explicit sklearn backend;
+  its default remains CCD. Algorithm-specific CCD, ADMM and primal/dual APIs
+  remain available for dedicated teaching notebooks.
+- Add `ReusableQP` for fixed-matrix, fixed-penalty CVXPY problems with changing
+  linear terms, constraint right-hand sides and finite bound values. Reused
+  solves check feasibility independently and recover after failed scenarios.
+- Delegate commutation, duplication and elimination matrices to statsmodels,
+  retaining column-wise half-vectorization and empty-matrix behavior.
+- Correct dependency floors: SciPy 1.15, pandas 2.2.2, statsmodels 0.14.5,
+  CVXPY 1.6 and optional scikit-learn 1.4.2. NumPy 1.26 remains supported;
+  test integration uses SciPy trapezoid. Move benchmark-only `qpsolvers` to a
+  `benchmarks` extra. CI covers the minimum profile and adds Python 3.13.
+- Separate implemented replacements from comparisons and deferred candidates in
+  the replacement tracker. Ordinary VAR, root solvers and specialized estimator
+  contracts remain unchanged.
+
+### Follow-up reliability and compatibility
+
+- Dykstra projections verify feasibility and optimality residuals rather than
+  accepting temporary iterate plateaus. Contradictory constraints and exhausted
+  solves fail explicitly; risk budgeting propagates failed projections.
+- Date generation and rebalancing support optional named exchange calendars or
+  explicit sessions. Existing defaults remain; YYYYMMDD integer bounds and
+  unsorted input-mask alignment are corrected. Install the `calendars` extra for
+  named exchange support; explicit sessions need no new dependency.
+- Basic and weighted/restricted OLS use stable least-squares decompositions.
+  Basic OLS inference uses residual degrees of freedom; rank-deficient fits have
+  minimum-norm predictions and unavailable coefficient inference. Unsupported
+  restricted free-parameter identification fails explicitly. Lasso and spline
+  objective descriptions now match the implemented normalization.
+- Weighted/restricted OLS diagnostics detect the effective intercept, correct
+  no-intercept F-tests and adjusted R-squared, and mark ambiguous affine-restriction
+  omnibus tests unavailable.
+- Whittle BFGS estimation applies configured tolerance and iteration limits and
+  rejects unsupported optimizer names instead of silently ignoring controls.
+- Reproducible root/QP/library comparisons and individually scoped upstream
+  assessments are saved under `reports/followup-2026-12-20/`. Their performance
+  measurements do not represent a production backend switch.
+
 ### Fixed
 
+- Backtests retain actual shares between rebalances and fund trades plus
+  bid/sell and ask/buy costs from post-fee wealth, including leveraged
+  portfolios. Future missing quotes no longer change earlier allocations;
+  unavailable held prices leave explicit gaps in valuation.
+- Yearly beta uses benchmark variance. Monthly/yearly risk statistics use
+  observed sampling dates and matching annualization, including period
+  boundaries. YYYYMMDD integer report bounds are parsed as dates, and
+  missing funding observations remain unavailable instead of creating
+  flat performance.
+- Merton calibration uses dimensionless residuals and positive parameters,
+  verifies convergence and repricing, and is invariant to monetary units.
+  Markov hitting times are infinite when arrival is not almost sure;
+  finite rating-threshold caps remain ordered. Already-defaulted and
+  zero-horizon credit cases are handled explicitly.
+- AMH and Frank simulation support exact independence and numerically
+  stable conditional inversion at strong dependence.
+- GMM uncertainty uses final-moment sandwich covariance for both estimated
+  and fixed weights. ML keeps a fixed observed sample and rejects invalid
+  trials, preventing successful fits with no valid observations.
+- Whittle analytical gradients apply observation weights once and retain
+  the sign of local-model scale coordinates. Kalman likelihoods handle
+  singular Gaussian support explicitly; impossible observations and
+  unstable steady-state models raise clear errors.
+- Vectorized bisection treats endpoint roots, invalid brackets and
+  iteration exhaustion independently. Stateful bisection evaluates its
+  final state at the returned roots. Default mean-variance and
+  tracking-error target searches cover the same range as their boundary
+  checks; capped results report their actual gamma.
+- Standard Huber loss and score, nonnegative IRLS weights, and
+  loss-scale-invariant HC1 sandwich covariance. Huber's cutoff remains in
+  response units. Unfinished, singular, and nonsmooth fits explicitly mark
+  inference unavailable; general M-estimators no longer report classical
+  OLS F tests. Intercept-only regressions are supported.
+- Frank and Plackett copulas at independence and strong dependence;
+  Clayton's independence limit and negative-parameter support; exact
+  Gumbel–Barnett and logistic-Gumbel boundaries. Invalid probability and
+  family-parameter domains raise `ValueError`.
+- Tracking-error solvers validate original constraints, including
+  inconsistent dependent equalities. Failed scenarios return no usable
+  portfolio; the convex mixed-norm LP is authoritative and nonsmooth
+  SLSQP is reported separately with status, residuals, and objective gap.
+- Coordinate-descent QPs accept either one-sided bound independently.
 - Bond pricing now rejects invalid methods, nonfinite inputs, negative
   payment times, and mismatched cash-flow shapes instead of silently
   broadcasting or selecting an unintended convention.
@@ -23,16 +108,12 @@ All notable changes to this project are documented here. Versions follow
   explicit cash-flow schedules under continuous or annual compounding,
   with numerical derivative and closed-form regression tests.
 
-- `portfolio.tracking_error.minimum_te_portfolio`: new `on_infeasible`
-  option (`"raise"`, the default, unchanged; `"nearest"` catches
-  `solve_qp`'s `RuntimeError` on an infeasible/non-converged input and
-  instead solves the same tracking-error QP via `scipy.optimize.minimize`
-  (SLSQP) starting from the benchmark weights, replicating the
-  constraint-handling of HSF-Notebooks chapter 11h's local
-  `min_te_portfolio` (including pruning rank-deficient equality rows) to
-  return the "nearest" near-feasible point instead of raising). Not
-  ported from the MATLAB HSF toolbox; promoted from HSF-Notebooks
-  chapter 11h.
+- `portfolio.tracking_error.minimum_te_portfolio`: `on_infeasible="return"`
+  returns NaN weights and metrics with explicit failure diagnostics;
+  `"raise"` remains the default. The former `"nearest"` fallback is
+  deprecated and aliases `"return"`: a failed solve cannot be interpreted
+  as a valid nearest portfolio. Promoted from HSF-Notebooks chapter 11h,
+  with corrected constraint handling.
 - `portfolio.tracking_error.solve_mixed_norm_te_portfolio`: L1 mixed
   active-share/MD/DTS bond tracking-error objective under a budget and
   carbon-intensity-reduction-target constraint, solved both by direct

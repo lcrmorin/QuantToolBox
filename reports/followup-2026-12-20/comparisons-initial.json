@@ -1,0 +1,1666 @@
+{
+  "started_at": "2026-12-20T15:11:56.362574+00:00",
+  "seed": 20261220,
+  "python": "3.12.2 (main, Apr 27 2024, 08:42:29) [Clang 15.0.0 (clang-1500.3.9.4)]",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "packages": {
+    "numpy": "2.3.5",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "cvxpy": "1.9.2",
+    "qpsolvers": "4.13.0",
+    "statsmodels": "0.14.6",
+    "scikit-learn": "1.9.1",
+    "csaps": "1.3.3",
+    "osqp": "1.1.3",
+    "clarabel": "0.11.1"
+  },
+  "source_files_before": {
+    "config.py": "1d37649bbc69762718f8393aeda8146318d929d4ff7a51e2f397dba481c5466d",
+    "econometrics/var.py": "ec52fe786371c7d537d6280c73c82fb3e81609f613ef97f1d4192a646c39171d",
+    "linalg/special_matrices.py": "1906bb00c7be4e6a835b95f1b5dbdf06792c676f88c5b124d39a013a43da929d",
+    "optim/bisection.py": "40705a4f8a91722ccf50e34cc912f87d121a009d6b63ab031fd39dd02b63e373",
+    "optim/quadprog.py": "88c29d901a0530b36c8fdc311f3b4ec29b0aefd20e351e70b8a6386d50ef5aa1",
+    "spline/spline.py": "1550fa688f3dcd9d7f6b9baf8c9e11185914dc54285dc8138b0ce5512e4682b3",
+    "stats/regression/lasso.py": "731f0bd41dd96838765b123e8e1f63d33d26561181b8ca6118233371d748b956",
+    "stats/regression/ols.py": "02788eef3723d5c5c8815788b96b0451004c161ec93b046baef1faea17d473c4",
+    "svm/svm.py": "ea251967a091a7bbec780d49ba9e413506d2a652b3cbbeeb8cb285094206a51b"
+  },
+  "script_sha256": "3511cce9f47ebe64bbef907a2b9c02c6749c18f8e3e8f7c7b14b8336b7ea18dd",
+  "root_finding": {
+    "absolute_bracket_tolerance": 1e-10,
+    "cases": [
+      {
+        "case": "broadcast",
+        "local_roots": [
+          [
+            1.414213562340592,
+            2.0,
+            2.8284271247321158
+          ],
+          [
+            1.7320508075936232,
+            2.645751311079948,
+            3.4641016151581425
+          ]
+        ],
+        "scipy_raw_x": [
+          [
+            1.4142135623730925,
+            2.0,
+            2.8284271247463963
+          ],
+          [
+            1.732050807581665,
+            2.6457513110645325,
+            3.4641016151377544
+          ]
+        ],
+        "scipy_status": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "scipy_success": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "scipy_nan_on_failure_adapter": [
+          [
+            1.4142135623730925,
+            2.0,
+            2.8284271247463963
+          ],
+          [
+            1.732050807581665,
+            2.6457513110645325,
+            3.4641016151377544
+          ]
+        ],
+        "same_success_mask": true,
+        "scipy_nfev": [
+          [
+            10,
+            3,
+            9
+          ],
+          [
+            8,
+            8,
+            9
+          ]
+        ],
+        "note": null
+      },
+      {
+        "case": "endpoints",
+        "local_roots": [
+          0.0,
+          1.0,
+          2.000000000014552,
+          3.0
+        ],
+        "scipy_raw_x": [
+          0.0,
+          1.0,
+          2.0000000000000253,
+          3.0
+        ],
+        "scipy_status": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "scipy_success": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "scipy_nan_on_failure_adapter": [
+          0.0,
+          1.0,
+          2.0000000000000253,
+          3.0
+        ],
+        "same_success_mask": true,
+        "scipy_nfev": [
+          2,
+          2,
+          9,
+          2
+        ],
+        "note": null
+      },
+      {
+        "case": "invalid_bracket_isolated",
+        "local_roots": [
+          1.414213562355144,
+          null,
+          2.0
+        ],
+        "scipy_raw_x": [
+          1.4142135623730954,
+          null,
+          2.0
+        ],
+        "scipy_status": [
+          0,
+          -1,
+          0
+        ],
+        "scipy_success": [
+          true,
+          false,
+          true
+        ],
+        "scipy_nan_on_failure_adapter": [
+          1.4142135623730954,
+          null,
+          2.0
+        ],
+        "same_success_mask": true,
+        "scipy_nfev": [
+          9,
+          2,
+          2
+        ],
+        "note": null
+      },
+      {
+        "case": "nonfinite_endpoint_isolated",
+        "local_roots": [
+          1.414213562355144,
+          null
+        ],
+        "scipy_raw_x": [
+          1.4142135623730954,
+          null
+        ],
+        "scipy_status": [
+          0,
+          -3
+        ],
+        "scipy_success": [
+          true,
+          false
+        ],
+        "scipy_nan_on_failure_adapter": [
+          1.4142135623730954,
+          null
+        ],
+        "same_success_mask": true,
+        "scipy_nfev": [
+          9,
+          2
+        ],
+        "note": null
+      },
+      {
+        "case": "nonfinite_interior_all",
+        "local_roots": [
+          null
+        ],
+        "scipy_raw_x": [
+          null
+        ],
+        "scipy_status": [
+          -3
+        ],
+        "scipy_success": [
+          false
+        ],
+        "scipy_nan_on_failure_adapter": [
+          null
+        ],
+        "same_success_mask": true,
+        "scipy_nfev": [
+          4
+        ],
+        "note": null
+      },
+      {
+        "case": "isolated_nonfinite_point",
+        "local_roots": [
+          null
+        ],
+        "scipy_raw_x": [
+          1.0
+        ],
+        "scipy_status": [
+          0
+        ],
+        "scipy_success": [
+          true
+        ],
+        "scipy_nan_on_failure_adapter": [
+          1.0
+        ],
+        "same_success_mask": false,
+        "scipy_nfev": [
+          37
+        ],
+        "note": "An isolated NaN can be visited by one algorithm and avoided by the other; this function is outside the continuous-function guarantee."
+      },
+      {
+        "case": "iteration_exhaustion",
+        "local_roots": [
+          null,
+          null
+        ],
+        "scipy_raw_x": [
+          1.0,
+          1.0
+        ],
+        "scipy_status": [
+          -2,
+          -2
+        ],
+        "scipy_success": [
+          false,
+          false
+        ],
+        "scipy_nan_on_failure_adapter": [
+          null,
+          null
+        ],
+        "same_success_mask": true,
+        "scipy_nfev": [
+          3,
+          3
+        ],
+        "note": null
+      },
+      {
+        "case": "reversed_bounds",
+        "local_roots": [
+          1.414213562355144
+        ],
+        "scipy_raw_x": [
+          1.4142135623730954
+        ],
+        "scipy_status": [
+          0
+        ],
+        "scipy_success": [
+          true
+        ],
+        "scipy_nan_on_failure_adapter": [
+          1.4142135623730954
+        ],
+        "same_success_mask": true,
+        "scipy_nfev": [
+          9
+        ],
+        "note": null
+      }
+    ],
+    "stateful": {
+      "roots": [
+        1.414213562355144,
+        null,
+        2.0
+      ],
+      "state_columns": [
+        "last_x",
+        "evaluation_count"
+      ],
+      "final_state": [
+        [
+          1.414213562355144,
+          38.0
+        ],
+        [
+          0.0,
+          38.0
+        ],
+        [
+          2.0,
+          38.0
+        ]
+      ],
+      "callback_calls": 38,
+      "contract": "Successful states are evaluated at final roots; failed slots use the original lower bound. SciPy's elementwise function contract has no equivalent auxiliary-state return."
+    },
+    "timings": [
+      {
+        "roots": 1,
+        "local": {
+          "repeats": 7,
+          "median_seconds": 0.0006226659752428532,
+          "min_seconds": 0.000619709026068449,
+          "max_seconds": 0.0007459998596459627,
+          "samples_seconds": [
+            0.0006394998636096716,
+            0.0006226659752428532,
+            0.0006219581700861454,
+            0.0006199998315423727,
+            0.000619709026068449,
+            0.0006243328098207712,
+            0.0007459998596459627
+          ]
+        },
+        "scipy": {
+          "repeats": 7,
+          "median_seconds": 0.0006885409820824862,
+          "min_seconds": 0.0006801250856369734,
+          "max_seconds": 0.0008314161095768213,
+          "samples_seconds": [
+            0.0008314161095768213,
+            0.0008131249342113733,
+            0.0006881661247462034,
+            0.0006883339956402779,
+            0.0006892078090459108,
+            0.0006885409820824862,
+            0.0006801250856369734
+          ]
+        }
+      },
+      {
+        "roots": 100,
+        "local": {
+          "repeats": 7,
+          "median_seconds": 0.0006502079777419567,
+          "min_seconds": 0.0006451660301536322,
+          "max_seconds": 0.0007165411952883005,
+          "samples_seconds": [
+            0.000648832879960537,
+            0.0006465420592576265,
+            0.0006502079777419567,
+            0.0006679161451756954,
+            0.0007165411952883005,
+            0.0006451660301536322,
+            0.0006533327978104353
+          ]
+        },
+        "scipy": {
+          "repeats": 7,
+          "median_seconds": 0.0008242919575423002,
+          "min_seconds": 0.000819917069748044,
+          "max_seconds": 0.0008422499522566795,
+          "samples_seconds": [
+            0.0008309169206768274,
+            0.0008242919575423002,
+            0.0008291250560432673,
+            0.0008207501377910376,
+            0.000819917069748044,
+            0.0008224588818848133,
+            0.0008422499522566795
+          ]
+        }
+      },
+      {
+        "roots": 10000,
+        "local": {
+          "repeats": 7,
+          "median_seconds": 0.0038399589248001575,
+          "min_seconds": 0.0033278330229222775,
+          "max_seconds": 0.00398450018838048,
+          "samples_seconds": [
+            0.0033279999624937773,
+            0.0033278330229222775,
+            0.003869167063385248,
+            0.003948750207200646,
+            0.00398450018838048,
+            0.0038399589248001575,
+            0.003347832942381501
+          ]
+        },
+        "scipy": {
+          "repeats": 7,
+          "median_seconds": 0.003443458117544651,
+          "min_seconds": 0.0033539999276399612,
+          "max_seconds": 0.003932124935090542,
+          "samples_seconds": [
+            0.003932124935090542,
+            0.0036032500211149454,
+            0.0033680840861052275,
+            0.0033539999276399612,
+            0.0034152918960899115,
+            0.003534208983182907,
+            0.003443458117544651
+          ]
+        }
+      }
+    ],
+    "decision": "Retain existing API. A future pure-function adapter must mask unsuccessful SciPy results, map tolerances, and retain a SciPy<1.15 fallback; bisection2 needs separate state semantics."
+  },
+  "repeated_qp": {
+    "workload": "Dense positive-definite long-only budget/carbon-constrained QPs; rebuilding versus fixed-matrix parameter updates.",
+    "rows": [
+      {
+        "assets": 10,
+        "objectives_per_batch": 10,
+        "validation": [
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 0.0,
+              "max_weight_difference_to_clarabel": 2.687212397045613e-10
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 0.0,
+              "max_weight_difference_to_clarabel": 2.687212397045613e-10
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 7.771561172376096e-16,
+              "absolute_objective_gap_to_clarabel": 2.7755575615628914e-17,
+              "max_weight_difference_to_clarabel": 2.687212397045613e-10
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 0.0,
+              "max_weight_difference_to_clarabel": 2.687212397045613e-10
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 2.7755575615628914e-17,
+              "max_weight_difference_to_clarabel": 8.442921292650674e-10
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 2.7755575615628914e-17,
+              "max_weight_difference_to_clarabel": 8.442921292650674e-10
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 1.1102230246251565e-16,
+              "absolute_objective_gap_to_clarabel": 0.0,
+              "max_weight_difference_to_clarabel": 8.442921223261735e-10
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 2.7755575615628914e-17,
+              "max_weight_difference_to_clarabel": 8.442921292650674e-10
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 1.3877787807814457e-17,
+              "max_weight_difference_to_clarabel": 1.016673592535433e-09
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 1.3877787807814457e-17,
+              "max_weight_difference_to_clarabel": 1.016673592535433e-09
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 0.0,
+              "absolute_objective_gap_to_clarabel": 1.3877787807814457e-17,
+              "max_weight_difference_to_clarabel": 1.01667367580216e-09
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 1.3877787807814457e-17,
+              "max_weight_difference_to_clarabel": 1.016673592535433e-09
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 0.0,
+              "absolute_objective_gap_to_clarabel": 0.0,
+              "max_weight_difference_to_clarabel": 9.542214240987335e-12
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 0.0,
+              "absolute_objective_gap_to_clarabel": 0.0,
+              "max_weight_difference_to_clarabel": 9.542214240987335e-12
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 1.3877787807814457e-17,
+              "max_weight_difference_to_clarabel": 9.542221179881238e-12
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 0.0,
+              "absolute_objective_gap_to_clarabel": 0.0,
+              "max_weight_difference_to_clarabel": 9.542214240987335e-12
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 0.0,
+              "absolute_objective_gap_to_clarabel": 0.0,
+              "max_weight_difference_to_clarabel": 1.278569611296021e-11
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 0.0,
+              "absolute_objective_gap_to_clarabel": 0.0,
+              "max_weight_difference_to_clarabel": 1.278569611296021e-11
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 8.881784197001252e-16,
+              "absolute_objective_gap_to_clarabel": 1.3877787807814457e-17,
+              "max_weight_difference_to_clarabel": 1.2785654479596786e-11
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 0.0,
+              "absolute_objective_gap_to_clarabel": 0.0,
+              "max_weight_difference_to_clarabel": 1.278569611296021e-11
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 3.3306690738754696e-16,
+              "absolute_objective_gap_to_clarabel": 6.343259251195832e-13,
+              "max_weight_difference_to_clarabel": 2.9985612769552337e-10
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 3.3306690738754696e-16,
+              "absolute_objective_gap_to_clarabel": 6.343259251195832e-13,
+              "max_weight_difference_to_clarabel": 2.9985612769552337e-10
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 6.343259251195832e-13,
+              "max_weight_difference_to_clarabel": 2.998561183844858e-10
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 3.3306690738754696e-16,
+              "absolute_objective_gap_to_clarabel": 6.343259251195832e-13,
+              "max_weight_difference_to_clarabel": 2.9985612769555124e-10
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 1.1102230246251565e-16,
+              "absolute_objective_gap_to_clarabel": 1.3877787807814457e-17,
+              "max_weight_difference_to_clarabel": 3.430271344750935e-11
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 1.1102230246251565e-16,
+              "absolute_objective_gap_to_clarabel": 1.3877787807814457e-17,
+              "max_weight_difference_to_clarabel": 3.430271344750935e-11
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 1.3877787807814457e-17,
+              "max_weight_difference_to_clarabel": 3.430268569193373e-11
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 1.1102230246251565e-16,
+              "absolute_objective_gap_to_clarabel": 1.3877787807814457e-17,
+              "max_weight_difference_to_clarabel": 3.430271344750935e-11
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 1.1102230246251565e-16,
+              "absolute_objective_gap_to_clarabel": 3.6060182617703163e-12,
+              "max_weight_difference_to_clarabel": 8.71309204228716e-10
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 1.1102230246251565e-16,
+              "absolute_objective_gap_to_clarabel": 3.6060182617703163e-12,
+              "max_weight_difference_to_clarabel": 8.71309204228716e-10
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 0.0,
+              "absolute_objective_gap_to_clarabel": 3.6060598951337397e-12,
+              "max_weight_difference_to_clarabel": 8.713091935920364e-10
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 1.1102230246251565e-16,
+              "absolute_objective_gap_to_clarabel": 3.6060182617703163e-12,
+              "max_weight_difference_to_clarabel": 8.71309204228716e-10
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 0.0,
+              "absolute_objective_gap_to_clarabel": 2.7755575615628914e-17,
+              "max_weight_difference_to_clarabel": 4.55674235323722e-09
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 0.0,
+              "absolute_objective_gap_to_clarabel": 2.7755575615628914e-17,
+              "max_weight_difference_to_clarabel": 4.55674235323722e-09
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 4.440892098500626e-16,
+              "absolute_objective_gap_to_clarabel": 6.938893903907228e-17,
+              "max_weight_difference_to_clarabel": 4.556742307267048e-09
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 0.0,
+              "absolute_objective_gap_to_clarabel": 2.7755575615628914e-17,
+              "max_weight_difference_to_clarabel": 4.55674235323722e-09
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 2.7755575615628914e-17,
+              "max_weight_difference_to_clarabel": 4.8984493544734775e-11
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 2.7755575615628914e-17,
+              "max_weight_difference_to_clarabel": 4.8984493544734775e-11
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 0.0,
+              "absolute_objective_gap_to_clarabel": 1.3877787807814457e-17,
+              "max_weight_difference_to_clarabel": 4.8984528239204295e-11
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 2.7755575615628914e-17,
+              "max_weight_difference_to_clarabel": 4.8984493544734775e-11
+            }
+          }
+        ],
+        "timings_per_batch": {
+          "full_wrapper": {
+            "repeats": 5,
+            "median_seconds": 0.026268000015988946,
+            "min_seconds": 0.025892124976962805,
+            "max_seconds": 0.02641083300113678,
+            "samples_seconds": [
+              0.025892124976962805,
+              0.02618454210460186,
+              0.02641083300113678,
+              0.026268000015988946,
+              0.026332916924729943
+            ]
+          },
+          "cached_cold_solver": {
+            "repeats": 5,
+            "median_seconds": 0.009015874937176704,
+            "min_seconds": 0.008784875040873885,
+            "max_seconds": 0.009239749982953072,
+            "samples_seconds": [
+              0.009239749982953072,
+              0.00895970780402422,
+              0.009015874937176704,
+              0.008784875040873885,
+              0.009135165950283408
+            ]
+          },
+          "cached_warm_solver": {
+            "repeats": 5,
+            "median_seconds": 0.005868874955922365,
+            "min_seconds": 0.005813082912936807,
+            "max_seconds": 0.006086291978135705,
+            "samples_seconds": [
+              0.005953290965408087,
+              0.005813082912936807,
+              0.005868874955922365,
+              0.006086291978135705,
+              0.005842917133122683
+            ]
+          },
+          "direct_osqp": {
+            "repeats": 5,
+            "median_seconds": 0.0042024170979857445,
+            "min_seconds": 0.0040432908572256565,
+            "max_seconds": 0.004364541964605451,
+            "samples_seconds": [
+              0.004341833060607314,
+              0.0042024170979857445,
+              0.0040432908572256565,
+              0.004114041803404689,
+              0.004364541964605451
+            ]
+          }
+        },
+        "speedup_vs_wrapper": {
+          "full_wrapper": 1.0,
+          "cached_cold_solver": 2.913527549907951,
+          "cached_warm_solver": 4.47581524794314,
+          "direct_osqp": 6.25068844988743
+        },
+        "fixed_between_solves": [
+          "covariance",
+          "constraints",
+          "bounds"
+        ],
+        "changing_between_solves": [
+          "linear_objective"
+        ]
+      },
+      {
+        "assets": 50,
+        "objectives_per_batch": 10,
+        "validation": [
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 1.3877787807814457e-17,
+              "absolute_objective_gap_to_clarabel": 6.724065748642261e-13,
+              "max_weight_difference_to_clarabel": 1.8055051481669082e-09
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 1.3877787807814457e-17,
+              "absolute_objective_gap_to_clarabel": 6.724065748642261e-13,
+              "max_weight_difference_to_clarabel": 1.8055051481669082e-09
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 6.934101897121659e-17,
+              "absolute_objective_gap_to_clarabel": 6.7241351375813e-13,
+              "max_weight_difference_to_clarabel": 1.8055051342891204e-09
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 1.3877787807814457e-17,
+              "absolute_objective_gap_to_clarabel": 6.724065748642261e-13,
+              "max_weight_difference_to_clarabel": 1.8055051481669082e-09
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 1.5799415130104023e-23,
+              "absolute_objective_gap_to_clarabel": 8.104145826637321e-12,
+              "max_weight_difference_to_clarabel": 1.2703088045980422e-08
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 1.5799415130104023e-23,
+              "absolute_objective_gap_to_clarabel": 8.104145826637321e-12,
+              "max_weight_difference_to_clarabel": 1.2703088045980422e-08
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 5.551115123125783e-16,
+              "absolute_objective_gap_to_clarabel": 8.104135418296465e-12,
+              "max_weight_difference_to_clarabel": 1.2703088072651796e-08
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 1.5799415130104023e-23,
+              "absolute_objective_gap_to_clarabel": 8.104145826637321e-12,
+              "max_weight_difference_to_clarabel": 1.2703088045980422e-08
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 4.440892098500626e-16,
+              "absolute_objective_gap_to_clarabel": 2.1015134077373432e-13,
+              "max_weight_difference_to_clarabel": 2.9888809761056435e-09
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 4.440892098500626e-16,
+              "absolute_objective_gap_to_clarabel": 2.1015134077373432e-13,
+              "max_weight_difference_to_clarabel": 2.9888809761056435e-09
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 2.101444018798304e-13,
+              "max_weight_difference_to_clarabel": 2.988880948865064e-09
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 4.440892098500626e-16,
+              "absolute_objective_gap_to_clarabel": 2.1015134077373432e-13,
+              "max_weight_difference_to_clarabel": 2.9888809761056435e-09
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 1.792152172905612e-23,
+              "absolute_objective_gap_to_clarabel": 6.036213195947937e-13,
+              "max_weight_difference_to_clarabel": 6.161244708868807e-10
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 1.792152172905612e-23,
+              "absolute_objective_gap_to_clarabel": 6.036213195947937e-13,
+              "max_weight_difference_to_clarabel": 6.161244708868807e-10
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 6.036074418069859e-13,
+              "max_weight_difference_to_clarabel": 6.161244847646685e-10
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 1.792152172905612e-23,
+              "absolute_objective_gap_to_clarabel": 6.036213195947937e-13,
+              "max_weight_difference_to_clarabel": 6.161244708868807e-10
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 3.21067131214825e-12,
+              "max_weight_difference_to_clarabel": 2.1429420651920023e-09
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 3.21067131214825e-12,
+              "max_weight_difference_to_clarabel": 2.1429420651920023e-09
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 2.775831601871837e-17,
+              "absolute_objective_gap_to_clarabel": 3.210664373254346e-12,
+              "max_weight_difference_to_clarabel": 2.1429420522489518e-09
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 3.21067131214825e-12,
+              "max_weight_difference_to_clarabel": 2.1429420651920023e-09
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 7.056646933456534e-13,
+              "max_weight_difference_to_clarabel": 1.4104345256465045e-08
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 7.056646933456534e-13,
+              "max_weight_difference_to_clarabel": 1.4104345256465045e-08
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 4.440892098500626e-16,
+              "absolute_objective_gap_to_clarabel": 7.056438766639417e-13,
+              "max_weight_difference_to_clarabel": 1.4104345259107788e-08
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 7.056646933456534e-13,
+              "max_weight_difference_to_clarabel": 1.4104345256465045e-08
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 1.3877787807814457e-17,
+              "absolute_objective_gap_to_clarabel": 1.702790686231026e-12,
+              "max_weight_difference_to_clarabel": 8.800787207349939e-10
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 1.3877787807814457e-17,
+              "absolute_objective_gap_to_clarabel": 1.702790686231026e-12,
+              "max_weight_difference_to_clarabel": 8.800787207349939e-10
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 2.2122519774123835e-17,
+              "absolute_objective_gap_to_clarabel": 1.7027837473371221e-12,
+              "max_weight_difference_to_clarabel": 8.800787428575143e-10
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 1.3877787807814457e-17,
+              "absolute_objective_gap_to_clarabel": 1.702790686231026e-12,
+              "max_weight_difference_to_clarabel": 8.800787207350005e-10
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 1.3877787807814457e-17,
+              "absolute_objective_gap_to_clarabel": 1.8331572371188543e-11,
+              "max_weight_difference_to_clarabel": 1.2982204301045623e-08
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 1.3877787807814457e-17,
+              "absolute_objective_gap_to_clarabel": 1.8331572371188543e-11,
+              "max_weight_difference_to_clarabel": 1.2982204301045623e-08
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 1.833156543229464e-11,
+              "max_weight_difference_to_clarabel": 1.2982204291396224e-08
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 1.3877787807814457e-17,
+              "absolute_objective_gap_to_clarabel": 1.8331572371188543e-11,
+              "max_weight_difference_to_clarabel": 1.2982204301045623e-08
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 1.110861402864316e-12,
+              "max_weight_difference_to_clarabel": 3.3377196752976124e-10
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 1.110861402864316e-12,
+              "max_weight_difference_to_clarabel": 3.3377196752976124e-10
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 1.110861402864316e-12,
+              "max_weight_difference_to_clarabel": 3.3377202781140203e-10
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 1.110861402864316e-12,
+              "max_weight_difference_to_clarabel": 3.3377196752976124e-10
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 1.3877787807814457e-17,
+              "absolute_objective_gap_to_clarabel": 1.0163574842847467e-11,
+              "max_weight_difference_to_clarabel": 1.9650365057462572e-09
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 1.3877787807814457e-17,
+              "absolute_objective_gap_to_clarabel": 1.0163574842847467e-11,
+              "max_weight_difference_to_clarabel": 1.9650365057462572e-09
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 3.3306690738754696e-16,
+              "absolute_objective_gap_to_clarabel": 1.0163581781741371e-11,
+              "max_weight_difference_to_clarabel": 1.965036502830078e-09
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 1.1102230246251565e-16,
+              "absolute_objective_gap_to_clarabel": 1.0163581781741371e-11,
+              "max_weight_difference_to_clarabel": 1.9650365057462543e-09
+            }
+          }
+        ],
+        "timings_per_batch": {
+          "full_wrapper": {
+            "repeats": 5,
+            "median_seconds": 0.03477924992330372,
+            "min_seconds": 0.03419700008817017,
+            "max_seconds": 0.035049083875492215,
+            "samples_seconds": [
+              0.035049083875492215,
+              0.03478062502108514,
+              0.03477924992330372,
+              0.0346112500410527,
+              0.03419700008817017
+            ]
+          },
+          "cached_cold_solver": {
+            "repeats": 5,
+            "median_seconds": 0.014842208940535784,
+            "min_seconds": 0.014651000034064054,
+            "max_seconds": 0.015123707940801978,
+            "samples_seconds": [
+              0.014842208940535784,
+              0.015123707940801978,
+              0.015020458027720451,
+              0.014761291909962893,
+              0.014651000034064054
+            ]
+          },
+          "cached_warm_solver": {
+            "repeats": 5,
+            "median_seconds": 0.010304708033800125,
+            "min_seconds": 0.010230290936306119,
+            "max_seconds": 0.010343334171921015,
+            "samples_seconds": [
+              0.010343334171921015,
+              0.010230290936306119,
+              0.010309083852916956,
+              0.010304708033800125,
+              0.010234833927825093
+            ]
+          },
+          "direct_osqp": {
+            "repeats": 5,
+            "median_seconds": 0.009748416021466255,
+            "min_seconds": 0.009580624988302588,
+            "max_seconds": 0.009814792079851031,
+            "samples_seconds": [
+              0.009814792079851031,
+              0.009748416021466255,
+              0.009655958972871304,
+              0.009785084053874016,
+              0.009580624988302588
+            ]
+          }
+        },
+        "speedup_vs_wrapper": {
+          "full_wrapper": 1.0,
+          "cached_cold_solver": 2.343266427702522,
+          "cached_warm_solver": 3.3750834870066653,
+          "direct_osqp": 3.567682159513807
+        },
+        "fixed_between_solves": [
+          "covariance",
+          "constraints",
+          "bounds"
+        ],
+        "changing_between_solves": [
+          "linear_objective"
+        ]
+      },
+      {
+        "assets": 100,
+        "objectives_per_batch": 10,
+        "validation": [
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 6.661338147750939e-16,
+              "absolute_objective_gap_to_clarabel": 4.478610537983485e-11,
+              "max_weight_difference_to_clarabel": 1.3082951018372757e-07
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 6.661338147750939e-16,
+              "absolute_objective_gap_to_clarabel": 4.478610537983485e-11,
+              "max_weight_difference_to_clarabel": 1.3082951018372757e-07
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 3.9054542245416747e-17,
+              "absolute_objective_gap_to_clarabel": 4.478609150204704e-11,
+              "max_weight_difference_to_clarabel": 1.3082951023923872e-07
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 6.661338147750939e-16,
+              "absolute_objective_gap_to_clarabel": 4.478610537983485e-11,
+              "max_weight_difference_to_clarabel": 1.3082951018372757e-07
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 2.1394046256784094e-11,
+              "max_weight_difference_to_clarabel": 6.425389639796997e-08
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 2.1394046256784094e-11,
+              "max_weight_difference_to_clarabel": 6.425389639796997e-08
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 4.163336342344337e-17,
+              "absolute_objective_gap_to_clarabel": 2.1394025440102382e-11,
+              "max_weight_difference_to_clarabel": 6.425389637715329e-08
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 2.1394046256784094e-11,
+              "max_weight_difference_to_clarabel": 6.425389639796997e-08
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 6.34432090196313e-12,
+              "max_weight_difference_to_clarabel": 1.3990419912845997e-08
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 6.34432090196313e-12,
+              "max_weight_difference_to_clarabel": 1.3990419912845997e-08
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 6.344327840857034e-12,
+              "max_weight_difference_to_clarabel": 1.3990419905907103e-08
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 6.34432090196313e-12,
+              "max_weight_difference_to_clarabel": 1.3990419912845997e-08
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 2.91418278397515e-12,
+              "max_weight_difference_to_clarabel": 9.070442077985241e-09
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 2.91418278397515e-12,
+              "max_weight_difference_to_clarabel": 9.070442077985241e-09
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 2.914175845081246e-12,
+              "max_weight_difference_to_clarabel": 9.070442119618605e-09
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 2.91418278397515e-12,
+              "max_weight_difference_to_clarabel": 9.070442077985241e-09
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 1.3877787807814457e-17,
+              "absolute_objective_gap_to_clarabel": 7.247730193782331e-12,
+              "max_weight_difference_to_clarabel": 5.152519086185614e-10
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 1.3877787807814457e-17,
+              "absolute_objective_gap_to_clarabel": 7.247730193782331e-12,
+              "max_weight_difference_to_clarabel": 5.152519086185614e-10
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 3.3306690738754696e-16,
+              "absolute_objective_gap_to_clarabel": 7.247744071570139e-12,
+              "max_weight_difference_to_clarabel": 5.152519064824662e-10
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 4.440892098500626e-16,
+              "absolute_objective_gap_to_clarabel": 7.247744071570139e-12,
+              "max_weight_difference_to_clarabel": 5.152519086185474e-10
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 4.440892098500626e-16,
+              "absolute_objective_gap_to_clarabel": 2.498529161343299e-12,
+              "max_weight_difference_to_clarabel": 6.994576748201899e-09
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 4.440892098500626e-16,
+              "absolute_objective_gap_to_clarabel": 2.498529161343299e-12,
+              "max_weight_difference_to_clarabel": 6.994576748201899e-09
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 2.943192133206685e-17,
+              "absolute_objective_gap_to_clarabel": 2.4985152835554914e-12,
+              "max_weight_difference_to_clarabel": 6.994576724051295e-09
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 4.440892098500626e-16,
+              "absolute_objective_gap_to_clarabel": 2.498529161343299e-12,
+              "max_weight_difference_to_clarabel": 6.994576748201899e-09
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 4.440892098500626e-16,
+              "absolute_objective_gap_to_clarabel": 1.5994428004262318e-12,
+              "max_weight_difference_to_clarabel": 1.5943627351789472e-09
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 4.440892098500626e-16,
+              "absolute_objective_gap_to_clarabel": 1.5994428004262318e-12,
+              "max_weight_difference_to_clarabel": 1.5943627351789472e-09
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 1.599428922638424e-12,
+              "max_weight_difference_to_clarabel": 1.5943627432460992e-09
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 1.599428922638424e-12,
+              "max_weight_difference_to_clarabel": 1.5943627351789493e-09
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 4.726018187906078e-12,
+              "max_weight_difference_to_clarabel": 6.807754200469585e-09
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 4.726018187906078e-12,
+              "max_weight_difference_to_clarabel": 6.807754200469585e-09
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 4.85722573273506e-17,
+              "absolute_objective_gap_to_clarabel": 4.726011249012174e-12,
+              "max_weight_difference_to_clarabel": 6.807754194736631e-09
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 4.726018187906078e-12,
+              "max_weight_difference_to_clarabel": 6.807754200469585e-09
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 1.3877787807814457e-17,
+              "absolute_objective_gap_to_clarabel": 1.8288419390000143e-11,
+              "max_weight_difference_to_clarabel": 5.36955717736487e-08
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 1.3877787807814457e-17,
+              "absolute_objective_gap_to_clarabel": 1.8288419390000143e-11,
+              "max_weight_difference_to_clarabel": 5.36955717736487e-08
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 1.1102230246251565e-16,
+              "absolute_objective_gap_to_clarabel": 1.8288398573318432e-11,
+              "max_weight_difference_to_clarabel": 5.36955717736487e-08
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 1.3877787807814457e-17,
+              "absolute_objective_gap_to_clarabel": 1.8288419390000143e-11,
+              "max_weight_difference_to_clarabel": 5.36955717736487e-08
+            }
+          },
+          {
+            "full_wrapper": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 3.812612725528908e-11,
+              "max_weight_difference_to_clarabel": 1.2366062882566976e-07
+            },
+            "cached_cold_solver": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 3.812612725528908e-11,
+              "max_weight_difference_to_clarabel": 1.2366062882566976e-07
+            },
+            "cached_warm_solver": {
+              "max_constraint_violation": 3.2194883843703414e-17,
+              "absolute_objective_gap_to_clarabel": 3.8126106438607366e-11,
+              "max_weight_difference_to_clarabel": 1.2366062882809775e-07
+            },
+            "direct_osqp": {
+              "max_constraint_violation": 2.220446049250313e-16,
+              "absolute_objective_gap_to_clarabel": 3.812612725528908e-11,
+              "max_weight_difference_to_clarabel": 1.2366062882566976e-07
+            }
+          }
+        ],
+        "timings_per_batch": {
+          "full_wrapper": {
+            "repeats": 5,
+            "median_seconds": 0.0673589170910418,
+            "min_seconds": 0.06649437500163913,
+            "max_seconds": 0.06933104200288653,
+            "samples_seconds": [
+              0.06933104200288653,
+              0.06649437500163913,
+              0.06670800014398992,
+              0.06738612498156726,
+              0.0673589170910418
+            ]
+          },
+          "cached_cold_solver": {
+            "repeats": 5,
+            "median_seconds": 0.04143633390776813,
+            "min_seconds": 0.04086270811967552,
+            "max_seconds": 0.04277616599574685,
+            "samples_seconds": [
+              0.0414597918279469,
+              0.04143633390776813,
+              0.04086270811967552,
+              0.04277616599574685,
+              0.041316417045891285
+            ]
+          },
+          "cached_warm_solver": {
+            "repeats": 5,
+            "median_seconds": 0.031509875087067485,
+            "min_seconds": 0.029531375039368868,
+            "max_seconds": 0.0321211249101907,
+            "samples_seconds": [
+              0.029531375039368868,
+              0.031509875087067485,
+              0.03171862498857081,
+              0.0321211249101907,
+              0.02958079194650054
+            ]
+          },
+          "direct_osqp": {
+            "repeats": 5,
+            "median_seconds": 0.03456999990157783,
+            "min_seconds": 0.03434345801360905,
+            "max_seconds": 0.035985207883641124,
+            "samples_seconds": [
+              0.03456999990157783,
+              0.03434345801360905,
+              0.03461162489838898,
+              0.034401458920910954,
+              0.035985207883641124
+            ]
+          }
+        },
+        "speedup_vs_wrapper": {
+          "full_wrapper": 1.0,
+          "cached_cold_solver": 1.625600306266813,
+          "cached_warm_solver": 2.1377081598996166,
+          "direct_osqp": 1.948478949459512
+        },
+        "fixed_between_solves": [
+          "covariance",
+          "constraints",
+          "bounds"
+        ],
+        "changing_between_solves": [
+          "linear_objective"
+        ]
+      }
+    ],
+    "decision": "A reusable problem is a measured optimization candidate only when matrices/constraints stay fixed. Preserve the general wrapper until a separately tested cache API covers invalidation, failure diagnostics and fallback behavior. Direct calls do not cover the wrapper's arbitrary L1/turnover expressions unchanged."
+  },
+  "library_reuse": {
+    "ols": {
+      "beta_max_abs_error": 1.457167719820518e-15,
+      "normalized_covariance_max_error": 8.673617379884035e-18,
+      "legacy_to_statsmodels_covariance_ratio": [
+        0.9832775919732422,
+        0.9832775919732444,
+        0.9832775919732466,
+        0.9832775919732427,
+        0.983277591973245,
+        0.9832775919732468
+      ],
+      "legacy_rank_deficient": {
+        "result": "returned",
+        "prediction_error_vs_lstsq": 0.16533002462163449
+      },
+      "full_rank_timings": {
+        "toolbox": {
+          "repeats": 7,
+          "median_seconds": 3.63748986274004e-05,
+          "min_seconds": 3.5624951124191284e-05,
+          "max_seconds": 4.054093733429909e-05,
+          "samples_seconds": [
+            4.054093733429909e-05,
+            3.99579294025898e-05,
+            3.741588443517685e-05,
+            3.6207959055900574e-05,
+            3.63748986274004e-05,
+            3.600004129111767e-05,
+            3.5624951124191284e-05
+          ]
+        },
+        "statsmodels": {
+          "repeats": 7,
+          "median_seconds": 0.0001004999503493309,
+          "min_seconds": 9.325006976723671e-05,
+          "max_seconds": 0.00011612498201429844,
+          "samples_seconds": [
+            0.00011612498201429844,
+            9.983289055526257e-05,
+            0.00010495889000594616,
+            0.0001004999503493309,
+            9.325006976723671e-05,
+            0.00010120891965925694,
+            9.591691195964813e-05
+          ]
+        }
+      },
+      "decision": "Use statsmodels for standard inference/rank handling; preserving legacy n-1 variance and result layout requires an explicit adapter. The current module's QR/lstsq claim is inaccurate."
+    },
+    "lasso": {
+      "n": 300,
+      "p": 12,
+      "lambda": 5.0,
+      "sklearn_alpha": 0.016666666666666666,
+      "coefficient_max_error": 7.166489623955385e-14,
+      "kkt_max_error": 1.2612133559741778e-13,
+      "incorrect_unhalved_sse_mapping_max_error": 0.010890917450664991,
+      "timings": {
+        "toolbox": {
+          "repeats": 7,
+          "median_seconds": 0.010948749957606196,
+          "min_seconds": 0.010826625162735581,
+          "max_seconds": 0.011229499941691756,
+          "samples_seconds": [
+            0.010826625162735581,
+            0.011007041903212667,
+            0.010862458031624556,
+            0.010896291816607118,
+            0.011075499933212996,
+            0.011229499941691756,
+            0.010948749957606196
+          ]
+        },
+        "sklearn": {
+          "repeats": 7,
+          "median_seconds": 0.00021312502212822437,
+          "min_seconds": 0.00020599993877112865,
+          "max_seconds": 0.00023041595704853535,
+          "samples_seconds": [
+            0.00023041595704853535,
+            0.00022358307614922523,
+            0.00021395902149379253,
+            0.00021312502212822437,
+            0.00020599993877112865,
+            0.00020862510427832603,
+            0.00021041696891188622
+          ]
+        }
+      },
+      "decision": "Standard penalized lasso can reuse sklearn after alpha=lambda/n conversion. Keep L1-budget solvers, path-result conventions, and iteration trajectories separate; the module's unhalved SSE prose does not describe this threshold implementation."
+    },
+    "var": {
+      "coefficient_max_error": 2.7755575615628914e-16,
+      "covariance_max_error": 0.0,
+      "timings": {
+        "toolbox": {
+          "repeats": 7,
+          "median_seconds": 0.0002234580460935831,
+          "min_seconds": 0.00022125011309981346,
+          "max_seconds": 0.0002437909133732319,
+          "samples_seconds": [
+            0.0002437909133732319,
+            0.0002287500537931919,
+            0.00022670789621770382,
+            0.0002227090299129486,
+            0.0002234580460935831,
+            0.00022125011309981346,
+            0.00022170785814523697
+          ]
+        },
+        "statsmodels": {
+          "repeats": 7,
+          "median_seconds": 0.0005232079420238733,
+          "min_seconds": 0.0004890419077128172,
+          "max_seconds": 0.0005301660858094692,
+          "samples_seconds": [
+            0.0005301660858094692,
+            0.0005232079420238733,
+            0.0005256659351289272,
+            0.000524790957570076,
+            0.0004996669013053179,
+            0.0004913338925689459,
+            0.0004890419077128172
+          ]
+        }
+      },
+      "decision": "Reuse statsmodels for unrestricted VAR after setting trend='n' to match the toolbox default. Retain arbitrary coefficient restrictions/GLS and NaN-padding conventions until an adapter validates them; missing-row compression is not a chronology-preserving imputation."
+    },
+    "svm": {
+      "training_label_agreement": 1.0,
+      "decision_score_max_error": 6.820024047726747e-07,
+      "objective_gap": 1.171454755422019e-07,
+      "timings": {
+        "toolbox_primal": {
+          "repeats": 5,
+          "median_seconds": 0.003309417050331831,
+          "min_seconds": 0.003253249917179346,
+          "max_seconds": 0.0038149161264300346,
+          "samples_seconds": [
+            0.003309417050331831,
+            0.003253249917179346,
+            0.003286041086539626,
+            0.0035035000182688236,
+            0.0038149161264300346
+          ]
+        },
+        "sklearn_svc": {
+          "repeats": 5,
+          "median_seconds": 0.00035874987952411175,
+          "min_seconds": 0.00034145801328122616,
+          "max_seconds": 0.00037400005385279655,
+          "samples_seconds": [
+            0.00037400005385279655,
+            0.00035874987952411175,
+            0.00036404188722372055,
+            0.00034908298403024673,
+            0.00034145801328122616
+          ]
+        }
+      },
+      "decision": "Use sklearn for standalone linear/kernel SVM. Toolbox QP composition, hard-margin options, slack/dual result fields are separate compatibility requirements."
+    },
+    "spline": {
+      "smoothing_comparisons": [
+        {
+          "p": 0.0,
+          "csaps_max_error": 5.344613640545504e-13
+        },
+        {
+          "p": 0.5,
+          "csaps_max_error": 6.122879980807738e-14
+        },
+        {
+          "p": 1.0,
+          "csaps_max_error": 2.220446049250313e-16
+        }
+      ],
+      "natural_cubic_in_domain_max_error": 2.220446049250313e-16,
+      "outside_domain": {
+        "x": [
+          -1.0,
+          5.0
+        ],
+        "toolbox": [
+          -0.22817433444234697,
+          -2.5794088931803922
+        ],
+        "scipy_default_cubic": [
+          -13.164005376719409,
+          29.371002030163055
+        ]
+      },
+      "timings": {
+        "toolbox_interpolation": {
+          "repeats": 7,
+          "median_seconds": 0.00010537519119679928,
+          "min_seconds": 0.00010325014591217041,
+          "max_seconds": 0.00010870909318327904,
+          "samples_seconds": [
+            0.00010870909318327904,
+            0.00010579102672636509,
+            0.00010537519119679928,
+            0.00010445807129144669,
+            0.00010325014591217041,
+            0.00010783295147120953,
+            0.00010375003330409527
+          ]
+        },
+        "scipy_natural_cubic": {
+          "repeats": 7,
+          "median_seconds": 8.866586722433567e-05,
+          "min_seconds": 8.195778355002403e-05,
+          "max_seconds": 9.429198689758778e-05,
+          "samples_seconds": [
+            9.429198689758778e-05,
+            8.920789696276188e-05,
+            8.895783685147762e-05,
+            8.662487380206585e-05,
+            8.866586722433567e-05,
+            8.525000885128975e-05,
+            8.195778355002403e-05
+          ]
+        },
+        "toolbox_smoothing": {
+          "repeats": 7,
+          "median_seconds": 0.00010566692799329758,
+          "min_seconds": 0.00010399986058473587,
+          "max_seconds": 0.00011049979366362095,
+          "samples_seconds": [
+            0.00011049979366362095,
+            0.00010791607201099396,
+            0.00010641710832715034,
+            0.00010566692799329758,
+            0.00010445783846080303,
+            0.00010399986058473587,
+            0.00010433304123580456
+          ]
+        },
+        "csaps_smoothing": {
+          "repeats": 7,
+          "median_seconds": 0.00045466702431440353,
+          "min_seconds": 0.0004458341281861067,
+          "max_seconds": 0.0004959581419825554,
+          "samples_seconds": [
+            0.0004959581419825554,
+            0.0004600828979164362,
+            0.0004536667838692665,
+            0.0004511249717324972,
+            0.00047041592188179493,
+            0.00045466702431440353,
+            0.0004458341281861067
+          ]
+        }
+      },
+      "decision": "Natural CubicSpline matches interpolation inside the knot range, but default extrapolation differs. csaps matches the p convention for smoothing after weight normalization. The written objective reverses p and 1-p relative to the implementation."
+    }
+  },
+  "upstream_probes": {
+    "statsmodels_special_matrices": [
+      {
+        "function": "duplication_matrix",
+        "n": 2,
+        "max_error": 0.0
+      },
+      {
+        "function": "elimination_matrix",
+        "n": 2,
+        "max_error": 0.0
+      },
+      {
+        "function": "duplication_matrix",
+        "n": 3,
+        "max_error": 0.0
+      },
+      {
+        "function": "elimination_matrix",
+        "n": 3,
+        "max_error": 0.0
+      },
+      {
+        "function": "duplication_matrix",
+        "n": 4,
+        "max_error": 0.0
+      },
+      {
+        "function": "elimination_matrix",
+        "n": 4,
+        "max_error": 0.0
+      },
+      {
+        "function": "commutation_matrix",
+        "m": 2,
+        "n": 3,
+        "max_error": 0.0
+      },
+      {
+        "function": "commutation_matrix",
+        "m": 3,
+        "n": 2,
+        "max_error": 0.0
+      },
+      {
+        "function": "commutation_matrix",
+        "m": 4,
+        "n": 4,
+        "max_error": 0.0
+      }
+    ],
+    "statsmodels_student_t_cdf": {
+      "implemented": false,
+      "exception": "CDF not available in closed form."
+    }
+  },
+  "warnings": [
+    {
+      "category": "PendingDeprecationWarning",
+      "message": "The default value of raise_error will change to True in the future.",
+      "count": 210
+    }
+  ],
+  "source_files_after": {
+    "config.py": "1d37649bbc69762718f8393aeda8146318d929d4ff7a51e2f397dba481c5466d",
+    "econometrics/var.py": "ec52fe786371c7d537d6280c73c82fb3e81609f613ef97f1d4192a646c39171d",
+    "linalg/special_matrices.py": "1906bb00c7be4e6a835b95f1b5dbdf06792c676f88c5b124d39a013a43da929d",
+    "optim/bisection.py": "40705a4f8a91722ccf50e34cc912f87d121a009d6b63ab031fd39dd02b63e373",
+    "optim/quadprog.py": "88c29d901a0530b36c8fdc311f3b4ec29b0aefd20e351e70b8a6386d50ef5aa1",
+    "spline/spline.py": "1550fa688f3dcd9d7f6b9baf8c9e11185914dc54285dc8138b0ce5512e4682b3",
+    "stats/regression/lasso.py": "731f0bd41dd96838765b123e8e1f63d33d26561181b8ca6118233371d748b956",
+    "stats/regression/ols.py": "02788eef3723d5c5c8815788b96b0451004c161ec93b046baef1faea17d473c4",
+    "svm/svm.py": "ea251967a091a7bbec780d49ba9e413506d2a652b3cbbeeb8cb285094206a51b"
+  },
+  "finished_at": "2026-12-20T15:11:58.939262+00:00",
+  "status": "passed"
+}

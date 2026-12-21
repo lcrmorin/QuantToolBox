@@ -105,17 +105,25 @@ Move one positive point into the other class's region, then keep that dataset
 fixed. Each panel changes only `c`. Circles mark observations inside the
 margin or misclassified; the title distinguishes those two cases.
 
+For this ordinary soft-margin problem, use the library-backed
+`svm_classification` API and install `quanttoolbox[sklearn]`. Its objective is
+`0.5 * (beta @ beta) + c * sum(hinge_slacks)`; `c` multiplies the summed loss.
+It uses a free intercept and leaves feature scaling to the caller. The hard-margin
+lesson above deliberately keeps the explicit QP formulation.
+
 ![Soft-margin boundaries on a fixed contaminated dataset for three penalty strengths](../assets/examples/svm-soft-margins.png)
 
 ??? example "Python code for this figure (run blocks in page order)"
 
     ```python
+    from quanttoolbox.svm.svm import svm_classification
+
     x_soft = x.copy()
     x_soft[0] = [7.0, 4.0]
     xx, yy = np.meshgrid(np.linspace(0, 10, 180), np.linspace(0, 8, 150))
     fig, axes = plt.subplots(1, 3, figsize=(12, 4), layout="constrained", sharex=True, sharey=True)
     for ax, penalty in zip(axes, [0.01, 0.1, 10.0], strict=True):
-        soft = svm_classification_primal(y, x_soft, c=penalty)
+        soft = svm_classification(y, x_soft, c=penalty)
         signed = y * (soft.beta0 + x_soft @ soft.beta)
         violations = signed < 1 - 1e-5
         errors = signed < 0

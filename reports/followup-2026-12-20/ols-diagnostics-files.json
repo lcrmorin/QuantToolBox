@@ -1,0 +1,5 @@
+{
+  "src/quanttoolbox/econometrics/estimation.py": "91c05c54c50ebdab99f5dac5a51f6e22404ae195079ffbc49a7febef4d63df35",
+  "tests/econometrics/test_ols_diagnostics.py": "8445a43286cc4a44fd7b2b8f4bb4a45c45e73ce83dc838c3827fd119199dacfb",
+  "docs/examples/regression.md": "a01e531f214d060729b249a8703035ad9fe38062897caae330882c85c09d8fe4"
+}

@@ -66,6 +66,7 @@ Architecture -- avoiding the original's per-family boilerplate:
 from __future__ import annotations
 
 import numpy as np
+from scipy.special import exprel
 from scipy.stats import multivariate_t
 from scipy.stats import norm as normdist
 
@@ -270,64 +271,188 @@ def student_copula_pdf(u: np.ndarray, corr: np.ndarray, nu: float) -> np.ndarray
 # Archimedean copulas
 
 
+def _bivariate_inputs(u1, u2, theta=None):
+    """Broadcast probabilities and validate the finite, closed unit square."""
+    values = [np.asarray(u1, dtype=float), np.asarray(u2, dtype=float)]
+    if theta is not None:
+        values.append(np.asarray(theta, dtype=float))
+    values = np.broadcast_arrays(*values)
+    if any(np.any(~np.isfinite(u) | (u < 0) | (u > 1)) for u in values[:2]):
+        raise ValueError("Copula probabilities must be finite and in [0, 1]")
+    if theta is not None and np.any(~np.isfinite(values[2])):
+        raise ValueError("Copula parameters must be finite")
+    return values
+
+
+def _clayton_log_base(x, y, theta):
+    """log(x**(-theta) + y**(-theta) - 1), with -inf off support."""
+    a, b = -theta * np.log(x), -theta * np.log(y)
+    result = np.full(a.shape, -np.inf)
+    ordinary = np.maximum(a, b) < 30
+    base_minus_one = np.expm1(a[ordinary]) + np.expm1(b[ordinary])
+    supported = base_minus_one > -1
+    part = np.full(base_minus_one.shape, -np.inf)
+    part[supported] = np.log1p(base_minus_one[supported])
+    result[ordinary] = part
+    large = ~ordinary
+    maximum = np.maximum(a[large], b[large])
+    result[large] = maximum + np.log1p(np.exp(-np.abs(a[large] - b[large])) - np.exp(-maximum))
+    return result
+
+
+def _clayton_log_base_ratio(x, y, theta, log_base):
+    """Compute log(base)/theta without losing subnormal-parameter precision."""
+    ratio = log_base / theta
+    tiny = np.abs(log_base) < np.finfo(float).tiny
+    # For subnormal z, log1p(z)/z rounds to one. Evaluate expm1(-theta*log(x))
+    # divided by theta as -log(x)*exprel(-theta*log(x)), avoiding the rounded
+    # subnormal numerator and the possibly overflowing reciprocal of theta.
+    lx, ly, th = np.log(x[tiny]), np.log(y[tiny]), theta[tiny]
+    ratio[tiny] = -lx * exprel(-th * lx) - ly * exprel(-th * ly)
+    return ratio
+
+
+def _frank_positive_log_bracket(x, y, theta):
+    """Factor exp(-theta*min(x,y)) out of the Frank denominator."""
+    lower, upper = np.minimum(x, y), np.maximum(x, y)
+    return np.log(
+        -np.expm1(-theta * upper)
+        + np.exp(-theta * (upper - lower)) * -np.expm1(-theta * (1 - upper))
+    )
+
+
+def _frank_positive_cdf(x, y, theta):
+    result = np.empty(x.shape)
+    near_zero = theta < 1e-8
+    x0, y0, t0 = x[near_zero], y[near_zero], theta[near_zero]
+    # The first neglected term is O(theta**2); avoid products of tiny expm1s.
+    result[near_zero] = x0 * y0 * (1 + 0.5 * t0 * (1 - x0) * (1 - y0))
+    small = (theta >= 1e-8) & (theta < 1)
+    t = theta[small]
+    result[small] = (
+        -np.log1p((np.expm1(-t * x[small]) / np.expm1(-t)) * np.expm1(-t * y[small])) / t
+    )
+    large = theta >= 1
+    t = theta[large]
+    result[large] = (
+        np.minimum(x[large], y[large])
+        + (np.log(-np.expm1(-t)) - _frank_positive_log_bracket(x[large], y[large], t)) / t
+    )
+    return result
+
+
 def clayton_cdf(
     u1: np.ndarray | float, u2: np.ndarray | float, theta: np.ndarray | float
 ) -> np.ndarray:
-    """The Clayton copula CDF (verified to match
-    `statsmodels.distributions.copula.archimedean.ClaytonCopula`).
+    """Bivariate Clayton CDF for finite ``theta >= -1``.
+
+    ``theta=0`` is independence and ``theta=-1`` is countermonotonicity.
+    Probabilities and parameters broadcast elementwise. Negative parameters
+    have a restricted support, outside which the CDF is zero.
 
     Original: copula/cdfCopulaClayton.m
     """
-    u1 = np.asarray(u1, dtype=float)
-    u2 = np.asarray(u2, dtype=float)
-    theta = np.asarray(theta, dtype=float)
-    return np.maximum(u1 ** (-theta) + u2 ** (-theta) - 1.0, 0.0) ** (-1.0 / theta)
+    u1, u2, theta = _bivariate_inputs(u1, u2, theta)
+    if np.any(theta < -1):
+        raise ValueError("Clayton theta must be >= -1")
+    result = np.array(np.minimum(u1, u2), copy=True)
+    interior = (u1 > 0) & (u2 > 0) & (u1 < 1) & (u2 < 1)
+    independent = interior & (theta == 0)
+    result[independent] = u1[independent] * u2[independent]
+    lower_bound = interior & (theta == -1)
+    result[lower_bound] = np.maximum(u1[lower_bound] + u2[lower_bound] - 1, 0)
+    active = interior & (theta != 0) & (theta != -1)
+    th = theta[active]
+    log_base = _clayton_log_base(u1[active], u2[active], th)
+    result[active] = np.exp(-_clayton_log_base_ratio(u1[active], u2[active], th, log_base))
+    return result[()]
 
 
 def clayton_pdf(
     u1: np.ndarray | float, u2: np.ndarray | float, theta: np.ndarray | float
 ) -> np.ndarray:
-    """The Clayton copula density (verified to match `statsmodels`).
+    """Bivariate Clayton density for finite ``theta > -1``.
+
+    ``theta=0`` gives density one. The singular ``theta=-1`` copula has no
+    ordinary density and is rejected. Density is zero outside the support;
+    values on its boundary and the lower unit-square edges are assigned zero
+    (these measure-zero values do not specify a continuous boundary limit).
 
     Original: copula/pdfCopulaClayton.m
     """
-    u1 = np.asarray(u1, dtype=float)
-    u2 = np.asarray(u2, dtype=float)
-    theta = np.asarray(theta, dtype=float)
-    base = np.maximum(u1 ** (-theta) + u2 ** (-theta) - 1.0, 0.0)
-    pdf = (1.0 + theta) * ((u1 * u2) ** (-theta - 1.0)) * base ** (-(2.0 * theta + 1.0) / theta)
-    return np.where(np.isnan(pdf), 0.0, pdf)
+    u1, u2, theta = _bivariate_inputs(u1, u2, theta)
+    if np.any(theta <= -1):
+        raise ValueError("Clayton density requires theta > -1")
+    result = np.zeros_like(u1, dtype=float)
+    result[theta == 0] = 1
+    active = (u1 > 0) & (u2 > 0) & (theta != 0)
+    x, y, th = u1[active], u2[active], theta[active]
+    log_base = _clayton_log_base(x, y, th)
+    supported = np.isfinite(log_base)
+    part = np.zeros(x.shape)
+    x, y, th = x[supported], y[supported], th[supported]
+    log_base = log_base[supported]
+    log_pdf = (
+        np.log1p(th)
+        - (th + 1) * (np.log(x) + np.log(y))
+        - 2 * log_base
+        - _clayton_log_base_ratio(x, y, th, log_base)
+    )
+    part[supported] = np.exp(log_pdf)
+    result[active] = part
+    return result[()]
 
 
 def frank_cdf(
     u1: np.ndarray | float, u2: np.ndarray | float, theta: np.ndarray | float
 ) -> np.ndarray:
-    """The Frank copula CDF (verified to match `statsmodels`).
+    """Bivariate Frank CDF for any finite theta; zero is independence.
+
+    A factored logarithmic denominator avoids cancellation at strong positive
+    dependence. Negative dependence uses the reflected positive copula.
 
     Original: copula/cdfCopulaFrank.m
     """
-    u1 = np.asarray(u1, dtype=float)
-    u2 = np.asarray(u2, dtype=float)
-    theta = np.asarray(theta, dtype=float)
-    a = np.exp(-theta * u1) - 1.0
-    b = np.exp(-theta * u2) - 1.0
-    return -np.log(1.0 + a * b / (np.exp(-theta) - 1.0)) / theta
+    u1, u2, theta = _bivariate_inputs(u1, u2, theta)
+    result = np.array(np.minimum(u1, u2), copy=True)
+    interior = (u1 > 0) & (u2 > 0) & (u1 < 1) & (u2 < 1)
+    independent = interior & (theta == 0)
+    result[independent] = u1[independent] * u2[independent]
+    positive = interior & (theta > 0)
+    result[positive] = _frank_positive_cdf(u1[positive], u2[positive], theta[positive])
+    negative = interior & (theta < 0)
+    x, y, th = u1[negative], u2[negative], -theta[negative]
+    result[negative] = x - _frank_positive_cdf(x, 1 - y, th)
+    # Reflection can leave rounding-level residuals at the Frechet bounds.
+    result = np.clip(result, np.maximum(u1 + u2 - 1, 0), np.minimum(u1, u2))
+    return result[()]
 
 
 def frank_pdf(
     u1: np.ndarray | float, u2: np.ndarray | float, theta: np.ndarray | float
 ) -> np.ndarray:
-    """The Frank copula density (verified to match `statsmodels`).
+    """Bivariate Frank density for any finite theta; zero gives one.
 
     Original: copula/pdfCopulaFrank.m
     """
-    u1 = np.asarray(u1, dtype=float)
-    u2 = np.asarray(u2, dtype=float)
-    theta = np.asarray(theta, dtype=float)
-    eta = 1.0 - np.exp(-theta)
-    v1 = 1.0 - np.exp(-theta * u1)
-    v2 = 1.0 - np.exp(-theta * u2)
-    return np.exp(-theta * (u1 + u2)) * theta * eta / (eta - v1 * v2) ** 2
+    u1, u2, theta = _bivariate_inputs(u1, u2, theta)
+    result = np.ones_like(u1, dtype=float)
+    near_zero = np.abs(theta) < 1e-8
+    result[near_zero] = 1 + 0.5 * theta[near_zero] * (1 - 2 * u1[near_zero]) * (
+        1 - 2 * u2[near_zero]
+    )
+    active = ~near_zero
+    x = u1[active]
+    y = np.where(theta[active] < 0, 1 - u2[active], u2[active])
+    th = np.abs(theta[active])
+    log_pdf = (
+        np.log(th)
+        + np.log(-np.expm1(-th))
+        - th * np.abs(x - y)
+        - 2 * _frank_positive_log_bracket(x, y, th)
+    )
+    result[active] = np.exp(log_pdf)
+    return result[()]
 
 
 def gumbel_cdf(
@@ -423,14 +548,18 @@ def amh_conditional_cdf(
 def gumbel_barnett_cdf(
     u1: np.ndarray | float, u2: np.ndarray | float, theta: np.ndarray | float
 ) -> np.ndarray:
-    """The Gumbel-Barnett copula CDF.
+    """Gumbel-Barnett CDF for ``0 <= theta <= 1``; zero is independence.
 
     Original: copula/cdfCopulaGumbelBarnett.m
     """
-    u1 = np.asarray(u1, dtype=float)
-    u2 = np.asarray(u2, dtype=float)
-    theta = np.asarray(theta, dtype=float)
-    return u1 * u2 * np.exp(-theta * np.log(u1) * np.log(u2))
+    u1, u2, theta = _bivariate_inputs(u1, u2, theta)
+    if np.any((theta < 0) | (theta > 1)):
+        raise ValueError("Gumbel-Barnett theta must be in [0, 1]")
+    result = np.array(np.minimum(u1, u2), copy=True)
+    interior = (u1 > 0) & (u2 > 0) & (u1 < 1) & (u2 < 1)
+    x, y, th = u1[interior], u2[interior], theta[interior]
+    result[interior] = x * y * np.exp(-th * np.log(x) * np.log(y))
+    return result[()]
 
 
 def gumbel_barnett_pdf(
@@ -527,31 +656,73 @@ def husler_reiss_cdf(
 def plackett_cdf(
     u1: np.ndarray | float, u2: np.ndarray | float, theta: np.ndarray | float
 ) -> np.ndarray:
-    """The Plackett copula CDF.
+    """Plackett CDF for finite ``theta >= 0``; one is independence.
+
+    Zero gives the countermonotonic limit. Rationalizing the quadratic root
+    avoids division by theta-1 and cancellation near independence.
 
     Original: copula/cdfCopulaPlackett.m
     """
-    u1 = np.asarray(u1, dtype=float)
-    u2 = np.asarray(u2, dtype=float)
-    theta = np.asarray(theta, dtype=float)
-    eta = theta - 1.0
-    w = 1.0 + eta * (u1 + u2)
-    return 0.5 * (w - np.sqrt(w**2 - 4.0 * theta * eta * u1 * u2)) / eta
+    u1, u2, theta = _bivariate_inputs(u1, u2, theta)
+    if np.any(theta < 0):
+        raise ValueError("Plackett theta must be >= 0")
+    result = np.array(np.minimum(u1, u2), copy=True)
+    interior = (u1 > 0) & (u2 > 0) & (u1 < 1) & (u2 < 1)
+    limit = interior & (theta == 0)
+    result[limit] = np.maximum(u1[limit] + u2[limit] - 1, 0)
+    positive = interior & (theta > 0)
+    x, y, th = u1[positive], u2[positive], theta[positive]
+    part = np.empty(x.shape)
+    large = th >= 1
+    inverse = 1 / th[large]
+    eta = 1 - inverse
+    xh, yh = x[large], y[large]
+    w = inverse + eta * (xh + yh)
+    discriminant = (eta * (xh - yh)) ** 2 + 2 * eta * inverse * (xh + yh - 2 * xh * yh) + inverse**2
+    part[large] = 2 * xh * yh / (w + np.sqrt(discriminant))
+    low = ~large
+    xl, yl, tl = x[low], y[low], th[low]
+    eta = tl - 1
+    w = 1 + eta * (xl + yl)
+    root = np.sqrt(w**2 + 4 * tl * (1 - tl) * xl * yl)
+    stable = w >= 0
+    small_part = np.empty(xl.shape)
+    small_part[stable] = 2 * tl[stable] * xl[stable] * yl[stable] / (w[stable] + root[stable])
+    small_part[~stable] = (w[~stable] - root[~stable]) / (2 * eta[~stable])
+    part[low] = small_part
+    result[positive] = part
+    return result[()]
 
 
 def plackett_pdf(
     u1: np.ndarray | float, u2: np.ndarray | float, theta: np.ndarray | float
 ) -> np.ndarray:
-    """The Plackett copula density.
+    """Plackett density for finite ``theta > 0``; one gives one.
+
+    The singular countermonotonic limit at zero has no ordinary density.
 
     Original: copula/pdfCopulaPlackett.m
     """
-    u1 = np.asarray(u1, dtype=float)
-    u2 = np.asarray(u2, dtype=float)
-    theta = np.asarray(theta, dtype=float)
-    eta = theta - 1.0
-    w = 1.0 + eta * (u1 + u2)
-    return theta * (w - 2.0 * eta * u1 * u2) / (w**2 - 4.0 * theta * eta * u1 * u2) ** 1.5
+    u1, u2, theta = _bivariate_inputs(u1, u2, theta)
+    if np.any(theta <= 0):
+        raise ValueError("Plackett density requires theta > 0")
+    # Reflect one coordinate when theta < 1. This gives the positive-
+    # dependence formula with inverse parameter min(theta, 1/theta), without
+    # ever constructing an overflowing reciprocal for a tiny theta.
+    large = theta >= 1
+    inverse = np.array(theta, copy=True)
+    inverse[large] = 1 / theta[large]
+    eta = 1 - inverse
+    cross = np.where(large, u1 * (1 - u2) + u2 * (1 - u1), u1 * u2 + (1 - u1) * (1 - u2))
+    difference = np.where(large, u1 - u2, np.minimum(u1, u2) - (1 - np.maximum(u1, u2)))
+    # Form sqrt(discriminant) with hypot: squaring inverse can underflow at
+    # the corners even though their densities theta or 1/theta remain finite.
+    root = np.hypot(
+        eta * difference, np.hypot(np.sqrt(2 * eta * cross) * np.sqrt(inverse), inverse)
+    )
+    log_pdf = np.log(inverse) + np.log(inverse + eta * cross) - 3 * np.log(root)
+    result = np.exp(log_pdf)
+    return result[()]
 
 
 def fgm_cdf(
@@ -595,13 +766,18 @@ def cubic_pdf(
 
 
 def logistic_gumbel_cdf(u1: np.ndarray | float, u2: np.ndarray | float) -> np.ndarray:
-    """The (parameter-free) logistic-Gumbel copula CDF.
+    """The parameter-free logistic-Gumbel copula CDF, including its margins.
 
     Original: copula/cdfCopulaLogisticGumbel.m
     """
-    u1 = np.asarray(u1, dtype=float)
-    u2 = np.asarray(u2, dtype=float)
-    return u1 * u2 / (u1 + u2 - u1 * u2)
+    u1, u2 = _bivariate_inputs(u1, u2)
+    result = np.array(np.minimum(u1, u2), copy=True)
+    interior = (u1 > 0) & (u2 > 0) & (u1 < 1) & (u2 < 1)
+    x, y = u1[interior], u2[interior]
+    # Equivalent to x*y/(x+y-x*y), without underflowing their product.
+    lower, upper = np.minimum(x, y), np.maximum(x, y)
+    result[interior] = lower / (1 + lower / upper - lower)
+    return result[()]
 
 
 def logistic_gumbel_pdf(u1: np.ndarray | float, u2: np.ndarray | float) -> np.ndarray:

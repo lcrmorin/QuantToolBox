@@ -1,5 +1,44 @@
 # Python library alternatives: what to keep, what to switch
 
+**Current replacement tracker — 2026-12-20.** Status below describes the unreleased `main` branch. Install the
+[source version](index.md#installation) for these additions; PyPI 0.3.0
+does not include them. “Compared” is not “implemented”; named teaching
+algorithms retain their documented algorithm and iterate history. Validation for
+this batch is saved separately under `reports/replacements-2026-12-20/`; earlier
+comparisons remain under `reports/followup-2026-12-20/`.
+
+## Current implementation status
+
+| Area | State | Current behavior and boundary |
+|---|---|---|
+| Distribution wrappers | Existing delegation | SciPy handles normal/t/chi-square/F/MVN, beta, skew-normal, Poisson-binomial and order-statistic CDF calculations. Lognormal/inverse-Gaussian and bivariate normal PDF still use local formulas. |
+| Dependency compatibility | Updated on main | Floors: NumPy 1.26, SciPy 1.15, pandas 2.2.2, statsmodels 0.14.5, CVXPY 1.6; optional sklearn 1.4.2. `qpsolvers` is a benchmark extra, not a runtime dependency. Library-backed Lasso/SVM require the optional `sklearn` extra. |
+| Lasso | Implemented on main | `lasso_fit` uses sklearn with `alpha=lambda_/n`; no implicit intercept or standardization. `lasso_regularization_path(..., backend="sklearn")` opts into that backend; its default stays `"ccd"` for compatibility. |
+| Teaching regression | Retained | `lasso_ccd`, `lasso_admm`, `elastic_net_ccd`, and the L1-budget solver retain their own algorithms. Notebook 15b demonstrates iteration histories and compares the general fit. ElasticNet and budget-form replacement are not implied by Lasso parity. |
+| Linear soft-hinge SVM | Implemented on main | `svm_classification` uses sklearn SVC. Explicit primal/dual APIs remain for hard margins, squared hinge, regression and teaching. Notebook 15d explains margins, slacks and dual support; no SVR replacement is claimed. |
+| Repeated QP | Implemented on main | `ReusableQP` reuses a parameterized CVXPY problem for fixed objective/constraint matrices and penalties. Per-solve vectors may change; a structure change needs a new object. `solve_qp` remains the one-shot API. |
+| Special matrices | Delegated on main | Commutation, duplication and elimination use statsmodels. Column-wise `vech(..., method=2)` is explicit; default row-wise `vech`/`xpnd` and the other matrix helpers remain local. |
+| Ordinary VAR | Compared; retained | One unrestricted VAR(1) case agrees with statsmodels. No backend switch: broader orders, deterministic terms, missing-row alignment, covariance and result fields still need mapping. Restricted VARX is a separate contract. |
+| OLS / weighted-restricted OLS | Compared; retained | Stable NumPy least-squares fitting remains; statsmodels is an independent inference comparison. Missing data, weights, affine restrictions and rank-deficient diagnostics are retained. |
+| Spline package | Compared; retained | The package preserves its spline coefficient object, p/weight normalization, linear extrapolation, derivatives, integration and inversion. No blanket CubicSpline replacement. |
+| Notebook splines | Updated on main | The two heuristic `UnivariateSpline` helpers use csaps p semantics. Existing csaps lessons, natural interpolation in 11de and package inverse splines in 13ef keep their distinct purposes. |
+| Small notebook helpers | Delegated on main | Ordinary coefficient fits use `lstsq`; 05e dose-response curves and 11abc row-wise `xpnd` call the package. IRR root selection and DICE timestep/unit conventions remain local. |
+| Vector roots | Compared; retained | Failure masks, NaN results and stateful callbacks differ from SciPy elementwise roots. The measured cheap-root workload gave no reason to switch. |
+| Exchange calendars | Existing optional delegation | Named calendars use pandas-market-calendars; date snapping/default behavior remains local. Explicit sessions need no calendar extra. |
+| Quantile regression / ADF / Riccati / Lyapunov | Existing delegation | SciPy HiGHS, statsmodels `adfuller`, and SciPy linear algebra already provide the numerical engines. Their surrounding toolbox result conventions remain. |
+| Rolling statistics / EWMA | Survey only | No pandas rolling/ewm backend has been implemented. Missingness, window boundaries and annualization require contract tests first. |
+| Ridge / robust / kernel / mixtures / Kalman | Survey only | No sklearn/statsmodels estimator replacement. Standard alternatives exist, but the toolbox's loss, weighting, filtering and result contracts need separate comparisons. |
+| Copulas / Whittle / portfolio / credit / sustainable finance | Retained | Reuse of numerical primitives is not a wholesale model replacement. Upstream candidates, research studies and NumPy Financial proposals remain separate workstreams. |
+
+## Reading the earlier alternatives survey
+
+The module tables below record directions for evaluation. Their **Verdict** is a
+proposal, not an implementation status or a measured performance guarantee.
+Use the table above for what actually changed. Claims about missing features in
+other libraries must be checked against a specific version before an upstream
+proposal. Earlier numerical evidence and unfinished comparisons are preserved.
+
+
 For every ported module, this document names the closest existing Python
 library alternative (if one exists), makes an honest call on whether to
 keep the ported code, switch to the library, or use both for different
@@ -14,14 +53,14 @@ enough, generalizable enough gap that a maintainer would plausibly
 accept it, or is it too tied to this port's specific conventions to be
 worth proposing?
 
-Three verdicts are used in the **Verdict** column:
+Four verdicts are used in the **Verdict** column:
 
+- **COMPARE** — overlapping APIs need explicit contract, accuracy and workload comparisons.
 - **KEEP** — the ported code does something the alternative doesn't
   (a specific parameterization, a quant-specific measure, a missing
   feature), so there's a real reason to maintain it.
-- **SWITCH** — a mature, well-tested library already does this better;
-  the ported code is mostly worth keeping as a reference/fallback, not
-  as the primary path.
+- **SWITCH** — a candidate for delegation after contract and workload checks;
+  it does not mean that a replacement is already implemented.
 - **HYBRID** — use the library for the common case, keep the ported code
   for a specific capability it has that the library lacks.
 
@@ -38,7 +77,7 @@ port has a capability the alternative lacks.
 | Module | Alternative | Verdict | Why | Upstream potential |
 |---|---|---|---|---|
 | `convert.py` | `pandas` (already the base) | **KEEP** | Pandas has no built-in Excel-serial-date conversion; this is a thin, genuinely useful wrapper. | Thin enough (one conversion function) to read as a personal utility rather than a generalizable pandas capability — not a strong candidate on its own. |
-| `rebalancing.py` | [`pandas_market_calendars`](https://github.com/rsheftel/pandas_market_calendars) | **HYBRID** | Our rebalancing dates are weekday-only (no exchange holiday calendar) — that's a real gap versus the original MATLAB behavior too. `pandas_market_calendars` gives real NYSE/LSE/etc. holiday calendars; worth wiring in as an optional calendar source for production backtests, while keeping our nearest-available-date snapping logic (which the library doesn't replicate exactly). | The nearest-available-date snapping logic has no direct equivalent in `pandas_market_calendars` either — worth raising as a feature request there once the HYBRID switch is done, rather than upstreaming preemptively. |
+| `rebalancing.py` | [`pandas_market_calendars`](https://github.com/rsheftel/pandas_market_calendars) | **HYBRID implemented** | Optional named exchange calendars and explicit session indices now filter dates; existing defaults and date-selection behavior are preserved. | Keep nearest-available-date selection locally unless a concrete upstream consumer requires it. Calendar compatibility tests are recorded in the follow-up report. |
 
 ---
 
@@ -50,18 +89,18 @@ port has a capability the alternative lacks.
 | `distributions.py` — GQF1/GQF2 | *(none)* | **KEEP** | Genuinely niche (generalized quadratic-form distributions for Delta-Gamma VaR). Nothing in scipy, statsmodels, or elsewhere in the ecosystem does this. | No clean existing home found. `scipy.stats` is conservative about adding new distribution families, and no general econometrics/risk package is a natural fit either — more realistic as its own small standalone release than a PR into an existing library. |
 | `distributions.py` — beta/lognormal/inverse-Gaussian wrappers | `scipy.stats.{beta,lognorm,invgauss}` (already the backend, or algebraically equivalent under reparameterization) | **KEEP** (as call-site convenience) | Same reasoning as the simple normal/t/chi2/F wrappers — verified numerically equivalent to the scipy distributions under each one's own shape/scale convention; kept so callers don't have to compute that reparameterization themselves. | Not worth upstreaming — no capability gap. |
 | `distributions.py` — `bates_cdf`/`bates_pdf` | *(none)* | **KEEP** | `scipy.stats` has no named Bates distribution (mean of n iid Uniform(0,1) variables). | Small, self-contained (a finite sum with `scipy.special.comb`) — a plausible `scipy.stats` PR, but a genuinely new distribution addition is a scoping conversation with scipy maintainers, not a drive-by PR. |
-| `distributions.py` — `poisson_binomial_pmf` | `scipy.stats.poisson_binom` (available since SciPy ~1.17) | **SWITCH** | Verified numerically identical to the original's own FFT and direct-recursion branches — no reason to hand-roll either. | N/A — scipy already covers this. |
+| `distributions.py` — `poisson_binomial_pmf` | `scipy.stats.poisson_binom` (available since SciPy 1.15) | **SWITCH** | Verified numerically identical to the original's own FFT and direct-recursion branches — no reason to hand-roll either. | N/A — scipy already covers this. |
 | `distributions.py` — `order_statistic_cdf`/`order_statistic_ppf` | `scipy.stats.binom.sf` (for the CDF formula) | **HYBRID** | The order-statistic CDF is exactly `scipy.stats.binom.sf(i-1, n, F_x)` — evaluated via that rather than hand-computed binomial coefficients (more numerically stable for large n). The quantile version (grid search over sample points) has no scipy equivalent — kept as a hand-ported utility. | The CDF formula itself isn't a gap (it's one line of `scipy.stats.binom`); the grid-search quantile utility is too narrow/implementation-specific to propose upstream. |
 | `distributions.py` — `normal_ratio_cdf`/`normal_ratio_pdf` (Hinkley's ratio distribution) | *(none)* | **KEEP** | The distribution of the ratio of two independent normals has no scipy equivalent (scipy has no "ratio distribution" family). | Niche enough (a two-normal-ratio distribution, used here for risk-model diagnostics) that no obvious library is a natural home. |
 | `distributions.py` — skew-normal (`skew_normal_{cdf,ppf,pdf,moments,rvs}`) | `scipy.stats.skewnorm` (already the backend) | **SWITCH** | Verified numerically exact match (pdf, cdf, and `moments="mvsk"` all agree under the direct `eta`/`xi`/`omega` -> `a`/`loc`/`scale` mapping) — the original's dual numerical CDF branches and hand-rolled Newton-iteration quantile function are unnecessary once routed through `scipy`. | N/A — scipy already covers this exactly. |
 | `distributions.py` — skew-t (`skew_t_{cdf,ppf,pdf,moments,rvs}`) | `scipy.stats.jf_skew_t` (Jones & Faddy's skew-t — checked and confirmed **not** the same family) | **KEEP** | This is Azzalini's skew-t (one skewness parameter + degrees of freedom); `scipy`'s only skew-t is a different two-shape-parameter family (Jones & Faddy) with an incompatible parameterization. No scipy equivalent for Azzalini's version. `skew_t_cdf` is itself backed by `bvt_cdf` (see the `genz/` row below) -- a downstream consequence surfaced during a later review pass: `skew_t_ppf`'s Newton loop originally targeted `tol=1e-8`, which `bvt_cdf`'s ~1e-4-noisy QMC integrator can never satisfy, so every call silently burned its full iteration budget for no accuracy gain (~4x slower than necessary). Fixed by loosening the default to `tol=1e-4`, matching the CDF's actual achievable precision -- see the function's docstring. | Genuinely missing from `scipy.stats` — a plausible feature request, but skew-t already exists there under a different family, so framing (and possibly naming) would need care; a scoping conversation, not a drive-by PR. |
-| `multivariate.py` — `bvn_cdf`/`bvn_pdf`/`bvt_cdf` | `scipy.stats.multivariate_normal`/`multivariate_t` (already the backend) | **KEEP** (as a call-site convenience) | Thin wrappers matching the original's bivariate `(x, y, rho[, nu])` signature; genuinely one-line passthroughs, same reasoning as the simple `distributions.py` wrappers above. | Not worth upstreaming — no capability gap, just a narrower call signature. |
+| `multivariate.py` — `bvn_cdf`/`bvn_pdf`/`bvt_cdf` | `scipy.stats.multivariate_normal`/`multivariate_t` (already the backend) | **KEEP** (as a call-site convenience) | CDF wrappers match the original bivariate `(x, y, rho[, nu])` signature. `bvn_pdf` remains a local closed form; it is not a SciPy passthrough. | Not worth upstreaming — no capability gap, just a narrower call signature. |
 | `multivariate.py` — the 8 low-level `genz/` quasi-Monte-Carlo integrators (`qsimvn`, `qsimvt`, `qsilatmvnv`, `qsimvnauto`, `mvnrcnv`, ...) | `scipy.stats.multivariate_normal.cdf`/`multivariate_t.cdf` | **SWITCH** | These hand-roll exactly the arbitrary-dimension MVN/MVT orthant-probability problem `scipy` already solves, via the *same* Genz (1992) algorithm family — `scipy`'s `multivariate_normal.cdf` is itself built on Alan Genz's own Fortran `mvndst` routine. Confirmed empirically too: `multivariate_t.cdf` shows the same call-to-call randomized-QMC noise (~1e-4) the original's `[p, e]` error-estimate return signature implies. Reimplementing these would duplicate already-available, better-tested code with zero functional gain — not hand-ported at all (see `multivariate.py`'s module docstring). | N/A — `scipy` already covers this via the same author's own algorithm. |
 | `moments.py` — `rolling_correlation`/`rolling_volatility` | `pandas.DataFrame.rolling().corr()`/`.std()` | **SWITCH** | Pandas' rolling ops are implemented in Cython and are meaningfully faster than our Python-loop version for anything beyond toy sizes. The only reason to keep ours is the specific `method=2` "compute returns within each window" variant for illiquid series, which pandas doesn't offer directly. | N/A for the switched core. The `method=2` variant is real but narrow enough (illiquid-series-specific) that it's not obviously worth a pandas PR — a documented recipe is more realistic than a new `.rolling()` option. |
 | `moments.py` — `active_share`, `herfindahl_index`, `asynchronous_cov`, `weekly_cov` | *(none)* | **KEEP** | Portfolio-construction-specific measures with no general-purpose library equivalent. | Narrow enough that no single library is a natural home; if pursued, `active_share` specifically fits performance-analytics packages like `empyrical`/`pyfolio-reloaded` better than a general stats library. |
-| `regression/ols.py` | `statsmodels.OLS`/`WLS` | **HYBRID** | For plain (unrestricted) OLS, statsmodels is more complete (more diagnostics, better-tested edge cases). Ours is worth keeping specifically for the `restriction=(RR, r)` linear-restriction parameterization, which statsmodels doesn't support as directly. | statsmodels' API design opinions run strong; worth raising as an issue before assuming a PR would land. |
+| `regression/ols.py` | `statsmodels.OLS`/`WLS` | **HYBRID** | Standard least squares now uses stable minimum-norm fitting with residual-df covariance and explicit unavailable inference for rank-deficient fits. Independent statsmodels comparisons cover coefficients, covariance and collinear designs. | Simple linear restrictions already have a Gaussian `GLM.fit_constrained` route in statsmodels; the toolbox restriction interface belongs to `econometrics.ols_estimation`. Prefer an interoperability recipe to a claim of missing mathematics. |
 | `regression/ridge.py` | `sklearn.linear_model.Ridge`/`RidgeCV` | **HYBRID** | sklearn's solver is more optimized for large/sparse problems. Keep ours for the `ridge_tau_targeted` (L2-norm-budget, not penalty) parameterization — sklearn has no equivalent for that. | `ridge_tau_targeted` is an L2-*budget* parameterization; sklearn core is conservative about scope creep, so a scikit-learn-contrib package is the more realistic landing spot than sklearn itself. |
-| `regression/lasso.py` | `sklearn.linear_model.Lasso`/`ElasticNet`/`LassoCV` | **SWITCH** (for the penalized-form solvers) | sklearn's coordinate descent is Cython-compiled and extensively battle-tested; there's no good reason to keep hand-rolled `lasso_ccd`/`lasso_admm` for the standard penalized case — recommend routing those through sklearn directly. **KEEP** `lasso_tau_constrained` specifically, since sklearn has no L1-*budget* (as opposed to L1-*penalty*) interface. | N/A for the switched solvers. `lasso_tau_constrained` (L1-budget) is the one piece worth offering — again more realistic via scikit-learn-contrib than sklearn core. |
+| `regression/lasso.py` | `sklearn.linear_model.Lasso`/`ElasticNet`/`LassoCV` | **SWITCH** (for the penalized-form solvers) | sklearn's coordinate descent is Cython-compiled and extensively battle-tested; general fitting now has a separate `lasso_fit` adapter. Named `lasso_ccd`/`lasso_admm` retain their explicit algorithms and iteration histories for teaching. **KEEP** `lasso_tau_constrained` specifically, since sklearn has no L1-*budget* (as opposed to L1-*penalty*) interface. | N/A for the switched solvers. `lasso_tau_constrained` (L1-budget) is the one piece worth offering — again more realistic via scikit-learn-contrib than sklearn core. |
 | `regression/kernel.py` | `statsmodels.nonparametric.KernelReg` | **HYBRID** | statsmodels' version supports automatic bandwidth selection via cross-validation and both local-constant/local-linear estimators — more complete than our fixed-bandwidth port. Worth switching to for general use; keep ours only where the exact original bandwidth formula needs to be reproduced for parity with existing MATLAB-based results. | Our fixed-bandwidth formula is a strict subset of what `KernelReg` already does — nothing to contribute back. |
 | `regression/quantile.py` | `statsmodels.regression.quantile_regression.QuantReg`, or `sklearn.linear_model.QuantileRegressor` (newer sklearn) | **SWITCH** | Both are more battle-tested than our `scipy.optimize.linprog`-based implementation, handle edge cases (rank-deficient design matrices, ties) more robustly, and QuantReg in particular has been used in production statsmodels code for years. Keep ours only if the exact slack-variable (`u`, `v`) outputs are needed downstream. | N/A — both alternatives already cover this more robustly; the slack-variable output convention is too implementation-specific to propose upstream. |
 | `regression/robust.py` | `statsmodels.robust.robust_linear_model.RLM` | **HYBRID** | RLM covers Huber, Tukey biweight, Andrew's wave, Hampel, and trimmed-mean M-estimators via IRLS — a superset of our Huber implementation, and more robustly tested. It does *not* cover LAD or quantile M-estimation directly (though `QuantReg(q=0.5)` is exactly LAD). Recommend: `RLM` for Huber/general M-estimation, keep our `lad_regression`/`quantile_m_regression`/`inverse_quantile_m_regression` for those specific losses. | LAD/quantile M-estimation aren't in `RLM` today — worth raising as a statsmodels issue, though its estimator set is deliberately curated around IRLS M-estimators, so acceptance isn't a given. |
@@ -74,7 +113,7 @@ port has a capability the alternative lacks.
 | Module | Alternative | Verdict | Why | Upstream potential |
 |---|---|---|---|---|
 | `estimation.py` (GMM/ML) | `statsmodels.sandbox.regression.gmm.GMM`, `statsmodels.base.model.GenericLikelihoodModel`, or the [`linearmodels`](https://github.com/bashtage/linearmodels) package (more modern GMM/IV support) | **HYBRID** | These libraries are more mature for standard GMM/MLE use cases. Keep ours specifically for the explicit `theta = RR @ gamma + r` linear-restriction interface, which none of the alternatives expose as directly — that parameterization is the main reason this module exists as custom code at all. | Same restriction interface as `regression/ols.py` above; worth a combined issue/PR rather than two separate proposals, but statsmodels' opinionated API design means this is a discussion, not a quick patch. |
-| `var.py` | `statsmodels.tsa.api.VAR` | **SWITCH** for the unrestricted case | statsmodels' VAR is comprehensive: automatic lag-order selection, impulse response functions, forecast error variance decomposition, forecasting — well beyond what we ported, and it's the standard tool the econometrics community actually uses. **KEEP** `varx_estimate`'s linear-restriction support (`a_eq`/`b_eq` on the stacked coefficient vector) — statsmodels' VAR doesn't support arbitrary parameter restrictions. | A genuinely useful gap for applied macro/finance users — `VAR` has no arbitrary-restriction support today — but `VAR` is mature and stable, so this is a bigger API-design conversation than a quick patch, best opened as an issue first. |
+| `var.py` | `statsmodels.tsa.api.VAR` | **SWITCH** for the unrestricted case | statsmodels' VAR is comprehensive: automatic lag-order selection, impulse response functions, forecast error variance decomposition, forecasting — well beyond what we ported, and it's the standard tool the econometrics community actually uses. **KEEP** `varx_estimate`'s linear-restriction support (`restriction` on the stacked coefficient vector) — statsmodels' VAR doesn't support arbitrary parameter restrictions. | A genuinely useful gap for applied macro/finance users — `VAR` has no arbitrary-restriction support today — but `VAR` is mature and stable, so this is a bigger API-design conversation than a quick patch, best opened as an issue first. |
 | `kalman.py` | `statsmodels.tsa.statespace.MLEModel`/`kalman_filter` | **SWITCH** for anything beyond simple filtering | statsmodels' state-space framework is dramatically more capable: smoothing (not just filtering), MLE parameter fitting built in, diffuse initialization, a compiled Cython backend for real performance on long series. Our `kalman_filter` is fine for simple, transparent filtering tasks or minimal-dependency use, but statsmodels is the better choice for anything production-scale. | N/A — statsmodels' framework is already strictly more capable; there's nothing here to contribute back. |
 | `whittle.py` | *(none found)* | **KEEP** | Whittle (frequency-domain) estimation isn't implemented in statsmodels, `arch`, or other common packages. Genuinely fills a gap. | Strongest candidate in this file. Either a new estimator class following statsmodels' `Model`/`Results` convention, or a standalone function in `arch`. Would need generalizing from this port's specific local-level/local-linear-trend/custom-`sdf_fn` interface to whatever calling convention the host library expects — substantial enough to warrant a scoping conversation with a maintainer before an unsolicited PR. |
 | `tests.py` (ADF) | `statsmodels.tsa.stattools.adfuller` (already used) | **SWITCH** (already done) | Also worth knowing: the [`arch`](https://github.com/bashtage/arch) package's `arch.unitroot` module has a wider family of unit-root tests (ADF, Phillips-Perron, DFGLS, KPSS, Zivot-Andrews) if more than ADF is ever needed — not currently ported, but worth knowing about. | N/A — already routes through statsmodels; nothing custom left to offer back. |
@@ -86,8 +125,8 @@ port has a capability the alternative lacks.
 | Module | Alternative | Verdict | Why | Upstream potential |
 |---|---|---|---|---|
 | `proximal.py`, `projection.py` | [`pyproximal`](https://github.com/PyLops/pyproximal) covers some overlapping norm/constraint proximal operators | **KEEP** | Low-level building blocks with no strong off-the-shelf equivalent covering our exact operator set (turnover constraints, combined Dykstra-projected linear+box systems for portfolio construction specifically). `pyproximal` is oriented toward signal-processing/inverse-problems use cases, not portfolio constraints. | `pyproximal`'s API is built around signal-processing/inverse-problems operators, so our portfolio-specific set (turnover, Dykstra-projected linear+box systems) doesn't map cleanly onto it — a targeted PR isn't obviously easy. More realistic as a standalone niche package if this is ever generalized beyond this port. |
-| `quadprog.py` (`solve_qp`) | `qpsolvers.solve_qp` directly (already a declared dependency, currently used *underneath* cvxpy) | **HYBRID** | For hot loops that call `solve_qp` many times (e.g. risk-budgeting's inner ADMM loop), calling `qpsolvers.solve_qp` directly — bypassing cvxpy's DSL-parsing overhead — would likely be measurably faster. Worth profiling if performance in tight loops becomes a concern; keep the cvxpy-based version for its more expressive constraint-building (ridge/lasso penalty terms, arbitrary constraint composition), which raw `qpsolvers` doesn't offer. | N/A — this module is built on top of `qpsolvers`/`cvxpy` rather than replacing anything either one does; there's no independent capability to contribute back. |
-| `bisection.py` | `scipy.optimize.brentq`/`bisect` | **HYBRID** | scipy's `brentq` converges faster (superlinear, not just bisection) for scalar root-finding, and is compiled. **KEEP** our vectorized (array-broadcast, many-roots-at-once) version — scipy's root finders are scalar-only, and vectorizing over many independent brackets is exactly what our version adds. | The easiest "quick win" of this whole document: small, self-contained, dependency-free. Array-broadcast bisection (many independent brackets solved at once) has come up as a recurring, low-priority SciPy feature request, and this module already does it cleanly. |
+| `quadprog.py` (`solve_qp`) | Cached `cvxpy.Problem` or direct `osqp` for a fixed problem structure | **HYBRID assessed** | Repeated 10/50/100-asset fixed-matrix comparisons measured 2.3–4.4× for cached CVXPY and 1.9–6.3× for direct OSQP versus rebuilding the modeled problem. These are bounded benchmarks, not a production change; first define cache invalidation, constraint support and failure semantics. | Existing modeling/solver libraries already provide the basic capabilities. A consumer-facing reusable-QP interface is local engineering unless an upstream gap is demonstrated. |
+| `bisection.py` | `scipy.optimize.brentq`, `bisect`, and [`elementwise.find_root`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.elementwise.find_root.html) | **COMPARE** | SciPy now supports broadcast arrays and per-element root-finding status. The completed eight-case comparison covers version support, tolerances, failure behavior and stateful callbacks. Retain the local API: a SciPy adapter would need explicit success masking and state handling, and these cheap-root batches showed no speed gain. | Array broadcasting alone is no longer a new-feature gap. Establish a concrete remaining consumer need before considering an upstream proposal. |
 
 ---
 
@@ -96,7 +135,7 @@ port has a capability the alternative lacks.
 | Module | Alternative | Verdict | Why | Upstream potential |
 |---|---|---|---|---|
 | `mean_variance.py`, `black_litterman.py`, `tracking_error.py` | [`PyPortfolioOpt`](https://github.com/robertmartin8/PyPortfolioOpt) | **HYBRID** | PyPortfolioOpt is a mature, actively maintained library covering mean-variance optimization, Black-Litterman, CVaR, discrete allocation, and more — genuinely worth using directly for standard portfolio construction. Keep ours for tighter integration with the rest of this codebase (shared `solve_qp`, direct ridge/lasso penalty composability) and where the exact original parameterization needs to match existing analysis. | `mvo_target_portfolio`/`te_target_portfolio` (bisection-based mu-problem/sigma-problem target-matching, added this cycle) are the candidate. PyPortfolioOpt already has `efficient_risk`/`efficient_return` covering similar ground for plain MVO — compare directly before assuming this is additive. The tracking-error-*relative* version (`te_target_portfolio`) is the more likely genuine gap, since PyPortfolioOpt's target-matching isn't benchmark-relative in most places. |
-| `risk_budgeting.py` | [`riskparityportfolio`](https://github.com/mirca/riskparityportfolio) (PyPI, narrower scope) | **KEEP** | `riskparityportfolio` covers basic risk parity but not the box-constrained/general-linear-constrained/VaR-ES/target-matching breadth this module has. This is the single largest and most-tested piece of custom work in the whole port (75+ original files consolidated) — genuinely the strongest "keep" case in this document. | Propose the constrained solvers as additional solver options on `riskparityportfolio` rather than pitching a from-scratch new library — same problem domain, narrower existing scope. This is the single largest, most-tested "keep" case in the whole port, substantial enough that it deserves a scoping conversation with the maintainer before any PR, not a quick drive-by. |
+| `risk_budgeting.py` | [`skfolio RiskBudgeting`](https://skfolio.org/generated/skfolio.optimization.RiskBudgeting.html), `riskparityportfolio` | **COMPARE** | Current skfolio documents risk budgets, bounds, linear/custom constraints and multiple risk measures. Keep local conventions until objectives, risk measures and failure semantics are matched. | Generic constrained risk parity is not a new feature gap. Start with analytic ERC and constrained/infeasible interoperability examples; pursue only a demonstrated narrower need. No numerical skfolio parity claim was made in this assessment. |
 
 ---
 
@@ -147,7 +186,7 @@ port has a capability the alternative lacks.
 
 | Module | Alternative | Verdict | Why | Upstream potential |
 |---|---|---|---|---|
-| `special_matrices.py` | *(none found as a standalone public utility)* | **KEEP** | `vec`/`vech`/`xpnd`/commutation/duplication/elimination matrices show up as private internals scattered inside packages like `linearmodels`, but there's no clean, importable public utility module for these. Genuinely fills a gap other libraries solve ad hoc internally rather than exposing. | The cleanest PR candidate in this whole document: pure, dependency-free NumPy functions, no state. [`linearmodels`](https://github.com/bashtage/linearmodels) is the more directly relevant target (already has near-equivalents to consolidate against); `scipy.linalg` is the higher-visibility one. Small enough for a maintainer to review in one sitting. |
+| `special_matrices.py` | `statsmodels.tsa.tsatools` | **HYBRID implemented** | Commutation/duplication/elimination now delegate. Row-wise toolbox packing, recycling reshape helpers and the other small utilities retain their local conventions. | Reuse existing constructors; no new upstream feature is needed. |
 
 ---
 
@@ -183,7 +222,7 @@ port has a capability the alternative lacks.
 |---|---|---|---|---|
 | `copula/families.py` — `clayton_cdf`/`pdf`, `frank_cdf`/`pdf`, `gumbel_cdf`/`pdf` | `statsmodels.distributions.copula.api` (`ClaytonCopula`, `FrankCopula`, `GumbelCopula`; already a dependency) | **HYBRID** | Verified numerically identical to `statsmodels` to full float64 precision (CDF, PDF, and — via `dependence.py` — Kendall's tau). Not wrapped directly: `statsmodels`' classes fix one `theta` per instance at construction, while this port (like the original MATLAB) vectorizes `theta` per observation — a shape of API `statsmodels` doesn't offer. Kept as plain vectorized `numpy`, cross-checked against `statsmodels` in tests rather than depending on it at runtime. | `statsmodels`' copula classes already cover the non-vectorized case well; a vectorized-`theta` constructor mode is a plausible but narrow feature request, not an obvious gap. |
 | `copula/families.py` — `gaussian_copula_cdf`/`pdf` | `statsmodels.distributions.copula.api.GaussianCopula` | **HYBRID**, internally reuses `stats/multivariate.py`'s `bvn_cdf`/`bvn_pdf` (bivariate) and `stats/distributions.py`'s `mvn_cdf` (n-dim) | Verified numerically identical to `statsmodels` (bivariate and 3-dim). Rather than a third from-scratch bivariate/multivariate-normal-CDF implementation, `gaussian_copula_cdf`/`pdf` delegate to this package's own already-tested wrappers around `scipy.stats.multivariate_normal` — the actual redundancy this module avoids is internal, not `statsmodels`. | N/A — the reuse is internal to this package, not a library gap. |
-| `copula/families.py` — `student_copula_cdf`/`pdf` | `statsmodels.distributions.copula.api.StudentTCopula` | **KEEP** (statsmodels gap), reuses `stats/multivariate.py`'s `bvt_cdf` internally | `statsmodels`' `StudentTCopula.cdf()` raises `NotImplementedError("CDF not available in closed form.")` — no closed-form Student-t copula CDF is implemented there at all, so this had to be self-implemented via `scipy.stats.multivariate_t`/`bvt_cdf` regardless of the vectorization question above. `pdf` was cross-checked against `statsmodels` and matches. | A `statsmodels` PR implementing `StudentTCopula.cdf()` (numerically, via `scipy.stats.multivariate_t.cdf`, the same approach used here) is a plausible, well-scoped gap to report upstream. |
+| `copula/families.py` — `student_copula_cdf`/`pdf` | `statsmodels.distributions.copula.api.StudentTCopula` | **KEEP** (statsmodels gap), reuses `stats/multivariate.py`'s `bvt_cdf` internally | In the checked statsmodels 0.14.6 release, `StudentTCopula.cdf()` raises `NotImplementedError("CDF not available in closed form.")` — no closed-form Student-t copula CDF is implemented there at all, so this had to be self-implemented via `scipy.stats.multivariate_t`/`bvt_cdf` regardless of the vectorization question above. `pdf` was cross-checked against `statsmodels` and matches. | A `statsmodels` PR implementing `StudentTCopula.cdf()` (numerically, via `scipy.stats.multivariate_t.cdf`, the same approach used here) is a plausible, well-scoped gap to report upstream. |
 | `copula/families.py` — Fréchet-Hoeffding bounds, independence copula | *(none needed — trivial closed forms)* | **KEEP** | `min`/`max`/product formulas; not worth a dependency either way, but merges each MATLAB n-dim/bivariate file pair (`cdfCopulaUpper.m`+`cdfCopulaUpper2.m`, etc.) into one function per bound, see module docstring. | N/A — trivial formulas, no capability gap to speak of. |
 | `copula/families.py` — AMH, Gumbel-Barnett, Galambos, Husler-Reiss, Plackett, FGM, Cubic, logistic-Gumbel, Marshall-Olkin, Sloane, nested Gumbel | *(none found)* | **KEEP** | 13 named bivariate copula families with no equivalent in `statsmodels`, [`copulas`](https://github.com/sdv-dev/Copulas) (focused on synthetic tabular data generation, ships Gaussian/Clayton/Frank/Gumbel only), or [`pyvinecopulib`](https://github.com/vinecopulib/pyvinecopulib) (vine-copula construction, not this set of standalone bivariate families). | Individually small, closed-form `numpy` functions — plausible as a batch PR to a copula-focused library, but scattered enough across different published sources that a scoping conversation (which families a maintainer actually wants) would come first. |
 | `copula/dependence.py` — `spearman_rho_numeric`, `clayton_rho`/`gumbel_rho`, Debye/dilog special functions | *(none found)* | **KEEP** | The original `SpearmanCopula.m` is itself a generic double-integral Spearman's-rho estimator for *any* copula CDF, generalized here beyond the two families (Clayton, Gumbel) the original wired it up to. No general copula library exposes a "give me any CDF, get Spearman's rho" utility this directly. | Genuinely generic and dependency-light (`scipy.integrate.dblquad`) — a plausible small PR to a copula-focused library, though the closed-form-first-numeric-fallback pattern would need to fit that library's existing API shape. |
@@ -192,82 +231,76 @@ port has a capability the alternative lacks.
 
 ---
 
-## Summary: where the strongest "switch" cases are
+## Replacement boundaries
 
-If prioritizing effort, these five would give the most practical benefit
-for the least risk, roughly in order of impact:
+General-use Lasso and linear soft-hinge classification now have explicit library
+adapters. Functions named for CCD, ADMM, primal or dual algorithms stay available
+for dedicated teaching notebooks and their existing callers. The optional sklearn
+extra is imported only when a caller selects a library-backed fit.
 
-1. **`stats/regression/lasso.py`** → route the penalized-form solvers
-   through `sklearn.linear_model.Lasso`/`ElasticNet` (keep
-   `lasso_tau_constrained` as-is).
-2. **`econometrics/var.py`** → use `statsmodels.tsa.api.VAR` for anything
-   unrestricted (keep `varx_estimate` for the restricted case).
-3. **`econometrics/kalman.py`** → use
-   `statsmodels.tsa.statespace.MLEModel` for anything beyond simple
-   filtering.
-4. **`svm/svm.py`** → recommend `sklearn.svm.SVC`/`SVR` directly to users
-   for standalone SVM tasks; keep the module for QP-composability use
-   cases only.
-5. **`spline/spline.py`** → recommend `scipy.interpolate.CubicSpline` for
-   pure interpolation; keep the smoothing-spline path only where the
-   `p`-parameterization specifically matters.
+The contained special-matrix delegation reduces duplicate constructors without
+changing VARX estimation. A second ordinary-VAR adapter would currently add a
+parallel result-conversion path while leaving restricted estimation in place;
+that larger contract has not earned a production change from one parity case.
+Kalman, robust/kernel estimators and ElasticNet remain separate future decisions.
 
-The strongest "keep, no serious alternative" cases are `stats/
-distributions.py`'s GQF family, `portfolio/risk_budgeting.py`,
-`linalg/special_matrices.py`, and `econometrics/whittle.py` — these are
-the places where the port is providing something genuinely absent
-elsewhere in the Python ecosystem, not just re-deriving what a
-well-known library already does.
+## Current upstream priorities
 
-## Summary: where the strongest upstreaming candidates are
+The measured assessment replaces the earlier blanket “no alternative” claims.
+Special matrices already exist in statsmodels; generic constrained risk budgeting
+already exists in skfolio; simple restricted Gaussian regression already has a
+statsmodels path. These are compatibility/documentation opportunities first.
 
-These are the same "keep, no serious alternative" cases, now looked at
-from the other direction: which of them are worth actually proposing to
-an upstream project, rather than staying locked inside this port?
+The clearest narrow checked release-level gap is numerical `StudentTCopula.cdf`
+in statsmodels 0.14.6. A weighted/restricted Whittle callback interface remains a
+scoped estimator discussion, with statistical validation still required. Each of
+the five assessed families has a local proposal scope, acceptance criteria and
+primary sources in `reports/followup-2026-12-20/upstream.md`. Check current
+upstream development work before opening any issue or PR. GQF and other niche
+candidates remain individually deferred rather than becoming new packages by default.
 
-1. **`linalg/special_matrices.py`** → [`linearmodels`](https://github.com/bashtage/linearmodels)
-   or `scipy.linalg`. Pure, dependency-free NumPy functions with no
-   state — the cleanest PR of this whole document.
-2. **`optim/bisection.py`** (the vectorized version) → `scipy.optimize`.
-   Small, self-contained, and array-broadcast bisection has come up as a
-   recurring (if low-priority) SciPy feature request already.
-3. **`econometrics/whittle.py`** → `statsmodels.tsa` or [`arch`](https://github.com/bashtage/arch).
-   Frequency-domain estimation isn't implemented in either — genuinely
-   fills a gap, but needs generalizing beyond this port's specific
-   interface, so this is a scoping conversation, not a drive-by PR.
-4. **`portfolio/risk_budgeting.py`** → [`riskparityportfolio`](https://github.com/mirca/riskparityportfolio).
-   The single largest, most-tested piece of custom work in the whole
-   port (75+ original MATLAB files consolidated) — substantial enough
-   that it deserves its own scoping conversation with the maintainer.
-5. **`stats/distributions.py`**'s GQF1/GQF2 family — no clean existing
-   home found anywhere in the ecosystem; more realistic as a small
-   standalone release than a PR into an existing library.
+## Upstream follow-up — 2026-12-20
 
-A few narrower gaps are real but smaller, and land better as an
-scikit-learn-contrib package or a statsmodels issue than a from-scratch
-library: the `restriction=(RR, r)` linear-restriction interface shared
-by `stats/regression/ols.py` and `econometrics/estimation.py`; the
-`a_eq`/`b_eq` restriction support in `econometrics/var.py`; the
-tau-*budget* parameterizations in `stats/regression/ridge.py`/`lasso.py`;
-and `portfolio/mean_variance.py`/`tracking_error.py`'s new
-`mvo_target_portfolio`/`te_target_portfolio` functions, worth comparing
-directly against PyPortfolioOpt's `efficient_risk`/`efficient_return`
-before assuming they're additive (the tracking-error-relative version is
-the more likely genuine gap). See each module's row above for the
-specific target and caveat.
+This list covers separate upstream dependencies, not features shipped by
+QuantToolBox. The module-by-module survey above is a historical assessment;
+its other capability-gap claims need a fresh check before any proposal.
+The SciPy elementwise-root correction above was checked against current primary
+documentation. Follow the [package work plan](migration_map.md#current-package-work-plan-2026-12-20)
+for local fixes and release gates.
 
-**Probably not worth pursuing right now:** `backtest/` (fights the
-design philosophy of the event-driven/heavier frameworks it would land
-in), `maths/simulation.py`'s GBM simulators (too simple to need a
-dependency), and `mixtures/jump_diffusion.py` (niche enough that no
-actively-maintained project in this exact space is an obvious target).
+Public GitHub metadata checked on this date showed no QuantToolBox pull requests
+and no open issues. The four NumPy Financial proposals below are open and
+unmerged; only #158 is non-draft. No formal reviews or inline review comments
+were returned for them. #158 has a public discussion and an author reply;
+the other three returned no discussion comments. This is a dated snapshot,
+not an ongoing monitoring task. No reply was posted in this planning pass.
 
-None of this is a promise any of these would be accepted — each library
-has its own contribution norms (issue-first discussion, its own
-test/type conventions, maintainer bandwidth), and "no existing
-alternative" doesn't automatically mean "wanted upstream." Start with
-the clean, dependency-free entries (`special_matrices.py`,
-`bisection.py`) — small enough for a maintainer to review in one
-sitting — before attempting the larger modules (`risk_budgeting.py`,
-`whittle.py`), which are substantial enough to warrant a scoping
-conversation with maintainers first, rather than an unsolicited PR.
+### Existing public proposals and replies
+
+| ID | Priority / state | Evidence / feature gate | Next concrete action | Dependency / acceptance |
+|---|---|---|---|---|
+| U-158 | P1 / open; follow-up unverified | [NumPy Financial #158](https://github.com/numpy/numpy-financial/pull/158), head `2fb0f61908ed68e9af092aa0e1fef477ce47a9e8`: accepted `rate` roots above -100%. | Check whether the promised `rate(10, 400, -1000, 0)` regression exists at both default and tight tolerances; add it in the upstream workspace if absent before preparing a reply. | [Author reply](https://github.com/numpy/numpy-financial/pull/158#issuecomment-6571809547) promises high-precision comparison; the contributor agreed. This is not maintainer approval. Retain scaled cash-flow residuals and heuristic-bracketing limitations. |
+| U-162 | P2 / draft | [#162](https://github.com/numpy/numpy-financial/pull/162), head `bd5658f403a41e01f562126cd5afc976541840f5`: near-zero nonzero-rate `nper` precision. PR describes 138 tests, including 28 added cases. | Reconcile the current branch with the Decimal references and prepare a review-ready scope summary. | Upstream decision; preserve zero-rate, interest-only and invalid-domain behavior. Undefined/infinite-solution policy is a separate issue. |
+| U-163 | P2 / draft; API decision pending | [#163](https://github.com/numpy/numpy-financial/pull/163), head `cfd4657459e1504b49b7245b1b6ff0cc9372d06b`: `effective_annual_rate`, `nominal_annual_rate`, `compound_value`; PR describes 150 tests and 3 examples. | Resolve naming/domain conventions before expanding scope; keep each prepared helper and its tests identifiable. | Maintainer API feedback; Decimal, inverse-conversion and recurrence checks. Scheduled compounding has no intervening cash flows and is not complete Excel compatibility. |
+| U-164 | P2 / draft; docs gate open | [#164](https://github.com/numpy/numpy-financial/pull/164), head `0e37d646fbdc53a9dd8a29ab538225699918027a`: PMT portfolio/scenario documentation and benchmarks; existing broadcasting behavior. | Build its documentation and retain each prepared loan-count/scenario benchmark; compare scalar equivalence, runtime and memory when benchmark execution is authorized. | Upstream docs environment; PR reports a 3×3 example and `1e-12` scalar/broadcast smoke agreement, but no documentation build. Account for overlap with #160. |
+
+The validation counts in these rows are reported in the PR descriptions, not
+new runs here. PR refs do not include one another's features automatically.
+Loan/compounding research should pin the needed proposal ref and keep its
+experiment artifacts separate from toolbox and upstream package changes.
+
+### Other candidates and reuse decisions
+
+| ID | Priority / state | Next concrete action | Dependency / comparison |
+|---|---|---|---|
+| U-01 | P2 / implemented locally | Review the statsmodels delegation and documented column-wise packing contract. | Independent matrix identities, rectangular/empty shapes and VAR tests; no generic new-feature proposal. |
+| U-02 | P2 / compared: retain API | Keep current root behavior; require an explicit success-mask/state adapter before reuse. | Eight functional cases plus stateful checks; SciPy elementwise API raises the dependency floor and showed no speed gain on these cheap-root batches. |
+| U-03 | P2 / scoped proposal, not submitted | Use the local weighted/restricted Whittle discussion scope and acceptance checklist. | Independent weighted constant-spectrum optimum; AR/coverage studies remain prerequisites for an upstream estimator. |
+| U-04 | P2 / assessed: interoperability first | Compare a concrete consumer objective with existing skfolio/PyPortfolioOpt capabilities before proposing a solver. | Bounds/constraints/risk measures already overlap; no unrun cross-library numerical parity claim. |
+| U-05 | P2 / scoped proposal, not submitted | Prioritize the numerical Student-t CDF release-level gap; check current upstream development before a patch. | Direct statsmodels 0.14.6 probe and PDF oracle; other families/dependence/inversion helpers remain separate scopes. |
+| U-06 | P3 / deferred | Keep GQF, Bates, Azzalini skew-t and normal-ratio candidates separate; identify demand and a library home before packaging or proposing them. | Independent distribution identities, tail/quantile accuracy and current ecosystem check. |
+| U-07 | P2 / assessed; narrower interfaces open | Start simple affine Gaussian regression with the validated statsmodels interoperability recipe. | Coefficients/covariance/restriction residuals agree; GMM/ML/VARX and norm-budget interfaces still need separate requirements. |
+| U-08 | P2 / comparisons complete | Prefer mature standard-model APIs where their contracts fit; retain specialized constraints, state and extrapolation behavior. | Actual OLS/lasso/VAR/SVM/spline comparisons; OLS correctness and lasso/spline prose corrected; no blanket replacement. |
+| U-09 | P3 / deferred | Reassess active-share/illiquid-return measures, generator repair/survival helpers and calendar snapping only when a consumer requests them. | Package P-16; reference calculations and a compatible host library. |
+| U-10 | P3 / retained locally | Keep carbon-budget/risk-form/ESG-tilt/ecology and niche structural-credit utilities as documented patterns pending a concrete external requirement. | HSF consumer validation; no automatic split into new projects. |
+| U-11 | P3 / negative match | Do not pursue standalone upstream work for thin distribution wrappers, basic GBM, generic backtest reporting, duplicate samplers or general causal/competition pipelines. | Reopen only for a demonstrated capability gap; upstream NumPy Financial is a separate scope. |

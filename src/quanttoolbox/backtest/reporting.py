@@ -5,11 +5,9 @@ backtest_reporting}.m
 
 Translation notes:
 
-- ``generate_backtest`` (buy-and-hold-between-rebalances simulator, with
-  optional per-asset bid/ask transaction costs) is ported preserving its
-  loop-over-rebalancing-periods structure, since each period's asset
-  universe (nonzero weights, valid prices) can differ and doesn't
-  vectorize cleanly across periods.
+- ``generate_backtest`` tracks actual shares between rebalances and funds
+  trades and proportional costs from the same pre-trade wealth. Missing
+  future prices do not change earlier allocations or valuations.
 - ``backtest_reporting`` is entirely numeric in the original (it builds up
   a results struct); the MATLAB `disp`/printing that would normally
   accompany a report script isn't part of this function, so nothing was
@@ -26,10 +24,13 @@ from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
+from scipy.optimize import brentq
 
 from quanttoolbox.backtest.stats import (
     MonthlyStats,
     YearlyStats,
+    _date_bounds,
+    _detect_frequency,
     maximum_drawdown,
     monthly_statistics,
     price_to_return_1d,
@@ -57,10 +58,20 @@ def generate_backtest(
     On each rebalancing date, the portfolio is reset to the target
     `weights` for that date (using prices at that date), then held
     (drifting with asset prices) until the next rebalancing date.
-    Assets with NaN price or NaN/zero weight at a rebalance are excluded
-    for that period. If `tc_bid_ask` is given, per-unit bid/ask
-    transaction costs are charged on turnover at each rebalance, and the
-    simulation tracks actual unit holdings rather than pure weights.
+    Target assets with unavailable/nonpositive current prices or missing
+    weights are excluded and the remaining weights are normalized. An
+    all-zero target holds cash. Missing prices for an already-held asset
+    make that date's valuation unavailable and defer any requested trade;
+    actual shares are retained until they can be valued again. Future prices
+    never determine current eligibility.
+
+    Actual shares are held between rebalances. With `tc_bid_ask`, the target
+    allocation is funded from wealth after transaction costs: selling uses
+    the bid rate and buying uses the ask rate. Initial allocation has no
+    costs, matching the original convention. Signed weights are supported;
+    if the cost equation has multiple feasible allocations, the one retaining
+    the most wealth is used. Cost rates must lie in [0, 1). The final row is a terminal
+    valuation marker and does not trigger a further rebalance.
 
     Original: backtest/generate_backtest.m
 
@@ -78,7 +89,11 @@ def generate_backtest(
     dates = pd.DatetimeIndex(dates)
     weights = np.asarray(weights, dtype=float)
     prices = np.asarray(prices, dtype=float)
-    n_dates = dates.shape[0]
+    n_dates = len(dates)
+    if n_dates == 0 or weights.ndim != 2 or weights.shape != prices.shape:
+        raise ValueError("weights and prices must have the same nonempty two-dimensional shape")
+    if weights.shape[0] != n_dates or not dates.is_monotonic_increasing or not dates.is_unique:
+        raise ValueError("dates must be unique, increasing and aligned with weights/prices")
     n_assets = weights.shape[1]
 
     rb = np.zeros(n_dates, dtype=bool)
@@ -92,104 +107,102 @@ def generate_backtest(
             rb = rb_arr.astype(bool)
         else:
             rb[rb_arr.astype(int)] = True
-    rb[-1] = True
-
-    rb_idx = np.where(rb)[0]
-    n_rb = rb_idx.shape[0]
+    rb[-1] = True  # Retain the terminal-period marker in the returned calendar.
+    first = np.flatnonzero(rb)[0]
     rb_effective = np.zeros(n_dates, dtype=bool)
 
     use_tc = tc_bid_ask is not None
+    costs = np.zeros((n_assets, 2))
     if use_tc:
-        tc_bid_ask = np.asarray(tc_bid_ask, dtype=float)
-        if tc_bid_ask.ndim == 2 and tc_bid_ask.shape[1] == 2:
-            if tc_bid_ask.shape[0] == 1:
-                tc_bid = np.full(n_assets, tc_bid_ask[0, 0])
-                tc_ask = np.full(n_assets, tc_bid_ask[0, 1])
-            else:
-                tc_bid = tc_bid_ask[:, 0]
-                tc_ask = tc_bid_ask[:, 1]
+        supplied = np.asarray(tc_bid_ask, dtype=float)
+        if supplied.ndim == 2 and supplied.shape[1] == 2:
+            costs = np.broadcast_to(supplied, (n_assets, 2))
         else:
-            tc_flat = tc_bid_ask.flatten()
-            tc_bid = np.full(n_assets, tc_flat[0]) if tc_flat.shape[0] == 1 else tc_flat
-            tc_ask = tc_bid.copy()
+            rates = np.broadcast_to(supplied.ravel(), (n_assets,))
+            costs = np.column_stack([rates, rates])
+        if not np.isfinite(costs).all() or np.any((costs < 0) | (costs >= 1)):
+            raise ValueError("transaction cost rates must be finite and in [0, 1)")
 
     backtest = np.full(n_dates, np.nan)
-    turnover = np.zeros(n_dates) if use_tc else np.full(n_dates, np.nan)
-    tc_series = np.zeros(n_dates) if use_tc else np.full(n_dates, np.nan)
-    wealth = 100.0
+    turnover = np.zeros(n_dates) if use_tc else None
+    tc_series = np.zeros(n_dates) if use_tc else None
+    if use_tc:
+        turnover[:first] = np.nan
+        tc_series[:first] = np.nan
+    shares = np.zeros(n_assets)
+    cash = 100.0
 
-    indx_t_begin = rb_idx[0]
-    if indx_t_begin > 0:
-        rb[:indx_t_begin] = False
-        if use_tc:
-            turnover[:indx_t_begin] = np.nan
-            tc_series[:indx_t_begin] = np.nan
-
-    n_previous = None
-    rebalancing_begin = True
-
-    for i in range(n_rb - 1):
-        rb_effective[indx_t_begin] = True
-        indx_t_end = rb_idx[i + 1]
-        indx_t = np.arange(indx_t_begin, indx_t_end + 1)
-
-        w_t = weights[indx_t_begin, :].copy()
-        nonzero = np.where(w_t != 0)[0]
-        if nonzero.size == 0:
-            indx_t_begin = indx_t_end
+    for t in range(first, n_dates):
+        price = prices[t]
+        held = shares != 0
+        if np.any(held & (~np.isfinite(price) | (price < 0))):
+            # Keep the actual holdings. A later quote can restore valuation;
+            # no future quote is used to change a past allocation.
             continue
+        positions = np.zeros(n_assets)
+        positions[held] = shares[held] * price[held]
+        wealth = cash + positions.sum()
 
-        if use_tc:
-            active = np.arange(n_assets)
-        else:
-            active = nonzero
-            w_t = w_t[active]
+        if rb[t] and (t < n_dates - 1 or t == first):
+            target = np.where(
+                np.isfinite(weights[t]) & np.isfinite(price) & (price > 0), weights[t], 0.0
+            )
+            if np.any(target):
+                total = target.sum()
+                if total == 0:
+                    raise ValueError("nonzero target weights must have a nonzero sum")
+                target = target / total
+            if wealth < 0:
+                raise ValueError("cannot rebalance a portfolio with negative wealth")
 
-        isnan_w = np.isnan(w_t)
-        p_begin = prices[indx_t_begin, active]
-        p_window = prices[np.ix_(indx_t, active)] / p_begin[None, :]
-        p_end = prices[indx_t_end, active]
-        isnan_begin = np.isnan(p_begin)
-        isnan_end = np.isnan(p_end)
+            def trading_cost(
+                equity: float, target: np.ndarray = target, positions: np.ndarray = positions
+            ) -> float:
+                trade = equity * target - positions
+                return float(
+                    np.maximum(-trade, 0) @ costs[:, 0] + np.maximum(trade, 0) @ costs[:, 1]
+                )
 
-        zero_mask = isnan_begin | isnan_end | isnan_w
-        if np.any(zero_mask):
-            w_t = np.where(zero_mask, 0.0, w_t)
-            p_window = p_window.copy()
-            p_window[:, zero_mask] = 1.0
+            equity = wealth
+            if use_tc and t != first and trading_cost(wealth) > 0:
+                # The funding residual is convex and piecewise linear.
+                # Always inspect trade-sign breakpoints from the right:
+                # liquidation can be a zero root even when a positive,
+                # less costly allocation exists (including nearby cases).
+                crossings = np.divide(
+                    positions, target, out=np.full(n_assets, np.nan), where=target != 0
+                )
+                crossings = np.unique(np.r_[0.0, crossings[(crossings > 0) & (crossings < wealth)]])
+                upper = wealth
+                for lower in crossings[::-1]:
+                    if lower + trading_cost(lower) <= wealth:
+                        break
+                    upper = lower
+                else:
+                    raise ValueError("no self-financing allocation at these transaction costs")
+                equity = brentq(
+                    lambda value, wealth=wealth: value + trading_cost(value) - wealth,
+                    lower,
+                    upper,
+                    xtol=1e-12,
+                )
+            new_positions = equity * target
+            shares = np.divide(
+                new_positions, price, out=np.zeros(n_assets), where=np.isfinite(price) & (price > 0)
+            )
+            cash = equity - new_positions.sum()
+            rb_effective[t] = True
+            if use_tc and t != first:
+                turnover[t] = np.abs(new_positions - positions).sum() / wealth if wealth else 0.0
+                tc_series[t] = trading_cost(equity)
+            wealth = equity
+        backtest[t] = wealth
 
-        w_sum = np.sum(w_t)
-        if w_sum != 0:
-            w_t = w_t / w_sum
-
-        if use_tc:
-            n_t_units = (wealth * w_t) / p_window[0, :]
-            if i == 0 or rebalancing_begin:
-                tc_t, to_t = 0.0, 0.0
-                rebalancing_begin = False
-            else:
-                tc_bid_t = np.maximum(n_t_units - n_previous, 0.0) * p_window[0, :] * tc_bid
-                tc_ask_t = np.maximum(n_previous - n_t_units, 0.0) * p_window[0, :] * tc_ask
-                tc_t = np.sum(tc_bid_t + tc_ask_t)
-                to_t = np.sum(np.abs(n_t_units - n_previous) * p_window[0, :]) / wealth
-            backtest_t = p_window @ n_t_units - tc_t
-            backtest[indx_t] = backtest_t
-            n_previous = n_t_units
-            turnover[indx_t[0]] = to_t
-            tc_series[indx_t[0]] = tc_t
-        else:
-            backtest_t = p_window @ w_t
-            backtest[indx_t] = wealth * backtest_t
-
-        wealth = backtest[indx_t[-1]]
-        indx_t_begin = indx_t_end
-
-    rebalancing = np.column_stack([rb, rb_effective]).astype(float)
     return BacktestResult(
         backtest=backtest,
-        rebalancing=rebalancing,
-        turnover=turnover if use_tc else None,
-        transaction_costs=tc_series if use_tc else None,
+        rebalancing=np.column_stack([rb, rb_effective]).astype(float),
+        turnover=turnover,
+        transaction_costs=tc_series,
     )
 
 
@@ -301,18 +314,6 @@ class BacktestReport:
     yearly_stats_te: YearlyStats
 
 
-def _detect_frequency(dates: pd.DatetimeIndex) -> tuple[int, str] | None:
-    gaps = np.diff(dates.to_numpy().astype("datetime64[D]").astype(float))
-    mean_gap = np.mean(gaps)
-    if 0.9 < mean_gap < 1.7:
-        return 260, "daily"
-    if 5 < mean_gap < 9:
-        return 52, "weekly"
-    if 27 < mean_gap < 33:
-        return 12, "monthly"
-    return None
-
-
 def backtest_reporting(
     dates: pd.DatetimeIndex,
     backtest: np.ndarray,
@@ -341,8 +342,7 @@ def backtest_reporting(
         return None
     frequency, freq_label = freq_result
 
-    begin = dates[0] if begin_date in (0, None) else pd.Timestamp(begin_date)
-    end = dates[-1] if end_date in (0, None) else pd.Timestamp(end_date)
+    begin, end = _date_bounds(dates, begin_date, end_date)
 
     use_benchmark = b_index is not None and not np.isscalar(b_index)
     if b_index is None or np.isscalar(b_index):

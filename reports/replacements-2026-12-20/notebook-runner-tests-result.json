@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/tmp/hsf-fix-env/bin/python",
+    "-m",
+    "pytest",
+    "/Users/lucasmorin/Desktop/hsf_project/hsf-notebooks/tests",
+    "--rootdir",
+    "/Users/lucasmorin/Desktop/hsf_project/hsf-notebooks",
+    "-q",
+    "-o",
+    "addopts="
+  ],
+  "exit_code": 0,
+  "seconds": 4.72,
+  "log": "/Users/lucasmorin/Desktop/hsf_project/QuantToolBox/reports/replacements-2026-12-20/notebook-runner-tests.log"
+}

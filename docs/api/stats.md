@@ -85,9 +85,19 @@
 ## `stats.regression.ols`
 
 !!! info "Python alternatives"
-    **Hybrid**: `statsmodels.OLS`/`WLS` is more complete for plain unrestricted regression. Keep this module for the `restriction=(RR, r)` linear-restriction parameterization, which statsmodels doesn't support as directly.
+    **Hybrid**: `statsmodels.OLS`/`WLS` offers a broader regression interface and diagnostics. This module provides compact OLS, centering/standardization, conditional-normal regression and PCA helpers. The `restriction=(RR, r)` parameterization belongs to [`econometrics.estimation.ols_estimation`](econometrics.md), not to this module's `ols` function.
 
 ::: quanttoolbox.stats.regression.ols
+
+`ols` adds no intercept automatically. It returns a stable minimum-norm fit and
+records `rank`, `nobs_valid` and `df_residual`; `nobs` still counts original input
+rows, including those omitted for NaNs. Residual variance uses
+`SSE / (nobs_valid - rank)`, replacing the former centered residual sample
+variance with divisor `nobs_valid - 1`. Full-column-rank fits with positive
+residual degrees of freedom have homoskedastic coefficient covariance.
+Rank-deficient or saturated fits retain coefficients/predictions but report
+NaN covariance and standard errors. Weighted or restricted fitting uses the
+separate econometrics API, which requires an identified free design.
 
 ### Examples
 
@@ -132,8 +142,16 @@
 
 ## `stats.regression.lasso`
 
-!!! info "Python alternatives"
-    **Switch** the penalized-form solvers (`lasso_ccd`, `lasso_admm`) to `sklearn.linear_model.Lasso`/`ElasticNet` — Cython-compiled, extensively battle-tested. **Keep** `lasso_tau_constrained` — sklearn has no L1-*budget* interface.
+!!! info "General fitting and teaching algorithms"
+    Use `lasso_fit` or `lasso_regularization_path(..., backend="sklearn")`
+    for ordinary penalized regression. Follow the [development installation](../index.md#installation)
+    with the `sklearn` extra; these APIs are not in the older PyPI release.
+    They use scikit-learn with `alpha=lambda_/n`, no automatic intercept,
+    and no implicit standardization. The path's default remains `backend="ccd"`
+    for compatibility. `lasso_ccd`, `lasso_admm` and `elastic_net_ccd` retain
+    their explicit algorithms and iteration histories for teaching;
+    `lasso_tau_constrained` retains the separate L1-budget contract.
+    These names have not been silently redirected to a different algorithm.
 
 ::: quanttoolbox.stats.regression.lasso
 

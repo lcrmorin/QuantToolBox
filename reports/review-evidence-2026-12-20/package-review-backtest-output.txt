@@ -1,0 +1,199 @@
+Reviewing canonical source: /Users/lucasmorin/Desktop/hsf_project/QuantToolBox/src/quanttoolbox/backtest/reporting.py
+{
+  "finding": "P1: transaction costs charged although no shares need trading",
+  "source": "src/quanttoolbox/backtest/reporting.py:166-177",
+  "inputs": {
+    "prices": [
+      100,
+      200,
+      200
+    ],
+    "weights": [
+      1,
+      1,
+      1
+    ],
+    "rebalance_rows": [
+      0,
+      1
+    ],
+    "cost_rate": 0.01
+  },
+  "expected_wealth": [
+    100,
+    200,
+    200
+  ],
+  "actual_wealth": [
+    100.0,
+    199.0,
+    199.0
+  ],
+  "expected_turnover": [
+    0,
+    0,
+    0
+  ],
+  "actual_turnover": [
+    0.0,
+    0.5,
+    0.0
+  ],
+  "actual_costs": [
+    0.0,
+    1.0,
+    0.0
+  ],
+  "explanation": "A 100% single-asset portfolio still holds the same shares after the price doubles.",
+  "reproduced": true
+}
+{
+  "finding": "P1: future missing prices change already observed performance",
+  "source": "src/quanttoolbox/backtest/reporting.py:151-159",
+  "inputs": {
+    "weights": [
+      0.5,
+      0.5
+    ],
+    "prices_complete": [
+      [
+        100.0,
+        100.0
+      ],
+      [
+        80.0,
+        100.0
+      ],
+      [
+        80.0,
+        100.0
+      ]
+    ],
+    "only_change": "last row, first asset becomes NaN"
+  },
+  "complete_wealth": [
+    100.0,
+    90.0,
+    90.0
+  ],
+  "future_missing_wealth": [
+    100.0,
+    100.0,
+    100.0
+  ],
+  "expected_row_1_wealth_in_both_runs": 90,
+  "actual_row_1_wealth_with_future_missing_price": 100.0,
+  "explanation": "Earlier portfolio values must not change when only a later price becomes unavailable; no assumption about the correct missing final valuation is needed.",
+  "reproduced": true
+}
+{
+  "finding": "P2: yearly beta divides by the wrong variance",
+  "source": "src/quanttoolbox/backtest/stats.py:350",
+  "inputs": {
+    "benchmark_returns": [
+      0.0,
+      0.01,
+      -0.01,
+      0.02,
+      -0.02
+    ],
+    "portfolio_returns": [
+      0.0,
+      0.02,
+      -0.02,
+      0.04,
+      -0.04
+    ]
+  },
+  "expected_beta": 2,
+  "actual_beta": 0.5000000000000013,
+  "reproduced": true
+}
+{
+  "finding": "P2: annual volatility is diluted by inserted weekend zero returns",
+  "source": "src/quanttoolbox/backtest/stats.py:195-197,269,337",
+  "inputs": {
+    "dates": [
+      "2023-01-02",
+      "2023-01-03",
+      "2023-01-04",
+      "2023-01-05",
+      "2023-01-06",
+      "2023-01-09",
+      "2023-01-10"
+    ],
+    "prices": [
+      100.0,
+      101.0,
+      100.0,
+      102.0,
+      101.0,
+      103.0,
+      102.0
+    ]
+  },
+  "expected_sigma_from_observed_business_day_returns": 0.2403844395353797,
+  "actual_headline_sigma": 0.2403844395353797,
+  "actual_yearly_sigma": 0.2047390804635469,
+  "explanation": "The headline and annual breakdown cover the same seven observations. The latter silently inserts two weekend zero returns before applying sqrt(260).",
+  "reproduced": true
+}
+{
+  "finding": "P2, secondary: documented YYYYMMDD integers are parsed as nanoseconds",
+  "source": "src/quanttoolbox/backtest/stats.py:217-218,296-297; src/quanttoolbox/backtest/reporting.py:344-345",
+  "inputs": {
+    "begin_date": 20230102,
+    "end_date": 20230104,
+    "prices": [
+      100.0,
+      101.0,
+      102.0
+    ]
+  },
+  "expected_years": [
+    2023
+  ],
+  "expected_return": 0.02,
+  "actual_monthly_years": [
+    1970
+  ],
+  "actual_yearly_years": [
+    1970
+  ],
+  "actual_returns": "NaN",
+  "actual_report_error": "IndexError: index -1 is out of bounds for axis 0 with size 0",
+  "actual_integer_interpretation": "1970-01-01 00:00:00.020230102",
+  "reproduced": true
+}
+{
+  "finding": "P2, secondary: entirely missing funding data fabricates flat performance",
+  "source": "src/quanttoolbox/backtest/returns.py:144,185,259-265",
+  "inputs": {
+    "asset_prices": [
+      100.0,
+      110.0,
+      121.0
+    ],
+    "funding_index": "three NaNs",
+    "spread": 0.0
+  },
+  "expected": "Preserve unavailable results or reject the missing funding input explicitly; do not report a known flat path.",
+  "actual_price_to_unfunded": [
+    100.0,
+    100.0,
+    100.0
+  ],
+  "actual_unfunded_to_price": [
+    100.0,
+    100.0,
+    100.0
+  ],
+  "actual_capitalized_libor_plus": [
+    100.0,
+    100.0,
+    100.0
+  ],
+  "explanation": "Even if a zero-funding fallback were intended, the first two conversions should preserve the asset's 10% period returns rather than erase them.",
+  "reproduced": true
+}
+All six reported behaviors reproduced; no package files were edited.

@@ -51,6 +51,13 @@ def _default_restriction(n_params: int) -> tuple[np.ndarray, np.ndarray]:
 
 @dataclass
 class OLSEstimationResult:
+    """Weighted/restricted fit with separate centered and uncentered R-squared.
+
+    ``has_intercept`` indicates a constant direction in the effective free
+    design, not an intercept fixed by an affine offset. ``f_test_available``
+    is false when no supported omnibus comparison is defined.
+    """
+
     beta: np.ndarray
     stderr: np.ndarray
     vcv: np.ndarray
@@ -68,6 +75,9 @@ class OLSEstimationResult:
     df_residual: int
     n_obs: int
     n_obs_valid: int
+    has_intercept: bool | None = None
+    df_model: int | None = None
+    f_test_available: bool = False
 
 
 def ols_estimation(
@@ -76,66 +86,106 @@ def ols_estimation(
     restriction: tuple[np.ndarray, np.ndarray] | None = None,
     weights: np.ndarray | None = None,
 ) -> OLSEstimationResult:
-    """Weighted, linearly-restricted OLS: beta = RR @ gamma + r, estimating
-    the free parameter gamma by weighted least squares.
+    """Weighted, linearly-restricted OLS with ``beta = RR @ gamma + r``.
+
+    Estimate free coefficients from the square-root-weighted design using
+    least squares, without forming normal equations. Weights must be finite
+    and nonnegative; zero-weight and NaN-data rows are excluded. No intercept
+    is added. The free design must have full column rank and positive residual
+    degrees of freedom; otherwise ``ValueError`` reports unsupported inference.
+    Covariance retains ``weighted SSE / (n_valid - n_free)`` normalization,
+    evaluated with an SVD factor and mapped through RR into coefficient space.
+
+    ``r_squared`` and ``r_squared_adj`` use the uncentered response sum of
+    squares (baseline degrees of freedom n_valid); their ``_centered``
+    counterparts use the weighted response mean (baseline n_valid - 1).
+    For unrestricted or homogeneous restrictions (r is zero), the omnibus F
+    test uses the centered baseline if a constant is in the effective free
+    design's column space, otherwise the zero-response baseline. Its model
+    degrees of freedom are n_free minus that intercept indicator. Nonzero
+    affine offsets, no model degrees of freedom, or zero baseline variation
+    leave F and its p-value unavailable rather than assuming a comparison null.
 
     Original: ects/{ols_estimation,ols_constrained_estimation}.m
     """
     y = np.asarray(y, dtype=float).flatten()
     x = np.asarray(x, dtype=float)
-    n_obs = y.shape[0]
-    n_params = x.shape[1]
+    if x.ndim != 2 or x.shape[0] != y.size or x.shape[1] == 0:
+        raise ValueError("ols_estimation requires a 2-D design with one row per response")
+    n_obs, n_params = x.shape
 
     rr, r = _default_restriction(n_params) if restriction is None else restriction
     rr = np.asarray(rr, dtype=float)
     r = np.asarray(r, dtype=float).flatten()
+    if rr.ndim != 2 or rr.shape[0] != n_params or r.size != n_params:
+        raise ValueError("restriction must have RR.shape=(n_params, n_free) and r.size=n_params")
+    if not np.isfinite(rr).all() or not np.isfinite(r).all():
+        raise ValueError("restriction values must be finite")
     n_free = rr.shape[1]
 
     w = np.ones(n_obs) if weights is None else np.asarray(weights, dtype=float).flatten()
-
-    valid = ~np.isnan(y) & ~np.isnan(x).any(axis=1)
+    if w.size != n_obs or not np.isfinite(w).all() or np.any(w < 0):
+        raise ValueError("weights must have one finite nonnegative value per observation")
+    valid = ~np.isnan(y) & ~np.isnan(x).any(axis=1) & (w > 0)
     valid_idx = np.where(valid)[0]
     y_v, x_v, w_v = y[valid], x[valid], w[valid]
     n_valid = y_v.shape[0]
+    if n_valid == 0:
+        raise ValueError("ols_estimation requires at least one valid positive-weight observation")
+    if not np.isfinite(y_v).all() or not np.isfinite(x_v).all():
+        raise ValueError("ols_estimation does not accept infinite observations")
 
-    wx = w_v[:, None] * x_v
-    xwx = x_v.T @ wx
-    xx = rr.T @ xwx @ rr
-    rxw = (wx @ rr).T
-    xy = rxw @ (y_v - x_v @ r)
-
-    inv_xx = np.linalg.inv(xx)
-    gamma = inv_xx @ xy
+    root_w = np.sqrt(w_v)
+    design = root_w[:, None] * (x_v @ rr)
+    response = root_w * (y_v - x_v @ r)
+    gamma, _, rank, _ = np.linalg.lstsq(design, response, rcond=None)
+    if rank != n_free:
+        raise ValueError(
+            "ols_estimation free parameters are not identifiable: rank-deficient design"
+        )
+    df_u = n_valid - n_free
+    if df_u <= 0:
+        raise ValueError("ols_estimation requires positive residual degrees of freedom")
     beta = rr @ gamma + r
-
     u = y_v - x_v @ beta
-    rss = np.sum(w_v * u**2)
-
-    df_y = n_valid - 1
-    df_x = n_free - 1
-    df_u = df_y - df_x
+    rss = float(np.sum(w_v * u**2))
 
     sigma2 = rss / df_u
     sigma = np.sqrt(sigma2)
-    vcv = sigma2 * (rr @ inv_xx @ rr.T)
+    left_vectors, singular_values, vh = np.linalg.svd(design, full_matrices=False)
+    inverse_factor = rr @ (vh.T / singular_values)
+    vcv = sigma2 * (inverse_factor @ inverse_factor.T)
     stderr = np.sqrt(np.diag(vcv))
+
+    # A constant may be represented by several nonconstant columns. Inspect
+    # the effective weighted column space, rather than only raw constant columns.
+    constant_residual = root_w - left_vectors @ (left_vectors.T @ root_w)
+    constant_tolerance = 10 * np.finfo(float).eps * max(design.shape) * np.linalg.norm(root_w)
+    has_intercept = bool(n_free > 0 and np.linalg.norm(constant_residual) <= constant_tolerance)
+    df_model = n_free - int(has_intercept)
 
     t_stat = beta / np.where(stderr == 0, np.nan, stderr)
     p_value = 2 * t.sf(np.abs(t_stat), df_u)
 
-    tss = np.sum(w_v * y_v**2)
-    r_squared = 1 - rss / tss
-    r_squared_adj = 1 - (rss / df_u) / (tss / df_y)
-
+    tss = float(np.sum(w_v * y_v**2))
     y_bar = np.sum(w_v * y_v) / np.sum(w_v)
-    yc = y_v - y_bar
-    tss_c = np.sum(w_v * yc**2)
-    r_squared_c = 1 - rss / tss_c
-    r_squared_c_adj = 1 - (rss / df_u) / (tss_c / df_y)
+    tss_c = float(np.sum(w_v * (y_v - y_bar) ** 2))
+    r_squared = 1 - rss / tss if tss > 0 else np.nan
+    r_squared_adj = 1 - (rss / df_u) / (tss / n_valid) if tss > 0 else np.nan
+    r_squared_c = 1 - rss / tss_c if tss_c > 0 else np.nan
+    r_squared_c_adj = (
+        1 - (rss / df_u) / (tss_c / (n_valid - 1)) if tss_c > 0 and n_valid > 1 else np.nan
+    )
 
+    baseline_tss = tss_c if has_intercept else tss
+    f_test_available = bool(np.all(r == 0) and df_model > 0 and baseline_tss > 0)
     with np.errstate(divide="ignore", invalid="ignore"):
-        f_stat = (r_squared_c / df_x) / ((1 - r_squared_c) / df_u)
-    f_pvalue = f.sf(f_stat, df_x, df_u)
+        f_stat = (
+            float(np.divide((baseline_tss - rss) / df_model, rss / df_u))
+            if f_test_available
+            else np.nan
+        )
+    f_pvalue = f.sf(f_stat, df_model, df_u) if f_test_available else np.nan
 
     residuals = np.full(n_obs, np.nan)
     residuals[valid_idx] = u
@@ -158,6 +208,9 @@ def ols_estimation(
         df_residual=df_u,
         n_obs=n_obs,
         n_obs_valid=n_valid,
+        has_intercept=has_intercept,
+        df_model=df_model,
+        f_test_available=f_test_available,
     )
 
 
@@ -202,11 +255,19 @@ def gmm_estimation(
     n_lags: int = 0,
     config: EstimationConfig | None = None,
 ) -> GMMEstimationResult:
-    """Iterated (two-step-and-beyond) efficient GMM estimation:
-    theta = RR @ gamma + r, minimizing g(theta)' @ inv(W) @ g(theta) where
-    g is the sample average of moments_fn(theta), re-estimating the
-    efficient weighting matrix W (Bartlett/HAC, or a fixed weight_matrix if
-    given) each iteration until convergence.
+    """Estimate linearly restricted parameters by iterated efficient GMM.
+
+    ``theta = RR @ gamma + r``. The criterion is ``g.T @ A @ g``, where
+    ``g`` is the average of the observation-weighted moments. By default,
+    A is updated to the inverse Bartlett/HAC moment covariance. A supplied
+    ``weight_matrix`` is used directly as the fixed criterion weight A.
+    Standard errors use the general sandwich covariance at the final fit,
+    including when A is fixed or the initial parameters already minimize
+    the criterion. ``jacobian_fn`` differentiates the weighted average g.
+
+    Rows containing NaN at the initial parameters are treated as fixed
+    missing observations. Subsequent trials must keep all retained moments
+    finite. Convergence also requires successful inner optimization.
 
     Original: ects/{gmm_estimation,gmm_constrained_estimation}.m
     """
@@ -214,28 +275,32 @@ def gmm_estimation(
         config = EstimationConfig()
 
     sv = np.asarray(sv, dtype=float).flatten()
-    n_params = sv.shape[0]
-    rr, r = _default_restriction(n_params) if restriction is None else restriction
+    rr, r = _default_restriction(sv.size) if restriction is None else restriction
     rr = np.asarray(rr, dtype=float)
     r = np.asarray(r, dtype=float).flatten()
     n_free = rr.shape[1]
 
-    theta0 = rr @ sv + r
-    h0 = np.atleast_2d(moments_fn(theta0))
-    if h0.shape[0] == 1 and h0.shape[1] != 1:
-        h0 = h0.reshape(-1, h0.shape[1]) if h0.ndim == 2 else h0
-    m = h0.shape[1]
-    n_obs = h0.shape[0]
-    valid0 = ~np.isnan(h0).any(axis=1)
-    n_valid = int(np.sum(valid0))
+    h0 = np.asarray(moments_fn(rr @ sv + r), dtype=float)
+    if h0.ndim == 1:
+        h0 = h0[:, None]
+    if h0.ndim != 2 or h0.shape[0] == 0:
+        raise ValueError("gmm_estimation: moments must be a nonempty observation-by-moment array")
+    n_obs, m = h0.shape
+    w = np.broadcast_to(np.asarray(weights, dtype=float), (n_obs,))
+    if not np.isfinite(w).all():
+        raise ValueError("gmm_estimation: weights must be finite")
+    valid = ~np.isnan(h0).any(axis=1)
+    n_valid = int(valid.sum())
+    if n_valid == 0 or not np.isfinite(h0[valid]).all():
+        raise ValueError("gmm_estimation: initial moments need finite observed rows")
     df = n_valid - n_free
 
     if m < n_free:
-        nan_p = np.full(n_free, np.nan)
+        nan_p = np.full(rr.shape[0], np.nan)
         return GMMEstimationResult(
             theta=nan_p,
             stderr=nan_p,
-            vcv=np.full((n_free, n_free), np.nan),
+            vcv=np.full((rr.shape[0], rr.shape[0]), np.nan),
             q_min=np.nan,
             jacobian=np.full((m, n_free), np.nan),
             j_test=np.nan,
@@ -248,58 +313,80 @@ def gmm_estimation(
         )
 
     inv_w = np.eye(m) if weight_matrix is None else np.asarray(weight_matrix, dtype=float)
-    w = (
-        np.broadcast_to(weights, (n_obs,))
-        if np.isscalar(weights)
-        else np.asarray(weights, dtype=float)
-    )
+    if inv_w.shape != (m, m) or not np.isfinite(inv_w).all():
+        raise ValueError("gmm_estimation: weight_matrix must be a finite square moment matrix")
+
+    def _sample_moments(theta: np.ndarray) -> np.ndarray:
+        h = np.asarray(moments_fn(theta), dtype=float)
+        if h.ndim == 1:
+            h = h[:, None]
+        if h.shape != h0.shape:
+            raise ValueError("gmm_estimation: moment dimensions changed during optimization")
+        return w[valid, None] * h[valid]
 
     def _avg_moments(theta: np.ndarray) -> np.ndarray:
-        h = np.atleast_2d(moments_fn(theta))
-        h = w[:, None] * h
-        valid = ~np.isnan(h).any(axis=1)
-        return h[valid].mean(axis=0)
+        h = _sample_moments(theta)
+        return h.mean(axis=0) if np.isfinite(h).all() else np.full(m, np.nan)
+
+    def _jacobian(theta: np.ndarray) -> np.ndarray:
+        d = (
+            np.asarray(jacobian_fn(theta), dtype=float)
+            if jacobian_fn is not None
+            else _numerical_jacobian(_avg_moments, theta)
+        )
+        return d @ rr
 
     def _objective(gamma: np.ndarray) -> float:
+        g = _avg_moments(rr @ gamma + r)
+        return float(g @ inv_w @ g) if np.isfinite(g).all() else np.inf
+
+    def _gradient(gamma: np.ndarray) -> np.ndarray:
         theta = rr @ gamma + r
-        g = _avg_moments(theta)
-        return float(g @ inv_w @ g)
+        return 2 * _jacobian(theta).T @ inv_w @ _avg_moments(theta)
 
     gamma = sv.copy()
     converged = False
     n_iter = 0
-    for n_iter in range(1, config.max_iters + 1):  # noqa: B007 (used after loop)
-        result = minimize(_objective, gamma, method="BFGS")
+    for n_iter in range(1, config.max_iters + 1):  # noqa: B007 (returned below)
+        result = minimize(
+            _objective,
+            gamma,
+            method="BFGS",
+            jac=_gradient,
+            options={"gtol": config.tol, "maxiter": config.max_iters},
+        )
         gamma_new = result.x
-        if np.max(np.abs(gamma_new - gamma)) < config.tol:
-            gamma = gamma_new
+        h = _sample_moments(rr @ gamma_new + r)
+        if not np.isfinite(h).all():
+            break
+        next_weight = (
+            np.linalg.pinv(_bartlett_covariance(h, n_lags)) if weight_matrix is None else inv_w
+        )
+        parameters_stable = np.max(np.abs(gamma_new - gamma)) < config.tol
+        weights_stable = np.allclose(next_weight, inv_w, rtol=config.tol, atol=config.tol)
+        gamma = gamma_new
+        inv_w = next_weight
+        if not result.success:
+            break
+        if weight_matrix is not None or (parameters_stable and weights_stable):
             converged = True
             break
-        gamma = gamma_new
-
-        if weight_matrix is None:
-            theta = rr @ gamma + r
-            h = np.atleast_2d(moments_fn(theta))
-            h = w[:, None] * h
-            valid = ~np.isnan(h).any(axis=1)
-            inv_w = np.linalg.pinv(_bartlett_covariance(h[valid], n_lags))
 
     theta = rr @ gamma + r
-    g_final = _avg_moments(theta)
+    h = _sample_moments(theta)
+    moment_cov = _bartlett_covariance(h, n_lags)
+    g_final = h.mean(axis=0)
     q_min = float(g_final @ inv_w @ g_final)
-
-    if jacobian_fn is not None:
-        d = jacobian_fn(theta)
-    else:
-        d = _numerical_jacobian(_avg_moments, theta)
-    d = d @ rr
+    d = _jacobian(theta)
 
     try:
-        vcv_gamma = np.linalg.inv(d.T @ inv_w @ d)
+        bread = np.linalg.inv(d.T @ inv_w @ d)
+        influence = bread @ d.T @ inv_w
+        vcv_gamma = influence @ moment_cov @ influence.T
     except np.linalg.LinAlgError:
         vcv_gamma = np.full((n_free, n_free), np.nan)
-
     vcv = rr @ vcv_gamma @ rr.T / n_valid
+    vcv = (vcv + vcv.T) / 2
     stderr = np.sqrt(np.diag(vcv))
 
     if m > n_free:
@@ -379,113 +466,135 @@ def ml_estimation(
     cov: str = "hessian",
     config: EstimationConfig | None = None,
 ) -> MLEstimationResult:
-    """Maximum likelihood estimation: theta = RR @ gamma + r, maximizing the
-    sum of logpdf_fn(theta) (a per-observation log-density) over the free
-    parameter gamma.
+    """Estimate parameters by maximizing the weighted log likelihood.
 
-    cov="hessian" (default): asymptotic covariance from the (numerical or
-    analytical) Hessian of the log-likelihood. cov="opg": outer-product-
-    of-gradients estimator. cov="hc": heteroskedasticity-consistent
-    "sandwich" estimator (Hessian and OPG combined).
+    ``theta = RR @ gamma + r``; ``logpdf_fn`` returns one log density per
+    observation. Rows that are NaN at the initial parameters remain excluded
+    throughout the fit. Zero-weight rows are also excluded. The initial fit
+    must have at least one finite, positively weighted observation. Later
+    parameter trials with nonfinite retained densities are rejected, rather
+    than silently shrinking the sample. A returned invalid optimum cannot
+    have ``converged=True`` or usable covariance estimates.
+
+    ``cov="hessian"`` uses the numerical or supplied total log-likelihood
+    Hessian; ``"opg"`` uses the outer product of scores; ``"hc"`` uses
+    their sandwich combination. ``sum_log_l`` is the weighted objective.
 
     Original: ects/{ml_estimation,ml_constrained_estimation}.m
     """
     if config is None:
         config = EstimationConfig()
+    if cov not in {"hessian", "opg", "hc"}:
+        raise ValueError("ml_estimation: cov must be 'hessian', 'opg', or 'hc'")
 
     sv = np.asarray(sv, dtype=float).flatten()
-    n_params = sv.shape[0]
-    rr, r = _default_restriction(n_params) if restriction is None else restriction
+    rr, r = _default_restriction(sv.size) if restriction is None else restriction
     rr = np.asarray(rr, dtype=float)
     r = np.asarray(r, dtype=float).flatten()
     n_free = rr.shape[1]
+    logl0 = np.atleast_1d(np.asarray(logpdf_fn(rr @ sv + r), dtype=float))
+    if logl0.ndim != 1:
+        raise ValueError("ml_estimation: logpdf_fn must return one value per observation")
+    n_obs = logl0.size
+    w = np.broadcast_to(np.asarray(weights, dtype=float), (n_obs,))
+    if not np.isfinite(w).all() or np.any(w < 0):
+        raise ValueError("ml_estimation: weights must be finite and nonnegative")
+    observed = ~np.isnan(logl0) & (w > 0)
+    if not observed.any() or not np.isfinite(logl0[observed]).all():
+        raise ValueError("ml_estimation: initial likelihood needs finite observed values")
 
-    logl0 = np.atleast_1d(logpdf_fn(rr @ sv + r))
-    n_obs = logl0.shape[0]
-    w = (
-        np.broadcast_to(weights, (n_obs,))
-        if np.isscalar(weights)
-        else np.asarray(weights, dtype=float)
-    )
+    def _logpdf(theta: np.ndarray) -> np.ndarray:
+        ll = np.atleast_1d(np.asarray(logpdf_fn(theta), dtype=float))
+        if ll.shape != logl0.shape:
+            raise ValueError("ml_estimation: observation count changed during optimization")
+        return ll
+
+    def _neg_sum_logl_full(theta: np.ndarray) -> float:
+        ll = _logpdf(theta)[observed]
+        if not np.isfinite(ll).all():
+            return np.inf
+        return float(-np.dot(w[observed], ll))
 
     def _neg_sum_logl(gamma: np.ndarray) -> float:
+        return _neg_sum_logl_full(rr @ gamma + r)
+
+    def jac_for_opt(gamma: np.ndarray) -> np.ndarray:
         theta = rr @ gamma + r
-        logl = np.atleast_1d(logpdf_fn(theta))
-        wl = w * logl
-        return float(-np.sum(wl[~np.isnan(wl)]))
+        base = _neg_sum_logl_full(theta)
+        if not np.isfinite(base):
+            return np.full(n_free, np.nan)
+        if jacobian_fn is not None:
+            j = np.atleast_2d(jacobian_fn(theta))[observed] @ rr
+            return -np.sum(w[observed, None] * j, axis=0)
+        # Avoid numerical differentiation of infinite rejected objectives.
+        # Use a one-sided difference if just one neighboring point is valid.
+        gradient = np.full(n_free, np.nan)
+        for j in range(n_free):
+            step = np.zeros(n_free)
+            step[j] = np.cbrt(np.finfo(float).eps) * max(1.0, abs(gamma[j]))
+            plus = _neg_sum_logl(gamma + step)
+            minus = _neg_sum_logl(gamma - step)
+            if np.isfinite(plus) and np.isfinite(minus):
+                gradient[j] = (plus - minus) / (2 * step[j])
+            elif np.isfinite(plus):
+                gradient[j] = (plus - base) / step[j]
+            elif np.isfinite(minus):
+                gradient[j] = (base - minus) / step[j]
+        return gradient
 
-    jac_for_opt = None
-    if jacobian_fn is not None:
+    result = minimize(
+        _neg_sum_logl, sv, method="BFGS", jac=jac_for_opt, options={"maxiter": config.max_iters}
+    )
+    theta = rr @ result.x + r
+    logl = _logpdf(theta)
+    valid = observed & np.isfinite(logl)
+    n_valid = int(valid.sum())
+    valid_fit = bool(np.isfinite(_neg_sum_logl_full(theta)))
+    sum_logl = -_neg_sum_logl_full(theta)
+    vcv_free = np.full((n_free, n_free), np.nan)
 
-        def jac_for_opt(gamma: np.ndarray) -> np.ndarray:
-            theta = rr @ gamma + r
-            j = np.atleast_2d(jacobian_fn(theta)) @ rr
-            j = w[:, None] * j
-            return -np.sum(j[~np.isnan(j).any(axis=1)], axis=0)
-
-    result = minimize(_neg_sum_logl, sv, method="BFGS", jac=jac_for_opt)
-    gamma = result.x
-    theta = rr @ gamma + r
-
-    logl = np.atleast_1d(logpdf_fn(theta))
-    valid = ~np.isnan(logl)
-    n_valid = int(np.sum(valid))
-    df = n_valid - n_free
-    sum_logl = float(np.sum(logl[valid]))
-
-    def _neg_sum_logl_full(t: np.ndarray) -> float:
-        ll = np.atleast_1d(logpdf_fn(t))
-        wl = w * ll
-        return float(-np.sum(wl[~np.isnan(wl)]))
-
-    if cov in ("opg", "hc"):
-        g = jacobian_fn(theta) if jacobian_fn is not None else _numerical_jacobian(logpdf_fn, theta)
-        g = w[:, None] * g
-        g_valid = g[valid] @ rr
-        gg_valid = g_valid.T @ g_valid
-
-    if cov == "opg":
-        try:
-            vcv_free = np.linalg.inv(gg_valid)
-        except np.linalg.LinAlgError:
-            vcv_free = np.full((n_free, n_free), np.nan)
-        cov_type = "opg"
-    else:
-        h = (
-            hessian_fn(theta)
-            if hessian_fn is not None
-            else -_numerical_hessian(_neg_sum_logl_full, theta)
-        )
-        h_valid = rr.T @ h @ rr
-        try:
-            inv_h_valid = np.linalg.inv(h_valid)
-        except np.linalg.LinAlgError:
-            inv_h_valid = np.full((n_free, n_free), np.nan)
-
-        if cov == "hc":
-            vcv_free = inv_h_valid @ gg_valid @ inv_h_valid
-            cov_type = "hc"
+    if valid_fit:
+        if cov in ("opg", "hc"):
+            g = (
+                np.asarray(jacobian_fn(theta))
+                if jacobian_fn is not None
+                else _numerical_jacobian(_logpdf, theta)
+            )
+            g_valid = (w[observed, None] * g[observed]) @ rr
+            gg_valid = g_valid.T @ g_valid
+        if cov == "opg":
+            try:
+                vcv_free = np.linalg.inv(gg_valid)
+            except np.linalg.LinAlgError:
+                pass
         else:
-            vcv_free = -inv_h_valid
-            cov_type = "hessian"
+            h = (
+                hessian_fn(theta)
+                if hessian_fn is not None
+                else -_numerical_hessian(_neg_sum_logl_full, theta)
+            )
+            h_valid = rr.T @ h @ rr
+            try:
+                inv_h_valid = np.linalg.inv(h_valid)
+            except np.linalg.LinAlgError:
+                inv_h_valid = np.full((n_free, n_free), np.nan)
+            vcv_free = inv_h_valid @ gg_valid @ inv_h_valid if cov == "hc" else -inv_h_valid
 
     vcv = rr @ vcv_free @ rr.T
     stderr = np.sqrt(np.diag(vcv))
-
     residuals_full = np.full(n_obs, np.nan)
-    residuals_full[valid] = logl[valid]
-
+    residuals_full[observed] = logl[observed]
     return MLEstimationResult(
         theta=theta,
         stderr=stderr,
         vcv=vcv,
         log_l=residuals_full,
         sum_log_l=sum_logl,
-        df=df,
+        df=n_valid - n_free,
         n_obs=n_obs,
         n_obs_valid=n_valid,
-        cov_type=cov_type,
-        converged=result.success,
+        cov_type=cov,
+        converged=bool(result.success and valid_fit),
     )
 
 

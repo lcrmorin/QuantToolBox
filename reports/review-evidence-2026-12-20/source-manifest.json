@@ -1,0 +1,334 @@
+{
+  "reviewed_at": "2026-12-20T05:27:16.235921+00:00",
+  "source_root": "/Users/lucasmorin/Desktop/hsf_project/QuantToolBox/src/quanttoolbox",
+  "python": "3.12.2 (main, Apr 27 2024, 08:42:29) [Clang 15.0.0 (clang-1500.3.9.4)]",
+  "python_executable": "/tmp/hsf-fix-env/bin/python",
+  "source_tree_sha256": "c2a20c46d9045366c46e533bc551fa2cc41915ecb2299773eac2d5fa43262ac3",
+  "scope": "quanttoolbox/**/*.py",
+  "files": {
+    "__init__.py": {
+      "bytes": 459,
+      "sha256": "8e2c77e9c71eea118c42b54657d4500475b3bd6ad4d03bd6c54aec131314a874"
+    },
+    "backtest/__init__.py": {
+      "bytes": 124,
+      "sha256": "f207d334275cc2047f54311209707d6f8bd861ec90e4b83b24b1764b93fc18cf"
+    },
+    "backtest/reporting.py": {
+      "bytes": 16403,
+      "sha256": "72225caf1b22e4e1a7746f4555bc0c3ba0b04c9176190a47aa1a0a00dcb41bfd"
+    },
+    "backtest/returns.py": {
+      "bytes": 9546,
+      "sha256": "03bd63c790b09bac6ea034c4745207572837893e8f3d05a776da43804efd26fe"
+    },
+    "backtest/stats.py": {
+      "bytes": 13296,
+      "sha256": "6ba5a367112a50fa19a44ba3d6dd2353d29183654124d29979ff32af3110ac8c"
+    },
+    "bond/__init__.py": {
+      "bytes": 334,
+      "sha256": "0ea82103193a0e975399057c5357da63be9c8bc95fb28ddc7c7c700750f4c3cf"
+    },
+    "bond/pricing.py": {
+      "bytes": 14622,
+      "sha256": "070f7521b252897fc00ac32437b45f5d72738288b6337b0dccb462e67d5c6f34"
+    },
+    "config.py": {
+      "bytes": 1977,
+      "sha256": "a574c10d4c1e637209bfc40f4c27fcdfa08cf2bb964a8bca47073e6e66ce8f8c"
+    },
+    "copula/__init__.py": {
+      "bytes": 1159,
+      "sha256": "b43faa2463c22110f1164d3aafb0490c25a41ecc597d8d824900d8cf10fce471"
+    },
+    "copula/dependence.py": {
+      "bytes": 6573,
+      "sha256": "20dc3482e5b1802ee9a6779cd8a073fc7f98d712ce09475d8782afde08249796"
+    },
+    "copula/families.py": {
+      "bytes": 35929,
+      "sha256": "99750550c654cc30146829a2e454ae2f3be9cf232dc48607222ee0d08776f718"
+    },
+    "copula/simulate.py": {
+      "bytes": 8119,
+      "sha256": "45f2b3688d037af6984b194b5dc7b77a6384f0eacadc48145f4d96cd01dae4ee"
+    },
+    "credit/__init__.py": {
+      "bytes": 312,
+      "sha256": "063c21f147e12114301d011045eade3f445083b856475a153b43159a7681722c"
+    },
+    "credit/markov_chain.py": {
+      "bytes": 1208,
+      "sha256": "3ccd4482e59cfe4887101c1b10c558102ba72c50f002a55a011a220f0d30ebc5"
+    },
+    "credit/reduced_form.py": {
+      "bytes": 10968,
+      "sha256": "90cd723a342048653ac61bbf4b513e2e3c6187c239c5ebbe9dc00d6cf7bb1171"
+    },
+    "credit/structural.py": {
+      "bytes": 18143,
+      "sha256": "64fef2254338b8deac9c6775f0f0ba1e61ea2ac1fada8415fa52eeffa1ca64fd"
+    },
+    "credit/vasicek.py": {
+      "bytes": 3161,
+      "sha256": "d304a143a708139e1fc115510ac32bd0a6400349f8f2f22cc99b132f46a9263f"
+    },
+    "dates/__init__.py": {
+      "bytes": 168,
+      "sha256": "69061e01d05dd9ca6e52fe3943feb74aaed3fc48f81daabb6e6cd42f79767fa2"
+    },
+    "dates/convert.py": {
+      "bytes": 4897,
+      "sha256": "d9d3c89d729df0b4857b039162148829a2eccca5bfbd284c00ba8c6da498b9d7"
+    },
+    "dates/rebalancing.py": {
+      "bytes": 5846,
+      "sha256": "12ff41df94be98c995c1a5924665d16fe00fef371a8207eb81afa2b4289ddd13"
+    },
+    "econometrics/__init__.py": {
+      "bytes": 117,
+      "sha256": "4bbd9d565886ae2f948fca9882ba10637f63b4041d3f9f92d43a47ac4bb21797"
+    },
+    "econometrics/estimation.py": {
+      "bytes": 16149,
+      "sha256": "84f8a68b7a4697569ee3b197858ea36c283592e0d803cb217fc931b48ed70a3b"
+    },
+    "econometrics/kalman.py": {
+      "bytes": 7387,
+      "sha256": "ac451c9ccc8dcbbd2e3b7c7e6ec65ea1f8286d6836e4db60e0037bd295ac219d"
+    },
+    "econometrics/tests.py": {
+      "bytes": 3126,
+      "sha256": "044b9da9b49a14811ef8779ac113122520b02d78eb487818176468b74cb9ab75"
+    },
+    "econometrics/var.py": {
+      "bytes": 9865,
+      "sha256": "ec52fe786371c7d537d6280c73c82fb3e81609f613ef97f1d4192a646c39171d"
+    },
+    "econometrics/whittle.py": {
+      "bytes": 9547,
+      "sha256": "a82fcb1c9708d82af6988abf43c7d6487a0f3eba6c58dac6cfaf126ab4493dec"
+    },
+    "linalg/__init__.py": {
+      "bytes": 272,
+      "sha256": "8f2837a3eca19919dca9aaf408f66302c8cefdbdf8f9fe4e5723c4fc436bdb82"
+    },
+    "linalg/rank_reduction.py": {
+      "bytes": 3206,
+      "sha256": "7a024d4a783a7a347b28e77f432d11c3896f254aefa330b39aa90b1b5dc11155"
+    },
+    "linalg/special_matrices.py": {
+      "bytes": 7289,
+      "sha256": "1906bb00c7be4e6a835b95f1b5dbdf06792c676f88c5b124d39a013a43da929d"
+    },
+    "maths/__init__.py": {
+      "bytes": 103,
+      "sha256": "d65d39a5f9ef86d9f3baedc2772b4be21ada4eecfc3c0024f7a5ca9802021eda"
+    },
+    "maths/numerical_diff.py": {
+      "bytes": 4300,
+      "sha256": "d9e015c1316fdc4c94bf04c6d67bf46b04b7bb65f48761febc768e621aec9798"
+    },
+    "maths/simulation.py": {
+      "bytes": 13324,
+      "sha256": "79192662788ce69ae4f4d692385c8290bf36e172dd4d8968550eac403162f71f"
+    },
+    "mixtures/__init__.py": {
+      "bytes": 270,
+      "sha256": "cbafc3a2c5361a437cb87bff459ccf8a8522879123e3757daecefbd90531d1e2"
+    },
+    "mixtures/gaussian_mixture.py": {
+      "bytes": 17812,
+      "sha256": "a459ee0fa164070cd82f27277bfbfaa29c57f3b411c71df3ecaab3b265ca5551"
+    },
+    "mixtures/jump_diffusion.py": {
+      "bytes": 13044,
+      "sha256": "de55a050b8ef730b74cd975ea61dbbc19e1d8352a0097741777cbe1ad8e60a7b"
+    },
+    "optim/__init__.py": {
+      "bytes": 242,
+      "sha256": "68e85d1cd08256bdafc7f471df60e90a35b906c18f68f658442b2abbca94f97c"
+    },
+    "optim/bisection.py": {
+      "bytes": 5263,
+      "sha256": "8fb21057473f82498992f49a1a332519ceaf32ee7828527bc525c2ac39a8362f"
+    },
+    "optim/l1_minimize.py": {
+      "bytes": 5241,
+      "sha256": "bbe3efbacf62332a1710098d8652de449fa8770532c92aa12016bf38248a56b7"
+    },
+    "optim/projection.py": {
+      "bytes": 3319,
+      "sha256": "1ad8d6ada9fe93bd4886019999b262c1a0149cbea78c940f1a588511311dbf52"
+    },
+    "optim/proximal.py": {
+      "bytes": 9537,
+      "sha256": "d16839204b63cd2d3dc4047abf7b034f87cf792f78d674a50e56193558e1fbdc"
+    },
+    "optim/quadprog.py": {
+      "bytes": 9921,
+      "sha256": "88c29d901a0530b36c8fdc311f3b4ec29b0aefd20e351e70b8a6386d50ef5aa1"
+    },
+    "portfolio/__init__.py": {
+      "bytes": 393,
+      "sha256": "23f53045d61901f21b65c64dcb8d15d0d0eb1d0a4770b214aa0784fa5c1296c6"
+    },
+    "portfolio/attribution.py": {
+      "bytes": 2010,
+      "sha256": "1c530ca901349e8e0eddc5f3f34e458516341a7ccfafb1c577b2af736a4e9413"
+    },
+    "portfolio/black_litterman.py": {
+      "bytes": 2700,
+      "sha256": "144d082781202e6babeca4a5ba2c0f36c693a07c0cf920bd0eba5dc95919adce"
+    },
+    "portfolio/erc_mdp.py": {
+      "bytes": 675,
+      "sha256": "24b3598be4cb674ece61846d430cef2f2e44020dffccc7e06643ab2125ce3d80"
+    },
+    "portfolio/mean_variance.py": {
+      "bytes": 11108,
+      "sha256": "c08f63065fb5189636812871a051d1aa44d817b126b10c28f1ef23fd44a8c93e"
+    },
+    "portfolio/risk_budgeting.py": {
+      "bytes": 28006,
+      "sha256": "85ac5d786bd587234095de22d9255745f6c1c7e5505e4dd7963c4cab16e586c1"
+    },
+    "portfolio/tracking_error.py": {
+      "bytes": 21674,
+      "sha256": "fa6d5ffdc45c7cd1de7f460f81f55b7ac6bf30b662a2aad56ecd456d2a483f13"
+    },
+    "spline/__init__.py": {
+      "bytes": 125,
+      "sha256": "2befaef3f0340f4e728b2c7e9692ff123f3280af9d1c3482c8ca8410efaaa7b6"
+    },
+    "spline/spline.py": {
+      "bytes": 7553,
+      "sha256": "1550fa688f3dcd9d7f6b9baf8c9e11185914dc54285dc8138b0ce5512e4682b3"
+    },
+    "stats/__init__.py": {
+      "bytes": 249,
+      "sha256": "35468d34f9e9de16c3fc0b1be90364b3ae87e6137fa2f922334fc0a8524d8687"
+    },
+    "stats/distributions.py": {
+      "bytes": 33309,
+      "sha256": "14517f9dafa7250fd38f21eadc7bd9b45788f96aa9217a91157cffd01d78d9fc"
+    },
+    "stats/dose_response.py": {
+      "bytes": 3464,
+      "sha256": "8957e0d088b8fd228e4f9af1d2a3925251465886b233ca80f6a999f42bdf9a0d"
+    },
+    "stats/moments.py": {
+      "bytes": 12069,
+      "sha256": "138e4660b80c52a8e67864f22c117a0d293a39cacfe0a04c42b2ff25b16fb400"
+    },
+    "stats/multivariate.py": {
+      "bytes": 3539,
+      "sha256": "1c1ad0212f067633e23b3cc67a212207efbf261673f8206126338d24f8133f74"
+    },
+    "stats/regression/__init__.py": {
+      "bytes": 229,
+      "sha256": "68e2d89c7c04c51e9b84c9e4197d04d5eb47a810ffe4fb0cd6c59c4aab508d50"
+    },
+    "stats/regression/kernel.py": {
+      "bytes": 5863,
+      "sha256": "fde6c3ba636997a20df52dab12ab26990a9b80f5c685868d2e247226db175cbd"
+    },
+    "stats/regression/lasso.py": {
+      "bytes": 11516,
+      "sha256": "731f0bd41dd96838765b123e8e1f63d33d26561181b8ca6118233371d748b956"
+    },
+    "stats/regression/ols.py": {
+      "bytes": 7327,
+      "sha256": "02788eef3723d5c5c8815788b96b0451004c161ec93b046baef1faea17d473c4"
+    },
+    "stats/regression/quantile.py": {
+      "bytes": 3154,
+      "sha256": "13e4057897622877a02309f1b6e63d3e7fb50f09ad7d198152c52cc2a92b7dfb"
+    },
+    "stats/regression/ridge.py": {
+      "bytes": 3640,
+      "sha256": "3916d0063b413ef5528921051817bdc245c85667b1b4f8288622746f799e694e"
+    },
+    "stats/regression/robust.py": {
+      "bytes": 13233,
+      "sha256": "d8cf3704efce607c2bf480c512e1e372db882625a8c0068d9a3daaa0cf62ad55"
+    },
+    "stats/scoring.py": {
+      "bytes": 2618,
+      "sha256": "a06ad1e84ca734f080417d408fe54c2052596100d3b312629386a5f8623b19e8"
+    },
+    "sustainable_finance/__init__.py": {
+      "bytes": 540,
+      "sha256": "db702e146c94d44a270420dfa00701ca74712afab8cf3781c96f00d402be76d5"
+    },
+    "sustainable_finance/carbon.py": {
+      "bytes": 5953,
+      "sha256": "7e51076c98468f1e76b5c61bb1d4d855ba75dfebb12148c545471414e0f92b65"
+    },
+    "sustainable_finance/climate.py": {
+      "bytes": 6589,
+      "sha256": "c8a43bac6292621ee46958242694061e9767d65916686c4f9c8dddacab26a08a"
+    },
+    "sustainable_finance/ecology.py": {
+      "bytes": 11719,
+      "sha256": "488cd64cce89d54a585ffe08b89e77ddb7cc2a5265e625397c2edb38d2fada9a"
+    },
+    "sustainable_finance/entropy.py": {
+      "bytes": 4499,
+      "sha256": "6639766f8b8d357b62e53978b55496e5dc4e4b695d8da063e3f6af93e3e6d838"
+    },
+    "sustainable_finance/esg.py": {
+      "bytes": 14858,
+      "sha256": "0c936cc1652b409664c5e466fde09f4cceb33c7e25ae384a519c3fdff577b03c"
+    },
+    "sustainable_finance/impact.py": {
+      "bytes": 3731,
+      "sha256": "2752a99c0aa71517b415bece4b2626812c366719b6c3fb73903d47f06f9c204c"
+    },
+    "sustainable_finance/physical_risk.py": {
+      "bytes": 10863,
+      "sha256": "a76d244881449224cbb1f97643aa1f8521c36bc77055ef2319a9962d313c163e"
+    },
+    "sustainable_finance/policy.py": {
+      "bytes": 5996,
+      "sha256": "dad96522d8849b585e6a7899fa8670f08074ff35c1f7fb428513466cb9d63c01"
+    },
+    "sustainable_finance/risk.py": {
+      "bytes": 4606,
+      "sha256": "ce35d8de5789d06bdba4f6cb4d53e28e1d6ea8ee81605a03e20c1759dac7e2a3"
+    },
+    "sustainable_finance/welfare.py": {
+      "bytes": 4816,
+      "sha256": "c1a5e7476eb968e7f2d8037cb193f6da2061da8886f140fee11892336ff9466c"
+    },
+    "svm/__init__.py": {
+      "bytes": 175,
+      "sha256": "51753bae54e456271004e0657891be07baa9666d050620e63639428ed46c9cd0"
+    },
+    "svm/svm.py": {
+      "bytes": 11836,
+      "sha256": "ea251967a091a7bbec780d49ba9e413506d2a652b3cbbeeb8cb285094206a51b"
+    },
+    "viz/__init__.py": {
+      "bytes": 275,
+      "sha256": "d7327e2cecf146e4976115c17ecf013a6c5aced4742a36b442d763f3f0d426f3"
+    },
+    "viz/export.py": {
+      "bytes": 1743,
+      "sha256": "1d434f9fef4490c798a11517265da4e993911fc32835fb17012c4a17aedc0611"
+    }
+  },
+  "evidence": {
+    "package-review-econometrics.py": "5f77f66b699c26012cc19c0bfa492bad2a8c314337b9240064d38c7428fbc037",
+    "package-review-backtest.py": "f5bbf8c07fad28a7f20d83c4df878a8e4239fe009a70e8358d014888e329cbeb",
+    "package-review-credit.py": "95b1f30bc7618598a517a0261d3d18a8f68a1c2d7604e0721e797835f7d76a40",
+    "package-review-optim.py": "3f79001d0f90d2687ce31f71efc631428eab8845d2d0562236a54842b6d9ca76",
+    "package-review-backtest-output.txt": "ba313dce00aa94ad8712820fdd1ab69cfa37ae7bbb6cff8c01b3b31f71543d4c",
+    "package-review-econometrics-output.txt": "978dcd708619cc110f2392cca6eb6034f54216d38d44ffa9c8c0255340b40e4d",
+    "package-review-credit-output.txt": "96a0b8964630731eaacd9e3cc1dd758121ab191900fcd59324989c4ce32fb826",
+    "package-review-optim-output.json": "42c63d16669bf67b174c280e0796494334b428ec3db7cafe29dab287b6f5f820",
+    "package-pytest.log": "e9bc39c303189574975b91da5006739d486639f809711596892120a2e6461e89"
+  },
+  "test_result": "859 passed in 164.88s (0:02:44)"
+}

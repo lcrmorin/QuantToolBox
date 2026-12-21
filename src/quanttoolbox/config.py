@@ -47,10 +47,15 @@ class NewtonConfig:
 
 @dataclass(frozen=True)
 class ProximalConfig:
-    """Replaces Proximal_Algorithm / Proximal_MaxIters globals."""
+    """Projection settings replacing the MATLAB proximal globals.
+
+    ``tol`` controls scaled feasibility, correction-state and projection
+    residuals, plus the relative primal-dual objective gap.
+    """
 
     algorithm: int = 1
     max_iters: int = 500
+    tol: float = 1e-10
 
 
 @dataclass(frozen=True)

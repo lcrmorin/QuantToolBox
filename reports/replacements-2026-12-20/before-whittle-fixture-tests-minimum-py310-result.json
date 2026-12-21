@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/tmp/hsf-replacement-min-env/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-o",
+    "addopts=",
+    "--cov=quanttoolbox",
+    "--cov-report=json:/Users/lucasmorin/Desktop/hsf_project/QuantToolBox/reports/replacements-2026-12-20/coverage-minimum.json",
+    "--cov-report=term:skip-covered",
+    "--junitxml=/Users/lucasmorin/Desktop/hsf_project/QuantToolBox/reports/replacements-2026-12-20/tests-minimum-py310.xml"
+  ],
+  "exit_code": 1,
+  "seconds": 112.28,
+  "log": "/Users/lucasmorin/Desktop/hsf_project/QuantToolBox/reports/replacements-2026-12-20/tests-minimum-py310.log"
+}

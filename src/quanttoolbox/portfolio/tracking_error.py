@@ -17,15 +17,16 @@ Consolidation notes:
 - ``te_frontier`` covers the "gamma-problem" mode (evaluate at a list of
   gamma values, ``problem=0``). ``te_target_portfolio`` covers the
   "mu-problem"/"sigma-problem" target-matching modes (``problem=1``/
-  ``problem=2``), mirroring ``compute_te_portfolio.m`` exactly the same
-  way ``mean_variance.mvo_target_portfolio`` mirrors
-  ``compute_mvo_portfolio.m`` -- see that function's docstring for the
-  bisection-bracket/boundary-check quirk both share.
+  ``problem=2``). As in ``mean_variance.mvo_target_portfolio``, default
+  boundary checks and bisection now share the interval ``[0, gamma_max]``.
+  See that function's docstring for boundary handling and explicit
+  search-bracket overrides.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import warnings
+from dataclasses import dataclass, field
 
 import numpy as np
 from scipy.optimize import linprog, minimize
@@ -35,10 +36,87 @@ from quanttoolbox.optim.quadprog import solve_qp
 
 
 @dataclass
+class PortfolioSolverDiagnostics:
+    """Solver outcome and residuals in the original constraint units.
+
+    Equalities use ``A @ w - b``; inequalities and bounds use slack, so
+    nonnegative values are feasible. Missing constraint families have empty
+    arrays. If no candidate is available, residuals are NaN and ``feasible``
+    is false. ``success`` requires both solver convergence and feasibility.
+    """
+
+    method: str
+    success: bool
+    status: str
+    message: str
+    equality_residual: np.ndarray
+    inequality_slack: np.ndarray
+    lower_slack: np.ndarray
+    upper_slack: np.ndarray
+    feasibility_tolerance: float = 1e-6
+    candidate_finite: bool = True
+
+    @property
+    def max_constraint_violation(self) -> float:
+        if not self.candidate_finite:
+            return float("inf")
+        violations = np.concatenate(
+            [
+                np.abs(self.equality_residual),
+                -self.inequality_slack,
+                -self.lower_slack,
+                -self.upper_slack,
+            ]
+        )
+        if np.any(np.isnan(violations)):
+            return float("inf")
+        return float(max(0.0, np.max(violations, initial=0.0)))
+
+    @property
+    def feasible(self) -> bool:
+        return self.max_constraint_violation <= self.feasibility_tolerance
+
+
+def _solver_diagnostics(
+    w,
+    method,
+    success,
+    status,
+    message,
+    a_eq=None,
+    b_eq=None,
+    c_ineq=None,
+    d_ineq=None,
+    lb=None,
+    ub=None,
+):
+    w = np.asarray(w, dtype=float)
+    empty = np.empty(0)
+    result = PortfolioSolverDiagnostics(
+        method=method,
+        success=bool(success),
+        status=str(status),
+        message=str(message),
+        equality_residual=(np.atleast_2d(a_eq) @ w - np.asarray(b_eq, dtype=float).reshape(-1))
+        if a_eq is not None
+        else empty,
+        inequality_slack=(np.asarray(d_ineq, dtype=float).reshape(-1) - np.atleast_2d(c_ineq) @ w)
+        if c_ineq is not None
+        else empty,
+        lower_slack=w - np.broadcast_to(lb, w.shape) if lb is not None else empty,
+        upper_slack=np.broadcast_to(ub, w.shape) - w if ub is not None else empty,
+        candidate_finite=bool(np.isfinite(w).all()),
+    )
+    result.success = result.success and np.isfinite(w).all() and result.feasible
+    return result
+
+
+@dataclass
 class TrackingErrorResult:
     weights: np.ndarray
     active_return: float
     tracking_error: float
+    diagnostics: PortfolioSolverDiagnostics | None = field(default=None, kw_only=True)
 
 
 @dataclass
@@ -67,6 +145,19 @@ class MixedNormTEResult:
     metrics_lp: MixedNormTEMetrics
     metrics_benchmark: MixedNormTEMetrics
     max_abs_diff: float
+    diagnostics_slsqp: PortfolioSolverDiagnostics
+    diagnostics_lp: PortfolioSolverDiagnostics
+    objective_gap: float
+
+    @property
+    def weights(self) -> np.ndarray:
+        """Authoritative optimum from the convex LP reformulation."""
+        return self.weights_lp
+
+    @property
+    def metrics(self) -> MixedNormTEMetrics:
+        """Metrics of the authoritative LP optimum."""
+        return self.metrics_lp
 
 
 def te_portfolio(
@@ -110,11 +201,30 @@ def te_portfolio(
         default_budget_constraint=a_eq is None,
     )
 
+    diagnostics = _solver_diagnostics(
+        x,
+        "convex QP",
+        True,
+        "accepted",
+        "Convex QP returned a candidate; original constraints checked",
+        np.ones((1, len(x))) if a_eq is None else a_eq,
+        np.array([1.0]) if a_eq is None else b_eq,
+        c_ineq,
+        d_ineq,
+        lb,
+        ub,
+    )
+    if not diagnostics.success:
+        raise RuntimeError(
+            "te_portfolio: returned candidate violates constraints "
+            f"(maximum violation={diagnostics.max_constraint_violation:g})"
+        )
     active = x - x_benchmark
     return TrackingErrorResult(
         weights=x,
         active_return=float(active @ mu),
-        tracking_error=float(np.sqrt(active @ cov_matrix @ active)),
+        tracking_error=float(np.sqrt(max(active @ cov_matrix @ active, 0.0))),
+        diagnostics=diagnostics,
     )
 
 
@@ -146,7 +256,7 @@ def te_target_portfolio(
     d_ineq: np.ndarray | None = None,
     lb: np.ndarray | float | None = None,
     ub: np.ndarray | float | None = None,
-    gamma_bracket: tuple[float, float] = (0.0, 10.0),
+    gamma_bracket: tuple[float, float] | None = None,
     gamma_max: float = 100.0,
 ) -> list[TETargetResult]:
     """Target-matching tracking-error portfolios: for each value in
@@ -162,11 +272,23 @@ def te_target_portfolio(
 
     Same boundary-case and bisection-bracket structure as
     ``mean_variance.mvo_target_portfolio`` -- see that function's
-    docstring for the full description of the achievability checks and
-    the gamma_max/gamma_bracket quirk they share.
+    docstring for the full boundary rules. By default the search interval
+    is ``[0, gamma_max]``, consistent with the boundary checks. An explicit
+    ``gamma_bracket`` overrides the search interval. Boundary portfolios
+    record their actual gamma, including ``gamma_max``.
     """
     if problem not in ("mu", "sigma"):
         raise ValueError('problem must be "mu" or "sigma"')
+    if not np.isfinite(gamma_max) or gamma_max <= 0:
+        raise ValueError("gamma_max must be finite and positive")
+    if gamma_bracket is None:
+        gamma_bracket = (0.0, gamma_max)
+    if (
+        len(gamma_bracket) != 2
+        or not np.isfinite(gamma_bracket).all()
+        or not 0 <= gamma_bracket[0] < gamma_bracket[1]
+    ):
+        raise ValueError("gamma_bracket must contain two finite increasing nonnegative values")
 
     x_benchmark = np.asarray(x_benchmark, dtype=float).flatten()
     mu = np.asarray(mu, dtype=float).flatten()
@@ -190,6 +312,7 @@ def te_target_portfolio(
             active_return=r.active_return,
             tracking_error=r.tracking_error,
             gamma=gamma,
+            diagnostics=r.diagnostics,
         )
 
     def achieved(gamma: float) -> float:
@@ -208,7 +331,7 @@ def te_target_portfolio(
                 results.append(as_target_result(r_min, 0.0))
                 continue
             if target >= r_max.tracking_error:
-                results.append(as_target_result(r_max, np.inf))
+                results.append(as_target_result(r_max, gamma_max))
                 continue
         else:  # mu-problem
             if target <= r_min.active_return:
@@ -218,7 +341,7 @@ def te_target_portfolio(
                 results.append(nan_result())
                 continue
             if target == r_max.active_return:
-                results.append(as_target_result(r_max, np.inf))
+                results.append(as_target_result(r_max, gamma_max))
                 continue
 
         def objective(gamma: float, target: float = target) -> float:
@@ -254,8 +377,15 @@ def solve_mixed_norm_te_portfolio(
 ) -> MixedNormTEResult:
     """L1 mixed active-share/MD/DTS bond tracking-error objective under a
     budget constraint and a carbon-intensity-reduction target, solved two
-    ways: direct nonsmooth minimization (SLSQP) and an epigraph LP
-    reformulation (``linprog``).
+    ways: an authoritative epigraph LP reformulation (``linprog``), plus
+    direct nonsmooth minimization (SLSQP) as a diagnostic comparison.
+
+    ``weights`` and ``metrics`` select the LP optimum. The historical
+    ``weights_lp``/``metrics_lp`` aliases remain available. SLSQP results
+    are not guaranteed optimal for this nonsmooth problem: inspect
+    ``diagnostics_slsqp`` and ``objective_gap`` (SLSQP minus LP objective).
+    Failed or infeasible SLSQP candidates are represented by NaN weights
+    and metrics. Failure of the authoritative LP raises ``RuntimeError``.
 
     Minimizes ``R_Mix(w) = varphi_as*R_AS(w) + varphi_md*R_MD(w) +
     varphi_dts*R_DTS(w)`` where ``R_AS(w) = 0.5*||w-x_benchmark||_1``,
@@ -277,6 +407,10 @@ def solve_mixed_norm_te_portfolio(
     dts = np.asarray(dts, dtype=float).flatten()
     sector = np.asarray(sector)
     n = len(x_benchmark)
+    if any(not np.isfinite(v) or v < 0 for v in (varphi_as, varphi_md, varphi_dts)):
+        raise ValueError("Mixed-norm penalty weights must be finite and nonnegative")
+    if not np.isfinite(reduction):
+        raise ValueError("reduction must be finite")
     sectors = np.unique(sector)
     n_sectors = len(sectors)
     s_ji = (sector[None, :] == sectors[:, None]).astype(float)  # (n_sectors, n)
@@ -309,21 +443,6 @@ def solve_mixed_norm_te_portfolio(
     else:
         ub_arr = np.asarray(ub, dtype=float)
     x0_arr = x_benchmark.copy() if x0 is None else np.asarray(x0, dtype=float).flatten()
-
-    # -- direct nonsmooth minimization --
-    cons = [
-        {"type": "eq", "fun": lambda w: w.sum() - 1.0},
-        {"type": "ineq", "fun": lambda w: (1 - reduction) * ci_b - carbon_intensity @ w},
-    ]
-    res = minimize(
-        r_mix,
-        x0_arr,
-        method="SLSQP",
-        bounds=list(zip(lb_arr, ub_arr, strict=True)),
-        constraints=cons,
-        options={"maxiter": 1000, "ftol": 1e-15},
-    )
-    w_slsqp = res.x
 
     # -- epigraph LP reformulation --
     # variables: [w (n), tau_w (n), tau_md (n_sectors), tau_dts (n_sectors)]
@@ -358,12 +477,65 @@ def solve_mixed_norm_te_portfolio(
     b_ub_lp = np.concatenate([b_ub_lp, [(1 - reduction) * ci_b]])
     a_eq = np.concatenate([np.ones(n), np.zeros(n + 2 * n_sectors)]).reshape(1, -1)
     b_eq = np.array([1.0])
-    bounds_lp = list(zip(lb_arr, ub_arr, strict=True)) + [(0, 1e5)] * (n + 2 * n_sectors)
+    bounds_lp = list(zip(lb_arr, ub_arr, strict=True)) + [(0, None)] * (n + 2 * n_sectors)
 
     res_lp = linprog(
         c, A_ub=a_ub, b_ub=b_ub_lp, A_eq=a_eq, b_eq=b_eq, bounds=bounds_lp, method="highs"
     )
+    if not res_lp.success or res_lp.x is None:
+        raise RuntimeError(f"mixed-norm LP failed (status={res_lp.status}): {res_lp.message}")
     w_lp = res_lp.x[:n]
+    diag_lp = _solver_diagnostics(
+        w_lp,
+        "HiGHS LP",
+        res_lp.success,
+        res_lp.status,
+        res_lp.message,
+        np.ones((1, n)),
+        np.array([1.0]),
+        carbon_intensity.reshape(1, -1),
+        np.array([(1 - reduction) * ci_b]),
+        lb_arr,
+        ub_arr,
+    )
+    if not diag_lp.success:
+        raise RuntimeError("mixed-norm LP returned a candidate that violates constraints")
+
+    # -- direct nonsmooth minimization --
+    cons = [
+        {"type": "eq", "fun": lambda w: w.sum() - 1.0},
+        {"type": "ineq", "fun": lambda w: (1 - reduction) * ci_b - carbon_intensity @ w},
+    ]
+    try:
+        res = minimize(
+            r_mix,
+            x0_arr,
+            method="SLSQP",
+            bounds=list(zip(lb_arr, ub_arr, strict=True)),
+            constraints=cons,
+            options={"maxiter": 1000, "ftol": 1e-15},
+        )
+        w_slsqp = np.full(n, np.nan) if res.x is None else np.asarray(res.x, dtype=float)
+        solver_success, solver_status, solver_message = res.success, res.status, res.message
+    except (RuntimeError, FloatingPointError) as exc:
+        # Failure of the optional comparison cannot invalidate the LP optimum.
+        w_slsqp = np.full(n, np.nan)
+        solver_success, solver_status, solver_message = False, "exception", str(exc)
+    diag_slsqp = _solver_diagnostics(
+        w_slsqp,
+        "SLSQP",
+        solver_success,
+        solver_status,
+        solver_message,
+        np.ones((1, n)),
+        np.array([1.0]),
+        carbon_intensity.reshape(1, -1),
+        np.array([(1 - reduction) * ci_b]),
+        lb_arr,
+        ub_arr,
+    )
+    if not diag_slsqp.success:
+        w_slsqp = np.full(n, np.nan)
 
     def metrics(w: np.ndarray) -> MixedNormTEMetrics:
         ci_w = w @ carbon_intensity
@@ -386,97 +558,9 @@ def solve_mixed_norm_te_portfolio(
         metrics_lp=metrics(w_lp),
         metrics_benchmark=metrics(x_benchmark),
         max_abs_diff=float(np.max(np.abs(w_slsqp - w_lp))),
-    )
-
-
-def _prune_redundant_rows(
-    a: np.ndarray, b: np.ndarray, tol: float = 1e-10
-) -> tuple[np.ndarray, np.ndarray]:
-    """Drop equality-constraint rows that are linearly dependent on
-    earlier ones -- SLSQP can fail to converge cleanly on rank-deficient
-    equality constraints.
-
-    Original: HSF-Notebooks chapter 11h's local ``_prune_redundant_rows``
-    helper.
-    """
-    keep: list[int] = []
-    rows: list[np.ndarray] = []
-    for i in range(a.shape[0]):
-        cand = np.vstack(rows + [a[i]]) if rows else a[i : i + 1]
-        if np.linalg.matrix_rank(cand, tol=tol) > len(rows):
-            rows.append(a[i])
-            keep.append(i)
-    return a[keep], b[keep]
-
-
-def _minimum_te_portfolio_nearest(
-    x_benchmark: np.ndarray,
-    cov_matrix: np.ndarray,
-    a_eq: np.ndarray | None,
-    b_eq: np.ndarray | None,
-    c_ineq: np.ndarray | None,
-    d_ineq: np.ndarray | None,
-    lb: np.ndarray | float | None,
-    ub: np.ndarray | float | None,
-) -> TrackingErrorResult:
-    """SLSQP fallback for ``minimum_te_portfolio(..., on_infeasible="nearest")``
-    -- replicates HSF-Notebooks chapter 11h's local ``min_te_portfolio``
-    (SLSQP settles at the nearest feasible point on an infeasible input
-    instead of raising).
-    """
-    n = x_benchmark.shape[0]
-
-    if a_eq is None:
-        a_eq_arr = np.ones((1, n))
-        b_eq_arr = np.array([1.0])
-    else:
-        a_eq_arr = np.asarray(a_eq, dtype=float)
-        b_eq_arr = np.asarray(b_eq, dtype=float).flatten()
-    a_eq_arr, b_eq_arr = _prune_redundant_rows(a_eq_arr, b_eq_arr)
-
-    if lb is None:
-        lb_arr = np.zeros(n)
-    elif np.isscalar(lb):
-        lb_arr = np.full(n, float(lb))
-    else:
-        lb_arr = np.asarray(lb, dtype=float)
-    if ub is None:
-        ub_arr = np.ones(n)
-    elif np.isscalar(ub):
-        ub_arr = np.full(n, float(ub))
-    else:
-        ub_arr = np.asarray(ub, dtype=float)
-
-    def obj(w: np.ndarray) -> float:
-        d = w - x_benchmark
-        return float(0.5 * d @ cov_matrix @ d)
-
-    def obj_grad(w: np.ndarray) -> np.ndarray:
-        return cov_matrix @ (w - x_benchmark)
-
-    constraints = [{"type": "eq", "fun": lambda w, a=a_eq_arr, c=b_eq_arr: a @ w - c}]
-    if c_ineq is not None:
-        c_ineq_arr = np.asarray(c_ineq, dtype=float)
-        d_ineq_arr = np.asarray(d_ineq, dtype=float).flatten()
-        constraints.append({"type": "ineq", "fun": lambda w, a=c_ineq_arr, c=d_ineq_arr: c - a @ w})
-
-    res = minimize(
-        obj,
-        x_benchmark.copy(),
-        jac=obj_grad,
-        method="SLSQP",
-        bounds=list(zip(lb_arr, ub_arr, strict=True)),
-        constraints=constraints,
-        options={"maxiter": 1000, "ftol": 1e-14},
-    )
-    x = res.x
-    x = x * (np.abs(x) >= 1e-10)
-
-    active = x - x_benchmark
-    return TrackingErrorResult(
-        weights=x,
-        active_return=0.0,
-        tracking_error=float(np.sqrt(max(active @ cov_matrix @ active, 0.0))),
+        diagnostics_slsqp=diag_slsqp,
+        diagnostics_lp=diag_lp,
+        objective_gap=float(r_mix(w_slsqp) - r_mix(w_lp)),
     )
 
 
@@ -496,21 +580,22 @@ def minimum_te_portfolio(
 
     Original: rpb/compute_minimum_te_portfolio.m
 
-    on_infeasible : "raise" (default) lets ``solve_qp``'s ``RuntimeError``
-        on infeasibility/non-convergence propagate unchanged -- existing
-        behavior. "nearest" catches that ``RuntimeError`` and instead
-        solves the same tracking-error QP via ``scipy.optimize.minimize``
-        (SLSQP), starting from the benchmark weights and using the same
-        equality/inequality/box-constraint handling (including pruning
-        rank-deficient equality rows, and defaulting missing lb/ub to
-        [0, 1]) as HSF-Notebooks chapter 11h's local ``min_te_portfolio``,
-        returning the "nearest" near-feasible point SLSQP settles at
-        instead of raising. Not ported from the MATLAB HSF toolbox -- no
-        .m file in hfs-archive implements this fallback. Promoted from
-        HSF-Notebooks chapter 11h.
+    on_infeasible : {"raise", "return", "nearest"}
+        By default, infeasible or failed solves raise ``RuntimeError``.
+        ``"return"`` returns NaN weights/metrics with unsuccessful solver
+        diagnostics, suitable for displaying an explicitly missing point
+        in a frontier. It does not relax constraints. The historical
+        ``"nearest"`` name is deprecated and now aliases ``"return"``;
+        an unchecked SLSQP iterate is not a nearest feasible portfolio.
     """
-    if on_infeasible not in ("raise", "nearest"):
-        raise ValueError('on_infeasible must be "raise" or "nearest"')
+    if on_infeasible not in ("raise", "return", "nearest"):
+        raise ValueError('on_infeasible must be "raise", "return", or "nearest"')
+    if on_infeasible == "nearest":
+        warnings.warn(
+            'on_infeasible="nearest" is deprecated; use "return" for explicit failure diagnostics',
+            DeprecationWarning,
+            stacklevel=2,
+        )
 
     x_benchmark = np.asarray(x_benchmark, dtype=float).flatten()
     n = x_benchmark.shape[0]
@@ -529,9 +614,22 @@ def minimum_te_portfolio(
             lb=lb,
             ub=ub,
         )
-    except RuntimeError:
-        if on_infeasible != "nearest":
+    except RuntimeError as exc:
+        if on_infeasible == "raise":
             raise
-        return _minimum_te_portfolio_nearest(
-            x_benchmark, cov_matrix, a_eq, b_eq, c_ineq, d_ineq, lb, ub
+        missing = np.full(n, np.nan)
+        status = "infeasible" if "infeasible" in str(exc).lower() else "solver_failed"
+        diagnostics = _solver_diagnostics(
+            missing,
+            "convex QP",
+            False,
+            status,
+            str(exc),
+            np.ones((1, n)) if a_eq is None else a_eq,
+            np.array([1.0]) if a_eq is None else b_eq,
+            c_ineq,
+            d_ineq,
+            lb,
+            ub,
         )
+        return TrackingErrorResult(missing, np.nan, np.nan, diagnostics=diagnostics)

@@ -1,0 +1,240 @@
+FFFFF........                                                            [100%]
+=================================== FAILURES ===================================
+_____ test_real_kernel_uses_local_checkout_and_reports_its_own_environment _____
+
+tmp_path = PosixPath('/private/var/folders/lq/8xd90y0903s8dnqfzvk2d9c40000gn/T/pytest-of-lucasmorin/pytest-195/test_real_kernel_uses_local_ch0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b57e930>
+kernel_factory = <function kernel_factory.<locals>.create at 0x10b592700>
+
+    def test_real_kernel_uses_local_checkout_and_reports_its_own_environment(
+        tmp_path,
+        monkeypatch,
+        kernel_factory,
+    ):
+        lesson = tmp_path / "project" / "notebooks" / "hsf" / "lesson.ipynb"
+        _notebook(
+            lesson,
+            """import json, sys, numpy, quanttoolbox
+    from pathlib import Path
+    print(json.dumps(dict(toolbox=str(Path(quanttoolbox.__file__).resolve()),
+                         executable=sys.executable, cwd=str(Path.cwd()),
+                         numpy=numpy.__version__)))""",
+        )
+        report_path = tmp_path / "report.json"
+        old_report = '{"previous": "audit evidence"}\n'
+        report_path.write_text(old_report)
+        elsewhere = tmp_path / "unrelated-working-directory"
+        elsewhere.mkdir()
+        monkeypatch.chdir(elsewhere)
+        monkeypatch.setattr(runner, "ROOT", tmp_path / "project")
+        monkeypatch.setattr(
+            runner,
+            "_controller_environment",
+            lambda: {
+                "python": "controller-only version",
+                "executable": "/controller/python",
+                "packages": {},
+            },
+        )
+    
+>       assert (
+            runner.main(
+                [
+                    "--pattern",
+                    "lesson.ipynb",
+                    "--jobs",
+                    "1",
+                    "--timeout",
+                    "30",
+                    "--kernel",
+                    kernel_factory(),
+                    "--report",
+                    str(report_path),
+                ]
+            )
+            == 0
+        )
+E       AssertionError: assert 1 == 0
+E        +  where 1 = <function main at 0x10b590e00>(['--pattern', 'lesson.ipynb', '--jobs', '1', '--timeout', '30', ...])
+E        +    where <function main at 0x10b590e00> = runner.main
+
+/Users/lucasmorin/Desktop/hsf_project/hsf-notebooks/tests/test_execute_notebooks.py:115: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Running 1 notebooks; local toolbox: /Users/lucasmorin/Desktop/hsf_project/QuantToolBox/src/quanttoolbox/__init__.py
+1/1 failed lesson.ipynb (0.06s, 0 stderr outputs)
+------------------------------ Captured log call -------------------------------
+ERROR    traitlets:manager.py:115 [Errno 1] Operation not permitted
+Traceback (most recent call last):
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/manager.py", line 107, in wrapper
+    out = await method(self, *args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/manager.py", line 528, in _async_start_kernel
+    kernel_cmd, kw = await self._async_pre_start_kernel(**kw)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/manager.py", line 493, in _async_pre_start_kernel
+    kw = await self.provisioner.pre_launch(**kw)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/provisioning/local_provisioner.py", line 216, in pre_launch
+    km.shell_port = lpc.find_available_port(km.ip)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/connect.py", line 755, in find_available_port
+    tmp_sock.bind((ip, 0))
+PermissionError: [Errno 1] Operation not permitted
+_______ test_failed_bootstrap_preserves_original_and_does_not_run_lesson _______
+
+tmp_path = PosixPath('/private/var/folders/lq/8xd90y0903s8dnqfzvk2d9c40000gn/T/pytest-of-lucasmorin/pytest-195/test_failed_bootstrap_preserve0')
+kernel_factory = <function kernel_factory.<locals>.create at 0x10b592480>
+
+    def test_failed_bootstrap_preserves_original_and_does_not_run_lesson(tmp_path, kernel_factory):
+        source = tmp_path / "broken-toolbox" / "src"
+        package = source / "quanttoolbox"
+        package.mkdir(parents=True)
+        (package / "__init__.py").write_text('raise RuntimeError("broken local checkout")\n')
+        lesson, marker = tmp_path / "lesson.ipynb", tmp_path / "must-not-exist.txt"
+        original = _notebook(lesson, f"from pathlib import Path\nPath({str(marker)!r}).touch()")
+        result = runner.run_notebook(lesson, kernel_factory(), 30, tmp_path / "reports", source)
+        assert result["status"] == "failed"
+        assert result["error_stage"] == "bootstrap"
+>       assert "broken local checkout" in result["error"]
+E       AssertionError: assert 'broken local checkout' in 'PermissionError: [Errno 1] Operation not permitted'
+
+../hsf-notebooks/tests/test_execute_notebooks.py:166: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    traitlets:manager.py:115 [Errno 1] Operation not permitted
+Traceback (most recent call last):
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/manager.py", line 107, in wrapper
+    out = await method(self, *args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/manager.py", line 528, in _async_start_kernel
+    kernel_cmd, kw = await self._async_pre_start_kernel(**kw)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/manager.py", line 493, in _async_pre_start_kernel
+    kw = await self.provisioner.pre_launch(**kw)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/provisioning/local_provisioner.py", line 216, in pre_launch
+    km.shell_port = lpc.find_available_port(km.ip)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/connect.py", line 755, in find_available_port
+    tmp_sock.bind((ip, 0))
+PermissionError: [Errno 1] Operation not permitted
+_____ test_preloaded_release_is_rejected_instead_of_claiming_local_source ______
+
+tmp_path = PosixPath('/private/var/folders/lq/8xd90y0903s8dnqfzvk2d9c40000gn/T/pytest-of-lucasmorin/pytest-195/test_preloaded_release_is_reje0')
+kernel_factory = <function kernel_factory.<locals>.create at 0x10b8a0a40>
+
+    def test_preloaded_release_is_rejected_instead_of_claiming_local_source(tmp_path, kernel_factory):
+        lesson = tmp_path / "lesson.ipynb"
+        original = _notebook(lesson, "print('must not run')")
+        result = runner.run_notebook(lesson, kernel_factory(preload=True), 30, tmp_path / "reports")
+        assert result["status"] == "failed"
+        assert result["error_stage"] == "bootstrap"
+>       assert "Expected local toolbox" in result["error"]
+E       AssertionError: assert 'Expected local toolbox' in 'PermissionError: [Errno 1] Operation not permitted'
+
+../hsf-notebooks/tests/test_execute_notebooks.py:184: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    traitlets:manager.py:115 [Errno 1] Operation not permitted
+Traceback (most recent call last):
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/manager.py", line 107, in wrapper
+    out = await method(self, *args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/manager.py", line 528, in _async_start_kernel
+    kernel_cmd, kw = await self._async_pre_start_kernel(**kw)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/manager.py", line 493, in _async_pre_start_kernel
+    kw = await self.provisioner.pre_launch(**kw)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/provisioning/local_provisioner.py", line 216, in pre_launch
+    km.shell_port = lpc.find_available_port(km.ip)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/connect.py", line 755, in find_available_port
+    tmp_sock.bind((ip, 0))
+PermissionError: [Errno 1] Operation not permitted
+________ test_lesson_error_preserves_original_and_saves_partial_outputs ________
+
+tmp_path = PosixPath('/private/var/folders/lq/8xd90y0903s8dnqfzvk2d9c40000gn/T/pytest-of-lucasmorin/pytest-195/test_lesson_error_preserves_or0')
+kernel_factory = <function kernel_factory.<locals>.create at 0x10b8a0180>
+
+    def test_lesson_error_preserves_original_and_saves_partial_outputs(tmp_path, kernel_factory):
+        lesson = tmp_path / "lesson.ipynb"
+        original = _notebook(
+            lesson,
+            "import sys\nprint('new output')\nprint('diagnostic', file=sys.stderr)",
+            "raise ValueError('lesson failure')",
+            "print('must not run')",
+        )
+        result = runner.run_notebook(lesson, kernel_factory(), 30, tmp_path / "reports")
+        assert result["status"] == "failed"
+>       assert result["error_stage"] == "execution"
+E       AssertionError: assert 'bootstrap' == 'execution'
+E         
+E         - execution
+E         + bootstrap
+
+../hsf-notebooks/tests/test_execute_notebooks.py:201: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    traitlets:manager.py:115 [Errno 1] Operation not permitted
+Traceback (most recent call last):
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/manager.py", line 107, in wrapper
+    out = await method(self, *args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/manager.py", line 528, in _async_start_kernel
+    kernel_cmd, kw = await self._async_pre_start_kernel(**kw)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/manager.py", line 493, in _async_pre_start_kernel
+    kw = await self.provisioner.pre_launch(**kw)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/provisioning/local_provisioner.py", line 216, in pre_launch
+    km.shell_port = lpc.find_available_port(km.ip)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/connect.py", line 755, in find_available_port
+    tmp_sock.bind((ip, 0))
+PermissionError: [Errno 1] Operation not permitted
+________________ test_edit_during_execution_is_not_overwritten _________________
+
+tmp_path = PosixPath('/private/var/folders/lq/8xd90y0903s8dnqfzvk2d9c40000gn/T/pytest-of-lucasmorin/pytest-195/test_edit_during_execution_is_0')
+kernel_factory = <function kernel_factory.<locals>.create at 0x10b8a1440>
+
+    def test_edit_during_execution_is_not_overwritten(tmp_path, kernel_factory):
+        lesson = tmp_path / "lesson.ipynb"
+        _notebook(
+            lesson,
+            f"""from pathlib import Path
+    path = Path({str(lesson)!r})
+    path.write_bytes(path.read_bytes() + b'\\n')""",
+        )
+        original = lesson.read_bytes()
+        result = runner.run_notebook(lesson, kernel_factory(), 30, tmp_path / "reports")
+        assert result["status"] == "failed"
+>       assert result["error_stage"] == "save"
+E       AssertionError: assert 'bootstrap' == 'save'
+E         
+E         - save
+E         + bootstrap
+
+../hsf-notebooks/tests/test_execute_notebooks.py:225: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    traitlets:manager.py:115 [Errno 1] Operation not permitted
+Traceback (most recent call last):
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/manager.py", line 107, in wrapper
+    out = await method(self, *args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/manager.py", line 528, in _async_start_kernel
+    kernel_cmd, kw = await self._async_pre_start_kernel(**kw)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/manager.py", line 493, in _async_pre_start_kernel
+    kw = await self.provisioner.pre_launch(**kw)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/provisioning/local_provisioner.py", line 216, in pre_launch
+    km.shell_port = lpc.find_available_port(km.ip)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hsf-fix-env/lib/python3.12/site-packages/jupyter_client/connect.py", line 755, in find_available_port
+    tmp_sock.bind((ip, 0))
+PermissionError: [Errno 1] Operation not permitted
+=========================== short test summary info ============================
+FAILED ../hsf-notebooks/tests/test_execute_notebooks.py::test_real_kernel_uses_local_checkout_and_reports_its_own_environment
+FAILED ../hsf-notebooks/tests/test_execute_notebooks.py::test_failed_bootstrap_preserves_original_and_does_not_run_lesson
+FAILED ../hsf-notebooks/tests/test_execute_notebooks.py::test_preloaded_release_is_rejected_instead_of_claiming_local_source
+FAILED ../hsf-notebooks/tests/test_execute_notebooks.py::test_lesson_error_preserves_original_and_saves_partial_outputs
+FAILED ../hsf-notebooks/tests/test_execute_notebooks.py::test_edit_during_execution_is_not_overwritten
+5 failed, 8 passed in 0.46s

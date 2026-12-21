@@ -4,7 +4,10 @@ import numpy as np
 import pytest
 
 from quanttoolbox.linalg.special_matrices import xpnd
-from quanttoolbox.portfolio.black_litterman import black_litterman_moments, implied_risk_premia
+from quanttoolbox.portfolio.black_litterman import (
+    black_litterman_moments,
+    implied_risk_premia,
+)
 from quanttoolbox.portfolio.tracking_error import (
     minimum_te_portfolio,
     solve_mixed_norm_te_portfolio,
@@ -130,29 +133,25 @@ def test_solve_mixed_norm_te_portfolio_matches_notebook_reference():
         b, ci, md, dts, sector, reduction=0.20, varphi_as=100, varphi_md=25, varphi_dts=1
     )
 
-    expected_w_slsqp = np.array([4.73396309e-01, 4.59909015e-08, 3.33018267e-01, 1.93585379e-01])
+    # The convex LP is the authoritative solution; SLSQP is a diagnostic
+    # nonsmooth solve, not a platform-independent numerical reference.
     expected_w_lp = np.array([0.47339635, 0.0, 0.33301823, 0.19358542])
-
-    # weights_lp is a deterministic LP/QP solve (via solve_qp) and should
-    # be bit-stable across platforms, so it stays tight. weights_slsqp is
-    # SLSQP's local nonsmooth solve -- loosened from the original 1e-4,
-    # which was tight enough to trip on legitimate platform/scipy-version
-    # differences in CI (observed ~1.3e-3 max deviation there); the
-    # max_abs_diff assertion below is the solver-independent check that
-    # the two solve paths still agree with each other on this same run.
-    assert np.allclose(result.weights_slsqp, expected_w_slsqp, atol=5e-3)
-    assert np.allclose(result.weights_lp, expected_w_lp, atol=1e-6)
-    # both solve paths should agree closely with each other -- loosened
-    # from the original 1e-3, which was itself tight enough to trip on
-    # Python-3.10 CI (observed ~1.4e-3, consistent with the SLSQP
-    # cross-platform variance already documented above).
-    assert result.max_abs_diff < 3e-3
-    assert np.isclose(np.sum(result.weights_slsqp), 1.0, atol=1e-5)
-    assert np.isclose(np.sum(result.weights_lp), 1.0, atol=1e-6)
-    # the CI-reduction target should bind
-    assert np.isclose(result.metrics_lp.reduction, 0.20, atol=1e-4)
-    assert np.isclose(result.metrics_slsqp.reduction, 0.20, atol=1e-4)
-    assert np.isclose(result.metrics_slsqp.r_mix, result.metrics_lp.r_mix, atol=1e-3)
+    assert np.allclose(result.weights, expected_w_lp, atol=1e-6)
+    assert result.diagnostics_lp.success
+    assert result.diagnostics_lp.max_constraint_violation < 1e-6
+    assert np.isclose(result.metrics.reduction, 0.20, atol=1e-6)
+    assert np.isclose(result.metrics.r_mix, 54.608372721134366, atol=1e-7)
+    if result.diagnostics_slsqp.success:
+        assert result.diagnostics_slsqp.feasible
+        assert np.isclose(
+            result.objective_gap, result.metrics_slsqp.r_mix - result.metrics_lp.r_mix
+        )
+        # A feasible diagnostic candidate cannot beat the global LP optimum.
+        assert result.objective_gap >= -1e-6
+        assert np.isfinite(result.max_abs_diff)
+    else:
+        assert np.isnan(result.weights_slsqp).all()
+        assert np.isnan(result.objective_gap)
 
 
 def test_solve_mixed_norm_te_portfolio_respects_box_bounds():
@@ -177,8 +176,11 @@ def test_solve_mixed_norm_te_portfolio_respects_box_bounds():
         lb=lb9,
         ub=ub9,
     )
-    assert np.all(result.weights_slsqp >= lb9 - 1e-6)
-    assert np.all(result.weights_slsqp <= ub9 + 1e-6)
+    if result.diagnostics_slsqp.success:
+        assert np.all(result.weights_slsqp >= lb9 - 1e-6)
+        assert np.all(result.weights_slsqp <= ub9 + 1e-6)
+    else:
+        assert np.isnan(result.weights_slsqp).all()
     assert np.all(result.weights_lp >= lb9 - 1e-6)
     assert np.all(result.weights_lp <= ub9 + 1e-6)
     assert np.isclose(np.sum(result.weights_lp), 1.0, atol=1e-6)
@@ -233,39 +235,29 @@ def test_minimum_te_portfolio_raise_on_infeasible_glide_path():
             )
 
 
-def test_minimum_te_portfolio_nearest_matches_11h_slsqp_reference():
-    # on_infeasible="nearest" should return SLSQP's near-feasible point,
-    # matching (to a reasonable tolerance) 11h's own local min_te_portfolio
-    # SLSQP solver on the same two infeasible glide-path scenarios.
-    expected = {
-        6: (np.array([0.0, 0.0, 0.121913, 0.0, 0.0, 0.881887, 0.0, 0.0]), 0.05155184688722009),
-        7: (np.array([0.0, 0.0, 0.125265, 0.0, 0.0, 0.874410, 0.0, 0.0]), 0.05169623482810603),
-    }
-    for target_index, (expected_w, expected_te) in expected.items():
-        b, cov, c_ineq, d_ineq, lb, ub = _build_infeasible_glide_path_scenario(target_index)
-        n = len(b)
-        result = minimum_te_portfolio(
-            b,
-            cov,
-            a_eq=np.ones((1, n)),
-            b_eq=np.array([1.0]),
-            c_ineq=c_ineq,
-            d_ineq=d_ineq,
-            lb=lb,
-            ub=ub,
-            on_infeasible="nearest",
-        )
-        assert np.all(np.isfinite(result.weights))
-        assert np.isfinite(result.tracking_error)
-        # Tracking error -- the actual quantity SLSQP is minimizing -- is
-        # the solver-independent thing that should agree here.
-        assert np.isclose(result.tracking_error, expected_te, atol=1e-2)
-        # Weights themselves are looser: SLSQP's local solve can settle at
-        # a slightly different point on a fairly flat objective depending
-        # on platform/scipy version, while still reaching an equally good
-        # tracking error -- loosened from the original 1e-2 to comfortably
-        # cover legitimate cross-platform convergence differences seen in CI.
-        assert np.allclose(result.weights, expected_w, atol=2e-2)
+@pytest.mark.parametrize("policy", ["return", "nearest"])
+@pytest.mark.parametrize("target_index", [6, 7])
+def test_minimum_te_portfolio_failed_glide_path_is_not_a_portfolio(policy, target_index):
+    b, cov, c_ineq, d_ineq, lb, ub = _build_infeasible_glide_path_scenario(target_index)
+    kwargs = dict(
+        a_eq=np.ones((1, len(b))),
+        b_eq=np.array([1.0]),
+        c_ineq=c_ineq,
+        d_ineq=d_ineq,
+        lb=lb,
+        ub=ub,
+        on_infeasible=policy,
+    )
+    if policy == "nearest":
+        with pytest.warns(DeprecationWarning, match="nearest"):
+            result = minimum_te_portfolio(b, cov, **kwargs)
+    else:
+        result = minimum_te_portfolio(b, cov, **kwargs)
+    assert np.isnan(result.weights).all()
+    assert np.isnan(result.tracking_error)
+    assert not result.diagnostics.success
+    assert not result.diagnostics.feasible
+    assert result.diagnostics.status == "infeasible"
 
 
 def test_minimum_te_portfolio_on_infeasible_nearest_does_not_change_feasible_case(sample_data):
@@ -273,7 +265,8 @@ def test_minimum_te_portfolio_on_infeasible_nearest_does_not_change_feasible_cas
     # reach the same optimum -- no solver ever needs to fall back).
     x_b, _, cov = sample_data
     raise_result = minimum_te_portfolio(x_b, cov, on_infeasible="raise")
-    nearest_result = minimum_te_portfolio(x_b, cov, on_infeasible="nearest")
+    with pytest.warns(DeprecationWarning, match="nearest"):
+        nearest_result = minimum_te_portfolio(x_b, cov, on_infeasible="nearest")
     assert np.allclose(raise_result.weights, nearest_result.weights, atol=1e-4)
 
 
@@ -281,3 +274,37 @@ def test_minimum_te_portfolio_invalid_on_infeasible_raises_value_error(sample_da
     x_b, _, cov = sample_data
     with pytest.raises(ValueError):
         minimum_te_portfolio(x_b, cov, on_infeasible="bogus")
+
+
+@pytest.mark.parametrize("problem,target", [("mu", 0.001), ("sigma", np.sqrt(0.02))])
+@pytest.mark.parametrize("gamma_max", [30.0, 100.0])
+def test_te_target_search_covers_full_default_range(problem, target, gamma_max):
+    result = te_target_portfolio(
+        np.array([0.5, 0.5]),
+        np.array([0.01, 0.02]),
+        np.eye(2),
+        target,
+        problem=problem,
+        lb=0,
+        ub=1,
+        gamma_max=gamma_max,
+    )[0]
+    np.testing.assert_allclose(result.weights, [0.4, 0.6], atol=1e-7)
+    assert result.gamma == pytest.approx(20.0, abs=1e-5)
+    assert result.active_return == pytest.approx(0.001, abs=1e-8)
+    assert result.tracking_error == pytest.approx(np.sqrt(0.02), abs=1e-7)
+
+
+def test_te_capped_target_records_actual_gamma():
+    result = te_target_portfolio(
+        np.array([0.5, 0.5]),
+        np.array([0.01, 0.02]),
+        np.eye(2),
+        1.0,
+        problem="sigma",
+        lb=0,
+        ub=1,
+        gamma_max=20,
+    )[0]
+    assert result.gamma == 20
+    np.testing.assert_allclose(result.weights, [0.4, 0.6], atol=1e-7)

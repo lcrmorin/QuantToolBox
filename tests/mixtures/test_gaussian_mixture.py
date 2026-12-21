@@ -2,6 +2,7 @@
 
 import numpy as np
 import pytest
+from scipy.integrate import trapezoid
 
 from quanttoolbox.mixtures.gaussian_mixture import (
     MixtureParams,
@@ -72,7 +73,7 @@ def test_mixture_pdf_assets_integrates_to_one():
     params = MixtureParams(pi1=0.5, mu1=mu1, sigma1=sigma1, pi2=0.5, mu2=mu2, sigma2=sigma2)
     y = np.linspace(-20, 20, 4000)[:, None]
     pdf, _, _ = mixture_pdf_assets(y, params)
-    integral = np.trapezoid(pdf[:, 0], y[:, 0])
+    integral = trapezoid(pdf[:, 0], y[:, 0])
     assert np.isclose(integral, 1.0, atol=1e-3)
 
 

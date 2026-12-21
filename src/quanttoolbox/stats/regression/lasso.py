@@ -1,4 +1,10 @@
-"""Lasso and elastic-net regression via coordinate descent / ADMM.
+"""General lasso fitting and explicit coordinate-descent / ADMM algorithms.
+
+Use ``lasso_fit`` for routine penalized regression; it delegates positive
+penalties to scikit-learn and uses least squares at zero penalty. The named
+``lasso_ccd``, ``lasso_admm`` and ``elastic_net_ccd`` functions retain their
+explicit algorithms and iterate histories for teaching. Install
+``quanttoolbox[sklearn]`` to use the library-backed fit or path.
 
 Ported from QuantToolBox/stats/{regLassoCCD,regLassoADMM,regLassoADMM2,
 regLasso,regElasticNet,selectLasso,regLasso2}.m
@@ -8,25 +14,23 @@ Translation notes:
 - The original MATLAB toolbox has *two* Lasso parameterizations that are
   easy to conflate:
     1. **Penalized form** (``regLassoCCD.m``, ``regLassoADMM.m``):
-       minimize ||y - X*beta||^2 + lambda * ||beta||_1. This is what
+       minimize 0.5 * ||y - X*beta||^2 + lambda * ||beta||_1. This is what
        coordinate descent and ADMM solve directly, and what
        ``scikit-learn``'s own ``Lasso`` (also coordinate-descent-based)
-       solves too.
+       solves too, with ``alpha = lambda / n_samples`` and matching
+       intercept/preprocessing choices in scikit-learn.
     2. **Constrained/budget form** (``regLasso.m``, ``selectLasso.m``,
        via ``quadprog``): minimize ||y - X*beta||^2 subject to
        ||beta||_1 <= tau.
   These are Lagrangian duals of each other but need different solvers.
-  This module ports the penalized form directly (``lasso_ccd``,
-  ``lasso_admm``) using plain NumPy coordinate descent -- the same
-  algorithm scikit-learn uses internally, so no extra dependency is
-  needed. ``lasso_tau_constrained`` recovers the budget-form behavior of
+  The named teaching functions port coordinate descent and ADMM using
+  NumPy and need no scikit-learn dependency. ``lasso_tau_constrained``
+  recovers the budget-form behavior of
   ``regLasso.m``/``selectLasso.m`` by bisecting on lambda until the
   resulting L1 norm matches the target tau, rather than porting the
-  original's ``quadprog``-based QP formulation (MATLAB Optimization
-  Toolbox has no free-standing Python equivalent worth adding as a
-  dependency just for this).
+  original's ``quadprog``-based QP formulation.
 - ``regElasticNet.m``'s alpha/lambda parameterization
-  (``lambda*(1-alpha)*L2 + lambda*alpha*L1``) is preserved in
+  (``0.5*lambda*(1-alpha)*L2_squared + lambda*alpha*L1`` alongside half-SSE) is preserved in
   ``elastic_net_ccd`` for call-site compatibility, rather than switching
   to scikit-learn's ``l1_ratio`` naming.
 - MATLAB's ``global ADMM_*`` settings blocks are replaced by the
@@ -35,19 +39,120 @@ Translation notes:
   vector of lambdas, returning ``[beta, tau, df, complexity]``. It uses
   ``quadprog`` on a doubled positive/negative-part formulation of beta
   (like ``regLasso.m``/``selectLasso.m``); this is ported as
-  ``lasso_regularization_path``, which loops ``lasso_ccd`` instead --
-  the same quadprog-avoiding substitution ``docs/examples/stats/lasso2.py``
-  already makes for ``Examples/stats/lasso2.m``'s single-lambda
-  ``regLasso2`` calls.
+  ``lasso_regularization_path``. Its compatibility default loops
+  ``lasso_ccd``; the explicit ``backend="sklearn"`` option uses the
+  library-backed fit while preserving grid order and path diagnostics.
 """
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
 
 from quanttoolbox.config import ADMMConfig
+
+
+@dataclass
+class LassoFitResult:
+    """A converged fit in the toolbox's unnormalised objective convention.
+
+    ``dual_gap`` has the same units as ``objective`` (half-SSE plus lambda
+    times the L1 norm), rather than scikit-learn's per-observation units.
+    At zero penalty the minimum-norm least-squares fit has ``n_iters=0``.
+    """
+
+    beta: np.ndarray
+    fitted: np.ndarray
+    residuals: np.ndarray
+    objective: float
+    n_iters: int
+    dual_gap: float
+
+
+def _lasso_inputs(y: np.ndarray, x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    x = np.asarray(x, dtype=float)
+    y = np.asarray(y, dtype=float)
+    if y.ndim == 2 and y.shape[1] == 1:
+        y = y[:, 0]
+    if x.ndim != 2 or not all(x.shape):
+        raise ValueError("x must be a nonempty two-dimensional design matrix")
+    if y.ndim != 1 or y.shape[0] != x.shape[0]:
+        raise ValueError("y must contain one response per row of x")
+    if not np.all(np.isfinite(x)) or not np.all(np.isfinite(y)):
+        raise ValueError("x and y must contain only finite values")
+    return y, x
+
+
+def lasso_fit(
+    y: np.ndarray,
+    x: np.ndarray,
+    lambda_: float,
+    *,
+    tol: float = 1e-8,
+    max_iter: int = 10000,
+) -> LassoFitResult:
+    """Fit ``0.5 * ||y - X @ beta||² + lambda_ * ||beta||₁``.
+
+    Positive penalties use ``sklearn.linear_model.Lasso`` with
+    ``alpha=lambda_/n``, ``fit_intercept=False`` and cyclic selection.
+    No intercept is added and columns are not standardized. Center and scale
+    the training data explicitly when that is the intended model. Zero
+    penalty uses NumPy's minimum-norm least-squares solution, including for
+    rank-deficient designs, without requiring scikit-learn.
+
+    ``tol`` and ``max_iter`` are scikit-learn's convergence controls. An
+    unconverged or nonfinite fit raises ``RuntimeError``; it is never returned
+    as a successful estimate. For coordinate iterates or ADMM diagnostics,
+    use the explicitly named teaching functions instead.
+    """
+    y, x = _lasso_inputs(y, x)
+    if np.ndim(lambda_) != 0 or not np.isfinite(lambda_) or lambda_ < 0:
+        raise ValueError("lambda_ must be a finite nonnegative scalar")
+    if np.ndim(tol) != 0 or not np.isfinite(tol) or tol <= 0:
+        raise ValueError("tol must be a finite positive scalar")
+    if (
+        isinstance(max_iter, (bool, np.bool_))
+        or not isinstance(max_iter, (int, np.integer))
+        or max_iter <= 0
+    ):
+        raise ValueError("max_iter must be a positive integer")
+    if lambda_ == 0:
+        beta = np.linalg.lstsq(x, y, rcond=None)[0]
+        n_iters, dual_gap = 0, 0.0
+    else:
+        try:
+            from sklearn.exceptions import ConvergenceWarning
+            from sklearn.linear_model import Lasso
+        except ImportError as exc:
+            raise ImportError(
+                "lasso_fit requires scikit-learn; install quanttoolbox[sklearn]"
+            ) from exc
+        model = Lasso(
+            alpha=float(lambda_) / len(y),
+            fit_intercept=False,
+            tol=float(tol),
+            max_iter=int(max_iter),
+            selection="cyclic",
+        )
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", ConvergenceWarning)
+                model.fit(x, y)
+        except ConvergenceWarning as exc:
+            raise RuntimeError(
+                "Lasso did not converge; increase max_iter or rescale the design"
+            ) from exc
+        beta = np.asarray(model.coef_, dtype=float).copy()
+        n_iters = int(model.n_iter_)
+        dual_gap = float(model.dual_gap_) * len(y)
+    fitted = x @ beta
+    residuals = y - fitted
+    objective = float(0.5 * (residuals @ residuals) + lambda_ * np.sum(np.abs(beta)))
+    if not np.all(np.isfinite(beta)) or not np.isfinite(objective) or not np.isfinite(dual_gap):
+        raise RuntimeError("Lasso returned a nonfinite fit")
+    return LassoFitResult(beta, fitted, residuals, objective, n_iters, dual_gap)
 
 
 def soft_threshold(v: np.ndarray, threshold: float) -> np.ndarray:
@@ -66,6 +171,9 @@ def lasso_ccd(
     n_iters: int = 100,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Lasso via cyclical coordinate descent (penalized form).
+
+    Minimizes ``0.5 * ||y - X @ beta||_2**2 + lambda_ * ||beta||_1``.
+    No intercept is added and columns are not standardized automatically.
 
     Original: stats/regLassoCCD.m
     """
@@ -110,25 +218,26 @@ def lasso_regularization_path(
     x: np.ndarray,
     lambda_grid: np.ndarray,
     n_iters: int = 1000,
+    *,
+    backend: str = "ccd",
+    tol: float = 1e-8,
 ) -> LassoPathResult:
-    """Build the full lasso regularization path by looping ``lasso_ccd``
-    (penalized-form coordinate descent) over a grid of lambda values.
+    """Fit a lasso path, preserving the supplied penalty order and duplicates.
+
+    ``backend="ccd"`` retains the original teaching algorithm and fixed
+    iteration count. Choose ``backend="sklearn"`` for general use: each
+    point calls ``lasso_fit`` with ``max_iter=n_iters`` and ``tol=tol``.
+    This backend raises on nonconvergence and needs ``quanttoolbox[sklearn]``
+    for positive penalties. Neither backend adds an intercept or rescales data.
 
     At each lambda, records the fitted coefficients, their L1 norm, the
     number of nonzero coefficients (degrees of freedom), and the resulting
     model complexity (``1 / df``).
 
-    Original: stats/regLasso2.m -- ``regLasso2.m`` solves the same
-    ``[beta, tau, df, complexity] = f(y, x, lambda)`` grid problem via
-    ``quadprog`` on a doubled positive/negative-part formulation of beta;
-    this is translated using ``lasso_ccd``'s coordinate descent instead,
-    the same substitution ``docs/examples/stats/lasso2.py`` already makes
-    for ``Examples/stats/lasso2.m``'s single-lambda ``regLasso2`` calls
-    (see module docstring). Promoted from HSF-Notebooks chapter 15b
-    (``reg_lasso2``), which uses this exact grid-loop as a documented
-    example of driving quanttoolbox's own ``lasso_ccd`` solver across a
-    lambda grid, rather than an external one (e.g. scikit-learn's
-    ``lasso_path``).
+    Original: stats/regLasso2.m, whose QP formulation produces the same
+    ``[beta, tau, df, complexity]`` summaries. The grid-loop interface was
+    promoted from HSF-Notebooks chapter 15b (``reg_lasso2``); that dedicated
+    teaching notebook continues to request the explicit CCD backend.
 
     Parameters
     ----------
@@ -136,7 +245,9 @@ def lasso_regularization_path(
     x : design matrix, shape (n, p).
     lambda_grid : penalty values to solve at, shape (n_lambda,).
     n_iters : coordinate-descent iterations passed through to
-        ``lasso_ccd`` at each lambda.
+        ``lasso_ccd`` at each lambda, or maximum iterations for sklearn.
+    backend : ``"ccd"`` (compatibility default) or ``"sklearn"``.
+    tol : convergence tolerance for the sklearn backend only.
 
     Returns
     -------
@@ -149,14 +260,23 @@ def lasso_regularization_path(
           coefficient has been shrunk to zero -- expected at heavy enough
           penalization, not an error).
     """
-    x = np.asarray(x, dtype=float)
+    if backend not in {"ccd", "sklearn"}:
+        raise ValueError("backend must be 'ccd' or 'sklearn'")
+    y, x = _lasso_inputs(y, x)
     lambda_grid = np.atleast_1d(np.asarray(lambda_grid, dtype=float))
+    if lambda_grid.ndim != 1 or not np.all(np.isfinite(lambda_grid)) or np.any(lambda_grid < 0):
+        raise ValueError(
+            "lambda_grid must be a one-dimensional array of finite nonnegative penalties"
+        )
     n_lambda = len(lambda_grid)
     p = x.shape[1]
 
     beta = np.zeros((n_lambda, p))
     for i, lam in enumerate(lambda_grid):
-        b, _ = lasso_ccd(y, x, lam, n_iters=n_iters)
+        if backend == "sklearn":
+            b = lasso_fit(y, x, lam, tol=tol, max_iter=n_iters).beta
+        else:
+            b, _ = lasso_ccd(y, x, lam, n_iters=n_iters)
         beta[i, :] = b
 
     l1_norm = np.sum(np.abs(beta), axis=1)
@@ -302,8 +422,10 @@ def elastic_net_ccd(
     beta_init: np.ndarray | None = None,
     n_iters: int = 100,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Elastic net via cyclical coordinate descent:
-    minimize ||y - X*beta||^2 + lambda*(1-alpha)*||beta||_2^2 + lambda*alpha*||beta||_1.
+    """Elastic net via cyclical coordinate descent.
+
+    Minimizes ``0.5 * ||y - X*beta||² + 0.5 * lambda_ * (1-alpha) * ||beta||²
+    + lambda_ * alpha * ||beta||₁``. No intercept or automatic scaling is added.
 
     Original: stats/regElasticNet.m (ported as CCD rather than the
     original's quadprog QP formulation -- see module docstring.)

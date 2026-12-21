@@ -1,8 +1,10 @@
 """Tests for quanttoolbox.credit.structural."""
 
 import numpy as np
+import pytest
 from scipy.stats import norm
 
+from quanttoolbox.config import EstimationConfig
 from quanttoolbox.credit.structural import (
     b0_extended_merton_model,
     black_scholes,
@@ -64,6 +66,43 @@ def test_pd_merton_model_vectorizes_over_scenarios():
     assert np.isclose(result.a0[0], a0_true, rtol=1e-4)
 
 
+def test_pd_merton_model_is_invariant_to_monetary_units_and_reprices_equity():
+    scales = np.array([1e-6, 1.0, 1e6, 1e12])
+    assets, debt, sigma, rate, maturity = 150.0, 100.0, 0.25, 0.03, 1.0
+    equity = black_scholes(assets, debt, sigma, maturity, rate, rate).call
+    d1 = (np.log(assets / debt) + rate + 0.5 * sigma**2) / sigma
+    equity_sigma = sigma * assets * norm.cdf(d1) / equity
+
+    result = pd_merton_model(
+        equity * scales, equity_sigma, debt * scales, 0.08, rate, maturity, 1.0
+    )
+
+    np.testing.assert_allclose(result.a0 / scales, assets, rtol=1e-7)
+    np.testing.assert_allclose(result.sigma_a, sigma, rtol=1e-7)
+    expected_pd = norm.cdf(-(np.log(assets / debt) + 0.08 - 0.5 * sigma**2) / sigma)
+    np.testing.assert_allclose(result.pd_tau, expected_pd, rtol=1e-7)
+    repriced = black_scholes(result.a0, debt * scales, result.sigma_a, 1.0, rate, rate).call
+    np.testing.assert_allclose(repriced / (equity * scales), 1.0, rtol=1e-7)
+
+
+@pytest.mark.parametrize(
+    "assets,sigma,rate,maturity", [(60.0, 0.5, -0.01, 2.0), (80.0, 0.8, 0.03, 5.0)]
+)
+def test_pd_merton_model_recovers_distressed_firms(assets, sigma, rate, maturity):
+    debt = 100.0
+    equity = black_scholes(assets, debt, sigma, maturity, rate, rate).call
+    d1 = (np.log(assets / debt) + (rate + 0.5 * sigma**2) * maturity) / (sigma * np.sqrt(maturity))
+    equity_sigma = sigma * assets * norm.cdf(d1) / equity
+    result = pd_merton_model(equity, equity_sigma, debt, 0.08, rate, maturity, 1.0)
+    np.testing.assert_allclose(result.a0, assets, rtol=1e-6)
+    np.testing.assert_allclose(result.sigma_a, sigma, rtol=1e-6)
+
+
+def test_pd_merton_model_rejects_an_unfinished_calibration():
+    with pytest.raises(RuntimeError, match="Merton calibration"):
+        pd_merton_model(53.45, 0.68, 100.0, 0.08, 0.03, 1.0, 1.0, EstimationConfig(max_iters=1))
+
+
 def test_extended_merton_balance_sheet_identity():
     a0, d, r, mu_a, delta0, mu_delta = 150.0, 100.0, 0.03, 0.08, 0.02, 0.01
     sigma_a, sigma_delta, rho, t = 0.25, 0.05, 0.3, 1.0
@@ -113,6 +152,22 @@ def test_pd_black_cox_model_higher_barrier_gives_higher_default_probability():
     low_barrier = pd_black_cox_model(a0=150.0, mu_a=0.05, sigma_a=0.25, b=60.0, tau=2.0)
     high_barrier = pd_black_cox_model(a0=150.0, mu_a=0.05, sigma_a=0.25, b=100.0, tau=2.0)
     assert high_barrier.pd_tau > low_barrier.pd_tau
+
+
+def test_pd_black_cox_model_handles_already_defaulted_and_time_zero_states():
+    assets = np.array([0.0, 80.0, 100.0, 150.0, 150.0])
+    horizon = np.array([1.0, 1.0, 1.0, 0.0, 1.0])
+    result = pd_black_cox_model(assets, 0.05, 0.2, 100.0, horizon)
+    np.testing.assert_array_equal(result.pd_tau[:4], [1.0, 1.0, 1.0, 0.0])
+    np.testing.assert_array_equal(result.s_tau[:4], [0.0, 0.0, 0.0, 1.0])
+    ordinary = pd_black_cox_model(150.0, 0.05, 0.2, 100.0, 1.0)
+    assert result.pd_tau[4] == ordinary.pd_tau
+    assert np.all((result.pd_tau >= 0.0) & (result.pd_tau <= 1.0))
+
+
+def test_pd_black_cox_model_zero_volatility_matches_deterministic_barrier_crossing():
+    result = pd_black_cox_model(150.0, np.array([-0.5, -0.2, 0.5]), 0.0, 100.0, 1.0)
+    np.testing.assert_array_equal(result.pd_tau, [1.0, 0.0, 0.0])
 
 
 def test_merton_jump_model_reduces_to_black_scholes_when_lambda_is_zero():

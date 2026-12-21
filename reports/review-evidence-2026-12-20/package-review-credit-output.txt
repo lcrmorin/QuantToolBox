@@ -1,0 +1,23 @@
+
+MERTON: expected asset volatility=.25 and PD= 0.03461924329403596
+{'scale': 1.0, 'equity': 53.45028282220895, 'equity_sigma': 0.6798650600100613, 'returned_assets': 149.9999995681245, 'returned_sigma': 0.25000000875737055, 'returned_PD': 0.0346192497203911, 'relative_equity_repricing_error': -6.113340722535554e-09}
+{'scale': 1000000.0, 'equity': 53450282.822208956, 'equity_sigma': 0.6798650600100612, 'returned_assets': 62288479.71640101, 'returned_sigma': 1.268128387939555, 'returned_PD': 0.8274867533204655, 'relative_equity_repricing_error': -0.5821258924880512}
+
+COPULAS: expected finite uniforms in [0,1] in every case
+simulate_amh theta= 0.0 [nan, nan, nan, nan, nan, nan, nan, nan]
+warnings: ['invalid value encountered in divide']
+simulate_frank theta= 0.0 [nan, nan, nan, nan, nan, nan, nan, nan]
+warnings: ['invalid value encountered in divide']
+simulate_frank theta= 50.0 [0.64036603396764, 0.3231337466388286, 0.07131719521810127, 0.00012510301132237188, inf, inf, 0.6264140033494536, 0.698900822008981]
+warnings: ['divide by zero encountered in log']
+
+HITTING TIME: expected [inf, inf, 0]
+observed: [-2.201759817825576e+16, -2.201759817825576e+16, 0.0]
+
+THRESHOLDS: truncation may lose mass, but bucket probabilities cannot be negative
+observed: [[-0.14865525393145707, 0.8313447460685429], [0.0, 0.6826894921370859]]
+
+ALREADY DEFAULTED: last-state survival should be zero at both horizons
+Markov survival: [[1.0, 1.0], [0.999999999, 0.0]]
+Black-Cox with assets 80 < barrier 100: expected PD=1 or explicit domain rejection
+observed: 2.086772515697777

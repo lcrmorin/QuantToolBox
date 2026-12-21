@@ -3,7 +3,7 @@
 ## `credit.structural`
 
 !!! info "Python alternatives"
-    **Hybrid**: `black_scholes`'s generalized cost-of-carry `b` parameterization has no single-function equivalent in `py_vollib`/`mibian` (both split by asset class instead) -- keep for that convenience, or call `scipy.stats.norm.cdf` directly for a one-off. The Merton (1974/1976), Black-Cox (1976), Blasberg (2024) extended-Merton, and Reinders et al. structural credit models are niche enough (each a specific published model, not a general option-pricing primitive) that no general credit-risk or derivatives-pricing library surveyed implements them as public utilities -- **keep**. `pd_merton_model`'s asset-value/volatility calibration uses `scipy.optimize.minimize(method="BFGS")` in place of MATLAB's `fminunc`, one line doing what a hand-rolled Newton loop would otherwise require.
+    **Hybrid**: `black_scholes`'s generalized cost-of-carry `b` parameterization has no single-function equivalent in `py_vollib`/`mibian` (both split by asset class instead) -- keep for that convenience, or call `scipy.stats.norm.cdf` directly for a one-off. The Merton (1974/1976), Black-Cox (1976), Blasberg (2024) extended-Merton, and Reinders et al. structural credit models are niche enough (each a specific published model, not a general option-pricing primitive) that no general credit-risk or derivatives-pricing library surveyed implements them as public utilities -- **keep**. `pd_merton_model` calibrates asset value and volatility with `scipy.optimize.least_squares`, using dimensionless relative equations and positive log parameters. It checks convergence and repricing residuals and raises `RuntimeError` when calibration fails.
 
 ::: quanttoolbox.credit.structural
 

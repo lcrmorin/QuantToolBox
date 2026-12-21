@@ -3,19 +3,24 @@
 The guided pages include rendered plots and expandable code that creates them.
 Read the charts first; expand the code to reproduce them, running blocks in page order.
 Start with a guided example, then use the standalone scripts to investigate
-one assumption at a time. There are **eight guided pages and 87 runnable scripts**.
+one assumption at a time. There are **eight guided pages and 88 runnable scripts**.
 The scripts retain their historical filenames; the titles below describe what
 you will learn. Original MATLAB coverage is tracked separately in the
 [translation map](../migration_map.md#example-translation-tracker).
 
 ## Set up and run
 
-From a local checkout, install the package and plotting dependencies:
+These examples follow the unreleased `main` branch. Use a current local checkout,
+then install the package, plotting tools and optional estimator backend:
 
 ```sh
-python -m pip install -e ".[viz]"
+python -m pip install -e ".[viz,sklearn]"
 python docs/examples/backtest/backtest3.py
 ```
+
+To use the package without a checkout, see the
+[source installation command](../index.md#installation). A documentation update
+does not make the new APIs available in an older PyPI release.
 
 Guided pages contain Python blocks meant to run **in order in one session**.
 Each standalone script starts fresh and embeds its data or uses a fixed random
@@ -34,9 +39,19 @@ To regenerate the guided pages’ figures directly from their displayed code:
 python scripts/check_examples.py --render-plots --pattern "*.md" --report reports/guided-examples-execution.json
 ```
 
+Run these commands from the `QuantToolBox` repository root. The checker uses
+this checkout's `src/` directory, starts a fresh process for each script or
+guided page, and executes a page's Python blocks in reading order.
+
 The report in `reports/examples-execution.json` records output, warnings,
-completion status, and duration. A successful exit is an execution check;
-read convergence flags and model diagnostics before interpreting estimates.
+completion status, source hashes, dependency versions, and duration. Each run
+replaces the selected report, including subset runs. To preserve an existing
+audit, pass a different `--report` path. `--render-plots` also overwrites the
+referenced figures in `docs/assets/examples/`; ordinary checks render figures
+without saving them or opening windows.
+
+A successful exit is an execution check, not independent validation of a model.
+Read convergence flags and model diagnostics before interpreting estimates.
 
 ## Choose a learning path
 
@@ -55,7 +70,7 @@ training fit, numerical convergence, and performance on unseen observations.
 ## Standalone catalog
 
 Each script opens with a learning goal, output interpretation, and a small
-experiment. The [API reference](../api/econometrics.md) and other module pages
+experiment. The [API reference](../api/index.md) and other module pages
 embed the same source files alongside the relevant functions.
 
 ### Backtesting
@@ -136,6 +151,7 @@ embed the same source files alongside the relevant functions.
 | [explicit3.py](optim/explicit3.py) | Fixing selected coefficients at zero |
 | [prox_turnover1.py](optim/prox_turnover1.py) | Penalty versus turnover budget |
 | [proximal1.py](optim/proximal1.py) | Projection onto intersecting constraints |
+| [reusable_qp.py](optim/reusable_qp.py) | Reusing a portfolio QP as the carbon cap changes |
 
 ### Portfolio construction
 

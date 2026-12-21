@@ -47,10 +47,11 @@ def fit_smoothing_spline(
     x: np.ndarray, y: np.ndarray, w: np.ndarray | None = None, p: float = 0.5
 ) -> SplineCoefficients:
     """Fit a cubic smoothing spline: minimizes
-    p * integral(s''(t)^2 dt) + (1-p) * sum(w_i * (y_i - s(x_i))^2).
+    p * sum(w_i * (y_i - s(x_i))^2) + (1-p) * integral(s''(t)^2 dt).
 
     p=1: pure interpolating spline (no smoothing). p=0: linear least-squares
-    fit (maximum smoothing). x must be strictly increasing.
+    fit (maximum smoothing). Weights are divided by their mean before the
+    fit, so the objective uses mean-one weights. x must be strictly increasing.
 
     Original: spline/csspline.m
     """

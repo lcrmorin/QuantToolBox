@@ -1,0 +1,32 @@
+[
+  {
+    "name": "tests_py312",
+    "exit_code": 0,
+    "status": "fulfilled"
+  },
+  {
+    "name": "tests_py310",
+    "exit_code": 0,
+    "status": "fulfilled"
+  },
+  {
+    "name": "examples",
+    "exit_code": 0,
+    "status": "fulfilled"
+  },
+  {
+    "name": "docs",
+    "exit_code": 0,
+    "status": "fulfilled"
+  },
+  {
+    "name": "mypy",
+    "exit_code": 0,
+    "status": "fulfilled"
+  },
+  {
+    "name": "pilots",
+    "exit_code": 0,
+    "status": "fulfilled"
+  }
+]

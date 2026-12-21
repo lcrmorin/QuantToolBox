@@ -1,0 +1,49 @@
+{
+  "python": "3.12.2",
+  "teaching": {
+    "legacy_default": {
+      "converged": true,
+      "theta": [
+        -6.157572557492393e-08,
+        1.0631754063212442e-07,
+        1.3696105424456886
+      ],
+      "sum_log_l": -20.80158042924005,
+      "warnings": []
+    },
+    "current_default": {
+      "converged": true,
+      "theta": [
+        4.000955994862945e-12,
+        1.4309680816227342e-11,
+        1.3696106502709198
+      ],
+      "sum_log_l": -20.801580429239912,
+      "warnings": []
+    },
+    "current_requested": {
+      "converged": true,
+      "theta": [
+        4.234803736810361e-10,
+        3.0802681329543325e-10,
+        1.3696106521996951
+      ],
+      "sum_log_l": -20.801580429239912,
+      "warnings": []
+    }
+  },
+  "pilot": {
+    "legacy_default": {
+      "usable_origins": 22,
+      "successful_fits": 44
+    },
+    "current_default": {
+      "usable_origins": 22,
+      "successful_fits": 32
+    },
+    "current_requested": {
+      "usable_origins": 22,
+      "successful_fits": 44
+    }
+  }
+}

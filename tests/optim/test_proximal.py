@@ -99,15 +99,13 @@ def test_proximal_inequality_already_feasible_unchanged():
 
 
 def test_proximal_linear_constraints_combines_equality_and_bounds():
-    # note: symmetric inputs (e.g. v=[2,-1,2]) can trigger the same
-    # early-plateau exit the original MATLAB exact-equality convergence
-    # check has -- see the docstring caveat. Use an asymmetric input here
-    # to test normal (well-behaved) convergence.
+    # The symmetric plateau case has a separate analytic regression test.
     v = np.array([2.3, -1.1, 1.7])
     a_eq = np.array([[1.0, 1.0, 1.0]])
     b_eq = np.array([1.0])
     x, retcode = proximal_linear_constraints(v, a_eq=a_eq, b_eq=b_eq, lb=0.0, ub=1.0)
-    assert np.isclose(np.sum(x), 1.0, atol=1e-3)
+    assert retcode == 0
+    assert np.isclose(np.sum(x), 1.0, atol=1e-9)
     assert np.all(x >= -1e-6)
     assert np.all(x <= 1.0 + 1e-6)
 

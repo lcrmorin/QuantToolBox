@@ -336,12 +336,9 @@ def solve_constrained(
     variants, same consolidation as ``solve_box_constrained`` -- see
     module docstring)
 
-    Note: Dykstra's alternating projection (used here whenever a_eq or
-    c_ineq is given alongside box bounds) can, for constraint sets that
-    meet at a sharp corner, exit on a temporary numerical plateau before
-    reaching the true intersection point -- see the caveat in
-    ``optim.proximal.proximal_linear_constraints``'s docstring. If a
-    result looks suspicious, verify constraint satisfaction directly.
+    The Dykstra z-update checks feasibility and correction-state convergence.
+    A failed inner projection stops the solve and returns NaN portfolio
+    metrics with ``converged=False`` rather than using an uncertified iterate.
     """
     cov_matrix = np.asarray(cov_matrix, dtype=float)
     n = cov_matrix.shape[0]
@@ -357,9 +354,9 @@ def solve_constrained(
     has_extra_constraints = a_eq is not None or c_ineq is not None
     box_only = not has_extra_constraints and (x_minus is not None or x_plus is not None)
 
-    def _project(v: np.ndarray) -> np.ndarray:
+    def _project(v: np.ndarray) -> tuple[np.ndarray, bool]:
         if has_extra_constraints:
-            x_out, _ = proximal_linear_constraints(
+            x_out, status = proximal_linear_constraints(
                 v,
                 a_eq=a_eq,
                 b_eq=b_eq,
@@ -369,10 +366,10 @@ def solve_constrained(
                 ub=x_plus,
                 config=prox_cfg,
             )
-            return x_out
+            return x_out, status == 0
         if box_only:
-            return proximal_bounds(v, x_minus, x_plus)
-        return v  # no constraints beyond the implicit budget constraint
+            return proximal_bounds(v, x_minus, x_plus), True
+        return v, True  # no constraints beyond the implicit budget constraint
 
     def _admm_at_lambda(lambda_: float) -> tuple[np.ndarray, bool, int]:
         x = x0_arr.copy()
@@ -390,7 +387,9 @@ def solve_constrained(
             )
 
             v_z = x + u
-            z = _project(v_z)
+            z, projection_converged = _project(v_z)
+            if not projection_converged:
+                return np.full(n, np.nan), False, n_iter
 
             r = x - z
             s = varphi * (z - z0)

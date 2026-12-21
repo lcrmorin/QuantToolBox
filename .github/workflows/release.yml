@@ -19,7 +19,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install package
-        run: pip install -e ".[dev,viz]"
+        run: pip install -e ".[dev,viz,sklearn,calendars]"
 
       - name: Test
         run: pytest -q

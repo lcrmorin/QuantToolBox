@@ -8,10 +8,9 @@ are consolidated into the same portfolio interfaces.
 Mean-variance optimization uses ``optim.quadprog.solve_qp``. Its ``gamma``
 parameter weights expected return relative to variance: zero gives the
 minimum-variance portfolio; larger values give return more weight.
-Target matching bisects on this parameter. The source's separate boundary
-and search limits are retained: ``gamma_max=100`` for boundary checks and
-``gamma_bracket=(0, 10)`` for bisection. Targets requiring an intermediate
-gamma above the search bracket can therefore return NaN weights.
+Target matching bisects on this parameter over ``[0, gamma_max]`` by default,
+using the same upper limit for both boundary checks and root finding.
+An explicit ``gamma_bracket`` can restrict or override the search interval.
 
 Most-diversified portfolios use SLSQP for the nonlinear diversification
 objective. See ``docs/migration_map.md`` for source mappings and
@@ -117,7 +116,7 @@ def mvo_target_portfolio(
     d_ineq: np.ndarray | None = None,
     lb: np.ndarray | float | None = None,
     ub: np.ndarray | float | None = None,
-    gamma_bracket: tuple[float, float] = (0.0, 10.0),
+    gamma_bracket: tuple[float, float] | None = None,
     gamma_max: float = 100.0,
 ) -> list[MVOTargetResult]:
     """Match target portfolio returns or volatilities by bisection on gamma.
@@ -144,13 +143,26 @@ def mvo_target_portfolio(
       return returns that portfolio directly; otherwise gamma is bisected
       within ``gamma_bracket``.
 
-    Boundary checks use ``gamma_max`` (100 by default), while bisection
-    uses ``gamma_bracket`` ((0, 10) by default). A target requiring gamma
-    above the search bracket can be reported as unreachable even if it
-    passes the boundary checks. This behavior is retained from the source.
+    Boundary checks and the default bisection interval both use
+    ``gamma_max`` (100 by default). Pass ``gamma_bracket`` explicitly to
+    search a different interval; an interval that excludes the target
+    returns NaN weights. The boundary rules still use ``gamma_max``.
+    Boundary portfolios record their actual gamma, including ``gamma_max``;
+    an above-limit volatility target returns that capped portfolio rather
+    than claiming an exact match to the requested target.
     """
     if problem not in ("mu", "sigma"):
         raise ValueError('problem must be "mu" or "sigma"')
+    if not np.isfinite(gamma_max) or gamma_max <= 0:
+        raise ValueError("gamma_max must be finite and positive")
+    if gamma_bracket is None:
+        gamma_bracket = (0.0, gamma_max)
+    if (
+        len(gamma_bracket) != 2
+        or not np.isfinite(gamma_bracket).all()
+        or not 0 <= gamma_bracket[0] < gamma_bracket[1]
+    ):
+        raise ValueError("gamma_bracket must contain two finite increasing nonnegative values")
 
     mu = np.asarray(mu, dtype=float).flatten()
     cov_matrix = np.asarray(cov_matrix, dtype=float)
@@ -191,7 +203,7 @@ def mvo_target_portfolio(
                 results.append(as_target_result(r_min, 0.0))
                 continue
             if target >= r_max.volatility:
-                results.append(as_target_result(r_max, np.inf))
+                results.append(as_target_result(r_max, gamma_max))
                 continue
         else:  # mu-problem
             if target <= r_min.expected_return:
@@ -201,7 +213,7 @@ def mvo_target_portfolio(
                 results.append(nan_result())
                 continue
             if target == r_max.expected_return:
-                results.append(as_target_result(r_max, np.inf))
+                results.append(as_target_result(r_max, gamma_max))
                 continue
 
         def objective(gamma: float, target: float = target) -> float:

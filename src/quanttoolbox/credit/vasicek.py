@@ -37,20 +37,27 @@ def thresholds_from_matrix(p: np.ndarray, inf_limit: float = 10.0) -> SingleFact
     single-factor Gaussian-copula conditioning thresholds bracketing each
     destination rating.
 
-    Cumulative-probability thresholds ``z_ij = Phi^-1(cumsum(p_ij))``,
-    with the 0%/100% (and any floating-point-overshoot NaN) cells capped
-    at +/- `inf_limit` rather than +/- infinity.
+    Cumulative-probability thresholds ``z_ij = Phi^-1(cumsum(p_ij))`` are
+    clipped to +/- `inf_limit`, including interior cutoffs. This preserves
+    bucket ordering even for a small cap. The implied bucket probabilities
+    retain only mass inside those finite limits; ``p_ij`` is the original
+    row-normalized matrix. Input rows must have positive mass and contain
+    finite nonnegative entries; ``inf_limit`` must be finite and positive.
     """
     p = np.asarray(p, dtype=float)
+    if p.ndim != 2 or p.shape[0] != p.shape[1] or p.shape[0] == 0:
+        raise ValueError("p must be a nonempty square matrix")
+    if np.any(~np.isfinite(p)) or np.any(p < 0):
+        raise ValueError("Transition probabilities must be finite and nonnegative")
+    row_sums = p.sum(axis=1, keepdims=True)
+    if np.any(~np.isfinite(row_sums)) or np.any(row_sums <= 0):
+        raise ValueError("Each transition row must have finite positive mass")
+    if not np.isfinite(inf_limit) or inf_limit <= 0:
+        raise ValueError("inf_limit must be finite and positive")
     k = p.shape[0]
-    p_ij = p / p.sum(axis=1, keepdims=True)
-    p_cum = np.cumsum(p_ij, axis=1)
-
-    with np.errstate(divide="ignore", invalid="ignore"):
-        z_ij = norm.ppf(p_cum)
-    z_ij = np.where(np.isnan(z_ij), inf_limit, z_ij)
-    z_ij = np.where(z_ij == -np.inf, -inf_limit, z_ij)
-    z_ij = np.where(z_ij == np.inf, inf_limit, z_ij)
+    p_ij = p / row_sums
+    p_cum = np.clip(np.cumsum(p_ij, axis=1), 0.0, 1.0)
+    z_ij = np.clip(norm.ppf(p_cum), -inf_limit, inf_limit)
 
     z1 = np.hstack([-inf_limit * np.ones((k, 1)), z_ij[:, :-1]])
     z2 = np.hstack([z_ij[:, :-1], inf_limit * np.ones((k, 1))])

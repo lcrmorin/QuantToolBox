@@ -1,7 +1,9 @@
 """Tests for quanttoolbox.optim.bisection."""
 
 import numpy as np
+import pytest
 
+from quanttoolbox.config import BisectionConfig
 from quanttoolbox.optim.bisection import (
     bisection,
     bisection2,
@@ -82,3 +84,69 @@ def test_implicit_to_explicit_recovers_constraint():
     # cc_back should be parallel to cc_orig (same null space complement)
     ratio = cc_back[0] / cc_orig[0]
     assert np.allclose(ratio, ratio[0], atol=1e-6)
+
+
+@pytest.fixture(params=[False, True], ids=["plain", "stateful"])
+def root_solver(request):
+    if request.param:
+
+        def solve(f, a, b, config=None):
+            return bisection2(lambda x, z: (f(x), z + 1), a, b, 0.0, config)[0]
+
+        return solve
+    return bisection
+
+
+def test_mixed_endpoint_and_interior_roots_are_independent(root_solver):
+    expected = np.array([0.0, 1.0, 0.25, 0.75])
+    slopes = np.array([1.0, -1.0, 1.0, -1.0])
+    roots = root_solver(lambda x: slopes * (x - expected), np.zeros(4), np.ones(4))
+    np.testing.assert_allclose(roots, expected, atol=1e-8)
+    np.testing.assert_array_equal(roots[:2], expected[:2])
+
+
+def test_invalid_brackets_do_not_contaminate_other_roots(root_solver):
+    roots = root_solver(lambda x: x - np.array([0.5, 2.0, np.nan, 0.25]), np.zeros(4), 1.0)
+    np.testing.assert_allclose(roots, [0.5, np.nan, np.nan, 0.25], equal_nan=True, atol=1e-8)
+
+
+def test_bracket_bounds_broadcast(root_solver):
+    expected = np.array([0.0, 0.5, 1.0])
+    roots = root_solver(lambda x: x - expected, 0.0, np.ones(3))
+    np.testing.assert_allclose(roots, expected, atol=1e-8)
+
+
+def test_function_scaling_does_not_change_sign_checks(root_solver):
+    def f(x):
+        return np.array([1e300 * (x[0] - 0.25), 1e-300 * (x[1] + 1)])
+
+    with np.errstate(over="raise", invalid="raise"):
+        roots = root_solver(f, np.zeros(2), np.ones(2))
+    np.testing.assert_allclose(roots, [0.25, np.nan], equal_nan=True)
+
+
+def test_nonfinite_midpoint_only_invalidates_its_element(root_solver):
+    def f(x):
+        return np.array([x[0] - 0.25, np.nan if x[1] == 0.5 else x[1] - 0.3])
+
+    roots = root_solver(f, np.zeros(2), np.ones(2))
+    np.testing.assert_allclose(roots, [0.25, np.nan], equal_nan=True)
+
+
+def test_iteration_exhaustion_does_not_claim_a_root(root_solver):
+    roots = root_solver(
+        lambda x: x - np.array([0.5, 0.3]),
+        np.zeros(2),
+        np.ones(2),
+        BisectionConfig(max_iters=1),
+    )
+    np.testing.assert_allclose(roots, [0.5, np.nan], equal_nan=True)
+
+
+def test_stateful_result_is_evaluated_at_returned_roots():
+    expected = np.array([0.0, 1.0, 1 / 3])
+    roots, values = bisection2(
+        lambda x, z: (x - expected, x**2), np.zeros(3), np.ones(3), np.zeros(3)
+    )
+    np.testing.assert_allclose(roots, expected, atol=1e-8)
+    np.testing.assert_array_equal(values, roots**2)

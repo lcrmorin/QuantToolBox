@@ -36,16 +36,12 @@ Translation notes:
   `n_max` remaining iterations), not a behavior change.
 - `pd_merton_model` (`PD_Merton_Model.m`) calibrates the unobserved asset
   value/volatility `(A0, sigma_A)` from observed equity value/volatility
-  `(E0, sigma_E)` by minimizing a 2-equation least-squares objective --
-  MATLAB's `fminunc` (unconstrained quasi-Newton) is `scipy.optimize.
-  minimize(method="BFGS")` here. Positivity of `(A0, sigma_A)` is enforced
-  via `abs()` inside the objective and on the final result, exactly as in
-  the original (no bounds are passed to the optimizer either way). The
-  original's manual "replicate every scalar/array input to a common length
-  `n`" broadcasting (``e = ones(n,1); E0 = E0.*e; ...``) is replaced with
-  `numpy.broadcast_arrays`, which does the same thing more directly; the
-  per-scenario nonlinear solve itself still runs in a loop, since each
-  scenario is an independent 2-parameter optimization.
+  `(E0, sigma_E)` with two least-squares equations. Unlike the original
+  unscaled unconstrained fit, the Python solve uses debt-normalized values,
+  relative equation residuals and positive log parameters. It checks solver
+  convergence and repricing residuals before returning a calibration.
+  `numpy.broadcast_arrays` replaces the original scalar/array replication;
+  each scenario remains an independent 2-parameter solve.
 """
 
 from __future__ import annotations
@@ -53,7 +49,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.optimize import minimize
+from scipy.optimize import least_squares
 from scipy.stats import norm
 
 from quanttoolbox.config import EstimationConfig
@@ -108,16 +104,18 @@ class PdMertonModelResult:
     dd_tau: np.ndarray
 
 
-def _pd_merton_model_objective(
-    params: np.ndarray, e0: float, sigma_e: float, d: float, r: float, t: float
-) -> float:
-    a0, sigma_a = np.abs(params)
-    d1 = (np.log(a0 / d) + (r + 0.5 * sigma_a**2) * t) / (sigma_a * np.sqrt(t))
+def _pd_merton_model_residuals(
+    log_params: np.ndarray, equity_to_debt: float, sigma_e: float, r: float, t: float
+) -> np.ndarray:
+    """Relative equity-value and equity-volatility errors, in debt units."""
+    a0, sigma_a = np.exp(log_params)
+    d1 = (log_params[0] + (r + 0.5 * sigma_a**2) * t) / (sigma_a * np.sqrt(t))
     d2 = d1 - sigma_a * np.sqrt(t)
-
-    obj1 = a0 * norm.cdf(d1) - np.exp(-r * t) * d * norm.cdf(d2) - e0
-    obj2 = sigma_e * e0 - sigma_a * a0 * norm.cdf(d1)
-    return float(obj1**2 + obj2**2)
+    equity = a0 * norm.cdf(d1) - np.exp(-r * t) * norm.cdf(d2)
+    equity_volatility_value = sigma_a * a0 * norm.cdf(d1)
+    return np.array(
+        [equity / equity_to_debt - 1.0, equity_volatility_value / (sigma_e * equity_to_debt) - 1.0]
+    )
 
 
 def pd_merton_model(
@@ -136,10 +134,19 @@ def pd_merton_model(
     2-equation least-squares fit), then compute the physical
     (real-world, drift `mu_a`) probability of default at horizon `tau`.
 
+    Equity value, equity volatility, debt and maturity must be positive;
+    the default horizon may be zero. All inputs must be finite. Calibration
+    uses dimensionless relative residuals, so monetary units do not affect
+    the fitted volatility or default probability. A failed solve, or one
+    whose maximum relative residual exceeds ``max(10 * config.tol, 1e-8)``,
+    raises ``RuntimeError`` instead of returning an unverified fit.
+
     Original: credit/PD_Merton_Model.m
     """
     if config is None:
         config = EstimationConfig()
+    if not np.isfinite(config.tol) or config.tol <= 0 or config.max_iters < 1:
+        raise ValueError("Merton calibration requires positive tolerance and iteration limit")
 
     e0_arr, sigma_e_arr, d_arr, mu_a_arr, r_arr, t_arr, tau_arr = np.broadcast_arrays(
         np.asarray(e0, dtype=float),
@@ -152,6 +159,15 @@ def pd_merton_model(
     )
     shape = e0_arr.shape
     n = e0_arr.size
+    if any(
+        np.any(~np.isfinite(x))
+        for x in (e0_arr, sigma_e_arr, d_arr, mu_a_arr, r_arr, t_arr, tau_arr)
+    ):
+        raise ValueError("Merton model inputs must be finite")
+    if any(np.any(x <= 0) for x in (e0_arr, sigma_e_arr, d_arr, t_arr)) or np.any(tau_arr < 0):
+        raise ValueError(
+            "Equity, volatility, debt and maturity must be positive; tau must be nonnegative"
+        )
 
     a0_flat = np.empty(n)
     sigma_a_flat = np.empty(n)
@@ -166,25 +182,42 @@ def pd_merton_model(
             strict=True,
         )
     ):
-        result = minimize(
-            _pd_merton_model_objective,
-            x0=np.array([e0_i, sigma_e_i]),
-            args=(e0_i, sigma_e_i, d_i, r_i, t_i),
-            method="BFGS",
-            options={"gtol": config.tol, "maxiter": config.max_iters},
+        equity_to_debt = e0_i / d_i
+        initial_assets = equity_to_debt + np.exp(-r_i * t_i)
+        initial_sigma = sigma_e_i * equity_to_debt / initial_assets
+        tolerance = max(config.tol, 10.0 * np.finfo(float).eps)
+        result = least_squares(
+            _pd_merton_model_residuals,
+            x0=np.log([initial_assets, initial_sigma]),
+            args=(equity_to_debt, sigma_e_i, r_i, t_i),
+            jac="3-point",
+            ftol=tolerance,
+            xtol=tolerance,
+            gtol=tolerance,
+            max_nfev=config.max_iters,
         )
-        a0_i, sigma_a_i = np.abs(result.x)
-        a0_flat[i] = a0_i
+        if (
+            not result.success
+            or not np.all(np.isfinite(result.fun))
+            or np.max(np.abs(result.fun)) > max(10.0 * config.tol, 1e-8)
+        ):
+            raise RuntimeError(f"Merton calibration failed for scenario {i}: {result.message}")
+        a0_i, sigma_a_i = np.exp(result.x)
+        a0_flat[i] = a0_i * d_i
         sigma_a_flat[i] = sigma_a_i
 
     a0 = a0_flat.reshape(shape)
     sigma_a = sigma_a_flat.reshape(shape)
 
-    dd_tau = (np.log(a0 / d_arr) + (mu_a_arr - 0.5 * sigma_a**2) * tau_arr) / (
-        sigma_a * np.sqrt(tau_arr)
+    dd_tau = np.where(a0 > d_arr, np.inf, -np.inf)
+    np.divide(
+        np.log(a0 / d_arr) + (mu_a_arr - 0.5 * sigma_a**2) * tau_arr,
+        sigma_a * np.sqrt(tau_arr),
+        out=dd_tau,
+        where=tau_arr > 0,
     )
     s_tau = norm.cdf(dd_tau)
-    pd_tau = 1.0 - s_tau
+    pd_tau = norm.sf(dd_tau)
 
     return PdMertonModelResult(pd_tau=pd_tau, a0=a0, sigma_a=sigma_a, s_tau=s_tau, dd_tau=dd_tau)
 
@@ -322,18 +355,47 @@ def pd_black_cox_model(
     with drift `mu_a`, volatility `sigma_a`, starting at `a0`) first
     crosses the constant barrier `b`, evaluated over horizon `tau`.
 
+    Assets at or below the barrier have already defaulted, including at
+    time zero. With zero volatility, default is determined by the
+    deterministic asset path. Intermediate ``d1``, ``d2`` and ``varphi``
+    are NaN for these boundary cases and for a zero horizon. Assets,
+    volatility and horizon must be nonnegative, the barrier positive,
+    and all inputs finite.
+
     Original: credit/PD_Black_Cox_Model.m
     """
-    sigma_tau = sigma_a * np.sqrt(tau)
-    sigma2_a = sigma_a * sigma_a
-    nu_a = mu_a - 0.5 * sigma2_a
-    varphi = (b / a0) ** (2.0 * nu_a / sigma2_a)
+    a0, mu_a, sigma_a, b, tau = np.broadcast_arrays(
+        *[np.asarray(value, dtype=float) for value in (a0, mu_a, sigma_a, b, tau)]
+    )
+    if any(np.any(~np.isfinite(value)) for value in (a0, mu_a, sigma_a, b, tau)):
+        raise ValueError("Black-Cox inputs must be finite")
+    if np.any((a0 < 0) | (sigma_a < 0) | (tau < 0) | (b <= 0)):
+        raise ValueError(
+            "Assets, volatility and horizon must be nonnegative; barrier must be positive"
+        )
 
-    d1 = (np.log(a0) - np.log(b) + mu_a * tau) / sigma_tau - 0.5 * sigma_tau
-    d2 = (np.log(b) - np.log(a0) + mu_a * tau) / sigma_tau - 0.5 * sigma_tau
-
-    s_tau = norm.cdf(d1) - varphi * norm.cdf(d2)
-    pd_tau = 1.0 - s_tau
+    pd_tau = np.asarray(a0 <= b, dtype=float)
+    d1 = np.full(a0.shape, np.nan)
+    d2 = np.full(a0.shape, np.nan)
+    varphi = np.full(a0.shape, np.nan)
+    deterministic = (a0 > b) & (sigma_a == 0) & (tau > 0)
+    pd_tau[deterministic] = (
+        np.log(a0[deterministic] / b[deterministic]) + mu_a[deterministic] * tau[deterministic] <= 0
+    )
+    active = (a0 > b) & (sigma_a > 0) & (tau > 0)
+    sigma_tau = sigma_a[active] * np.sqrt(tau[active])
+    nu = mu_a[active] - 0.5 * sigma_a[active] ** 2
+    log_ratio = np.log(a0[active] / b[active])
+    d1[active] = (log_ratio + nu * tau[active]) / sigma_tau
+    d2[active] = (-log_ratio + nu * tau[active]) / sigma_tau
+    log_varphi = -2.0 * nu / sigma_a[active] ** 2 * log_ratio
+    # Evaluate the product in log space even when varphi itself overflows.
+    with np.errstate(over="ignore"):
+        varphi[active] = np.exp(log_varphi)
+    pd_tau[active] = np.clip(
+        norm.sf(d1[active]) + np.exp(log_varphi + norm.logcdf(d2[active])), 0.0, 1.0
+    )
+    s_tau = 1.0 - pd_tau
 
     return PdBlackCoxResult(pd_tau=pd_tau, s_tau=s_tau, d1=d1, d2=d2, varphi=varphi)
 

@@ -157,12 +157,17 @@ def test_survival_markov_generator_matches_direct_expm_computation():
 
     result = survival_markov_generator(t, lambda_matrix)
     for i, tt in enumerate(t):
-        if tt == 0.0:
-            expected = np.ones(3)
-        else:
-            m = expm(tt * lambda_matrix)
-            expected = 1.0 - m[:, 2]
+        m = expm(tt * lambda_matrix)
+        expected = 1.0 - m[:, 2]
         assert np.allclose(result[i], expected)
+
+
+def test_survival_markov_generator_defaulted_state_has_no_survival_at_time_zero():
+    generator = np.array([[-0.1, 0.1], [0.0, 0.0]])
+    times = np.array([0.0, 1e-8, 1.0])
+    result = survival_markov_generator(times, generator)
+    np.testing.assert_array_equal(result[:, 1], 0.0)
+    np.testing.assert_allclose(result[:, 0], np.exp(-0.1 * times))
 
 
 def test_density_markov_generator_at_t_zero_matches_continuous_limit():

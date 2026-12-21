@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-20T15:15:32.302989+00:00",
+  "seed": 20261221,
+  "packages": {
+    "numpy": "2.3.5",
+    "scipy": "1.18.0",
+    "statsmodels": "0.14.6"
+  },
+  "source_files": {
+    "econometrics/estimation.py": "2f4adaba02c366ba3e1630aee8162b01137f87de19aee9cf6545c54062fc133a",
+    "econometrics/whittle.py": "fe51dd7149dd81bc498ea5f206c16121499c9be8e73b6b5c33e225456e690b69",
+    "copula/families.py": "99750550c654cc30146829a2e454ae2f3be9cf232dc48607222ee0d08776f718"
+  },
+  "script_sha256": "d0c0cfe0ac3fbc72dacdb02bd05311e7c32ce59471886030f2e1b3766b9ac2d2",
+  "whittle_weighted_restricted_constant_spectrum": {
+    "observations": 256,
+    "converged": true,
+    "estimated_log_density": -1.728342210346834,
+    "analytic_log_density": -1.7283422430784772,
+    "absolute_error": 3.273164317363353e-08,
+    "fixed_parameter": 0.0,
+    "limitation": "One functional identity; no Monte Carlo bias, coverage or empirical forecasting conclusion."
+  },
+  "restricted_gaussian_regression": {
+    "parameterization": "beta1=beta2; beta3=.25; other two coordinates free",
+    "coefficient_error_vs_transformed_lstsq": 1.1102230246251565e-16,
+    "coefficient_error_vs_statsmodels_GLM": 4.440892098500626e-16,
+    "covariance_error_vs_statsmodels_GLM": 1.8973538018496328e-19,
+    "max_constraint_violation": 0.0
+  },
+  "student_t_copula": {
+    "pdf_max_error_vs_statsmodels": 5.551115123125783e-16,
+    "statsmodels_0_14_6_cdf_unimplemented": true
+  },
+  "noncontinuous_scipy_diagnostic": {
+    "success": true,
+    "returned_x": 1.0,
+    "reported_f_x_is_finite": false,
+    "independent_residual_is_finite": false,
+    "interpretation": "Outside the documented continuity guarantee: do not infer valid roots from success alone for nonfinite model evaluations; no upstream issue was posted."
+  },
+  "status": "passed"
+}

@@ -1,0 +1,8 @@
+{
+  "src/quanttoolbox/stats/regression/ols.py": "ebe5d0ac56d2eb7001521d1a56b9ad340bdb1ad7e976adefff5183b07bd6f74d",
+  "src/quanttoolbox/econometrics/estimation.py": "b1ee20f118079c8d1a1c00b5c68b1c5765423ed788a45d3073a6822a27d041d7",
+  "src/quanttoolbox/stats/regression/lasso.py": "8c8f2b99482b04da1d851648481f897fd7a34349d20226676c8eef7a551f383a",
+  "src/quanttoolbox/spline/spline.py": "03501ed303bb4bc209662948ae0ae7132b10876266ad6646d4aabe730f837e7d",
+  "tests/stats/test_regression_ols_reliability.py": "bcfb27cca1aa6f01e6ad4318eb72062d0ef573fd3ce087835bec4d0aeed4e5b6",
+  "tests/econometrics/test_ols_reliability.py": "10b81aab163f47ed537516f8f4f89a392493e7f3044adfa73448ed2e3aede1ad"
+}

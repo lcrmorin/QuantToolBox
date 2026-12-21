@@ -423,3 +423,195 @@ def test_extreme_value_copula_broadcasts_parameters_with_mixed_boundaries(cdf):
     np.testing.assert_array_equal(result[:, -1], u[:, 0])
     assert max(0, 0.3 + 0.7 - 1) <= result[1, 1] <= 0.3
     assert result[1, 1] == pytest.approx(cdf(0.3, 0.7, 1.0))
+
+
+@pytest.mark.parametrize(
+    "cdf,theta",
+    [
+        (clayton_cdf, -1),
+        (clayton_cdf, -0.75),
+        (clayton_cdf, 0),
+        (clayton_cdf, 20),
+        (frank_cdf, -50),
+        (frank_cdf, 0),
+        (frank_cdf, 50),
+        (plackett_cdf, 0),
+        (plackett_cdf, 1),
+        (plackett_cdf, 1e6),
+        (gumbel_barnett_cdf, 0),
+        (gumbel_barnett_cdf, 0.5),
+    ],
+)
+def test_corrected_family_cdfs_have_exact_edges_and_corners(cdf, theta):
+    u = np.array([0, 0.2, 0.8, 1])
+    with np.errstate(all="raise"):
+        np.testing.assert_array_equal(cdf(u, 0, theta), 0)
+        np.testing.assert_array_equal(cdf(0, u, theta), 0)
+        np.testing.assert_array_equal(cdf(u, 1, theta), u)
+        np.testing.assert_array_equal(cdf(1, u, theta), u)
+
+
+def test_logistic_gumbel_cdf_zero_corner_and_tiny_inputs():
+    u = np.array([0, 0.2, 0.8, 1])
+    with np.errstate(all="raise"):
+        np.testing.assert_array_equal(logistic_gumbel_cdf(u, 0), 0)
+        np.testing.assert_array_equal(logistic_gumbel_cdf(0, u), 0)
+        np.testing.assert_array_equal(logistic_gumbel_cdf(u, 1), u)
+        np.testing.assert_array_equal(logistic_gumbel_cdf(1, u), u)
+        assert logistic_gumbel_cdf(1e-200, 1e-200) == pytest.approx(5e-201, abs=0)
+
+
+@pytest.mark.parametrize(
+    "cdf,pdf,independence",
+    [(clayton_cdf, clayton_pdf, 0), (frank_cdf, frank_pdf, 0), (plackett_cdf, plackett_pdf, 1)],
+)
+def test_independence_limits_and_parameter_broadcasting(cdf, pdf, independence):
+    u = np.array([[0.2], [0.8]])
+    v = np.array([0.3, 0.7])
+    theta = independence + np.array([-1e-12, 0, 1e-12])[:, None, None]
+    with np.errstate(all="raise"):
+        values = cdf(u, v, theta)
+        density = pdf(u, v, theta)
+    assert values.shape == (3, 2, 2)
+    np.testing.assert_allclose(values, np.broadcast_to(u * v, values.shape), atol=1e-12)
+    np.testing.assert_allclose(density, 1, atol=1e-11)
+
+
+@pytest.mark.parametrize("theta", [-1000, -50, -3, 0, 3, 50, 1000])
+def test_frank_cdf_bounds_symmetry_and_nonnegative_rectangle_mass(theta):
+    grid = np.linspace(0, 1, 41)
+    values = frank_cdf(grid[:, None], grid[None, :], theta)
+    assert np.isfinite(values).all()
+    np.testing.assert_allclose(values, values.T, atol=3e-15)
+    assert np.all(values >= np.maximum(grid[:, None] + grid[None, :] - 1, 0) - 1e-15)
+    assert np.all(values <= np.minimum(grid[:, None], grid[None, :]) + 1e-15)
+    masses = np.diff(np.diff(values, axis=0), axis=1)
+    assert masses.min() >= -1e-14
+
+
+def test_frank_strong_positive_dependence_matches_independent_quadrature():
+    from scipy.integrate import quad
+
+    # Integrate the conditional law, whose denominator here has no near-one
+    # subtraction. This independently checks the CDF's logarithmic formula.
+    theta, u, v = 50.0, 0.9, 0.9
+
+    def conditional(s):
+        a, b = np.exp(-theta * s), np.exp(-theta * v)
+        return a * (-np.expm1(-theta * v)) / (a + b - a * b - np.exp(-theta))
+
+    expected, error = quad(conditional, 0, u, epsabs=1e-11)
+    assert error < 1e-9
+    assert frank_cdf(u, v, theta) == pytest.approx(expected, abs=1e-11)
+    assert np.isfinite(frank_pdf(u, v, theta))
+    assert frank_pdf(u, v, theta) == pytest.approx(
+        _fd_mixed_partial(lambda a, b: frank_cdf(a, b, theta), u, v), rel=1e-5
+    )
+
+
+@pytest.mark.parametrize("theta", [-50, -3, 0, 3, 50])
+def test_frank_density_has_uniform_margins(theta):
+    from scipy.integrate import quad
+
+    for u in [0.1, 0.5, 0.9]:
+        mass, error = quad(lambda v, u=u: frank_pdf(u, v, theta), 0, 1, epsabs=1e-9)
+        assert error < 1e-7
+        assert mass == pytest.approx(1, abs=1e-9)
+
+
+@pytest.mark.parametrize("theta", [-0.75, -0.5, -0.25])
+def test_negative_clayton_density_is_zero_outside_support(theta):
+    with np.errstate(all="raise"):
+        assert clayton_cdf(0.01, 0.01, theta) == 0
+        assert clayton_pdf(0.01, 0.01, theta) == 0
+    u, v = 0.8, 0.9
+    assert clayton_pdf(u, v, theta) == pytest.approx(
+        _fd_mixed_partial(lambda a, b: clayton_cdf(a, b, theta), u, v), rel=1e-4
+    )
+
+
+@pytest.mark.parametrize("theta", [-0.75, -0.5, 0, 2])
+def test_clayton_density_integrates_over_its_support(theta):
+    from scipy.integrate import quad
+
+    u = 0.3
+    lower = (1 - u ** (-theta)) ** (-1 / theta) if theta < 0 else 0
+    mass, error = quad(lambda v: clayton_pdf(u, v, theta), lower, 1, epsabs=1e-8)
+    assert error < 1e-6
+    assert mass == pytest.approx(1, abs=1e-7)
+
+
+@pytest.mark.parametrize("theta", [1e-6, 0.3, 1, 1 + 1e-12, 3, 1e6])
+def test_plackett_cdf_is_bounded_and_density_matches_cdf(theta):
+    u, v = np.array([0.2, 0.6, 0.9]), np.array([0.3, 0.8, 0.7])
+    values = plackett_cdf(u, v, theta)
+    assert np.all(values >= np.maximum(u + v - 1, 0) - 1e-12)
+    assert np.all(values <= np.minimum(u, v) + 1e-12)
+    if 1e-3 < theta < 1000:
+        numerical = _fd_mixed_partial(lambda a, b: plackett_cdf(a, b, theta), 0.4, 0.6)
+        assert plackett_pdf(0.4, 0.6, theta) == pytest.approx(numerical, rel=1e-4)
+
+
+@pytest.mark.parametrize(
+    "function,args",
+    [
+        (clayton_cdf, (0.3, 0.7, -1.01)),
+        (clayton_pdf, (0.3, 0.7, -1)),
+        (plackett_cdf, (0.3, 0.7, -0.1)),
+        (plackett_pdf, (0.3, 0.7, 0)),
+        (gumbel_barnett_cdf, (0.3, 0.7, -0.1)),
+        (gumbel_barnett_cdf, (0.3, 0.7, 1.1)),
+        (frank_cdf, (0.3, 0.7, np.inf)),
+        (frank_pdf, (0.3, 0.7, np.nan)),
+        (frank_cdf, (1.01, 0.7, 3)),
+        (clayton_pdf, (-0.1, 0.7, 2)),
+        (logistic_gumbel_cdf, (np.nan, 0.7)),
+    ],
+)
+def test_corrected_families_reject_invalid_domains(function, args):
+    with pytest.raises(ValueError):
+        function(*args)
+
+
+@pytest.mark.parametrize("theta", [-1e-300, -1e-100, 1e-100, 1e-300])
+def test_frank_tiny_nonzero_parameters_preserve_independence_limit(theta):
+    assert frank_cdf(0.3, 0.7, theta) == pytest.approx(0.21, abs=1e-15)
+    assert frank_pdf(0.3, 0.7, theta) == pytest.approx(1, abs=1e-15)
+
+
+@pytest.mark.parametrize("theta", [-1e-310, -1e-320, 1e-320, 1e-310])
+def test_clayton_subnormal_parameters_preserve_independence(theta):
+    # A reciprocal of theta overflows although the copula is indistinguishable
+    # from independence at floating-point precision on these interior points.
+    u = np.array([[0.2], [0.5], [0.9], [1.0]])
+    v = np.array([0.3, 0.5, 0.8, 1.0])
+    with np.errstate(over="raise", divide="raise", invalid="raise"):
+        cdf = clayton_cdf(u, v, theta)
+        density = clayton_pdf(u, v, theta)
+    np.testing.assert_allclose(cdf, u * v, rtol=2e-14, atol=0)
+    np.testing.assert_allclose(density, 1, rtol=2e-14, atol=0)
+    # Retain the documented measure-zero convention at the lower edges.
+    assert clayton_pdf(0, 0.5, theta) == 0
+
+
+@pytest.mark.parametrize("theta", [1e-220, 1e220, 1e308])
+def test_plackett_extreme_finite_density_center_and_corners(theta):
+    # Independent closed forms: c(1/2,1/2)=(sqrt(theta)+1/sqrt(theta))/2;
+    # equal corners have density theta and opposite corners 1/theta.
+    root_theta = np.sqrt(theta)
+    expected_center = (root_theta + 1 / root_theta) / 2
+    u = np.array([0.5, 0, 1, 0, 1])
+    v = np.array([0.5, 0, 1, 1, 0])
+    expected = np.array([expected_center, theta, theta, 1 / theta, 1 / theta])
+    with np.errstate(over="raise", divide="raise", invalid="raise"):
+        density = plackett_pdf(u, v, theta)
+    assert np.isfinite(density).all()
+    np.testing.assert_allclose(density, expected, rtol=5e-13, atol=0)
+
+
+def test_plackett_extreme_density_off_diagonal_uses_finite_scale():
+    theta = 1e220
+    # At (u,v)=(0,1/2), the exact density is 4*theta/(1+theta)^2.
+    expected = (4 / theta) / (1 + 1 / theta) ** 2
+    assert plackett_pdf(0, 0.5, theta) == pytest.approx(expected, rel=5e-13, abs=0)
+    assert plackett_pdf(0, 0.5, 1 / theta) == pytest.approx(expected, rel=5e-13, abs=0)

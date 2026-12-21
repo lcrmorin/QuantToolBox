@@ -1,0 +1,817 @@
+FFFFFFF.FFFFFFFFF.FFFF....FF.FFFFFFFFFFFF                                [100%]
+=================================== FAILURES ===================================
+________ test_symmetric_plateau_reaches_analytic_simplex_projection[v0] ________
+
+v = [2.0, -1.0, 2.0]
+
+    @pytest.mark.parametrize("v", [[2.0, -1.0, 2.0], [100.0, -100.0, 100.0]])
+    def test_symmetric_plateau_reaches_analytic_simplex_projection(v):
+        x, status = proximal_linear_constraints(np.array(v), a_eq=[[1, 1, 1]], b_eq=[1], lb=0, ub=1)
+        assert status == 0
+>       assert_allclose(x, [0.5, 0.0, 0.5], atol=2e-9, rtol=0)
+E       AssertionError: 
+E       Not equal to tolerance rtol=0, atol=2e-09
+E       
+E       Mismatched elements: 2 / 3 (66.7%)
+E       Max absolute difference among violations: 0.5
+E       Max relative difference among violations: 1.
+E        ACTUAL: array([1., 0., 1.])
+E        DESIRED: array([0.5, 0. , 0.5])
+
+tests/optim/test_projection_regressions.py:45: AssertionError
+________ test_symmetric_plateau_reaches_analytic_simplex_projection[v1] ________
+
+v = [100.0, -100.0, 100.0]
+
+    @pytest.mark.parametrize("v", [[2.0, -1.0, 2.0], [100.0, -100.0, 100.0]])
+    def test_symmetric_plateau_reaches_analytic_simplex_projection(v):
+        x, status = proximal_linear_constraints(np.array(v), a_eq=[[1, 1, 1]], b_eq=[1], lb=0, ub=1)
+        assert status == 0
+>       assert_allclose(x, [0.5, 0.0, 0.5], atol=2e-9, rtol=0)
+E       AssertionError: 
+E       Not equal to tolerance rtol=0, atol=2e-09
+E       
+E       Mismatched elements: 2 / 3 (66.7%)
+E       Max absolute difference among violations: 0.5
+E       Max relative difference among violations: 1.
+E        ACTUAL: array([1., 0., 1.])
+E        DESIRED: array([0.5, 0. , 0.5])
+
+tests/optim/test_projection_regressions.py:45: AssertionError
+__________ test_mixed_constraints_match_independent_nearest_point[8] ___________
+
+seed = 8
+
+    @pytest.mark.parametrize("seed", [8, 17, 26, 37])
+    def test_mixed_constraints_match_independent_nearest_point(seed):
+        rng = np.random.default_rng(seed)
+        feasible = np.array([0.2, 0.3, 0.5])
+        a = np.ones((1, 3))
+        b = np.ones(1)
+        c = rng.normal(size=(4, 3))
+        d = c @ feasible + 0.2
+        v = rng.normal(size=3) * 2
+        expected = _reference(v, a, b, c, d, 0.0, 0.7)
+        x, status = proximal_linear_constraints(v, a, b, c, d, 0.0, 0.7, ProximalConfig(max_iters=5000))
+        assert status == 0
+>       assert_allclose(x, expected, atol=2e-7, rtol=0)
+E       AssertionError: 
+E       Not equal to tolerance rtol=0, atol=2e-07
+E       
+E       Mismatched elements: 2 / 3 (66.7%)
+E       Max absolute difference among violations: 0.1451014
+E       Max relative difference among violations: 0.76894465
+E        ACTUAL: array([0.032441, 0.7     , 0.043601])
+E        DESIRED: array([0.111298, 0.7     , 0.188702])
+
+tests/optim/test_projection_regressions.py:61: AssertionError
+__________ test_mixed_constraints_match_independent_nearest_point[17] __________
+
+seed = 17
+
+    @pytest.mark.parametrize("seed", [8, 17, 26, 37])
+    def test_mixed_constraints_match_independent_nearest_point(seed):
+        rng = np.random.default_rng(seed)
+        feasible = np.array([0.2, 0.3, 0.5])
+        a = np.ones((1, 3))
+        b = np.ones(1)
+        c = rng.normal(size=(4, 3))
+        d = c @ feasible + 0.2
+        v = rng.normal(size=3) * 2
+        expected = _reference(v, a, b, c, d, 0.0, 0.7)
+        x, status = proximal_linear_constraints(v, a, b, c, d, 0.0, 0.7, ProximalConfig(max_iters=5000))
+        assert status == 0
+>       assert_allclose(x, expected, atol=2e-7, rtol=0)
+E       AssertionError: 
+E       Not equal to tolerance rtol=0, atol=2e-07
+E       
+E       Mismatched elements: 1 / 3 (33.3%)
+E       Max absolute difference among violations: 0.4
+E       Max relative difference among violations: 1.33333333
+E        ACTUAL: array([0. , 0.7, 0.7])
+E        DESIRED: array([-7.038953e-12,  7.000000e-01,  3.000000e-01])
+
+tests/optim/test_projection_regressions.py:61: AssertionError
+__________ test_mixed_constraints_match_independent_nearest_point[26] __________
+
+seed = 26
+
+    @pytest.mark.parametrize("seed", [8, 17, 26, 37])
+    def test_mixed_constraints_match_independent_nearest_point(seed):
+        rng = np.random.default_rng(seed)
+        feasible = np.array([0.2, 0.3, 0.5])
+        a = np.ones((1, 3))
+        b = np.ones(1)
+        c = rng.normal(size=(4, 3))
+        d = c @ feasible + 0.2
+        v = rng.normal(size=3) * 2
+        expected = _reference(v, a, b, c, d, 0.0, 0.7)
+        x, status = proximal_linear_constraints(v, a, b, c, d, 0.0, 0.7, ProximalConfig(max_iters=5000))
+        assert status == 0
+>       assert_allclose(x, expected, atol=2e-7, rtol=0)
+E       AssertionError: 
+E       Not equal to tolerance rtol=0, atol=2e-07
+E       
+E       Mismatched elements: 3 / 3 (100%)
+E       Max absolute difference among violations: 0.06894349
+E       Max relative difference among violations: 1.
+E        ACTUAL: array([0.532659, 0.      , 0.395428])
+E        DESIRED: array([0.504387, 0.068943, 0.426669])
+
+tests/optim/test_projection_regressions.py:61: AssertionError
+__________ test_mixed_constraints_match_independent_nearest_point[37] __________
+
+seed = 37
+
+    @pytest.mark.parametrize("seed", [8, 17, 26, 37])
+    def test_mixed_constraints_match_independent_nearest_point(seed):
+        rng = np.random.default_rng(seed)
+        feasible = np.array([0.2, 0.3, 0.5])
+        a = np.ones((1, 3))
+        b = np.ones(1)
+        c = rng.normal(size=(4, 3))
+        d = c @ feasible + 0.2
+        v = rng.normal(size=3) * 2
+        expected = _reference(v, a, b, c, d, 0.0, 0.7)
+        x, status = proximal_linear_constraints(v, a, b, c, d, 0.0, 0.7, ProximalConfig(max_iters=5000))
+        assert status == 0
+>       assert_allclose(x, expected, atol=2e-7, rtol=0)
+E       AssertionError: 
+E       Not equal to tolerance rtol=0, atol=2e-07
+E       
+E       Mismatched elements: 2 / 3 (66.7%)
+E       Max absolute difference among violations: 0.02854692
+E       Max relative difference among violations: 0.21031506
+E        ACTUAL: array([0.164281, 0.7     , 0.180547])
+E        DESIRED: array([0.135734, 0.7     , 0.164266])
+
+tests/optim/test_projection_regressions.py:61: AssertionError
+______ test_halfspace_projection_is_invariant_to_constraint_units[1e-200] ______
+
+scale = 1e-200
+
+    @pytest.mark.parametrize("scale", [1e-200, 1.0, 1e200])
+    def test_halfspace_projection_is_invariant_to_constraint_units(scale):
+        c = scale * np.array([[1.0, 1.0], [0.0, -1.0]])
+        d = scale * np.array([1.0, 0.0])
+        x, status = proximal_inequality(np.array([2.0, 2.0]), c, d)
+>       assert status == 0
+E       assert -1 == 0
+
+tests/optim/test_projection_regressions.py:72: AssertionError
+______ test_halfspace_projection_is_invariant_to_constraint_units[1e+200] ______
+
+scale = 1e+200
+
+    @pytest.mark.parametrize("scale", [1e-200, 1.0, 1e200])
+    def test_halfspace_projection_is_invariant_to_constraint_units(scale):
+        c = scale * np.array([[1.0, 1.0], [0.0, -1.0]])
+        d = scale * np.array([1.0, 0.0])
+        x, status = proximal_inequality(np.array([2.0, 2.0]), c, d)
+>       assert status == 0
+E       assert -1 == 0
+
+tests/optim/test_projection_regressions.py:72: AssertionError
+_________________ test_redundant_zero_halfspace_has_no_effect __________________
+
+    def test_redundant_zero_halfspace_has_no_effect():
+        x, status = proximal_inequality(np.array([2.0, 2.0]), [[0, 0], [1, 1]], [0, 1])
+>       assert status == 0
+E       assert -1 == 0
+
+tests/optim/test_projection_regressions.py:78: AssertionError
+_______ test_infeasible_intersection_never_reports_success[constraints0] _______
+
+constraints = {'c_ineq': [[0, 0]], 'd_ineq': [-1]}
+
+    @pytest.mark.parametrize(
+        "constraints",
+        [
+            {"c_ineq": [[0, 0]], "d_ineq": [-1]},
+            {"c_ineq": [[1, 0], [-1, 0]], "d_ineq": [0, -1]},
+            {"a_eq": [[1, 1]], "b_eq": [-1], "lb": 0},
+            {"a_eq": [[1, 0], [1, 0]], "b_eq": [0, 1]},
+        ],
+    )
+    def test_infeasible_intersection_never_reports_success(constraints):
+        x, status = proximal_linear_constraints(np.array([2.0, 2.0]), **constraints)
+        assert status == -1
+>       assert np.all(np.isfinite(x))
+E       AssertionError: assert np.False_
+E        +  where np.False_ = <function all at 0x106c78b30>(array([False, False]))
+E        +    where <function all at 0x106c78b30> = np.all
+E        +    and   array([False, False]) = <ufunc 'isfinite'>(array([nan, nan]))
+E        +      where <ufunc 'isfinite'> = np.isfinite
+
+tests/optim/test_projection_regressions.py:94: AssertionError
+_______ test_infeasible_intersection_never_reports_success[constraints1] _______
+
+constraints = {'c_ineq': [[1, 0], [-1, 0]], 'd_ineq': [0, -1]}
+
+    @pytest.mark.parametrize(
+        "constraints",
+        [
+            {"c_ineq": [[0, 0]], "d_ineq": [-1]},
+            {"c_ineq": [[1, 0], [-1, 0]], "d_ineq": [0, -1]},
+            {"a_eq": [[1, 1]], "b_eq": [-1], "lb": 0},
+            {"a_eq": [[1, 0], [1, 0]], "b_eq": [0, 1]},
+        ],
+    )
+    def test_infeasible_intersection_never_reports_success(constraints):
+        x, status = proximal_linear_constraints(np.array([2.0, 2.0]), **constraints)
+>       assert status == -1
+E       assert 0 == -1
+
+tests/optim/test_projection_regressions.py:93: AssertionError
+_______ test_infeasible_intersection_never_reports_success[constraints2] _______
+
+constraints = {'a_eq': [[1, 1]], 'b_eq': [-1], 'lb': 0}
+
+    @pytest.mark.parametrize(
+        "constraints",
+        [
+            {"c_ineq": [[0, 0]], "d_ineq": [-1]},
+            {"c_ineq": [[1, 0], [-1, 0]], "d_ineq": [0, -1]},
+            {"a_eq": [[1, 1]], "b_eq": [-1], "lb": 0},
+            {"a_eq": [[1, 0], [1, 0]], "b_eq": [0, 1]},
+        ],
+    )
+    def test_infeasible_intersection_never_reports_success(constraints):
+        x, status = proximal_linear_constraints(np.array([2.0, 2.0]), **constraints)
+>       assert status == -1
+E       assert 0 == -1
+
+tests/optim/test_projection_regressions.py:93: AssertionError
+_______ test_infeasible_intersection_never_reports_success[constraints3] _______
+
+constraints = {'a_eq': [[1, 0], [1, 0]], 'b_eq': [0, 1]}
+
+    @pytest.mark.parametrize(
+        "constraints",
+        [
+            {"c_ineq": [[0, 0]], "d_ineq": [-1]},
+            {"c_ineq": [[1, 0], [-1, 0]], "d_ineq": [0, -1]},
+            {"a_eq": [[1, 1]], "b_eq": [-1], "lb": 0},
+            {"a_eq": [[1, 0], [1, 0]], "b_eq": [0, 1]},
+        ],
+    )
+    def test_infeasible_intersection_never_reports_success(constraints):
+        x, status = proximal_linear_constraints(np.array([2.0, 2.0]), **constraints)
+>       assert status == -1
+E       assert 0 == -1
+
+tests/optim/test_projection_regressions.py:93: AssertionError
+_____________ test_inconsistent_affine_projection_reports_failure ______________
+
+    def test_inconsistent_affine_projection_reports_failure():
+        _, status = proximal_equality(np.array([1.0, 1.0]), [[1, 0], [1, 0]], [0, 1])
+>       assert status == -1
+E       assert 0 == -1
+
+tests/optim/test_projection_regressions.py:99: AssertionError
+_______________ test_near_parallel_halfspaces_report_exhaustion ________________
+
+    def test_near_parallel_halfspaces_report_exhaustion():
+        c = np.array([[1.0, 0.0], [-1.0, 1e-3]])
+        x, status = proximal_inequality(np.ones(2), c, np.zeros(2), ProximalConfig(max_iters=5))
+>       assert status == -1
+E       assert 0 == -1
+
+tests/optim/test_projection_regressions.py:105: AssertionError
+______________ test_one_sided_box_projection[None-1.0-expected0] _______________
+
+lower = None, upper = 1.0, expected = [1.0, -2.0]
+
+    @pytest.mark.parametrize(
+        "lower,upper,expected", [(None, 1.0, [1.0, -2.0]), (0.0, None, [3.0, 0.0])]
+    )
+    def test_one_sided_box_projection(lower, upper, expected):
+        x, status = proximal_linear_constraints(np.array([3.0, -2.0]), lb=lower, ub=upper)
+        assert status == 0
+>       assert_allclose(x, expected)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=0
+E       
+E       Mismatched elements: 1 / 2 (50%)
+E       Max absolute difference among violations: 2.
+E       Max relative difference among violations: 2.
+E        ACTUAL: array([ 3., -2.])
+E        DESIRED: array([ 1., -2.])
+
+tests/optim/test_projection_regressions.py:115: AssertionError
+_________ test_turnover_projection_matches_independent_reference[0.0] __________
+
+radius = 0.0
+
+    @pytest.mark.parametrize("radius", [0.0, 0.4])
+    def test_turnover_projection_matches_independent_reference(radius):
+        v = np.array([2.0, -1.0, 2.0])
+        center = np.array([0.2, 0.3, 0.5])
+        a = np.ones((1, 3))
+        b = np.ones(1)
+        expected = (
+            center
+            if radius == 0
+            else _reference(v, a, b, lower=0, upper=0.8, center=center, radius=radius)
+        )
+>       x, status = proximal_turnover(v, a, b, None, None, 0.0, 0.8, center, radius)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/optim/test_projection_regressions.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tmp/hsf-followup-20261220-tu31qz2b/before/QuantToolBox/src/quanttoolbox/optim/proximal.py:283: in proximal_turnover
+    x5 = projection_l1((x4 - x0) + delta4, tau) + x0
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+v = array([ 0.6, -0.3,  0.3]), radius = 0.0, method = 1
+
+    def projection_l1(v: np.ndarray, radius: float, method: int = 1) -> np.ndarray:
+        """Euclidean projection of v onto the L1 ball of the given radius.
+    
+        method=1 (default): exact sorted-cumsum water-filling algorithm.
+        method=2: equivalent computation via proximal_max.
+    
+        Original: optim/projection_L1.m
+        """
+        v = np.asarray(v, dtype=float)
+        if np.sum(np.abs(v)) <= radius:
+            return v.copy()
+    
+        if method == 1:
+            n = v.shape[0]
+            abs_v = np.sort(np.abs(v))[::-1]
+            mu = (np.cumsum(abs_v) - radius) / np.arange(1, n + 1)
+>           rk = np.where(abs_v > mu)[0][-1]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           IndexError: index -1 is out of bounds for axis 0 with size 0
+
+/tmp/hsf-followup-20261220-tu31qz2b/before/QuantToolBox/src/quanttoolbox/optim/projection.py:40: IndexError
+_________ test_turnover_projection_matches_independent_reference[0.4] __________
+
+radius = 0.4
+
+    @pytest.mark.parametrize("radius", [0.0, 0.4])
+    def test_turnover_projection_matches_independent_reference(radius):
+        v = np.array([2.0, -1.0, 2.0])
+        center = np.array([0.2, 0.3, 0.5])
+        a = np.ones((1, 3))
+        b = np.ones(1)
+        expected = (
+            center
+            if radius == 0
+            else _reference(v, a, b, lower=0, upper=0.8, center=center, radius=radius)
+        )
+        x, status = proximal_turnover(v, a, b, None, None, 0.0, 0.8, center, radius)
+        assert status == 0
+>       assert_allclose(x, expected, atol=2e-8, rtol=0)
+E       AssertionError: 
+E       Not equal to tolerance rtol=0, atol=2e-08
+E       
+E       Mismatched elements: 3 / 3 (100%)
+E       Max absolute difference among violations: 0.16666667
+E       Max relative difference among violations: 1.66666667
+E        ACTUAL: array([0.533333, 0.266667, 0.533333])
+E        DESIRED: array([0.4, 0.1, 0.5])
+
+tests/optim/test_projection_regressions.py:131: AssertionError
+_____________________ test_turnover_keeps_upper_only_bound _____________________
+
+    def test_turnover_keeps_upper_only_bound():
+        v = np.array([3.0, -2.0])
+        x, status = proximal_turnover(v, None, None, None, None, None, 1.0, np.zeros(2), 10.0)
+        assert status == 0
+>       assert_allclose(x, [1.0, -2.0])
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=0
+E       
+E       Mismatched elements: 1 / 2 (50%)
+E       Max absolute difference among violations: 2.
+E       Max relative difference among violations: 2.
+E        ACTUAL: array([ 3., -2.])
+E        DESIRED: array([ 1., -2.])
+
+tests/optim/test_projection_regressions.py:140: AssertionError
+__________ test_incompatible_zero_turnover_and_budget_reports_failure __________
+
+    def test_incompatible_zero_turnover_and_budget_reports_failure():
+>       _, status = proximal_turnover(np.ones(2), [[1, 1]], [1], None, None, 0, 1, np.zeros(2), 0.0)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/optim/test_projection_regressions.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tmp/hsf-followup-20261220-tu31qz2b/before/QuantToolBox/src/quanttoolbox/optim/proximal.py:283: in proximal_turnover
+    x5 = projection_l1((x4 - x0) + delta4, tau) + x0
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+v = array([0.5, 0.5]), radius = 0.0, method = 1
+
+    def projection_l1(v: np.ndarray, radius: float, method: int = 1) -> np.ndarray:
+        """Euclidean projection of v onto the L1 ball of the given radius.
+    
+        method=1 (default): exact sorted-cumsum water-filling algorithm.
+        method=2: equivalent computation via proximal_max.
+    
+        Original: optim/projection_L1.m
+        """
+        v = np.asarray(v, dtype=float)
+        if np.sum(np.abs(v)) <= radius:
+            return v.copy()
+    
+        if method == 1:
+            n = v.shape[0]
+            abs_v = np.sort(np.abs(v))[::-1]
+            mu = (np.cumsum(abs_v) - radius) / np.arange(1, n + 1)
+>           rk = np.where(abs_v > mu)[0][-1]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           IndexError: index -1 is out of bounds for axis 0 with size 0
+
+/tmp/hsf-followup-20261220-tu31qz2b/before/QuantToolBox/src/quanttoolbox/optim/projection.py:40: IndexError
+_____________ test_invalid_projection_problem_is_rejected[kwargs0] _____________
+
+kwargs = {'a_eq': [[1, 1]]}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"a_eq": [[1, 1]]},
+            {"c_ineq": [[1, 1]], "d_ineq": [np.nan]},
+            {"c_ineq": [[1, 1, 1]], "d_ineq": [1]},
+            {"lb": 2.0, "ub": 1.0},
+            {"lb": np.nan},
+            {"config_kwargs": {"max_iters": 0}},
+            {"config_kwargs": {"max_iters": 1.5}},
+            {"config_kwargs": {"tol": 0.0}},
+            {"config_kwargs": {"tol": np.nan}},
+        ],
+    )
+    def test_invalid_projection_problem_is_rejected(kwargs):
+        kwargs = dict(kwargs)
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/optim/test_projection_regressions.py:186: Failed
+_____________ test_invalid_projection_problem_is_rejected[kwargs1] _____________
+
+kwargs = {'c_ineq': [[1, 1]], 'd_ineq': [nan]}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"a_eq": [[1, 1]]},
+            {"c_ineq": [[1, 1]], "d_ineq": [np.nan]},
+            {"c_ineq": [[1, 1, 1]], "d_ineq": [1]},
+            {"lb": 2.0, "ub": 1.0},
+            {"lb": np.nan},
+            {"config_kwargs": {"max_iters": 0}},
+            {"config_kwargs": {"max_iters": 1.5}},
+            {"config_kwargs": {"tol": 0.0}},
+            {"config_kwargs": {"tol": np.nan}},
+        ],
+    )
+    def test_invalid_projection_problem_is_rejected(kwargs):
+        kwargs = dict(kwargs)
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/optim/test_projection_regressions.py:186: Failed
+_____________ test_invalid_projection_problem_is_rejected[kwargs3] _____________
+
+kwargs = {'lb': 2.0, 'ub': 1.0}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"a_eq": [[1, 1]]},
+            {"c_ineq": [[1, 1]], "d_ineq": [np.nan]},
+            {"c_ineq": [[1, 1, 1]], "d_ineq": [1]},
+            {"lb": 2.0, "ub": 1.0},
+            {"lb": np.nan},
+            {"config_kwargs": {"max_iters": 0}},
+            {"config_kwargs": {"max_iters": 1.5}},
+            {"config_kwargs": {"tol": 0.0}},
+            {"config_kwargs": {"tol": np.nan}},
+        ],
+    )
+    def test_invalid_projection_problem_is_rejected(kwargs):
+        kwargs = dict(kwargs)
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/optim/test_projection_regressions.py:186: Failed
+_____________ test_invalid_projection_problem_is_rejected[kwargs4] _____________
+
+kwargs = {'lb': nan}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"a_eq": [[1, 1]]},
+            {"c_ineq": [[1, 1]], "d_ineq": [np.nan]},
+            {"c_ineq": [[1, 1, 1]], "d_ineq": [1]},
+            {"lb": 2.0, "ub": 1.0},
+            {"lb": np.nan},
+            {"config_kwargs": {"max_iters": 0}},
+            {"config_kwargs": {"max_iters": 1.5}},
+            {"config_kwargs": {"tol": 0.0}},
+            {"config_kwargs": {"tol": np.nan}},
+        ],
+    )
+    def test_invalid_projection_problem_is_rejected(kwargs):
+        kwargs = dict(kwargs)
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/optim/test_projection_regressions.py:186: Failed
+_____________ test_invalid_projection_problem_is_rejected[kwargs5] _____________
+
+kwargs = {'config': ProximalConfig(algorithm=1, max_iters=0)}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"a_eq": [[1, 1]]},
+            {"c_ineq": [[1, 1]], "d_ineq": [np.nan]},
+            {"c_ineq": [[1, 1, 1]], "d_ineq": [1]},
+            {"lb": 2.0, "ub": 1.0},
+            {"lb": np.nan},
+            {"config_kwargs": {"max_iters": 0}},
+            {"config_kwargs": {"max_iters": 1.5}},
+            {"config_kwargs": {"tol": 0.0}},
+            {"config_kwargs": {"tol": np.nan}},
+        ],
+    )
+    def test_invalid_projection_problem_is_rejected(kwargs):
+        kwargs = dict(kwargs)
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/optim/test_projection_regressions.py:186: Failed
+_____________ test_invalid_projection_problem_is_rejected[kwargs6] _____________
+
+kwargs = {'config': ProximalConfig(algorithm=1, max_iters=1.5)}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"a_eq": [[1, 1]]},
+            {"c_ineq": [[1, 1]], "d_ineq": [np.nan]},
+            {"c_ineq": [[1, 1, 1]], "d_ineq": [1]},
+            {"lb": 2.0, "ub": 1.0},
+            {"lb": np.nan},
+            {"config_kwargs": {"max_iters": 0}},
+            {"config_kwargs": {"max_iters": 1.5}},
+            {"config_kwargs": {"tol": 0.0}},
+            {"config_kwargs": {"tol": np.nan}},
+        ],
+    )
+    def test_invalid_projection_problem_is_rejected(kwargs):
+        kwargs = dict(kwargs)
+        with pytest.raises(ValueError):
+            if "config_kwargs" in kwargs:
+                kwargs["config"] = ProximalConfig(**kwargs.pop("config_kwargs"))
+>           proximal_linear_constraints(np.ones(2), **kwargs)
+
+tests/optim/test_projection_regressions.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+v = array([1., 1.]), a_eq = None, b_eq = None, c_ineq = None, d_ineq = None
+lb = None, ub = None, config = ProximalConfig(algorithm=1, max_iters=1.5)
+
+    def proximal_linear_constraints(
+        v: np.ndarray,
+        a_eq: np.ndarray | None = None,
+        b_eq: np.ndarray | None = None,
+        c_ineq: np.ndarray | None = None,
+        d_ineq: np.ndarray | None = None,
+        lb: np.ndarray | float | None = None,
+        ub: np.ndarray | float | None = None,
+        config: ProximalConfig | None = None,
+    ) -> tuple[np.ndarray, int]:
+        """Projection onto the intersection of an affine subspace, a polyhedron,
+        and a box, via Dykstra's alternating projection algorithm. Pass None
+        for any constraint set to omit it.
+    
+        Original: optim/proximal_linear_constraints.m
+    
+        Note: like the original, the exact-equality convergence check
+        (``x1 == x4`` in MATLAB, ``np.allclose`` here) can occasionally exit
+        early during a temporary plateau in the iterate sequence, before
+        reaching the true intersection point -- this is most likely for
+        inputs sitting near a "corner" where the constraint sets meet
+        tangentially. If a result looks suspicious, verify constraint
+        satisfaction directly and re-run with a larger ``max_iters`` and a
+        perturbed starting point if needed.
+        """
+        if config is None:
+            config = ProximalConfig()
+    
+        v = np.asarray(v, dtype=float)
+        n = v.shape[0]
+    
+        x1 = v.copy()
+        delta1 = np.zeros(n)
+        delta2 = np.zeros(n)
+        delta3 = np.zeros(n)
+        retcode = 0
+    
+>       for _it in range(config.max_iters):
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'float' object cannot be interpreted as an integer
+
+/tmp/hsf-followup-20261220-tu31qz2b/before/QuantToolBox/src/quanttoolbox/optim/proximal.py:200: TypeError
+_____________ test_invalid_projection_problem_is_rejected[kwargs7] _____________
+
+kwargs = {}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"a_eq": [[1, 1]]},
+            {"c_ineq": [[1, 1]], "d_ineq": [np.nan]},
+            {"c_ineq": [[1, 1, 1]], "d_ineq": [1]},
+            {"lb": 2.0, "ub": 1.0},
+            {"lb": np.nan},
+            {"config_kwargs": {"max_iters": 0}},
+            {"config_kwargs": {"max_iters": 1.5}},
+            {"config_kwargs": {"tol": 0.0}},
+            {"config_kwargs": {"tol": np.nan}},
+        ],
+    )
+    def test_invalid_projection_problem_is_rejected(kwargs):
+        kwargs = dict(kwargs)
+        with pytest.raises(ValueError):
+            if "config_kwargs" in kwargs:
+>               kwargs["config"] = ProximalConfig(**kwargs.pop("config_kwargs"))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: ProximalConfig.__init__() got an unexpected keyword argument 'tol'
+
+tests/optim/test_projection_regressions.py:188: TypeError
+_____________ test_invalid_projection_problem_is_rejected[kwargs8] _____________
+
+kwargs = {}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"a_eq": [[1, 1]]},
+            {"c_ineq": [[1, 1]], "d_ineq": [np.nan]},
+            {"c_ineq": [[1, 1, 1]], "d_ineq": [1]},
+            {"lb": 2.0, "ub": 1.0},
+            {"lb": np.nan},
+            {"config_kwargs": {"max_iters": 0}},
+            {"config_kwargs": {"max_iters": 1.5}},
+            {"config_kwargs": {"tol": 0.0}},
+            {"config_kwargs": {"tol": np.nan}},
+        ],
+    )
+    def test_invalid_projection_problem_is_rejected(kwargs):
+        kwargs = dict(kwargs)
+        with pytest.raises(ValueError):
+            if "config_kwargs" in kwargs:
+>               kwargs["config"] = ProximalConfig(**kwargs.pop("config_kwargs"))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: ProximalConfig.__init__() got an unexpected keyword argument 'tol'
+
+tests/optim/test_projection_regressions.py:188: TypeError
+__________________ test_invalid_ball_radii_are_rejected[-1.0] __________________
+
+radius = -1.0
+
+    @pytest.mark.parametrize("radius", [-1.0, np.nan, np.inf])
+    def test_invalid_ball_radii_are_rejected(radius):
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/optim/test_projection_regressions.py:194: Failed
+__________________ test_invalid_ball_radii_are_rejected[nan] ___________________
+
+radius = nan
+
+    @pytest.mark.parametrize("radius", [-1.0, np.nan, np.inf])
+    def test_invalid_ball_radii_are_rejected(radius):
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/optim/test_projection_regressions.py:194: Failed
+__________________ test_invalid_ball_radii_are_rejected[inf] ___________________
+
+radius = inf
+
+    @pytest.mark.parametrize("radius", [-1.0, np.nan, np.inf])
+    def test_invalid_ball_radii_are_rejected(radius):
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/optim/test_projection_regressions.py:194: Failed
+________ test_risk_budgeting_propagates_inconsistent_projection_failure ________
+
+    def test_risk_budgeting_propagates_inconsistent_projection_failure():
+        result = solve_constrained(
+            np.diag([0.04, 0.09]),
+            a_eq=np.array([[1, 0], [1, 0]]),
+            b_eq=np.array([0.2, 0.3]),
+            x_minus=0,
+            x_plus=1,
+        )
+>       assert not result.converged
+E       assert not True
+E        +  where True = RiskBudgetingResult(weights=array([0.25000978, 0.74999022]), risk=np.float64(0.23048617174884395), marginal_risk=array...ution=array([0.01084749, 0.21963869]), pct_risk_contribution=array([0.0470635, 0.9529365]), converged=True, n_iters=39).converged
+
+tests/optim/test_projection_regressions.py:208: AssertionError
+______ test_box_l2_projection_handles_norm_underflow_and_overflow[1e-200] ______
+
+scale = 1e-200
+
+    @pytest.mark.parametrize("scale", [1e-200, 1e200])
+    def test_box_l2_projection_handles_norm_underflow_and_overflow(scale):
+        x, status = projection_box_l2(np.array([3.0, 4.0]) * scale, -np.inf, np.inf, np.zeros(2), scale)
+        assert status == 1
+>       assert_allclose(x, np.array([0.6, 0.8]) * scale, rtol=2e-15, atol=0)
+E       AssertionError: 
+E       Not equal to tolerance rtol=2e-15, atol=0
+E       
+E       Mismatched elements: 2 / 2 (100%)
+E       Max absolute difference among violations: 3.2e-200
+E       Max relative difference among violations: 4.
+E        ACTUAL: array([3.e-200, 4.e-200])
+E        DESIRED: array([6.e-201, 8.e-201])
+
+tests/optim/test_projection_regressions.py:217: AssertionError
+______ test_box_l2_projection_handles_norm_underflow_and_overflow[1e+200] ______
+
+scale = 1e+200
+
+    @pytest.mark.parametrize("scale", [1e-200, 1e200])
+    def test_box_l2_projection_handles_norm_underflow_and_overflow(scale):
+        x, status = projection_box_l2(np.array([3.0, 4.0]) * scale, -np.inf, np.inf, np.zeros(2), scale)
+        assert status == 1
+>       assert_allclose(x, np.array([0.6, 0.8]) * scale, rtol=2e-15, atol=0)
+E       AssertionError: 
+E       Not equal to tolerance rtol=2e-15, atol=0
+E       
+E       Mismatched elements: 2 / 2 (100%)
+E       Max absolute difference among violations: 8.e+199
+E       Max relative difference among violations: 1.
+E        ACTUAL: array([0., 0.])
+E        DESIRED: array([6.e+199, 8.e+199])
+
+tests/optim/test_projection_regressions.py:217: AssertionError
+=============================== warnings summary ===============================
+tests/optim/test_projection_regressions.py::test_halfspace_projection_is_invariant_to_constraint_units[1e-200]
+tests/optim/test_projection_regressions.py::test_halfspace_projection_is_invariant_to_constraint_units[1e+200]
+tests/optim/test_projection_regressions.py::test_redundant_zero_halfspace_has_no_effect
+tests/optim/test_projection_regressions.py::test_infeasible_intersection_never_reports_success[constraints0]
+  /tmp/hsf-followup-20261220-tu31qz2b/before/QuantToolBox/src/quanttoolbox/optim/proximal.py:152: RuntimeWarning: invalid value encountered in divide
+    x_new = vi - u * (u >= 0) * c / np.dot(c, c)
+
+tests/optim/test_projection_regressions.py::test_halfspace_projection_is_invariant_to_constraint_units[1e+200]
+  /tmp/hsf-followup-20261220-tu31qz2b/before/QuantToolBox/src/quanttoolbox/optim/proximal.py:152: RuntimeWarning: overflow encountered in multiply
+    x_new = vi - u * (u >= 0) * c / np.dot(c, c)
+
+tests/optim/test_projection_regressions.py::test_halfspace_projection_is_invariant_to_constraint_units[1e+200]
+  /tmp/hsf-followup-20261220-tu31qz2b/before/QuantToolBox/src/quanttoolbox/optim/proximal.py:152: RuntimeWarning: overflow encountered in dot
+    x_new = vi - u * (u >= 0) * c / np.dot(c, c)
+
+tests/optim/test_projection_regressions.py::test_box_l2_projection_handles_norm_underflow_and_overflow[1e+200]
+  /tmp/hsf-fix-env/lib/python3.12/site-packages/numpy/linalg/_linalg.py:2792: RuntimeWarning: overflow encountered in dot
+    sqnorm = x.dot(x)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/optim/test_projection_regressions.py::test_symmetric_plateau_reaches_analytic_simplex_projection[v0]
+FAILED tests/optim/test_projection_regressions.py::test_symmetric_plateau_reaches_analytic_simplex_projection[v1]
+FAILED tests/optim/test_projection_regressions.py::test_mixed_constraints_match_independent_nearest_point[8]
+FAILED tests/optim/test_projection_regressions.py::test_mixed_constraints_match_independent_nearest_point[17]
+FAILED tests/optim/test_projection_regressions.py::test_mixed_constraints_match_independent_nearest_point[26]
+FAILED tests/optim/test_projection_regressions.py::test_mixed_constraints_match_independent_nearest_point[37]
+FAILED tests/optim/test_projection_regressions.py::test_halfspace_projection_is_invariant_to_constraint_units[1e-200]
+FAILED tests/optim/test_projection_regressions.py::test_halfspace_projection_is_invariant_to_constraint_units[1e+200]
+FAILED tests/optim/test_projection_regressions.py::test_redundant_zero_halfspace_has_no_effect
+FAILED tests/optim/test_projection_regressions.py::test_infeasible_intersection_never_reports_success[constraints0]
+FAILED tests/optim/test_projection_regressions.py::test_infeasible_intersection_never_reports_success[constraints1]
+FAILED tests/optim/test_projection_regressions.py::test_infeasible_intersection_never_reports_success[constraints2]
+FAILED tests/optim/test_projection_regressions.py::test_infeasible_intersection_never_reports_success[constraints3]
+FAILED tests/optim/test_projection_regressions.py::test_inconsistent_affine_projection_reports_failure
+FAILED tests/optim/test_projection_regressions.py::test_near_parallel_halfspaces_report_exhaustion
+FAILED tests/optim/test_projection_regressions.py::test_one_sided_box_projection[None-1.0-expected0]
+FAILED tests/optim/test_projection_regressions.py::test_turnover_projection_matches_independent_reference[0.0]
+FAILED tests/optim/test_projection_regressions.py::test_turnover_projection_matches_independent_reference[0.4]
+FAILED tests/optim/test_projection_regressions.py::test_turnover_keeps_upper_only_bound
+FAILED tests/optim/test_projection_regressions.py::test_incompatible_zero_turnover_and_budget_reports_failure
+FAILED tests/optim/test_projection_regressions.py::test_invalid_projection_problem_is_rejected[kwargs0]
+FAILED tests/optim/test_projection_regressions.py::test_invalid_projection_problem_is_rejected[kwargs1]
+FAILED tests/optim/test_projection_regressions.py::test_invalid_projection_problem_is_rejected[kwargs3]
+FAILED tests/optim/test_projection_regressions.py::test_invalid_projection_problem_is_rejected[kwargs4]
+FAILED tests/optim/test_projection_regressions.py::test_invalid_projection_problem_is_rejected[kwargs5]
+FAILED tests/optim/test_projection_regressions.py::test_invalid_projection_problem_is_rejected[kwargs6]
+FAILED tests/optim/test_projection_regressions.py::test_invalid_projection_problem_is_rejected[kwargs7]
+FAILED tests/optim/test_projection_regressions.py::test_invalid_projection_problem_is_rejected[kwargs8]
+FAILED tests/optim/test_projection_regressions.py::test_invalid_ball_radii_are_rejected[-1.0]
+FAILED tests/optim/test_projection_regressions.py::test_invalid_ball_radii_are_rejected[nan]
+FAILED tests/optim/test_projection_regressions.py::test_invalid_ball_radii_are_rejected[inf]
+FAILED tests/optim/test_projection_regressions.py::test_risk_budgeting_propagates_inconsistent_projection_failure
+FAILED tests/optim/test_projection_regressions.py::test_box_l2_projection_handles_norm_underflow_and_overflow[1e-200]
+FAILED tests/optim/test_projection_regressions.py::test_box_l2_projection_handles_norm_underflow_and_overflow[1e+200]
+34 failed, 7 passed, 7 warnings in 10.79s

@@ -1,0 +1,5 @@
+GMM: expected SE 5.0 ; SE starting at optimum 0.5000000003742002 ; SE starting at 1 4.99999999930111 ; fixed identity weight SE 0.499999999930111
+ML: expected scale 0.2 ; returned scale -0.51 ; converged True ; valid observations 0 ; reported log likelihood 0.0
+Whittle: exact optimum 1.0473189942805594 ; gradient there {'analytical': -0.35087719298245545, 'finite_difference': 0.0} ; numerical fit 1.0473189429914394 ; analytical fit 1.0483665104091804 ; analytical convergence False
+Kalman: deterministic observation 0 log likelihood 10.593986931765556 ; impossible observation 100 log likelihood 10.593986931765556 ; expected for impossible observation: rejection or -inf
+Steady-state validation: unstable T=2 accepted with covariance -0.3333333333333333 ; stationary covariance does not exist

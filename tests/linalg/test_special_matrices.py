@@ -91,6 +91,42 @@ def test_elimination_matrix_property(rng):
     assert np.allclose(elim @ vec(a), vech(a, method=2))
 
 
+@pytest.mark.parametrize("size", [0, 1, 2, 5])
+def test_matrix_conventions_for_nonsymmetric_input(size):
+    a = np.arange(size * size, dtype=float).reshape(size, size)
+    # Build the lower-triangle column order independently of toolbox vech.
+    packed = np.array([a[i, j] for j in range(size) for i in range(j, size)])
+    elimination = elimination_matrix(size)
+    duplication = duplication_matrix(size)
+    assert elimination.shape == (size * (size + 1) // 2, size * size)
+    assert duplication.shape == (size * size, size * (size + 1) // 2)
+    np.testing.assert_array_equal(elimination @ a.ravel(order="F"), packed)
+    expected = np.tril(a) + np.tril(a, -1).T
+    np.testing.assert_array_equal(duplication @ packed, expected.ravel(order="F"))
+    np.testing.assert_array_equal(elimination @ duplication, np.eye(len(packed)))
+
+
+@pytest.mark.parametrize("shape", [(0, 3), (3, 0), (1, 4), (4, 1), (2, 5), (5, 2)])
+def test_commutation_rectangular_and_empty(shape):
+    a = np.arange(np.prod(shape)).reshape(shape)
+    np.testing.assert_array_equal(
+        commutation_matrix(*shape) @ a.ravel(order="F"), a.T.ravel(order="F")
+    )
+
+
+@pytest.mark.parametrize("size", [-1, 1.5, True, np.nan])
+@pytest.mark.parametrize("constructor", [duplication_matrix, elimination_matrix])
+def test_special_matrix_invalid_dimensions(constructor, size):
+    with pytest.raises(ValueError, match="dimensions"):
+        constructor(size)
+
+
+@pytest.mark.parametrize("shape", [(-1, 2), (2, -1), (1.5, 2), (2, True)])
+def test_commutation_invalid_dimensions(shape):
+    with pytest.raises(ValueError, match="dimensions"):
+        commutation_matrix(*shape)
+
+
 def test_reshapec_exact_fit():
     v = np.arange(6)
     x = reshapec(v, 2, 3)

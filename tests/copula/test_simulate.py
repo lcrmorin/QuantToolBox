@@ -1,12 +1,13 @@
 """Tests for quanttoolbox.copula.simulate."""
 
 import numpy as np
+import pytest
 from scipy.stats import kendalltau
 from scipy.stats import norm as normdist
 from scipy.stats import t as tdist
 
 from quanttoolbox.copula.dependence import frank_tau, gumbel_tau
-from quanttoolbox.copula.families import amh_conditional_cdf, gumbel_cdf
+from quanttoolbox.copula.families import amh_conditional_cdf, frank_cdf, gumbel_cdf
 from quanttoolbox.copula.simulate import (
     empirical_quantile_transform,
     simulate_amh,
@@ -93,6 +94,57 @@ def test_simulate_frank_empirical_kendall_tau_matches_theory():
     tau_emp = kendalltau(u1, u2).statistic
     assert np.isclose(tau_emp, frank_tau(theta), atol=0.02)
     assert np.all(u2 > 0.0) and np.all(u2 < 1.0)
+
+
+@pytest.mark.parametrize("simulator", [simulate_amh, simulate_frank])
+def test_closed_form_simulators_at_independence_preserve_the_uniform_draws(simulator):
+    rng = np.random.default_rng(0)
+    expected_u = rng.random(8)
+    expected_v = rng.random(8)
+    u, v = simulator(0.0, 8, random_state=0)
+    np.testing.assert_array_equal(u, expected_u)
+    np.testing.assert_array_equal(v, expected_v)
+
+
+@pytest.mark.parametrize("theta", [-1.0, -1e-12, 1e-12, 0.9, 1.0])
+def test_simulate_amh_round_trips_conditional_probabilities(theta):
+    rng = np.random.default_rng(17)
+    expected_u = rng.random(1000)
+    expected_v = rng.random(1000)
+    u, v = simulate_amh(theta, 1000, random_state=17)
+    np.testing.assert_array_equal(u, expected_u)
+    assert np.all(np.isfinite(v)) and np.all((v >= 0.0) & (v <= 1.0))
+    np.testing.assert_allclose(amh_conditional_cdf(u, v, theta), expected_v, atol=1e-12)
+
+
+@pytest.mark.parametrize("theta", [-1000.0, -50.0, -1e-12, 1e-12, 50.0, 1000.0])
+def test_simulate_frank_extreme_parameters_have_uniform_margins_and_correct_dependence(theta):
+    u, v = simulate_frank(theta, 10000, random_state=0)
+    assert np.all(np.isfinite(v)) and np.all((v >= 0.0) & (v <= 1.0))
+    for cutoff in (0.25, 0.5, 0.75):
+        assert abs(np.mean(v <= cutoff) - cutoff) < 0.02
+    for x, y in ((0.3, 0.4), (0.7, 0.6)):
+        empirical = np.mean((u <= x) & (v <= y))
+        assert abs(empirical - frank_cdf(x, y, theta)) < 0.02
+
+
+@pytest.mark.parametrize("theta", [-1e300, 1e300])
+def test_simulate_frank_approaches_the_correct_dependence_limit(theta):
+    u, v = simulate_frank(theta, 8, random_state=0)
+    np.testing.assert_allclose(v, u if theta > 0 else 1.0 - u, atol=1e-15)
+
+
+@pytest.mark.parametrize("theta", [-50.0, -3.0, 3.0, 50.0])
+def test_simulate_frank_inverts_the_conditional_probability(theta):
+    rng = np.random.default_rng(42)
+    expected_u = rng.random(100)
+    expected_v = rng.random(100)
+    u, v = simulate_frank(theta, 100, random_state=42)
+    np.testing.assert_array_equal(u, expected_u)
+    # Differentiate the joint CDF independently of the inversion formula.
+    step = 1e-6
+    conditional = (frank_cdf(u + step, v, theta) - frank_cdf(u - step, v, theta)) / (2 * step)
+    np.testing.assert_allclose(conditional, expected_v, atol=3e-7)
 
 
 def test_simulate_gaussian_copula_recovers_correlation_and_uniform_margins():

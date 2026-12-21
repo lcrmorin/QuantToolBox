@@ -31,51 +31,66 @@ from scipy import linalg
 from quanttoolbox.config import BisectionConfig
 
 
+def _bisect_root(fhandle, a, b, config):
+    """Maintain a separate sign-changing bracket for every element."""
+    if not np.isfinite(config.tol) or config.tol <= 0 or config.max_iters < 1:
+        raise ValueError("Bisection needs a finite positive tolerance and max_iters >= 1")
+    a, b = np.broadcast_arrays(np.asarray(a, dtype=float), np.asarray(b, dtype=float))
+    ya, yb = np.asarray(fhandle(a), dtype=float), np.asarray(fhandle(b), dtype=float)
+    a, b, ya, yb = np.broadcast_arrays(a, b, ya, yb)
+    finite_bounds = np.isfinite(a) & np.isfinite(b)
+    at_a, at_b = finite_bounds & (ya == 0), finite_bounds & (yb == 0)
+    roots = np.where(at_a, a, np.where(at_b, b, np.nan))
+    active = (
+        finite_bounds
+        & np.isfinite(ya)
+        & np.isfinite(yb)
+        & (np.signbit(ya) != np.signbit(yb))
+        & ~(at_a | at_b)
+    )
+
+    for _ in range(config.max_iters):
+        # Halving before subtraction/addition avoids overflow for large bounds.
+        midpoint = a / 2 + b / 2
+        narrow = (np.abs(a / 2 - b / 2) <= config.tol / 2) | (midpoint == a) | (midpoint == b)
+        roots = np.where(active & narrow, midpoint, roots)
+        active = active & ~narrow
+        if not np.any(active):
+            break
+        x = np.where(np.isfinite(roots), roots, midpoint)
+        yc = np.broadcast_to(np.asarray(fhandle(x), dtype=float), a.shape)
+        exact = active & (yc == 0)
+        roots = np.where(exact, x, roots)
+        active = active & np.isfinite(yc) & ~exact
+        same_sign = np.signbit(yc) == np.signbit(ya)
+        replace_a = active & same_sign
+        a = np.where(replace_a, x, a)
+        ya = np.where(replace_a, yc, ya)
+        b = np.where(active & ~same_sign, x, b)
+
+    # The final permitted iteration may have narrowed a bracket sufficiently.
+    midpoint = a / 2 + b / 2
+    narrow = (np.abs(a / 2 - b / 2) <= config.tol / 2) | (midpoint == a) | (midpoint == b)
+    roots = np.where(active & narrow, midpoint, roots)
+    return float(roots) if roots.ndim == 0 else roots
+
+
 def bisection(
     fhandle: Callable[[np.ndarray], np.ndarray],
     a: np.ndarray | float,
     b: np.ndarray | float,
     config: BisectionConfig | None = None,
 ) -> np.ndarray | float:
-    """Find the root of fhandle within bracket [a, b] via bisection
-    (elementwise, if a/b are arrays -- each element is bracketed and
-    solved independently).
+    """Find roots in independent, broadcast-compatible brackets ``[a, b]``.
+
+    Endpoint roots are returned exactly. An unbracketed root, nonfinite
+    function value or exhausted iteration budget returns NaN only for the
+    affected element. Opposite endpoint signs establish the bracket; a
+    continuous function is required for the usual root guarantee.
 
     Original: optim/bisection.m
     """
-    if config is None:
-        config = BisectionConfig()
-
-    a = np.asarray(a, dtype=float)
-    b = np.asarray(b, dtype=float)
-    scalar_input = a.ndim == 0
-
-    ya = fhandle(a)
-    yb = fhandle(b)
-
-    if np.any(ya * yb > 0):
-        result = np.full(a.shape, np.nan)
-        return float(result) if scalar_input else result
-
-    if np.all(ya == 0):
-        return float(a) if scalar_input else a.copy()
-    if np.all(yb == 0):
-        return float(b) if scalar_input else b.copy()
-
-    increasing = ya >= 0  # if ya < 0, function increases a->b; else decreases
-
-    c = (a + b) / 2
-    for _ in range(config.max_iters):
-        if np.max(np.abs(a - b)) <= config.tol:
-            break
-        c = (a + b) / 2
-        yc = fhandle(c)
-        e = np.where(increasing, yc > 0, yc < 0)
-        a = np.where(e, c, a)
-        b = np.where(e, b, c)
-
-    c = (a + b) / 2
-    return float(c) if scalar_input else c
+    return _bisect_root(fhandle, a, b, config or BisectionConfig())
 
 
 def bisection2(
@@ -85,45 +100,28 @@ def bisection2(
     z0: np.ndarray,
     config: BisectionConfig | None = None,
 ) -> tuple[np.ndarray | float, np.ndarray]:
-    """Bisection root-finding where fhandle also threads an auxiliary state
-    z through each evaluation: (y, z) = fhandle(x, z).
+    """Bisect independent brackets while threading auxiliary state through calls.
+
+    ``fhandle(x, z)`` returns ``(y, next_z)``. Root and failure handling
+    match :func:`bisection`. After successful elements converge, a final
+    evaluation at those roots updates the returned state. Failed elements
+    use their original lower bound in that final evaluation; their state
+    entries must not be interpreted as successful root results.
 
     Original: optim/bisection2.m
     """
-    if config is None:
-        config = BisectionConfig()
+    state = z0
 
-    a = np.asarray(a, dtype=float)
-    b = np.asarray(b, dtype=float)
-    scalar_input = a.ndim == 0
+    def objective(x):
+        nonlocal state
+        y, state = fhandle(x, state)
+        return y
 
-    ya, za = fhandle(a, z0)
-    yb, zb = fhandle(b, z0)
-    zc = (za + zb) / 2
-
-    if np.any(ya * yb > 0):
-        result = np.full(a.shape, np.nan)
-        return (float(result) if scalar_input else result), zc
-
-    if np.all(ya == 0):
-        return (float(a) if scalar_input else a.copy()), za
-    if np.all(yb == 0):
-        return (float(b) if scalar_input else b.copy()), zb
-
-    increasing = ya >= 0
-
-    c = (a + b) / 2
-    for _ in range(config.max_iters):
-        if np.max(np.abs(a - b)) <= config.tol:
-            break
-        c = (a + b) / 2
-        yc, zc = fhandle(c, zc)
-        e = np.where(increasing, yc > 0, yc < 0)
-        a = np.where(e, c, a)
-        b = np.where(e, b, c)
-
-    c = (a + b) / 2
-    return (float(c) if scalar_input else c), zc
+    roots = _bisect_root(objective, a, b, config or BisectionConfig())
+    if np.any(np.isfinite(roots)):
+        x = np.where(np.isfinite(roots), roots, np.broadcast_to(a, np.shape(roots)))
+        _, state = fhandle(x, state)
+    return roots, state
 
 
 def explicit_to_implicit(cc: np.ndarray, c: np.ndarray) -> tuple[np.ndarray, np.ndarray]:

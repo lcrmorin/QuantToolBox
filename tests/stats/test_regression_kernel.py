@@ -1,6 +1,7 @@
 """Tests for quanttoolbox.stats.regression.kernel."""
 
 import numpy as np
+from scipy.integrate import trapezoid
 from scipy.stats import norm
 
 from quanttoolbox.stats.regression.kernel import (
@@ -15,7 +16,7 @@ def test_kernel_density_integrates_to_one(rng):
     data = rng.standard_normal(2000)
     x = np.linspace(-4, 4, 400)
     density, cdf, bw = kernel_density(data, x)
-    integral = np.trapezoid(density[:, 0], x)
+    integral = trapezoid(density[:, 0], x)
     assert abs(integral - 1.0) < 0.05
 
 

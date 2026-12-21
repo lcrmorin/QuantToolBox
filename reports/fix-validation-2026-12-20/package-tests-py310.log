@@ -1,0 +1,25 @@
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 21%]
+........................................................................ [ 29%]
+........................................................................ [ 36%]
+........................................................................ [ 43%]
+........................................................................ [ 51%]
+........................................................................ [ 58%]
+........................................................................ [ 65%]
+........................................................................ [ 73%]
+........................................................................ [ 80%]
+........................................................................ [ 87%]
+........................................................................ [ 95%]
+................................................                         [100%]
+=============================== warnings summary ===============================
+tests/econometrics/test_tests.py: 36 warnings
+  /Users/lucasmorin/Desktop/hsf_project/QuantToolBox/src/quanttoolbox/econometrics/tests.py:69: FutureWarning: adfuller currently returns a plain tuple whose length depends on the store and autolag arguments. In release 0.16 or after July 2027, whichever is later, the default behavior will switch to always returning an ADFullerResult. Set result_object=True to switch now, or result_object=False to keep the current behavior and silence this warning.
+    stat, pval, _, _, crit = adfuller(
+
+tests/portfolio/test_tracking_error.py::test_solve_mixed_norm_te_portfolio_respects_box_bounds
+  /tmp/hsf-fix-py310/lib/python3.10/site-packages/scipy/optimize/_slsqp_py.py:435: RuntimeWarning: Values in x were outside bounds during a minimize step, clipping to bounds
+    fx = wrapped_fun(x)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+984 passed, 37 warnings in 72.30s (0:01:12)

@@ -1,0 +1,10 @@
+# Python 3.10 compatibility profile. Keep in sync with pyproject.toml floors.
+# Transitive dependencies remain resolver-selected; this is not a lockfile.
+numpy==1.26.0
+scipy==1.15.0
+pandas==2.2.2
+statsmodels==0.14.5
+cvxpy==1.6.0
+scikit-learn==1.4.2
+matplotlib==3.8.0
+pandas-market-calendars==4.4.0

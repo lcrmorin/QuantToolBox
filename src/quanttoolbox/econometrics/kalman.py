@@ -15,10 +15,9 @@ Translation notes:
   the ``StateSpaceModel`` dataclass, whose ``__post_init__`` performs the
   same dimension-consistency checks the original returned as a
   ``retcode`` flag.
-- ``Kalman_filtering.m``'s main loop is ported directly; MATLAB's
-  ``try/catch`` around the innovation-covariance inverse (falling back to
-  Moore-Penrose pseudo-inverse if singular) is replicated exactly with
-  ``numpy.linalg.inv``/``numpy.linalg.pinv``.
+- Singular innovation covariances use their positive-eigenvalue subspace.
+  Likelihoods are evaluated on that support; impossible observations are
+  rejected instead of receiving an artificial determinant floor.
 """
 
 from __future__ import annotations
@@ -94,30 +93,13 @@ def steady_state(ssm: StateSpaceModel) -> tuple[np.ndarray, np.ndarray]:
     if ssm.time_varying:
         raise ValueError("steady_state: model is time-varying")
 
+    if not np.isfinite(ssm.t).all() or np.any(np.abs(np.linalg.eigvals(ssm.t)) >= 1):
+        raise ValueError("steady_state: the model must be stable (all transition roots inside 1)")
     m = ssm.m
-    w0 = np.eye(m) - ssm.t
-    if np.allclose(w0, 0):
-        raise ValueError("steady_state: the model is not stable (T == I)")
-    try:
-        w0_inv = np.linalg.inv(w0)
-    except np.linalg.LinAlgError as exc:
-        raise ValueError("steady_state: the model is not stable (I - T singular)") from exc
-
-    a_bar = w0_inv @ ssm.c
-
-    if np.allclose(ssm.q, 0):
-        return a_bar, np.zeros((m, m))
-
-    w1 = np.kron(ssm.t, ssm.t)
-    w2 = np.eye(m * m) - w1
-    try:
-        w2_inv = np.linalg.inv(w2)
-    except np.linalg.LinAlgError as exc:
-        raise ValueError("steady_state: the model is not stable (I - T⊗T singular)") from exc
-
-    w3 = w2_inv @ vec(ssm.r @ ssm.q @ ssm.r.T)
-    p_bar = reshapec(w3, m, m)
-    return a_bar, p_bar
+    a_bar = np.linalg.solve(np.eye(m) - ssm.t, ssm.c)
+    w = np.eye(m * m) - np.kron(ssm.t, ssm.t)
+    p_bar = reshapec(np.linalg.solve(w, vec(ssm.r @ ssm.q @ ssm.r.T)), m, m)
+    return a_bar, (p_bar + p_bar.T) / 2
 
 
 @dataclass
@@ -137,6 +119,12 @@ def kalman_filter(
 ) -> KalmanFilterResult:
     """Run the Kalman filter for the given state-space model, observations
     y, and initial state mean/covariance (a0, P0).
+
+    Singular innovation covariances use the Gaussian density on their
+    support, with numerical rank and pseudo-determinant. A fully deterministic
+    observation matching its prediction has log mass zero. An observation
+    outside the support raises ValueError because its conditional state is
+    undefined. Indefinite innovation covariances are also rejected.
 
     Original: ects/Kalman_filtering.m
     """
@@ -180,20 +168,31 @@ def kalman_filter(
 
         # updating
         ft = zt @ pt1 @ zt.T + ht
-        try:
-            inv_ft = np.linalg.inv(ft)
-        except np.linalg.LinAlgError:
-            inv_ft = np.zeros((n, n)) if np.allclose(ft, 0) else np.linalg.pinv(ft)
+        ft = (ft + ft.T) / 2
+        eigenvalues, eigenvectors = np.linalg.eigh(ft)
+        scale = np.max(np.abs(eigenvalues))
+        tolerance = 100 * np.finfo(float).eps * n * scale
+        if np.any(eigenvalues < -tolerance):
+            raise ValueError("kalman_filter: innovation covariance must be positive semidefinite")
+        positive = eigenvalues > tolerance
+        basis = eigenvectors[:, positive]
+        projected = basis.T @ vt
+        outside = vt - basis @ projected
+        support_tolerance = (
+            100 * np.finfo(float).eps * (np.linalg.norm(yt) + np.linalg.norm(yt1) + np.sqrt(scale))
+        )
+        if np.linalg.norm(outside) > support_tolerance:
+            raise ValueError(f"kalman_filter: observation {i} is outside the innovation support")
+        inv_ft = (basis / eigenvalues[positive]) @ basis.T
+        log_det = np.log(eigenvalues[positive]).sum()
+        rank = int(positive.sum())
 
         a_mat = pt1 @ zt.T
         b_mat = a_mat @ inv_ft
-
         at = at1 + b_mat @ vt
-        pt = pt1 - b_mat @ a_mat.T
-
-        det_ft = np.linalg.det(ft)
-        if det_ft <= 0:
-            det_ft = 1e-10
+        residual_loading = np.eye(m) - b_mat @ zt
+        pt = residual_loading @ pt1 @ residual_loading.T + b_mat @ ht @ b_mat.T
+        pt = (pt + pt.T) / 2
 
         y_pred[i] = yt1
         v[i] = vt
@@ -203,7 +202,7 @@ def kalman_filter(
         a_filt[i] = at
         p_filt[:, :, i] = pt
 
-        log_l[i] = -(n / 2) * np.log(2 * np.pi) - 0.5 * np.log(det_ft) - 0.5 * vt @ inv_ft @ vt
+        log_l[i] = -(rank / 2) * np.log(2 * np.pi) - 0.5 * log_det - 0.5 * vt @ inv_ft @ vt
 
     return KalmanFilterResult(
         y_pred=y_pred,

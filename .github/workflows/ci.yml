@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
 
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +24,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install package
-        run: pip install -e ".[dev,viz]"
+        run: pip install -e ".[dev,viz,sklearn,calendars]"
 
       - name: Lint (ruff)
         run: ruff check src tests
@@ -33,4 +33,20 @@ jobs:
         run: mypy src
 
       - name: Test (pytest)
+        run: pytest
+
+  minimum-dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install supported minimum dependencies
+        run: pip install -e ".[dev,viz,sklearn,calendars]" -c tests/minimum-dependencies.txt
+      - name: Check dependency metadata
+        run: pip check
+      - name: Test minimum versions
         run: pytest

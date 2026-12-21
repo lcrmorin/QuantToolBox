@@ -1,7 +1,7 @@
 """Tests for quanttoolbox.sustainable_finance.carbon."""
 
 import numpy as np
-from scipy.integrate import quad
+from scipy.integrate import quad, trapezoid
 
 from quanttoolbox.sustainable_finance.carbon import (
     carbon_budget,
@@ -82,7 +82,7 @@ def test_carbon_budget_piecewise_full_range_matches_trapezoid_rule():
     ce_k = np.array([10.0, 8.0, 6.0, 6.0])
 
     result = carbon_budget_piecewise(0.0, 3.0, t_k, ce_k)
-    expected = np.trapezoid(ce_k, t_k)
+    expected = trapezoid(ce_k, t_k)
     assert np.isclose(result, expected)
 
 

@@ -46,3 +46,27 @@ def test_expected_hitting_time_all_states_are_targets_returns_zero():
     p = np.eye(n)
     h = expected_hitting_time(p, target_states=np.arange(n))
     assert np.allclose(h, 0.0)
+
+
+def test_expected_hitting_time_is_infinite_for_an_unreachable_target():
+    p = np.array([[0.1, 0.9, 0.0], [0.2, 0.8, 0.0], [0.0, 0.0, 1.0]])
+    np.testing.assert_array_equal(expected_hitting_time(p, [2]), [np.inf, np.inf, 0.0])
+
+
+def test_expected_hitting_time_requires_almost_sure_arrival_not_just_a_path():
+    # State 0 can hit the target or become trapped in state 1. State 2
+    # reaches it surely. Exiting the target afterward does not affect hitting.
+    p = np.array(
+        [[0.0, 0.5, 0.0, 0.5], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0]]
+    )
+    np.testing.assert_array_equal(expected_hitting_time(p, [3]), [np.inf, np.inf, 1.0, 0.0])
+
+
+def test_expected_hitting_time_without_targets_is_infinite():
+    np.testing.assert_array_equal(expected_hitting_time(np.eye(2), []), [np.inf, np.inf])
+
+
+def test_expected_hitting_time_preserves_a_very_small_positive_arrival_probability():
+    probability = 1e-20
+    p = np.array([[1.0 - probability, probability], [0.0, 1.0]])
+    np.testing.assert_allclose(expected_hitting_time(p, [1]), [1.0 / probability, 0.0])

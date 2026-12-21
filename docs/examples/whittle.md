@@ -18,6 +18,7 @@ without ever running a Kalman filter.
 
 ```python
 import numpy as np
+from quanttoolbox.config import EstimationConfig
 from quanttoolbox.econometrics.whittle import whittle_local_level
 
 # Simulate a local-level series with known standard deviations
@@ -27,7 +28,8 @@ sigma_epsilon_true, sigma_eta_true = 1.0, 0.5
 mu = np.cumsum(sigma_eta_true * rng.standard_normal(n))
 y = mu + sigma_epsilon_true * rng.standard_normal(n)
 
-result = whittle_local_level(y, sv=np.array([1.0, 1.0]))
+fit_config = EstimationConfig(tol=1e-6, max_iters=1000)
+result = whittle_local_level(y, sv=np.array([1.0, 1.0]), config=fit_config)
 print("estimated (sigma_epsilon, sigma_eta):", np.round(result.theta, 4))
 print("converged:", result.converged)
 print("stderr:                             ", np.round(result.stderr, 4))
@@ -42,6 +44,19 @@ converged: True
 stderr:                              [0.0424 0.0495]
 true      (sigma_epsilon, sigma_eta): [1.0, 0.5]
 ```
+
+The fit uses BFGS. `tol` is the stopping threshold for the largest absolute
+gradient component of the **total weighted negative log likelihood** in the
+free parameters. It is not a bound on parameter error or a measure of how
+close the estimate is to the simulation truth. `max_iters` caps optimizer
+iterations.
+
+We choose a fixed `tol=1e-6` for this lesson: the tighter package default
+`1e-8` can report nonconvergence on this series even though the estimates
+are identical at the four decimal places shown. The displayed accuracy is
+ample for comparing the much larger sampling variation below. Every fit
+uses the same settings; an unsuccessful fit is recorded without retrying
+at a looser tolerance.
 
 These are **standard deviations**, not variances. The observation-noise
 estimate is about two estimated standard errors below its true value; the
@@ -78,7 +93,9 @@ monotonically for every seed.
             simulation = np.random.default_rng(seed + 100)
             level = np.cumsum(sigma_eta_true * simulation.standard_normal(size))
             observations = level + sigma_epsilon_true * simulation.standard_normal(size)
-            fit = whittle_local_level(observations, sv=np.array([1.0, 1.0]))
+            fit = whittle_local_level(
+                observations, sv=np.array([1.0, 1.0]), config=fit_config
+            )
             estimates[i, seed] = fit.theta
             converged[i, seed] = fit.converged
     assert np.isfinite(estimates).all()

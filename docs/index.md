@@ -3,6 +3,22 @@
 A Python port of the MATLAB QuantToolBox: econometrics, portfolio
 optimization, and risk analytics.
 
+## Installation
+
+These pages follow the unreleased `main` branch. Install that source version to
+run the current Lasso/SVM examples and reusable QP solver:
+
+```bash
+python -m pip install "quanttoolbox[sklearn,viz] @ git+https://github.com/lcrmorin/QuantToolBox.git@main"
+```
+
+The `sklearn` extra supplies the general-use estimators and `viz` supplies
+plotting. For an editable checkout, follow the
+[example setup](examples/index.md#set-up-and-run).
+
+PyPI releases are published separately. This installs the published release,
+which does not include the new development APIs:
+
 ```bash
 pip install quanttoolbox
 ```

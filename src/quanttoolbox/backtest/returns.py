@@ -111,90 +111,72 @@ def _first_last_valid(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return fnm, lnm
 
 
+def _convert_funding(
+    prices: np.ndarray, libor_index: np.ndarray, sign: int, method: int
+) -> np.ndarray:
+    if method not in (1, 2):
+        raise ValueError("method must be 1 or 2")
+    prices = np.asarray(prices, dtype=float)
+    if prices.ndim == 1:
+        prices = prices[:, None]
+    funding = np.asarray(libor_index, dtype=float)
+    if funding.ndim == 1:
+        funding = funding[:, None]
+    if prices.ndim != 2 or funding.ndim != 2 or funding.shape[0] != prices.shape[0]:
+        raise ValueError("prices and libor_index must have the same number of rows")
+    funding = np.broadcast_to(funding, prices.shape)
+    filled = _fill_missing_ffill_bfill(prices)
+    result = np.full_like(prices, np.nan)
+    for j in range(prices.shape[1]):
+        available = np.flatnonzero(np.isfinite(prices[:, j]))
+        if available.size == 0:
+            continue
+        start, end = available[0], available[-1]
+        common = np.flatnonzero(np.isfinite(funding[start : end + 1, j]))
+        if common.size == 0:
+            continue
+        start += common[0]
+        result[start, j] = 100.0
+        asset_returns = price_to_return(filled[start : end + 1, j])[1:, 0]
+        funding_returns = price_to_return(funding[start : end + 1, j])[1:, 0]
+        # Only the initial index level is known without a preceding return.
+        # A later unknown financing return prevents subsequent compounding.
+        result[start + 1 : end + 1, j] = 100 * np.cumprod(
+            1 + asset_returns + sign * funding_returns
+        )
+    if method == 2:
+        result[~np.isfinite(prices)] = np.nan
+    return result
+
+
 def price_to_unfunded(
     funded_prices: np.ndarray, libor_index: np.ndarray, method: int = 1
 ) -> np.ndarray:
-    """Convert funded (total-return) prices to unfunded (excess-return)
-    prices by subtracting the LIBOR return each period.
+    """Subtract the funding return from each funded price return.
 
-    method=1 (default): mask output using the funded series' own
-    first/last valid range. method=2: mask output using the input's exact
-    NaN pattern instead.
+    Each column starts at 100 at its first jointly available asset/funding
+    observation. An entirely missing funding series produces NaNs. Funding
+    gaps are not filled: an unknown funding return makes that and subsequent
+    cumulative values unavailable. Asset-price gaps retain the original
+    forward-fill convention; method=1 masks outside the asset's valid range,
+    while method=2 also masks its interior missing observations.
 
     Original: backtest/price2unfunded.m
     """
-    funded_prices = np.asarray(funded_prices, dtype=float)
-    if funded_prices.ndim == 1:
-        funded_prices = funded_prices[:, None]
-    libor_index = np.asarray(libor_index, dtype=float)
-    if libor_index.ndim == 1:
-        libor_index = libor_index[:, None]
-
-    r, c = funded_prices.shape
-    if method == 2:
-        cnd = np.isnan(funded_prices)
-    else:
-        fnm, lnm = _first_last_valid(funded_prices)
-
-    funded_filled = _fill_missing_ffill_bfill(funded_prices)
-    libor_filled = _fill_missing_ffill_bfill(libor_index)
-
-    r_funded = price_to_return(funded_filled, 1)
-    r_libor = price_to_return(libor_filled, 1)
-    r_unfunded = np.where(np.isnan(r_funded - r_libor), 0.0, r_funded - r_libor)
-    unfunded_prices = 100 * np.cumprod(1 + r_unfunded, axis=0)
-
-    if method == 2:
-        unfunded_prices[cnd] = np.nan
-    else:
-        for j in range(c):
-            if fnm[j] > 0:
-                unfunded_prices[: fnm[j], j] = np.nan
-            if lnm[j] < r - 1:
-                unfunded_prices[lnm[j] + 1 :, j] = np.nan
-
-    return unfunded_prices
+    return _convert_funding(funded_prices, libor_index, -1, method)
 
 
 def unfunded_to_price(
     unfunded_prices: np.ndarray, libor_index: np.ndarray, method: int = 1
 ) -> np.ndarray:
-    """Convert unfunded (excess-return) prices to funded (total-return)
-    prices by adding back the LIBOR return each period.
+    """Add the funding return to each unfunded price return.
+
+    Uses the same availability and missing-funding policy as
+    ``price_to_unfunded``; unavailable financing never becomes a zero return.
 
     Original: backtest/unfunded2price.m
     """
-    unfunded_prices = np.asarray(unfunded_prices, dtype=float)
-    if unfunded_prices.ndim == 1:
-        unfunded_prices = unfunded_prices[:, None]
-    libor_index = np.asarray(libor_index, dtype=float)
-    if libor_index.ndim == 1:
-        libor_index = libor_index[:, None]
-
-    r, c = unfunded_prices.shape
-    if method == 2:
-        cnd = np.isnan(unfunded_prices)
-    else:
-        fnm, lnm = _first_last_valid(unfunded_prices)
-
-    unfunded_filled = _fill_missing_ffill_bfill(unfunded_prices)
-    libor_filled = _fill_missing_ffill_bfill(libor_index)
-
-    r_unfunded = price_to_return(unfunded_filled, 1)
-    r_libor = price_to_return(libor_filled, 1)
-    r_funded = np.where(np.isnan(r_unfunded + r_libor), 0.0, r_unfunded + r_libor)
-    funded_prices = 100 * np.cumprod(1 + r_funded, axis=0)
-
-    if method == 2:
-        funded_prices[cnd] = np.nan
-    else:
-        for j in range(c):
-            if fnm[j] > 0:
-                funded_prices[: fnm[j], j] = np.nan
-            if lnm[j] < r - 1:
-                funded_prices[lnm[j] + 1 :, j] = np.nan
-
-    return funded_prices
+    return _convert_funding(unfunded_prices, libor_index, 1, method)
 
 
 def capitalized_libor(
@@ -245,6 +227,10 @@ def capitalized_libor_plus(
     """Build a capitalized "LIBOR + spread" index from an existing LIBOR
     index and a per-series spread (in annualized terms).
 
+    Starts at the first available funding observation. Entirely unavailable
+    funding produces NaNs; a subsequent funding gap makes cumulative values
+    unavailable from that point onward instead of assuming a zero return.
+
     Original: backtest/capitalized_libor_plus.m
     """
     dates = pd.DatetimeIndex(dates)
@@ -255,25 +241,16 @@ def capitalized_libor_plus(
     plus = np.atleast_1d(np.asarray(plus, dtype=float))
     n_cols = plus.shape[0]
 
-    libor_filled = _fill_missing_ffill_bfill(libor_index[:, None]).flatten()
-    valid = np.where(~np.isnan(libor_index))[0]
-    fnm = valid[0] if valid.size else 0
-    lnm = valid[-1] if valid.size else n_dates - 1
-
-    libor_rates = price_to_return(libor_filled[:, None], 1).flatten()
-    libor_rates[fnm] = 0.0
-    libor_rates = np.where(np.isnan(libor_rates), 0.0, libor_rates)
-
-    libor_index_plus = np.zeros((n_dates, n_cols))
-    libor_index_plus[0, :] = 100.0
-    for t in range(1, n_dates):
+    if libor_index.size != n_dates:
+        raise ValueError("libor_index must have one observation per date")
+    libor_index_plus = np.full((n_dates, n_cols), np.nan)
+    valid = np.flatnonzero(np.isfinite(libor_index))
+    if valid.size == 0:
+        return libor_index_plus
+    first = valid[0]
+    libor_index_plus[first] = 100.0
+    for t in range(first + 1, n_dates):
         dt = (day_nums[t] - day_nums[t - 1]) / 365.25
-        libor_index_plus[t, :] = libor_index_plus[t - 1, :] * (1 + libor_rates[t] + plus * dt)
-
-    if fnm > 0:
-        libor_index_plus[:fnm, :] = np.nan
-    if lnm < n_dates - 1:
-        libor_index_plus[lnm + 1 :, :] = np.nan
-
-    libor_index_plus = 100.0 * libor_index_plus / libor_index_plus[fnm, :]
+        funding_return = libor_index[t] / libor_index[t - 1] - 1.0
+        libor_index_plus[t] = libor_index_plus[t - 1] * (1 + funding_return + plus * dt)
     return libor_index_plus

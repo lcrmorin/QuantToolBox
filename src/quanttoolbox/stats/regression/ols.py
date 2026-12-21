@@ -6,10 +6,10 @@ regPCA}.m
 
 Translation notes:
 
-- ``regOLS`` uses ``numpy.linalg.lstsq`` (QR-based) internally for
-  numerical stability, rather than MATLAB's ``inv(x'*x) * x'*y`` normal
-  equations, but still returns the explicit ``inv(x'x)`` covariance
-  factor since downstream code needs it for standard errors.
+- ``regOLS`` uses ``numpy.linalg.lstsq`` for a stable minimum-norm fit,
+  rather than explicitly inverting the normal equations. Full-rank
+  coefficient covariance uses singular vectors and the residual
+  degrees of freedom; unidentified coefficients have unavailable inference.
 - ``regPCA`` decomposes a *correlation* matrix (following the original),
   using ``numpy.linalg.eigh`` (the matrix is symmetric by construction)
   instead of MATLAB's ``eig``; eigenvalues/vectors are then sorted
@@ -28,6 +28,13 @@ import numpy as np
 
 @dataclass
 class OLSResult:
+    """Least-squares fit; ``nobs`` retains the original input row count.
+
+    ``nobs_valid`` counts the rows used after dropping NaNs. ``rank`` is
+    the numerical design rank and ``df_residual = nobs_valid - rank``.
+    Rank-deficient or saturated fits have NaN ``vcv`` and ``stderr``.
+    """
+
     beta: np.ndarray
     stderr: np.ndarray
     vcv: np.ndarray
@@ -35,35 +42,75 @@ class OLSResult:
     nobs: int
     nvar: int
     sigma: float
+    nobs_valid: int | None = None
+    rank: int | None = None
+    df_residual: int | None = None
 
 
 def ols(y: np.ndarray, x: np.ndarray) -> OLSResult:
     """Ordinary least squares regression, dropping rows with missing y or x.
 
+    No intercept is added automatically. The returned coefficients minimize
+    the residual sum of squares; if the design is rank deficient, they are
+    the minimum-Euclidean-norm solution. Numerical rank uses NumPy's default
+    least-squares threshold. Infinite values and empty samples are rejected.
+
+    ``sigma`` is ``sqrt(SSE / (n_valid - rank))`` when residual degrees of
+    freedom are positive. Full-column-rank designs use the usual homoskedastic
+    covariance ``sigma**2 * inverse(X.T @ X)``, evaluated from an SVD rather
+    than normal equations. Rank-deficient coefficients are not individually
+    identified, so their covariance and standard errors are NaN. Saturated
+    fits also have unavailable variance/inference. Residuals retain the input
+    row layout, with NaNs at dropped rows; ``nobs`` retains that input count.
+
+    This residual-degrees-of-freedom convention replaces the former sample
+    standard deviation of residuals (which used n_valid - 1 and centered them
+    even when the design had no intercept).
+
     Original: stats/regOLS.m
     """
     y = np.asarray(y, dtype=float).flatten()
     x = np.asarray(x, dtype=float)
+    if x.ndim != 2 or x.shape[0] != y.size or x.shape[1] == 0:
+        raise ValueError("ols requires a nonempty-column 2-D design with one row per response")
+    if np.isinf(y).any() or np.isinf(x).any():
+        raise ValueError("ols does not accept infinite observations")
     nobs = y.shape[0]
     nvar = x.shape[1]
 
     valid = ~np.isnan(y) & ~np.isnan(x).any(axis=1)
     y_valid, x_valid = y[valid], x[valid]
+    n_valid = y_valid.size
+    if n_valid == 0:
+        raise ValueError("ols requires at least one valid observation")
 
-    xx = x_valid.T @ x_valid
-    inv_xx = np.linalg.inv(xx)
-    beta = inv_xx @ (x_valid.T @ y_valid)
+    beta, _, rank, _ = np.linalg.lstsq(x_valid, y_valid, rcond=None)
+    rank = int(rank)
 
     u = y_valid - x_valid @ beta
-    sigma = u.std(ddof=1)
-    vcv = sigma**2 * inv_xx
+    df_residual = n_valid - rank
+    sigma = float(np.sqrt(np.dot(u, u) / df_residual)) if df_residual > 0 else np.nan
+    vcv = np.full((nvar, nvar), np.nan)
+    if rank == nvar and df_residual > 0:
+        _, singular_values, vh = np.linalg.svd(x_valid, full_matrices=False)
+        inverse_factor = vh.T / singular_values
+        vcv = sigma**2 * (inverse_factor @ inverse_factor.T)
     stderr = np.sqrt(np.diag(vcv))
 
     residuals = np.full(nobs, np.nan)
     residuals[valid] = u
 
     return OLSResult(
-        beta=beta, stderr=stderr, vcv=vcv, residuals=residuals, nobs=nobs, nvar=nvar, sigma=sigma
+        beta=beta,
+        stderr=stderr,
+        vcv=vcv,
+        residuals=residuals,
+        nobs=nobs,
+        nvar=nvar,
+        sigma=sigma,
+        nobs_valid=n_valid,
+        rank=rank,
+        df_residual=df_residual,
     )
 
 

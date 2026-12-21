@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-20",
+  "status": "passed",
+  "package_source_sha256": "6eb318481e80e7c8a86b54a34b62105661b2486ecb492be182ace492f8aab925",
+  "tests": {
+    "py310": 1130,
+    "py312": 1130,
+    "added_cases": 146,
+    "py310_warnings": {
+      "statsmodels_adf_future_warning": 36,
+      "scipy_slsqp_bound_clipping": 1
+    }
+  },
+  "coverage": {
+    "covered_lines": 6245,
+    "num_statements": 6586,
+    "percent_covered": 94.82235044032797,
+    "percent_covered_display": "95",
+    "missing_lines": 341,
+    "excluded_lines": 0,
+    "percent_statements_covered": 94.82235044032797,
+    "percent_statements_covered_display": "95"
+  },
+  "examples": {
+    "passed": 95,
+    "stderr_cases": 0
+  },
+  "ruff": "passed",
+  "mypy": "passed (78 source files)",
+  "strict_docs": "passed",
+  "notebooks": {
+    "passed": 71,
+    "code_cells": 944,
+    "figures": 431,
+    "stderr_cases": 0,
+    "exit_code": 0
+  },
+  "research_pilots": {
+    "completed": [
+      "emissions",
+      "cost_aware_esg",
+      "transition_credit"
+    ],
+    "same_package_source": true
+  },
+  "preservation": {
+    "data_files_unchanged": 166,
+    "recovery_files_verified": 605,
+    "original_merge_cells_retained": 33,
+    "retained_notebook_cell_sources_unchanged": 67,
+    "preexisting_example_index_preserved": true
+  },
+  "limitations": [
+    "Local source validation; release/install-artifact gates remain open.",
+    "Root/QP benchmark decisions do not replace production backends.",
+    "No upstream submission was made.",
+    "ESG/credit studies are simulations; emissions evaluation uses one revised data vintage."
+  ],
+  "evidence": {
+    "tested_files": "tested-package-manifest.json",
+    "command_exits": "command-exits.json",
+    "notebook_manifest": "/Users/lucasmorin/Desktop/hsf_project/hsf-notebooks/reports/notebook-followup-consolidation-2026-12-20.json",
+    "research_results": "/Users/lucasmorin/Desktop/hsf_project/hsf-notebooks/research/results/2026-12-20/README.md"
+  },
+  "final_local_link_check": {
+    "files": 25,
+    "local_links_checked": 279,
+    "anchors_checked": 63,
+    "failures": []
+  },
+  "post_apply_hash_checks": "passed"
+}

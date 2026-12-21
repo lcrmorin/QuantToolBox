@@ -1,0 +1,44 @@
+{
+  "mixed_endpoint_roots": {
+    "expected": [
+      0.0,
+      0.5
+    ],
+    "bisection": [
+      0.9999999962747097,
+      0.4999999962747097
+    ],
+    "bisection2": [
+      0.9999999962747097,
+      0.4999999962747097
+    ]
+  },
+  "independent_invalid_bracket": {
+    "expected": [
+      "0.5",
+      "NaN"
+    ],
+    "actual": [
+      NaN,
+      NaN
+    ]
+  },
+  "documented_mvo_search_limit": {
+    "target": 0.016,
+    "known_feasible_weights": [
+      0.4,
+      0.6
+    ],
+    "known_feasible_return": 0.016,
+    "default_weights": [
+      NaN,
+      NaN
+    ],
+    "wider_bracket_weights": [
+      0.40000000000873115,
+      0.5999999999912689
+    ],
+    "wider_bracket_return": 0.015999999999912688,
+    "wider_bracket_gamma": 19.99999999825377
+  }
+}

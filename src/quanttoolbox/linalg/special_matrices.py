@@ -16,14 +16,19 @@ Key translation notes (apply throughout this module and beyond):
 - MATLAB "column vectors" (shape (n,1)) are represented here as flat 1-D
   NumPy arrays (shape (n,)), which is the idiomatic NumPy convention.
   Downstream ports should not assume a trailing singleton dimension.
-- ``packr`` (drop NaN rows) is not ported as a standalone utility; where it
-  was only used to strip NaN placeholders from a padded array (as in
-  ``elimination_matrix``), it's inlined via boolean masking.
+- Commutation, duplication and elimination matrices delegate to statsmodels.
+  These use column-wise half-vectorization, i.e. ``vech(..., method=2)``;
+  the toolbox's default row-wise ``vech``/``xpnd`` convention is unchanged.
 """
 
 from __future__ import annotations
 
+from operator import index
+
 import numpy as np
+from statsmodels.tsa.tsatools import commutation_matrix as _commutation_matrix
+from statsmodels.tsa.tsatools import duplication_matrix as _duplication_matrix
+from statsmodels.tsa.tsatools import elimination_matrix as _elimination_matrix
 
 
 def vec(x: np.ndarray) -> np.ndarray:
@@ -107,60 +112,42 @@ def xpnd(v: np.ndarray, method: int | str = 1) -> np.ndarray:
     return a
 
 
+def _matrix_dimension(value: int) -> int:
+    """Accept integer sizes, including zero, without truncating floats."""
+    if isinstance(value, (bool, np.bool_)):
+        raise ValueError("matrix dimensions must be non-negative integers")
+    try:
+        size = index(value)
+    except TypeError as exc:
+        raise ValueError("matrix dimensions must be non-negative integers") from exc
+    if size < 0:
+        raise ValueError("matrix dimensions must be non-negative integers")
+    return size
+
+
 def commutation_matrix(m: int, n: int) -> np.ndarray:
     """Commutation matrix K_(m,n) such that K @ vec(A) == vec(A.T) for an m x n A.
 
     Original: matrix/commutation_matrix.m
     """
-    p = m * n
-    # entry (i, j), 1-indexed: i + j*m  -->  the target column of the 1 in row (i,j)
-    idx_matrix = np.arange(1, m + 1)[:, None] + np.arange(0, n * m, m)[None, :]
-    v = idx_matrix.flatten(order="C")  # vecr
-
-    k = np.zeros((p, p))
-    for i in range(p):
-        k[i, v[i] - 1] = 1
-    return k
+    return _commutation_matrix(_matrix_dimension(m), _matrix_dimension(n))
 
 
 def duplication_matrix(m: int) -> np.ndarray:
-    """Duplication matrix D_m such that D @ vech(A) == vec(A) for symmetric A.
+    """D_m satisfying ``D @ vech(A, method=2) == vec(A)`` for symmetric A.
 
     Original: matrix/duplication_matrix.m
     """
-    p = m * (m + 1) // 2
-    v = np.arange(1, p + 1)
-    a = xpnd(v, method=2)
-    vv = vec(a)
-
-    d = np.zeros((m * m, p))
-    for i in range(m * m):
-        d[i, int(vv[i]) - 1] = 1
-    return d
+    m = _matrix_dimension(m)
+    return _duplication_matrix(m) if m else np.zeros((0, 0))
 
 
 def elimination_matrix(m: int) -> np.ndarray:
-    """Elimination matrix L_m such that L @ vec(A) == vech(A) for square A.
+    """L_m satisfying ``L @ vec(A) == vech(A, method=2)`` for square A.
 
     Original: matrix/elimination_matrix.m
     """
-    p = m * (m + 1) // 2
-    row = np.arange(1, m + 1)
-    col = np.arange(0, m * m, m)
-    v = col[:, None] + row[None, :]
-
-    shift_v = np.full((m, m), np.nan)
-    for i in range(m):
-        length = m - i
-        shift_v[i, 0:length] = v[i, i:m]
-
-    flat = shift_v.flatten(order="C")  # vecr
-    flat = flat[~np.isnan(flat)]  # packr
-
-    elim = np.zeros((p, m * m))
-    for i in range(p):
-        elim[i, int(flat[i]) - 1] = 1
-    return elim
+    return _elimination_matrix(_matrix_dimension(m))
 
 
 def reshapec(v: np.ndarray, n: int, m: int) -> np.ndarray:

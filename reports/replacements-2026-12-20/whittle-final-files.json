@@ -1,0 +1,5 @@
+{
+  "src/quanttoolbox/econometrics/whittle.py": "34cd7a5a1ff925f4ea89b6e9bdf6fdcee13dc465674e1ec60c54aafc84c613cb",
+  "tests/econometrics/test_whittle.py": "7a5e72f90bbe82d670e8d6f71143e3d3485386b20b1b410d656417e2ea9ad840",
+  "tests/econometrics/test_whittle_controls.py": "c5c3265e5cfe49ae4b5a73a4ea608b769c8675ca7a5df0e7a20273e26bed8925"
+}

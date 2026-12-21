@@ -1,7 +1,16 @@
 # `quanttoolbox.svm`
 
-!!! info "Python alternatives"
-    **Switch** to `sklearn.svm.SVC`/`SVR` for standalone classification/regression — backed by `libsvm`/`liblinear` (compiled C), extremely well optimized and battle-tested. Already verified to match this module to 3+ decimal places. **Keep** this module only if the SVM needs to be composed with other constraints inside the same `solve_qp`/cvxpy optimization — that composability is the one thing sklearn's opaque solver can't offer.
+!!! info "General classification and teaching formulations"
+    Use `svm_classification` for ordinary linear soft-margin hinge-loss
+    classification. Follow the [development installation](../index.md#installation)
+    with the `sklearn` extra; this API is not in the older PyPI release. It delegates to
+    scikit-learn's `SVC`, accepts labels -1/+1, and returns coefficients,
+    hinge slacks and dual information in toolbox units. Its support-vector
+    indices include coefficients at the box bound. Iteration exhaustion
+    raises an error. The named primal/dual APIs retain their QP formulations
+    for teaching, hard margins, squared hinge loss and regression. Those
+    cases have not been migrated, and the existing functions do not expose
+    arbitrary additional constraints as public arguments.
 
 ## `svm.svm`
 

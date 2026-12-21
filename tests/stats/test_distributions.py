@@ -1,6 +1,7 @@
 """Tests for quanttoolbox.stats.distributions."""
 
 import numpy as np
+from scipy.integrate import trapezoid
 from scipy.stats import beta as beta_dist
 from scipy.stats import chi2, f, invgauss, lognorm, norm, skewnorm, t
 
@@ -282,7 +283,7 @@ def test_bates_cdf_endpoints():
 def test_bates_pdf_integrates_to_one_numerically():
     x = np.linspace(1e-6, 1 - 1e-6, 20001)
     pdf = bates_pdf(x, 3)
-    integral = np.trapezoid(pdf, x)
+    integral = trapezoid(pdf, x)
     assert np.isclose(integral, 1.0, atol=1e-3)
 
 

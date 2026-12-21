@@ -1,0 +1,520 @@
+....FFFF............FF.........FF.F.....FF..........F............FF.FF.. [ 79%]
+F...FFFF...F.......                                                      [100%]
+=================================== FAILURES ===================================
+_______ test_expected_hitting_time_is_infinite_for_an_unreachable_target _______
+
+    def test_expected_hitting_time_is_infinite_for_an_unreachable_target():
+        p = np.array([[0.1, 0.9, 0.0], [0.2, 0.8, 0.0], [0.0, 0.0, 1.0]])
+>       np.testing.assert_array_equal(expected_hitting_time(p, [2]), [np.inf, np.inf, 0.0])
+E       AssertionError: 
+E       Arrays are not equal
+E       
+E       +inf location mismatch:
+E        ACTUAL: array([-2.20176e+16, -2.20176e+16,  0.00000e+00])
+E        DESIRED: array([inf, inf,  0.])
+
+tests/credit/test_markov_chain.py:53: AssertionError
+___ test_expected_hitting_time_requires_almost_sure_arrival_not_just_a_path ____
+
+    def test_expected_hitting_time_requires_almost_sure_arrival_not_just_a_path():
+        # State 0 can hit the target or become trapped in state 1. State 2
+        # reaches it surely. Exiting the target afterward does not affect hitting.
+        p = np.array(
+            [[0.0, 0.5, 0.0, 0.5], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0]]
+        )
+>       np.testing.assert_array_equal(expected_hitting_time(p, [3]), [np.inf, np.inf, 1.0, 0.0])
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/credit/test_markov_chain.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../_to_delete/hsf-package-fixes-2026-12-20/QuantToolBox/src/quanttoolbox/credit/markov_chain.py:33: in expected_hitting_time
+    h[other] = np.linalg.solve(a, b)
+               ^^^^^^^^^^^^^^^^^^^^^
+/tmp/hsf-fix-env/lib/python3.12/site-packages/numpy/linalg/_linalg.py:471: in solve
+    r = gufunc(a, b, signature=signature)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+err = 'invalid value', flag = 8
+
+    def _raise_linalgerror_singular(err, flag):
+>       raise LinAlgError("Singular matrix")
+E       numpy.linalg.LinAlgError: Singular matrix
+
+/tmp/hsf-fix-env/lib/python3.12/site-packages/numpy/linalg/_linalg.py:163: LinAlgError
+____________ test_expected_hitting_time_without_targets_is_infinite ____________
+
+    def test_expected_hitting_time_without_targets_is_infinite():
+>       np.testing.assert_array_equal(expected_hitting_time(np.eye(2), []), [np.inf, np.inf])
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/credit/test_markov_chain.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../_to_delete/hsf-package-fixes-2026-12-20/QuantToolBox/src/quanttoolbox/credit/markov_chain.py:33: in expected_hitting_time
+    h[other] = np.linalg.solve(a, b)
+               ^^^^^^^^^^^^^^^^^^^^^
+/tmp/hsf-fix-env/lib/python3.12/site-packages/numpy/linalg/_linalg.py:471: in solve
+    r = gufunc(a, b, signature=signature)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+err = 'invalid value', flag = 8
+
+    def _raise_linalgerror_singular(err, flag):
+>       raise LinAlgError("Singular matrix")
+E       numpy.linalg.LinAlgError: Singular matrix
+
+/tmp/hsf-fix-env/lib/python3.12/site-packages/numpy/linalg/_linalg.py:163: LinAlgError
+_ test_expected_hitting_time_preserves_a_very_small_positive_arrival_probability _
+
+    def test_expected_hitting_time_preserves_a_very_small_positive_arrival_probability():
+        probability = 1e-20
+        p = np.array([[1.0 - probability, probability], [0.0, 1.0]])
+>       np.testing.assert_allclose(expected_hitting_time(p, [1]), [1.0 / probability, 0.0])
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/credit/test_markov_chain.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../_to_delete/hsf-package-fixes-2026-12-20/QuantToolBox/src/quanttoolbox/credit/markov_chain.py:33: in expected_hitting_time
+    h[other] = np.linalg.solve(a, b)
+               ^^^^^^^^^^^^^^^^^^^^^
+/tmp/hsf-fix-env/lib/python3.12/site-packages/numpy/linalg/_linalg.py:471: in solve
+    r = gufunc(a, b, signature=signature)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+err = 'invalid value', flag = 8
+
+    def _raise_linalgerror_singular(err, flag):
+>       raise LinAlgError("Singular matrix")
+E       numpy.linalg.LinAlgError: Singular matrix
+
+/tmp/hsf-fix-env/lib/python3.12/site-packages/numpy/linalg/_linalg.py:163: LinAlgError
+________ test_survival_markov_generator_matches_direct_expm_computation ________
+
+    def test_survival_markov_generator_matches_direct_expm_computation():
+        lambda_matrix = np.array(
+            [
+                [-0.3, 0.25, 0.05],
+                [0.1, -0.35, 0.25],
+                [0.0, 0.0, 0.0],
+            ]
+        )
+        t = np.array([0.0, 0.5, 1.0, 3.0])
+    
+        result = survival_markov_generator(t, lambda_matrix)
+        for i, tt in enumerate(t):
+            m = expm(tt * lambda_matrix)
+            expected = 1.0 - m[:, 2]
+>           assert np.allclose(result[i], expected)
+E           assert False
+E            +  where False = <function allclose at 0x10a388630>(array([1., 1., 1.]), array([1., 1., 0.]))
+E            +    where <function allclose at 0x10a388630> = np.allclose
+
+tests/credit/test_reduced_form.py:162: AssertionError
+_ test_survival_markov_generator_defaulted_state_has_no_survival_at_time_zero __
+
+    def test_survival_markov_generator_defaulted_state_has_no_survival_at_time_zero():
+        generator = np.array([[-0.1, 0.1], [0.0, 0.0]])
+        times = np.array([0.0, 1e-8, 1.0])
+        result = survival_markov_generator(times, generator)
+>       np.testing.assert_array_equal(result[:, 1], 0.0)
+E       AssertionError: 
+E       Arrays are not equal
+E       
+E       Mismatched elements: 1 / 3 (33.3%)
+E       Max absolute difference among violations: 1.
+E       Max relative difference among violations: inf
+E        ACTUAL: array([1., 0., 0.])
+E        DESIRED: array(0.)
+
+tests/credit/test_reduced_form.py:169: AssertionError
+___ test_pd_merton_model_is_invariant_to_monetary_units_and_reprices_equity ____
+
+    def test_pd_merton_model_is_invariant_to_monetary_units_and_reprices_equity():
+        scales = np.array([1e-6, 1.0, 1e6, 1e12])
+        assets, debt, sigma, rate, maturity = 150.0, 100.0, 0.25, 0.03, 1.0
+        equity = black_scholes(assets, debt, sigma, maturity, rate, rate).call
+        d1 = (np.log(assets / debt) + rate + 0.5 * sigma**2) / sigma
+        equity_sigma = sigma * assets * norm.cdf(d1) / equity
+    
+        result = pd_merton_model(
+            equity * scales, equity_sigma, debt * scales, 0.08, rate, maturity, 1.0
+        )
+    
+>       np.testing.assert_allclose(result.a0 / scales, assets, rtol=1e-7)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=0
+E       
+E       Mismatched elements: 2 / 4 (50%)
+E       Max absolute difference among violations: 86.90030592
+E       Max relative difference among violations: 0.57933537
+E        ACTUAL: array([110.088821, 150.      ,  63.099694, 149.999999])
+E        DESIRED: array(150.)
+
+tests/credit/test_structural.py:80: AssertionError
+______ test_pd_merton_model_recovers_distressed_firms[60.0-0.5--0.01-2.0] ______
+
+assets = 60.0, sigma = 0.5, rate = -0.01, maturity = 2.0
+
+    @pytest.mark.parametrize(
+        "assets,sigma,rate,maturity", [(60.0, 0.5, -0.01, 2.0), (80.0, 0.8, 0.03, 5.0)]
+    )
+    def test_pd_merton_model_recovers_distressed_firms(assets, sigma, rate, maturity):
+        debt = 100.0
+        equity = black_scholes(assets, debt, sigma, maturity, rate, rate).call
+        d1 = (np.log(assets / debt) + (rate + 0.5 * sigma**2) * maturity) / (sigma * np.sqrt(maturity))
+        equity_sigma = sigma * assets * norm.cdf(d1) / equity
+        result = pd_merton_model(equity, equity_sigma, debt, 0.08, rate, maturity, 1.0)
+>       np.testing.assert_allclose(result.a0, assets, rtol=1e-6)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-06, atol=0
+E       
+E       Mismatched elements: 1 / 1 (100%)
+E       Max absolute difference among violations: 0.00016129
+E       Max relative difference among violations: 2.68820482e-06
+E        ACTUAL: array(60.000161)
+E        DESIRED: array(60.)
+
+tests/credit/test_structural.py:97: AssertionError
+____________ test_pd_merton_model_rejects_an_unfinished_calibration ____________
+
+    def test_pd_merton_model_rejects_an_unfinished_calibration():
+>       with pytest.raises(RuntimeError, match="Merton calibration"):
+E       Failed: DID NOT RAISE RuntimeError
+
+tests/credit/test_structural.py:102: Failed
+____ test_pd_black_cox_model_handles_already_defaulted_and_time_zero_states ____
+
+    def test_pd_black_cox_model_handles_already_defaulted_and_time_zero_states():
+        assets = np.array([0.0, 80.0, 100.0, 150.0, 150.0])
+        horizon = np.array([1.0, 1.0, 1.0, 0.0, 1.0])
+        result = pd_black_cox_model(assets, 0.05, 0.2, 100.0, horizon)
+>       np.testing.assert_array_equal(result.pd_tau[:4], [1.0, 1.0, 1.0, 0.0])
+E       AssertionError: 
+E       Arrays are not equal
+E       
+E       +inf location mismatch:
+E        ACTUAL: array([     inf, 2.086773, 1.      , 0.      ])
+E        DESIRED: array([1., 1., 1., 0.])
+
+tests/credit/test_structural.py:161: AssertionError
+_ test_pd_black_cox_model_zero_volatility_matches_deterministic_barrier_crossing _
+
+    def test_pd_black_cox_model_zero_volatility_matches_deterministic_barrier_crossing():
+        result = pd_black_cox_model(150.0, np.array([-0.5, -0.2, 0.5]), 0.0, 100.0, 1.0)
+>       np.testing.assert_array_equal(result.pd_tau, [1.0, 0.0, 0.0])
+E       AssertionError: 
+E       Arrays are not equal
+E       
+E       nan location mismatch:
+E        ACTUAL: array([nan, nan,  0.])
+E        DESIRED: array([1., 0., 0.])
+
+tests/credit/test_structural.py:170: AssertionError
+___ test_thresholds_from_matrix_small_cap_preserves_order_and_truncated_mass ___
+
+    def test_thresholds_from_matrix_small_cap_preserves_order_and_truncated_mass():
+        p = np.array([[0.01, 0.99], [0.0, 1.0]])
+        result = thresholds_from_matrix(p, inf_limit=1.0)
+        probabilities = norm.cdf(result.z2) - norm.cdf(result.z1)
+>       assert np.all(result.z1 <= result.z2)
+E       assert np.False_
+E        +  where np.False_ = <function all at 0x10a34e670>(array([[-1.        , -2.32634787],\n       [-1.        , -1.        ]]) <= array([[-2.32634787,  1.        ],\n       [-1.        ,  1.        ]]))
+E        +    where <function all at 0x10a34e670> = np.all
+E        +    and   array([[-1.        , -2.32634787],\n       [-1.        , -1.        ]]) = SingleFactorThresholdsResult(z1=array([[-1.        , -2.32634787],\n       [-1.        , -1.        ]]), z2=array([[-2.32634787,  1.        ],\n       [-1.        ,  1.        ]]), p_ij=array([[0.01, 0.99],\n       [0.  , 1.  ]])).z1
+E        +    and   array([[-2.32634787,  1.        ],\n       [-1.        ,  1.        ]]) = SingleFactorThresholdsResult(z1=array([[-1.        , -2.32634787],\n       [-1.        , -1.        ]]), z2=array([[-2.32634787,  1.        ],\n       [-1.        ,  1.        ]]), p_ij=array([[0.01, 0.99],\n       [0.  , 1.  ]])).z2
+
+tests/credit/test_vasicek.py:40: AssertionError
+_ test_closed_form_simulators_at_independence_preserve_the_uniform_draws[simulate_amh] _
+
+simulator = <function simulate_amh at 0x10e71a5c0>
+
+    @pytest.mark.parametrize("simulator", [simulate_amh, simulate_frank])
+    def test_closed_form_simulators_at_independence_preserve_the_uniform_draws(simulator):
+        rng = np.random.default_rng(0)
+        expected_u = rng.random(8)
+        expected_v = rng.random(8)
+        u, v = simulator(0.0, 8, random_state=0)
+        np.testing.assert_array_equal(u, expected_u)
+>       np.testing.assert_array_equal(v, expected_v)
+E       AssertionError: 
+E       Arrays are not equal
+E       
+E       nan location mismatch:
+E        ACTUAL: array([nan, nan, nan, nan, nan, nan, nan, nan])
+E        DESIRED: array([0.543625, 0.935072, 0.815854, 0.002739, 0.857404, 0.033586,
+E              0.729655, 0.175656])
+
+tests/copula/test_simulate.py:106: AssertionError
+_ test_closed_form_simulators_at_independence_preserve_the_uniform_draws[simulate_frank] _
+
+simulator = <function simulate_frank at 0x10e71a660>
+
+    @pytest.mark.parametrize("simulator", [simulate_amh, simulate_frank])
+    def test_closed_form_simulators_at_independence_preserve_the_uniform_draws(simulator):
+        rng = np.random.default_rng(0)
+        expected_u = rng.random(8)
+        expected_v = rng.random(8)
+        u, v = simulator(0.0, 8, random_state=0)
+        np.testing.assert_array_equal(u, expected_u)
+>       np.testing.assert_array_equal(v, expected_v)
+E       AssertionError: 
+E       Arrays are not equal
+E       
+E       nan location mismatch:
+E        ACTUAL: array([nan, nan, nan, nan, nan, nan, nan, nan])
+E        DESIRED: array([0.543625, 0.935072, 0.815854, 0.002739, 0.857404, 0.033586,
+E              0.729655, 0.175656])
+
+tests/copula/test_simulate.py:106: AssertionError
+_______ test_simulate_amh_round_trips_conditional_probabilities[-1e-12] ________
+
+theta = -1e-12
+
+    @pytest.mark.parametrize("theta", [-1.0, -1e-12, 1e-12, 0.9, 1.0])
+    def test_simulate_amh_round_trips_conditional_probabilities(theta):
+        rng = np.random.default_rng(17)
+        expected_u = rng.random(1000)
+        expected_v = rng.random(1000)
+        u, v = simulate_amh(theta, 1000, random_state=17)
+        np.testing.assert_array_equal(u, expected_u)
+        assert np.all(np.isfinite(v)) and np.all((v >= 0.0) & (v <= 1.0))
+>       np.testing.assert_allclose(amh_conditional_cdf(u, v, theta), expected_v, atol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-12
+E       
+E       Mismatched elements: 1000 / 1000 (100%)
+E       Max absolute difference among violations: 8.31606603e-05
+E       Max relative difference among violations: 0.06345819
+E        ACTUAL: array([0.4724  , 0.235922, 0.438649, 0.954459, 0.23892 , 0.693667,
+E              0.19118 , 0.9312  , 0.223044, 0.100586, 0.861866, 0.900502,
+E              0.137446, 0.934142, 0.111244, 0.554001, 0.879297, 0.050404,...
+E        DESIRED: array([0.472374, 0.235917, 0.438658, 0.954377, 0.2389  , 0.693674,
+E              0.191183, 0.931187, 0.223028, 0.100567, 0.861852, 0.900486,
+E              0.13747 , 0.934155, 0.111195, 0.553919, 0.879269, 0.050367,...
+
+tests/copula/test_simulate.py:117: AssertionError
+________ test_simulate_amh_round_trips_conditional_probabilities[1e-12] ________
+
+theta = 1e-12
+
+    @pytest.mark.parametrize("theta", [-1.0, -1e-12, 1e-12, 0.9, 1.0])
+    def test_simulate_amh_round_trips_conditional_probabilities(theta):
+        rng = np.random.default_rng(17)
+        expected_u = rng.random(1000)
+        expected_v = rng.random(1000)
+        u, v = simulate_amh(theta, 1000, random_state=17)
+        np.testing.assert_array_equal(u, expected_u)
+        assert np.all(np.isfinite(v)) and np.all((v >= 0.0) & (v <= 1.0))
+>       np.testing.assert_allclose(amh_conditional_cdf(u, v, theta), expected_v, atol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-12
+E       
+E       Mismatched elements: 999 / 1000 (99.9%)
+E       Max absolute difference among violations: 8.31550532e-05
+E       Max relative difference among violations: 0.02516332
+E        ACTUAL: array([0.472344, 0.235922, 0.438649, 0.954348, 0.238864, 0.693667,
+E              0.19118 , 0.9312  , 0.222988, 0.100531, 0.861866, 0.900502,
+E              0.137446, 0.934086, 0.111189, 0.55389 , 0.879241, 0.050349,...
+E        DESIRED: array([0.472374, 0.235917, 0.438658, 0.954377, 0.2389  , 0.693674,
+E              0.191183, 0.931187, 0.223028, 0.100567, 0.861852, 0.900486,
+E              0.13747 , 0.934155, 0.111195, 0.553919, 0.879269, 0.050367,...
+
+tests/copula/test_simulate.py:117: AssertionError
+_ test_simulate_frank_extreme_parameters_have_uniform_margins_and_correct_dependence[-1000.0] _
+
+theta = -1000.0
+
+    @pytest.mark.parametrize("theta", [-1000.0, -50.0, -1e-12, 1e-12, 50.0, 1000.0])
+    def test_simulate_frank_extreme_parameters_have_uniform_margins_and_correct_dependence(theta):
+        u, v = simulate_frank(theta, 10000, random_state=0)
+>       assert np.all(np.isfinite(v)) and np.all((v >= 0.0) & (v <= 1.0))
+E       AssertionError: assert (np.False_)
+E        +  where np.False_ = <function all at 0x10a34e670>(array([False, False, False, ..., False, False, False], shape=(10000,)))
+E        +    where <function all at 0x10a34e670> = np.all
+E        +    and   array([False, False, False, ..., False, False, False], shape=(10000,)) = <ufunc 'isfinite'>(array([inf, inf, inf, ..., inf, nan, inf], shape=(10000,)))
+E        +      where <ufunc 'isfinite'> = np.isfinite
+
+tests/copula/test_simulate.py:123: AssertionError
+_ test_simulate_frank_extreme_parameters_have_uniform_margins_and_correct_dependence[50.0] _
+
+theta = 50.0
+
+    @pytest.mark.parametrize("theta", [-1000.0, -50.0, -1e-12, 1e-12, 50.0, 1000.0])
+    def test_simulate_frank_extreme_parameters_have_uniform_margins_and_correct_dependence(theta):
+        u, v = simulate_frank(theta, 10000, random_state=0)
+>       assert np.all(np.isfinite(v)) and np.all((v >= 0.0) & (v <= 1.0))
+E       AssertionError: assert (np.False_)
+E        +  where np.False_ = <function all at 0x10a34e670>(array([ True,  True,  True, ...,  True, False,  True], shape=(10000,)))
+E        +    where <function all at 0x10a34e670> = np.all
+E        +    and   array([ True,  True,  True, ...,  True, False,  True], shape=(10000,)) = <ufunc 'isfinite'>(array([0.64263261, 0.33468286, 0.06548523, ..., 0.20353553,        inf,\n       0.03185231], shape=(10000,)))
+E        +      where <ufunc 'isfinite'> = np.isfinite
+
+tests/copula/test_simulate.py:123: AssertionError
+_ test_simulate_frank_extreme_parameters_have_uniform_margins_and_correct_dependence[1000.0] _
+
+theta = 1000.0
+
+    @pytest.mark.parametrize("theta", [-1000.0, -50.0, -1e-12, 1e-12, 50.0, 1000.0])
+    def test_simulate_frank_extreme_parameters_have_uniform_margins_and_correct_dependence(theta):
+        u, v = simulate_frank(theta, 10000, random_state=0)
+>       assert np.all(np.isfinite(v)) and np.all((v >= 0.0) & (v <= 1.0))
+E       AssertionError: assert (np.False_)
+E        +  where np.False_ = <function all at 0x10a34e670>(array([False, False, False, ..., False, False,  True], shape=(10000,)))
+E        +    where <function all at 0x10a34e670> = np.all
+E        +    and   array([False, False, False, ..., False, False,  True], shape=(10000,)) = <ufunc 'isfinite'>(array([       inf,        inf,        inf, ...,        inf,        inf,\n       0.02220495], shape=(10000,)))
+E        +      where <ufunc 'isfinite'> = np.isfinite
+
+tests/copula/test_simulate.py:123: AssertionError
+_____ test_simulate_frank_approaches_the_correct_dependence_limit[-1e+300] _____
+
+theta = -1e+300
+
+    @pytest.mark.parametrize("theta", [-1e300, 1e300])
+    def test_simulate_frank_approaches_the_correct_dependence_limit(theta):
+        u, v = simulate_frank(theta, 8, random_state=0)
+>       np.testing.assert_allclose(v, u if theta > 0 else 1.0 - u, atol=1e-15)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-15
+E       
+E       nan location mismatch:
+E        ACTUAL: array([nan, nan, nan, nan, nan, nan, nan, nan])
+E        DESIRED: array([0.363038, 0.730213, 0.959026, 0.983472, 0.18673 , 0.087244,
+E              0.393364, 0.270503])
+
+tests/copula/test_simulate.py:134: AssertionError
+_____ test_simulate_frank_approaches_the_correct_dependence_limit[1e+300] ______
+
+theta = 1e+300
+
+    @pytest.mark.parametrize("theta", [-1e300, 1e300])
+    def test_simulate_frank_approaches_the_correct_dependence_limit(theta):
+        u, v = simulate_frank(theta, 8, random_state=0)
+>       np.testing.assert_allclose(v, u if theta > 0 else 1.0 - u, atol=1e-15)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-15
+E       
+E       +inf location mismatch:
+E        ACTUAL: array([inf, inf, inf, inf, inf, inf, inf, inf])
+E        DESIRED: array([0.636962, 0.269787, 0.040974, 0.016528, 0.81327 , 0.912756,
+E              0.606636, 0.729497])
+
+tests/copula/test_simulate.py:134: AssertionError
+________ test_simulate_frank_inverts_the_conditional_probability[50.0] _________
+
+theta = 50.0
+
+    @pytest.mark.parametrize("theta", [-50.0, -3.0, 3.0, 50.0])
+    def test_simulate_frank_inverts_the_conditional_probability(theta):
+        rng = np.random.default_rng(42)
+        expected_u = rng.random(100)
+        expected_v = rng.random(100)
+        u, v = simulate_frank(theta, 100, random_state=42)
+        np.testing.assert_array_equal(u, expected_u)
+        # Differentiate the joint CDF independently of the inversion formula.
+        step = 1e-6
+>       conditional = (frank_cdf(u + step, v, theta) - frank_cdf(u - step, v, theta)) / (2 * step)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/copula/test_simulate.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../_to_delete/hsf-package-fixes-2026-12-20/QuantToolBox/src/quanttoolbox/copula/families.py:416: in frank_cdf
+    u1, u2, theta = _bivariate_inputs(u1, u2, theta)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+u1 = array([0.77395705, 0.43887944, 0.85859892, 0.69736903, 0.09417835,
+       0.97562335, 0.7611407 , 0.78606531, 0.128114...1 , 0.69632138, 0.44615728, 0.38102223, 0.30151309,
+       0.63028359, 0.36181361, 0.08765092, 0.1180069 , 0.96189866])
+u2 = array([       inf, 0.45579652,        inf,        inf, 0.11939655,
+              inf,        inf,        inf, 0.083661...52, 0.67291516, 0.4068249 , 0.4128919 , 0.26733071,
+       0.59985483, 0.36987049, 0.12652397, 0.09005415,        inf])
+theta = 50.0
+
+    def _bivariate_inputs(u1, u2, theta=None):
+        """Broadcast probabilities and validate the finite, closed unit square."""
+        values = [np.asarray(u1, dtype=float), np.asarray(u2, dtype=float)]
+        if theta is not None:
+            values.append(np.asarray(theta, dtype=float))
+        values = np.broadcast_arrays(*values)
+        if any(np.any(~np.isfinite(u) | (u < 0) | (u > 1)) for u in values[:2]):
+>           raise ValueError("Copula probabilities must be finite and in [0, 1]")
+E           ValueError: Copula probabilities must be finite and in [0, 1]
+
+../_to_delete/hsf-package-fixes-2026-12-20/QuantToolBox/src/quanttoolbox/copula/families.py:281: ValueError
+=============================== warnings summary ===============================
+tests/credit/test_structural.py::test_pd_black_cox_model_handles_already_defaulted_and_time_zero_states
+tests/credit/test_structural.py::test_pd_black_cox_model_zero_volatility_matches_deterministic_barrier_crossing
+  /Users/lucasmorin/Desktop/hsf_project/_to_delete/hsf-package-fixes-2026-12-20/QuantToolBox/src/quanttoolbox/credit/structural.py:330: RuntimeWarning: divide by zero encountered in divide
+    varphi = (b / a0) ** (2.0 * nu_a / sigma2_a)
+
+tests/credit/test_structural.py::test_pd_black_cox_model_handles_already_defaulted_and_time_zero_states
+  /Users/lucasmorin/Desktop/hsf_project/_to_delete/hsf-package-fixes-2026-12-20/QuantToolBox/src/quanttoolbox/credit/structural.py:332: RuntimeWarning: divide by zero encountered in log
+    d1 = (np.log(a0) - np.log(b) + mu_a * tau) / sigma_tau - 0.5 * sigma_tau
+
+tests/credit/test_structural.py::test_pd_black_cox_model_handles_already_defaulted_and_time_zero_states
+tests/credit/test_structural.py::test_pd_black_cox_model_zero_volatility_matches_deterministic_barrier_crossing
+  /Users/lucasmorin/Desktop/hsf_project/_to_delete/hsf-package-fixes-2026-12-20/QuantToolBox/src/quanttoolbox/credit/structural.py:332: RuntimeWarning: divide by zero encountered in divide
+    d1 = (np.log(a0) - np.log(b) + mu_a * tau) / sigma_tau - 0.5 * sigma_tau
+
+tests/credit/test_structural.py::test_pd_black_cox_model_handles_already_defaulted_and_time_zero_states
+  /Users/lucasmorin/Desktop/hsf_project/_to_delete/hsf-package-fixes-2026-12-20/QuantToolBox/src/quanttoolbox/credit/structural.py:333: RuntimeWarning: divide by zero encountered in log
+    d2 = (np.log(b) - np.log(a0) + mu_a * tau) / sigma_tau - 0.5 * sigma_tau
+
+tests/credit/test_structural.py::test_pd_black_cox_model_handles_already_defaulted_and_time_zero_states
+tests/credit/test_structural.py::test_pd_black_cox_model_zero_volatility_matches_deterministic_barrier_crossing
+  /Users/lucasmorin/Desktop/hsf_project/_to_delete/hsf-package-fixes-2026-12-20/QuantToolBox/src/quanttoolbox/credit/structural.py:333: RuntimeWarning: divide by zero encountered in divide
+    d2 = (np.log(b) - np.log(a0) + mu_a * tau) / sigma_tau - 0.5 * sigma_tau
+
+tests/credit/test_structural.py::test_pd_black_cox_model_zero_volatility_matches_deterministic_barrier_crossing
+  /Users/lucasmorin/Desktop/hsf_project/_to_delete/hsf-package-fixes-2026-12-20/QuantToolBox/src/quanttoolbox/credit/structural.py:335: RuntimeWarning: invalid value encountered in multiply
+    s_tau = norm.cdf(d1) - varphi * norm.cdf(d2)
+
+tests/copula/test_simulate.py::test_closed_form_simulators_at_independence_preserve_the_uniform_draws[simulate_amh]
+  /Users/lucasmorin/Desktop/hsf_project/_to_delete/hsf-package-fixes-2026-12-20/QuantToolBox/src/quanttoolbox/copula/simulate.py:117: RuntimeWarning: invalid value encountered in divide
+    u2 = (-b - np.sqrt(delta)) / (2.0 * a)
+
+tests/copula/test_simulate.py::test_closed_form_simulators_at_independence_preserve_the_uniform_draws[simulate_frank]
+tests/copula/test_simulate.py::test_simulate_frank_extreme_parameters_have_uniform_margins_and_correct_dependence[-1000.0]
+tests/copula/test_simulate.py::test_simulate_frank_approaches_the_correct_dependence_limit[-1e+300]
+  /Users/lucasmorin/Desktop/hsf_project/_to_delete/hsf-package-fixes-2026-12-20/QuantToolBox/src/quanttoolbox/copula/simulate.py:134: RuntimeWarning: invalid value encountered in divide
+    -np.log(1.0 + v2 * (np.exp(-theta) - 1.0) / (v2 + (1.0 - v2) * np.exp(-theta * u1))) / theta
+
+tests/copula/test_simulate.py::test_simulate_frank_extreme_parameters_have_uniform_margins_and_correct_dependence[-1000.0]
+tests/copula/test_simulate.py::test_simulate_frank_approaches_the_correct_dependence_limit[-1e+300]
+  /Users/lucasmorin/Desktop/hsf_project/_to_delete/hsf-package-fixes-2026-12-20/QuantToolBox/src/quanttoolbox/copula/simulate.py:134: RuntimeWarning: overflow encountered in exp
+    -np.log(1.0 + v2 * (np.exp(-theta) - 1.0) / (v2 + (1.0 - v2) * np.exp(-theta * u1))) / theta
+
+tests/copula/test_simulate.py::test_simulate_frank_extreme_parameters_have_uniform_margins_and_correct_dependence[50.0]
+tests/copula/test_simulate.py::test_simulate_frank_extreme_parameters_have_uniform_margins_and_correct_dependence[1000.0]
+tests/copula/test_simulate.py::test_simulate_frank_approaches_the_correct_dependence_limit[1e+300]
+tests/copula/test_simulate.py::test_simulate_frank_inverts_the_conditional_probability[50.0]
+  /Users/lucasmorin/Desktop/hsf_project/_to_delete/hsf-package-fixes-2026-12-20/QuantToolBox/src/quanttoolbox/copula/simulate.py:134: RuntimeWarning: divide by zero encountered in log
+    -np.log(1.0 + v2 * (np.exp(-theta) - 1.0) / (v2 + (1.0 - v2) * np.exp(-theta * u1))) / theta
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/credit/test_markov_chain.py::test_expected_hitting_time_is_infinite_for_an_unreachable_target
+FAILED tests/credit/test_markov_chain.py::test_expected_hitting_time_requires_almost_sure_arrival_not_just_a_path
+FAILED tests/credit/test_markov_chain.py::test_expected_hitting_time_without_targets_is_infinite
+FAILED tests/credit/test_markov_chain.py::test_expected_hitting_time_preserves_a_very_small_positive_arrival_probability
+FAILED tests/credit/test_reduced_form.py::test_survival_markov_generator_matches_direct_expm_computation
+FAILED tests/credit/test_reduced_form.py::test_survival_markov_generator_defaulted_state_has_no_survival_at_time_zero
+FAILED tests/credit/test_structural.py::test_pd_merton_model_is_invariant_to_monetary_units_and_reprices_equity
+FAILED tests/credit/test_structural.py::test_pd_merton_model_recovers_distressed_firms[60.0-0.5--0.01-2.0]
+FAILED tests/credit/test_structural.py::test_pd_merton_model_rejects_an_unfinished_calibration
+FAILED tests/credit/test_structural.py::test_pd_black_cox_model_handles_already_defaulted_and_time_zero_states
+FAILED tests/credit/test_structural.py::test_pd_black_cox_model_zero_volatility_matches_deterministic_barrier_crossing
+FAILED tests/credit/test_vasicek.py::test_thresholds_from_matrix_small_cap_preserves_order_and_truncated_mass
+FAILED tests/copula/test_simulate.py::test_closed_form_simulators_at_independence_preserve_the_uniform_draws[simulate_amh]
+FAILED tests/copula/test_simulate.py::test_closed_form_simulators_at_independence_preserve_the_uniform_draws[simulate_frank]
+FAILED tests/copula/test_simulate.py::test_simulate_amh_round_trips_conditional_probabilities[-1e-12]
+FAILED tests/copula/test_simulate.py::test_simulate_amh_round_trips_conditional_probabilities[1e-12]
+FAILED tests/copula/test_simulate.py::test_simulate_frank_extreme_parameters_have_uniform_margins_and_correct_dependence[-1000.0]
+FAILED tests/copula/test_simulate.py::test_simulate_frank_extreme_parameters_have_uniform_margins_and_correct_dependence[50.0]
+FAILED tests/copula/test_simulate.py::test_simulate_frank_extreme_parameters_have_uniform_margins_and_correct_dependence[1000.0]
+FAILED tests/copula/test_simulate.py::test_simulate_frank_approaches_the_correct_dependence_limit[-1e+300]
+FAILED tests/copula/test_simulate.py::test_simulate_frank_approaches_the_correct_dependence_limit[1e+300]
+FAILED tests/copula/test_simulate.py::test_simulate_frank_inverts_the_conditional_probability[50.0]
+22 failed, 69 passed, 19 warnings in 1.79s

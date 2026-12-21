@@ -50,18 +50,13 @@ the same point confirmed it: they differed by a factor of almost exactly
 `2π` (6.283...) at every point checked, which is exactly what an omitted
 `1/(2π)` scaling factor would produce.
 
-**Practical impact:** any code path in the original MATLAB toolbox that
-supplied the analytical Jacobian to `fminunc`/`fmincon` for these two
-models (the `nb_functions == 2` branch in
-`whittle_constrained_estimation.m`) would converge to the correct
-optimum eventually regardless, since a Newton-type optimizer will still
-find the same stationary point as long as the gradient's zero-crossing is
-correct — but convergence would be slower and less numerically stable
-than intended, since the reported gradient magnitude is off by a factor
-of ~6.28, which throws off step-size heuristics and convergence-tolerance
-checks. It would also make the "method of scoring" branch (which uses
-the gradient directly in a Newton step, not just its sign) converge to a
-step of the wrong size on each iteration.
+**Practical impact:** supplying this incorrectly scaled analytical Jacobian to
+`fminunc`/`fmincon` can alter steps, line searches and stopping decisions. Scaling
+a gradient preserves its zeros but does not guarantee that an optimizer reaches
+the correct solution, or converges at all. The original observation of slower,
+less stable fitting is a diagnostic finding, not an eventual-convergence
+promise. Scoring updates also receive steps of the wrong magnitude when their
+gradient and curvature scaling are inconsistent.
 
 **Fix in the Python port:** `quanttoolbox.econometrics.whittle`'s
 `_local_level_sdf_jacobian` and `_local_linear_trend_sdf_jacobian`
@@ -234,7 +229,7 @@ answer that looks converged (no error raised) but doesn't actually
 satisfy the constraints it was supposed to enforce — a silent
 correctness bug rather than a crash, which is the more dangerous kind.
 
-**Fix in the Python port:** this one is **not fixed** — the same exact
+**Historical port decision (superseded by the 2026-12-20 correction below):** this was **not fixed** — the same exact
 floating-point equality check (via `np.allclose`, which has the same
 plateau-blindness) is used in
 `quanttoolbox.optim.proximal.proximal_linear_constraints`, to stay
@@ -254,6 +249,23 @@ window doesn't contain a sign change, since that specific failure mode
 (as opposed to this one) was straightforward to detect and fix safely.
 
 ---
+
+### Python correction — 2026-12-20
+
+The historical reproduction above is retained. The Python projection routines now
+require feasibility, correction-state normal-cone residuals and a conservative
+primal-dual gap; a repeated iterate alone is insufficient. Individual inequalities
+are projected as exact halfspaces. Upper-only bounds, zero-radius constraints and
+failed inner projections are handled explicitly. Risk budgeting propagates failed
+projections rather than consuming them as valid portfolios.
+
+The symmetric regression `v=[2,-1,2]`, `sum(x)=1`, `0<=x<=1` now returns
+`[0.5,0,0.5]`, not the falsely successful `[1,0,1]`. Independent CLARABEL programs
+agree within 2.90e-10 per coordinate across the recorded cases. Forty-one added
+regressions and 85 focused tests pass on Python 3.10/3.12. Evidence is retained in
+`reports/followup-2026-12-20/projection.md` and its neighboring logs/JSON, relative
+to the repository root. Nearly tangential sets can still exhaust iterations;
+that is an explicit failure, not a certified projection.
 
 ## 6. `test_mvo3.m` silently returns wrong portfolios by skipping `init_global`
 
@@ -365,6 +377,6 @@ on an unverified from-scratch derivation.
 | 2 | `simulate_multi_gbm.m` | Unused parameter / incomplete implementation | ✅ Yes (reimplemented properly) |
 | 3 | `compute_rb_sd_admm_newton.m` / Newton core | No positivity floor, can diverge | ✅ Yes |
 | 4 | `mixture_compute_rb_{var,es}.m` algorithm-2 branch | Dead code (unset global) | ✅ Yes (branch not ported, documented) |
-| 5 | `proximal_linear_constraints.m` | Exact-equality convergence check can false-exit on a plateau | ⚠️ Not fixed — faithfully reproduced and documented |
+| 5 | `proximal_linear_constraints.m` | Exact-equality convergence check can false-exit on a plateau | ✅ Python fixed 2026-12-20; historical reproduction retained |
 | 6 | `Examples/rpb/test_mvo3.m` | Missing `init_global` call leaves `BISECTION_Tol` unset, silently breaking all bisection-based target-matching | N/A (example script, not library code) — translation produces the correct numbers, bug documented |
 | 7 | `pdfCopulaGumbel3.m` | Shipped PDF formula doesn't match `d³C/du1du2du3` of its own CDF (verified via finite difference + `sympy`) | ⚠️ Not fixed — PDF not ported at all, documented |

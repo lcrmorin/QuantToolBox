@@ -1,4 +1,4 @@
-# Ridge regression path
+# Ridge, lasso and robust regression
 
 **Goal:** distinguish regularization from robust loss functions.
 First fit standardized predictors with a ridge penalty; then change the loss
@@ -52,12 +52,14 @@ lambda=1.0: beta=[ 0.426 -0.205  0.762 -0.166  0.063], df=4.59, mse=0.0164
 lambda=10.0: beta=[ 0.267 -0.198  0.454 -0.088 -0.004], df=2.77, mse=0.1648
 ```
 
-`lambda=0` recovers plain OLS exactly (5 effective degrees of freedom,
-one per coefficient); as `lambda` grows, the coefficient norm and effective degrees of freedom
+For this full-rank dataset, `lambda=0` recovers plain OLS (5 effective model
+degrees of freedom, one per coefficient); as `lambda` grows, the coefficient norm and effective degrees of freedom
 decrease, while training MSE increases. Individual coefficient magnitudes
 need not decrease monotonically: inspect the second coefficient above.
 Ridge usually does not produce exact zeros. A test set is needed to assess
 whether this loss of training fit improves prediction.
+The model degrees of freedom shown here are distinct from the residual degrees
+of freedom used to estimate an OLS error variance.
 
 ## See the entire ridge path
 
@@ -95,6 +97,46 @@ whether this loss of training fit improves prediction.
 The second coefficient initially moves further from zero. Shrinkage applies
 to the overall coefficient norm, not monotonically to every coordinate.
 The training-error curve cannot tell us which penalty predicts best.
+
+## General-use lasso and its sparsity path
+
+Install `quanttoolbox[sklearn]` for the library-backed fit. `lasso_fit` minimizes
+half the residual sum of squares plus `lambda_ * sum(abs(beta))`, mapping to
+scikit-learn's `alpha=lambda_/n`. The standardized data above already have zero
+means; neither this function nor the path adds an intercept or standardizes
+again. Zero penalty uses stable least squares. An unfinished positive-penalty
+fit raises an error rather than returning apparently valid coefficients.
+
+![Lasso coefficient paths and number of active coefficients](../assets/examples/regression-lasso-path.png)
+
+??? example "Python code for this figure (run blocks in page order)"
+
+    ```python
+    from quanttoolbox.stats.regression.lasso import lasso_fit, lasso_regularization_path
+
+    lasso_penalties = np.linspace(0, np.max(np.abs(x.T @ y)), 100)
+    path = lasso_regularization_path(y, x, lasso_penalties, backend="sklearn")
+    reference = lasso_fit(y, x, lambda_=2.5)
+    print(f"lambda=2.5: objective={reference.objective:.6f}, dual gap={reference.dual_gap:.2e}")
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
+    for j in range(x.shape[1]):
+        axes[0].plot(path.lambda_grid, path.beta[:, j], label=f"Predictor {j + 1}")
+    axes[0].axhline(0, color="gray", linewidth=0.7)
+    axes[0].set(xlabel="Lasso penalty", ylabel="Standardized coefficient", title="Coefficients can reach exact zero")
+    axes[0].legend(fontsize=8)
+    axes[1].step(path.lambda_grid, path.df, where="mid")
+    axes[1].set(xlabel="Lasso penalty", ylabel="Active coefficients", title="A sparsity count, not a prediction score")
+    for ax in axes:
+        ax.grid(alpha=0.2)
+    plt.show()
+    ```
+
+This example uses the library backend explicitly. The path's default remains
+`backend="ccd"` for compatibility. For the numerical algorithms themselves,
+`lasso_ccd` and `lasso_admm` expose iteration histories, and the dedicated HSF
+15b notebook compares their progress with the library fit. The algorithms keep
+their names and outputs. A coefficient's entry order is not a causal ranking;
+correlation and scaling affect which variables enter first.
 
 ## OLS and robust regression
 
@@ -134,9 +176,35 @@ Output:
 ```text
 OLS beta: [ 3.4461  1.5442 -1.6454  2.8951]
 R2: 0.9913
-Huber beta: [ 3.4144  1.5276 -1.7484  2.8624]
-LAD beta: [ 2.3756  1.8841 -1.7415  2.9071]
+Huber beta: [ 2.7533  1.6542 -1.6258  2.8471]
+LAD beta: [ 2.374   1.8844 -1.7413  2.9071]
 ```
+
+The design contains an explicit intercept and four independent columns.
+OLS therefore has `10 - 4 = 6` residual degrees of freedom; its homoskedastic
+covariance uses the residual sum of squares divided by 6. The printed
+`result.r_squared` is the uncentered measure; use `result.r_squared_centered`
+for the usual comparison with the response mean in this intercept model.
+The omnibus F-test uses that centered baseline when a free intercept is present
+and a zero-response baseline otherwise. Inspect `has_intercept`, `df_model`
+and `f_test_available`; nonzero affine restrictions leave the omnibus F-test
+unavailable because a suitable comparison null is not assumed.
+`ols_estimation` rejects an unidentified free design or a fit with no residual
+degrees of freedom. The simpler `stats.regression.ols.ols` instead permits a
+minimum-norm rank-deficient fit, with NaN coefficient covariance and standard
+errors; finite predictions alone do not identify duplicate coefficients.
+
+Huber's loss is quadratic for residuals within `c` and linear beyond that
+cutoff. Here `c=1.345` is measured in the same units as `y`; the function
+does not estimate a residual scale. If you rescale the response, rescale
+`c` too. This example compares fitted coefficients, not predictive accuracy.
+
+Check `converged` before interpreting an iterative fit. For a converged
+Huber fit, `vcv` is an HC1 sandwich covariance for independent observations
+and coefficient p-values use a normal approximation. LAD and quantile IRLS
+do not supply the density estimate their inference needs: their standard
+errors and p-values are NaN and `inference_available` is false. Use the
+exact quantile-regression LP below to check LAD coefficient estimates.
 
 ## A controlled outlier experiment
 

@@ -1,5 +1,8 @@
-"""Support Vector Machines: classification and regression, primal and dual
-formulations.
+"""Support Vector Machines: general classification and teaching formulations.
+
+``svm_classification`` delegates ordinary linear soft-margin hinge-loss
+classification to scikit-learn. The explicitly named primal/dual functions
+retain the QP constructions for teaching, hard margins and the other losses.
 
 Ported from QuantToolBox/svm/{svm_classification_dual,
 svm_classification_primal,svm_regression_dual,svm_regression_primal}.m
@@ -26,6 +29,7 @@ MATLAB's ``global SVM_macheps`` is replaced by
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
@@ -36,12 +40,97 @@ from quanttoolbox.optim.quadprog import solve_qp
 
 @dataclass
 class SVMClassificationResult:
+    """Linear classifier coefficients, hinge slacks and optional dual data.
+
+    ``margin`` is the legacy squared geometric half-margin, ``1/||beta||²``.
+    For ``svm_classification``, ``alpha`` has one entry per training row and
+    ``support_vectors`` includes all positive dual coefficients, including
+    coefficients at the box bound. The legacy dual teaching function instead
+    returns the free support observations used to estimate its intercept.
+    """
+
     beta0: float
     beta: np.ndarray
     xi: np.ndarray
     margin: float
-    alpha: np.ndarray | None = None  # dual only
-    support_vectors: np.ndarray | None = None  # dual only, 0-indexed
+    alpha: np.ndarray | None = None  # library classifier and dual teaching formulation
+    support_vectors: np.ndarray | None = None  # training-row indices, 0-indexed
+
+
+def svm_classification(
+    y: np.ndarray,
+    x: np.ndarray,
+    c: float = 1.0,
+    *,
+    tol: float = 1e-8,
+    max_iter: int = 100000,
+) -> SVMClassificationResult:
+    """Fit a linear soft-margin classifier using scikit-learn's ``SVC``.
+
+    Minimizes ``0.5 * ||beta||² + c * sum(max(0, 1-y*score))`` with a free
+    intercept and ``score = beta0 + X @ beta``. The response must contain
+    both labels -1 and +1. Features are not standardized automatically.
+    ``c`` is the summed-loss penalty, not a per-observation average penalty.
+
+    Install ``quanttoolbox[sklearn]`` to use this API. Iteration exhaustion or
+    a nonfinite fit raises ``RuntimeError``. Hard margins, squared hinge loss
+    and SVM regression remain in the explicitly named teaching functions;
+    they are not silently approximated by changing ``c`` here.
+    """
+    x = np.asarray(x, dtype=float)
+    y = np.asarray(y, dtype=float)
+    if y.ndim == 2 and y.shape[1] == 1:
+        y = y[:, 0]
+    if x.ndim != 2 or not all(x.shape):
+        raise ValueError("x must be a nonempty two-dimensional design matrix")
+    if y.ndim != 1 or y.shape[0] != x.shape[0]:
+        raise ValueError("y must contain one label per row of x")
+    if not np.all(np.isfinite(x)) or not np.all(np.isfinite(y)):
+        raise ValueError("x and y must contain only finite values")
+    if not np.array_equal(np.unique(y), [-1.0, 1.0]):
+        raise ValueError("y must contain both labels -1 and +1, and no other labels")
+    if np.ndim(c) != 0 or not np.isfinite(c) or c <= 0:
+        raise ValueError("c must be a finite positive scalar")
+    if np.ndim(tol) != 0 or not np.isfinite(tol) or tol <= 0:
+        raise ValueError("tol must be a finite positive scalar")
+    if (
+        isinstance(max_iter, (bool, np.bool_))
+        or not isinstance(max_iter, (int, np.integer))
+        or max_iter <= 0
+    ):
+        raise ValueError("max_iter must be a positive integer")
+    try:
+        from sklearn.exceptions import ConvergenceWarning
+        from sklearn.svm import SVC
+    except ImportError as exc:
+        raise ImportError(
+            "svm_classification requires scikit-learn; install quanttoolbox[sklearn]"
+        ) from exc
+    model = SVC(kernel="linear", C=float(c), tol=float(tol), max_iter=int(max_iter))
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", ConvergenceWarning)
+            model.fit(x, y)
+    except ConvergenceWarning as exc:
+        raise RuntimeError("SVM did not converge; increase max_iter or rescale the design") from exc
+    if model.fit_status_ != 0:
+        raise RuntimeError("SVM did not converge; increase max_iter or rescale the design")
+    beta = np.asarray(model.coef_[0], dtype=float).copy()
+    beta0 = float(model.intercept_[0])
+    support_vectors = np.asarray(model.support_, dtype=int).copy()
+    alpha = np.zeros(len(y))
+    alpha[support_vectors] = np.abs(model.dual_coef_[0])
+    xi = np.maximum(0.0, 1.0 - y * (beta0 + x @ beta))
+    if (
+        not np.all(np.isfinite(beta))
+        or not np.isfinite(beta0)
+        or not np.all(np.isfinite(xi))
+        or not np.all(np.isfinite(alpha))
+    ):
+        raise RuntimeError("SVM returned a nonfinite fit")
+    squared_norm = float(beta @ beta)
+    margin = 1.0 / squared_norm if squared_norm > 0 else np.inf
+    return SVMClassificationResult(beta0, beta, xi, margin, alpha, support_vectors)
 
 
 def svm_classification_dual(

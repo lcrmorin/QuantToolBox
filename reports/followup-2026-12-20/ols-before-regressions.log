@@ -1,0 +1,559 @@
+FFFFFFFFFFFFFFFF..FFFFFFFF                                               [100%]
+=================================== FAILURES ===================================
+____ test_duplicate_columns_return_minimum_norm_fit_without_false_inference ____
+
+    def test_duplicate_columns_return_minimum_norm_fit_without_false_inference():
+        t = np.arange(-2.0, 3.0)
+        x = np.column_stack([np.ones(5), t, t])
+        noise = np.array([1.0, -2.0, 2.0, -2.0, 1.0])
+        y = 1.0 + 2.0 * t + noise
+>       result = ols(y, x)
+                 ^^^^^^^^^
+
+tests/stats/test_regression_ols_reliability.py:17: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tmp/hsf-followup-20261220-tu31qz2b/before/QuantToolBox/src/quanttoolbox/stats/regression/ols.py:54: in ols
+    inv_xx = np.linalg.inv(xx)
+             ^^^^^^^^^^^^^^^^^
+/tmp/hsf-fix-env/lib/python3.12/site-packages/numpy/linalg/_linalg.py:669: in inv
+    ainv = _umath_linalg.inv(a, signature=signature)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+err = 'invalid value', flag = 12
+
+    def _raise_linalgerror_singular(err, flag):
+>       raise LinAlgError("Singular matrix")
+E       numpy.linalg.LinAlgError: Singular matrix
+
+/tmp/hsf-fix-env/lib/python3.12/site-packages/numpy/linalg/_linalg.py:163: LinAlgError
+_______ test_nearly_collinear_design_matches_independent_qr_predictions ________
+
+    def test_nearly_collinear_design_matches_independent_qr_predictions():
+        t = np.linspace(-1.0, 1.0, 50)
+        x = np.column_stack([np.ones(t.size), t, t + 1e-8 * np.cos(np.arange(t.size))])
+        y = x @ np.array([0.75, 2.0, -1.0]) + 0.01 * np.sin(np.arange(t.size))
+        beta_qr, _, rank_qr, _ = lstsq(x, y, lapack_driver="gelsy")
+        result = ols(y, x)
+>       assert result.rank == rank_qr == 3
+               ^^^^^^^^^^^
+E       AttributeError: 'OLSResult' object has no attribute 'rank'
+
+tests/stats/test_regression_ols_reliability.py:33: AttributeError
+______ test_full_rank_homoskedastic_inference_matches_statsmodels[False] _______
+
+intercept = False
+
+    @pytest.mark.parametrize("intercept", [False, True])
+    def test_full_rank_homoskedastic_inference_matches_statsmodels(intercept):
+        rng = np.random.default_rng(20261220)
+        x = rng.normal(size=(80, 3))
+        if intercept:
+            x = np.column_stack([np.ones(80), x])
+        y = 2.5 + x @ np.linspace(-1.0, 1.0, x.shape[1]) + rng.normal(size=80)
+        expected = sm.OLS(y, x).fit()
+        result = ols(y, x)
+        assert_allclose(result.beta, expected.params, atol=2e-14)
+>       assert_allclose(result.sigma**2, expected.scale, rtol=1e-13)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-13, atol=0
+E       
+E       Mismatched elements: 1 / 1 (100%)
+E       Max absolute difference among violations: 5.90593999
+E       Max relative difference among violations: 0.82151284
+E        ACTUAL: array(1.283162)
+E        DESIRED: array(7.189102)
+
+tests/stats/test_regression_ols_reliability.py:49: AssertionError
+_______ test_full_rank_homoskedastic_inference_matches_statsmodels[True] _______
+
+intercept = True
+
+    @pytest.mark.parametrize("intercept", [False, True])
+    def test_full_rank_homoskedastic_inference_matches_statsmodels(intercept):
+        rng = np.random.default_rng(20261220)
+        x = rng.normal(size=(80, 3))
+        if intercept:
+            x = np.column_stack([np.ones(80), x])
+        y = 2.5 + x @ np.linspace(-1.0, 1.0, x.shape[1]) + rng.normal(size=80)
+        expected = sm.OLS(y, x).fit()
+        result = ols(y, x)
+        assert_allclose(result.beta, expected.params, atol=2e-14)
+>       assert_allclose(result.sigma**2, expected.scale, rtol=1e-13)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-13, atol=0
+E       
+E       Mismatched elements: 1 / 1 (100%)
+E       Max absolute difference among violations: 0.03813512
+E       Max relative difference among violations: 0.03797468
+E        ACTUAL: array(0.96609)
+E        DESIRED: array(1.004225)
+
+tests/stats/test_regression_ols_reliability.py:49: AssertionError
+____ test_missing_rows_preserve_layout_but_use_observed_degrees_of_freedom _____
+
+    def test_missing_rows_preserve_layout_but_use_observed_degrees_of_freedom():
+        x = np.column_stack([np.ones(6), np.arange(6.0)])
+        y = np.array([2.0, 3.0, np.nan, 7.0, 8.0, 12.0])
+        x[4, 1] = np.nan
+        valid = np.array([True, True, False, True, False, True])
+        reference = sm.OLS(y[valid], x[valid]).fit()
+        result = ols(y, x)
+        assert result.nobs == 6
+>       assert result.nobs_valid == 4
+               ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'OLSResult' object has no attribute 'nobs_valid'
+
+tests/stats/test_regression_ols_reliability.py:64: AttributeError
+_ test_no_residual_degrees_of_freedom_returns_fit_but_no_inference[x0-y0-expected0] _
+
+x = array([[1., 0.],
+       [0., 1.]]), y = [2.0, 3.0], expected = [2.0, 3.0]
+
+    @pytest.mark.parametrize(
+        "x,y,expected",
+        [
+            (np.eye(2), [2.0, 3.0], [2.0, 3.0]),
+            (np.array([[1.0, 1.0]]), [2.0], [1.0, 1.0]),
+        ],
+    )
+    def test_no_residual_degrees_of_freedom_returns_fit_but_no_inference(x, y, expected):
+        result = ols(y, x)
+        assert_allclose(result.beta, expected, atol=1e-14)
+>       assert result.df_residual == 0
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'OLSResult' object has no attribute 'df_residual'
+
+tests/stats/test_regression_ols_reliability.py:81: AttributeError
+_ test_no_residual_degrees_of_freedom_returns_fit_but_no_inference[x1-y1-expected1] _
+
+x = array([[1., 1.]]), y = [2.0], expected = [1.0, 1.0]
+
+    @pytest.mark.parametrize(
+        "x,y,expected",
+        [
+            (np.eye(2), [2.0, 3.0], [2.0, 3.0]),
+            (np.array([[1.0, 1.0]]), [2.0], [1.0, 1.0]),
+        ],
+    )
+    def test_no_residual_degrees_of_freedom_returns_fit_but_no_inference(x, y, expected):
+>       result = ols(y, x)
+                 ^^^^^^^^^
+
+tests/stats/test_regression_ols_reliability.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tmp/hsf-followup-20261220-tu31qz2b/before/QuantToolBox/src/quanttoolbox/stats/regression/ols.py:54: in ols
+    inv_xx = np.linalg.inv(xx)
+             ^^^^^^^^^^^^^^^^^
+/tmp/hsf-fix-env/lib/python3.12/site-packages/numpy/linalg/_linalg.py:669: in inv
+    ainv = _umath_linalg.inv(a, signature=signature)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+err = 'invalid value', flag = 8
+
+    def _raise_linalgerror_singular(err, flag):
+>       raise LinAlgError("Singular matrix")
+E       numpy.linalg.LinAlgError: Singular matrix
+
+/tmp/hsf-fix-env/lib/python3.12/site-packages/numpy/linalg/_linalg.py:163: LinAlgError
+_____ test_zero_rank_has_zero_fitted_values_and_unidentified_coefficients ______
+
+    def test_zero_rank_has_zero_fitted_values_and_unidentified_coefficients():
+>       result = ols([1.0, 2.0, 3.0], np.zeros((3, 2)))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/stats/test_regression_ols_reliability.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tmp/hsf-followup-20261220-tu31qz2b/before/QuantToolBox/src/quanttoolbox/stats/regression/ols.py:54: in ols
+    inv_xx = np.linalg.inv(xx)
+             ^^^^^^^^^^^^^^^^^
+/tmp/hsf-fix-env/lib/python3.12/site-packages/numpy/linalg/_linalg.py:669: in inv
+    ainv = _umath_linalg.inv(a, signature=signature)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+err = 'invalid value', flag = 8
+
+    def _raise_linalgerror_singular(err, flag):
+>       raise LinAlgError("Singular matrix")
+E       numpy.linalg.LinAlgError: Singular matrix
+
+/tmp/hsf-fix-env/lib/python3.12/site-packages/numpy/linalg/_linalg.py:163: LinAlgError
+_____ test_invalid_or_empty_ols_data_is_rejected[x0-y0-valid observation] ______
+
+x = array([[1.],
+       [1.]]), y = [nan, nan], match = 'valid observation'
+
+    @pytest.mark.parametrize(
+        "x,y,match",
+        [
+            (np.ones((2, 1)), [np.nan, np.nan], "valid observation"),
+            (np.empty((0, 1)), [], "valid observation"),
+            (np.ones(2), [1.0, 2.0], "2-D design"),
+            (np.ones((3, 1)), [1.0, 2.0], "one row per response"),
+            (np.empty((2, 0)), [1.0, 2.0], "nonempty-column"),
+            (np.array([[1.0], [np.inf]]), [1.0, 2.0], "infinite"),
+            (np.ones((2, 1)), [1.0, np.inf], "infinite"),
+        ],
+    )
+    def test_invalid_or_empty_ols_data_is_rejected(x, y, match):
+>       with pytest.raises(ValueError, match=match):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'valid observation'
+E         Actual message: 'Singular matrix'
+
+tests/stats/test_regression_ols_reliability.py:109: AssertionError
+_____ test_invalid_or_empty_ols_data_is_rejected[x1-y1-valid observation] ______
+
+x = array([], shape=(0, 1), dtype=float64), y = [], match = 'valid observation'
+
+    @pytest.mark.parametrize(
+        "x,y,match",
+        [
+            (np.ones((2, 1)), [np.nan, np.nan], "valid observation"),
+            (np.empty((0, 1)), [], "valid observation"),
+            (np.ones(2), [1.0, 2.0], "2-D design"),
+            (np.ones((3, 1)), [1.0, 2.0], "one row per response"),
+            (np.empty((2, 0)), [1.0, 2.0], "nonempty-column"),
+            (np.array([[1.0], [np.inf]]), [1.0, 2.0], "infinite"),
+            (np.ones((2, 1)), [1.0, np.inf], "infinite"),
+        ],
+    )
+    def test_invalid_or_empty_ols_data_is_rejected(x, y, match):
+>       with pytest.raises(ValueError, match=match):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'valid observation'
+E         Actual message: 'Singular matrix'
+
+tests/stats/test_regression_ols_reliability.py:109: AssertionError
+_________ test_invalid_or_empty_ols_data_is_rejected[x2-y2-2-D design] _________
+
+x = array([1., 1.]), y = [1.0, 2.0], match = '2-D design'
+
+    @pytest.mark.parametrize(
+        "x,y,match",
+        [
+            (np.ones((2, 1)), [np.nan, np.nan], "valid observation"),
+            (np.empty((0, 1)), [], "valid observation"),
+            (np.ones(2), [1.0, 2.0], "2-D design"),
+            (np.ones((3, 1)), [1.0, 2.0], "one row per response"),
+            (np.empty((2, 0)), [1.0, 2.0], "nonempty-column"),
+            (np.array([[1.0], [np.inf]]), [1.0, 2.0], "infinite"),
+            (np.ones((2, 1)), [1.0, np.inf], "infinite"),
+        ],
+    )
+    def test_invalid_or_empty_ols_data_is_rejected(x, y, match):
+        with pytest.raises(ValueError, match=match):
+>           ols(y, x)
+
+tests/stats/test_regression_ols_reliability.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+y = array([1., 2.]), x = array([1., 1.])
+
+    def ols(y: np.ndarray, x: np.ndarray) -> OLSResult:
+        """Ordinary least squares regression, dropping rows with missing y or x.
+    
+        Original: stats/regOLS.m
+        """
+        y = np.asarray(y, dtype=float).flatten()
+        x = np.asarray(x, dtype=float)
+        nobs = y.shape[0]
+>       nvar = x.shape[1]
+               ^^^^^^^^^^
+E       IndexError: tuple index out of range
+
+/tmp/hsf-followup-20261220-tu31qz2b/before/QuantToolBox/src/quanttoolbox/stats/regression/ols.py:48: IndexError
+____ test_invalid_or_empty_ols_data_is_rejected[x3-y3-one row per response] ____
+
+x = array([[1.],
+       [1.],
+       [1.]]), y = [1.0, 2.0]
+match = 'one row per response'
+
+    @pytest.mark.parametrize(
+        "x,y,match",
+        [
+            (np.ones((2, 1)), [np.nan, np.nan], "valid observation"),
+            (np.empty((0, 1)), [], "valid observation"),
+            (np.ones(2), [1.0, 2.0], "2-D design"),
+            (np.ones((3, 1)), [1.0, 2.0], "one row per response"),
+            (np.empty((2, 0)), [1.0, 2.0], "nonempty-column"),
+            (np.array([[1.0], [np.inf]]), [1.0, 2.0], "infinite"),
+            (np.ones((2, 1)), [1.0, np.inf], "infinite"),
+        ],
+    )
+    def test_invalid_or_empty_ols_data_is_rejected(x, y, match):
+>       with pytest.raises(ValueError, match=match):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'one row per response'
+E         Actual message: 'operands could not be broadcast together with shapes (2,) (3,) '
+
+tests/stats/test_regression_ols_reliability.py:109: AssertionError
+______ test_invalid_or_empty_ols_data_is_rejected[x4-y4-nonempty-column] _______
+
+x = array([], shape=(2, 0), dtype=float64), y = [1.0, 2.0]
+match = 'nonempty-column'
+
+    @pytest.mark.parametrize(
+        "x,y,match",
+        [
+            (np.ones((2, 1)), [np.nan, np.nan], "valid observation"),
+            (np.empty((0, 1)), [], "valid observation"),
+            (np.ones(2), [1.0, 2.0], "2-D design"),
+            (np.ones((3, 1)), [1.0, 2.0], "one row per response"),
+            (np.empty((2, 0)), [1.0, 2.0], "nonempty-column"),
+            (np.array([[1.0], [np.inf]]), [1.0, 2.0], "infinite"),
+            (np.ones((2, 1)), [1.0, np.inf], "infinite"),
+        ],
+    )
+    def test_invalid_or_empty_ols_data_is_rejected(x, y, match):
+>       with pytest.raises(ValueError, match=match):
+E       Failed: DID NOT RAISE ValueError
+
+tests/stats/test_regression_ols_reliability.py:109: Failed
+__________ test_invalid_or_empty_ols_data_is_rejected[x5-y5-infinite] __________
+
+x = array([[ 1.],
+       [inf]]), y = [1.0, 2.0], match = 'infinite'
+
+    @pytest.mark.parametrize(
+        "x,y,match",
+        [
+            (np.ones((2, 1)), [np.nan, np.nan], "valid observation"),
+            (np.empty((0, 1)), [], "valid observation"),
+            (np.ones(2), [1.0, 2.0], "2-D design"),
+            (np.ones((3, 1)), [1.0, 2.0], "one row per response"),
+            (np.empty((2, 0)), [1.0, 2.0], "nonempty-column"),
+            (np.array([[1.0], [np.inf]]), [1.0, 2.0], "infinite"),
+            (np.ones((2, 1)), [1.0, np.inf], "infinite"),
+        ],
+    )
+    def test_invalid_or_empty_ols_data_is_rejected(x, y, match):
+>       with pytest.raises(ValueError, match=match):
+E       Failed: DID NOT RAISE ValueError
+
+tests/stats/test_regression_ols_reliability.py:109: Failed
+__________ test_invalid_or_empty_ols_data_is_rejected[x6-y6-infinite] __________
+
+x = array([[1.],
+       [1.]]), y = [1.0, inf], match = 'infinite'
+
+    @pytest.mark.parametrize(
+        "x,y,match",
+        [
+            (np.ones((2, 1)), [np.nan, np.nan], "valid observation"),
+            (np.empty((0, 1)), [], "valid observation"),
+            (np.ones(2), [1.0, 2.0], "2-D design"),
+            (np.ones((3, 1)), [1.0, 2.0], "one row per response"),
+            (np.empty((2, 0)), [1.0, 2.0], "nonempty-column"),
+            (np.array([[1.0], [np.inf]]), [1.0, 2.0], "infinite"),
+            (np.ones((2, 1)), [1.0, np.inf], "infinite"),
+        ],
+    )
+    def test_invalid_or_empty_ols_data_is_rejected(x, y, match):
+>       with pytest.raises(ValueError, match=match):
+E       Failed: DID NOT RAISE ValueError
+
+tests/stats/test_regression_ols_reliability.py:109: Failed
+____________ test_nearly_collinear_weighted_fit_matches_pivoted_qr _____________
+
+    def test_nearly_collinear_weighted_fit_matches_pivoted_qr():
+        z = np.linspace(-1.0, 1.0, 50)
+        x = np.column_stack([np.ones(50), z, z + 1e-8 * np.cos(np.arange(50))])
+        y = x @ np.array([0.75, 2.0, -1.0]) + 0.01 * np.sin(np.arange(50))
+        w = np.linspace(0.5, 2.0, 50)
+        expected, _, _, _ = lstsq(np.sqrt(w)[:, None] * x, np.sqrt(w) * y, lapack_driver="gelsy")
+>       result = ols_estimation(y, x, weights=w)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/econometrics/test_ols_reliability.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tmp/hsf-followup-20261220-tu31qz2b/before/QuantToolBox/src/quanttoolbox/econometrics/estimation.py:107: in ols_estimation
+    inv_xx = np.linalg.inv(xx)
+             ^^^^^^^^^^^^^^^^^
+/tmp/hsf-fix-env/lib/python3.12/site-packages/numpy/linalg/_linalg.py:669: in inv
+    ainv = _umath_linalg.inv(a, signature=signature)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+err = 'invalid value', flag = 8
+
+    def _raise_linalgerror_singular(err, flag):
+>       raise LinAlgError("Singular matrix")
+E       numpy.linalg.LinAlgError: Singular matrix
+
+/tmp/hsf-fix-env/lib/python3.12/site-packages/numpy/linalg/_linalg.py:163: LinAlgError
+_ test_zero_weight_and_nan_rows_are_excluded_from_residual_degrees_of_freedom __
+
+    def test_zero_weight_and_nan_rows_are_excluded_from_residual_degrees_of_freedom():
+        x = np.column_stack([np.ones(6), np.arange(6.0)])
+        y = np.array([1.0, 3.0, 1000.0, np.nan, 10.0, 12.0])
+        w = np.array([1.0, 2.0, 0.0, 1.0, 3.0, 1.0])
+        valid = np.array([True, True, False, False, True, True])
+        reference = sm.WLS(y[valid], x[valid], weights=w[valid]).fit()
+        result = ols_estimation(y, x, weights=w)
+>       assert result.n_obs == 6 and result.n_obs_valid == 4
+E       assert (6 == 6 and 5 == 4)
+E        +  where 6 = OLSEstimationResult(beta=array([0.8597561 , 2.26219512]), stderr=array([0.12570444, 0.03840334]), vcv=array([[ 0.01580...tat=np.float64(3469.9411764706224), f_pvalue=np.float64(1.0777975404180865e-05), df_residual=3, n_obs=6, n_obs_valid=5).n_obs
+E        +  and   5 = OLSEstimationResult(beta=array([0.8597561 , 2.26219512]), stderr=array([0.12570444, 0.03840334]), vcv=array([[ 0.01580...tat=np.float64(3469.9411764706224), f_pvalue=np.float64(1.0777975404180865e-05), df_residual=3, n_obs=6, n_obs_valid=5).n_obs_valid
+
+tests/econometrics/test_ols_reliability.py:58: AssertionError
+______________ test_nonidentifiable_free_design_fails_explicitly _______________
+
+    def test_nonidentifiable_free_design_fails_explicitly():
+        z = np.arange(10.0)
+        x = np.column_stack([np.ones(10), z, z])
+>       with pytest.raises(ValueError, match="not identifiable"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'not identifiable'
+E         Actual message: 'Singular matrix'
+
+tests/econometrics/test_ols_reliability.py:68: AssertionError
+____________ test_fixed_coefficients_need_no_free_design_inversion _____________
+
+    def test_fixed_coefficients_need_no_free_design_inversion():
+        x = np.column_stack([np.ones(4), np.arange(4.0)])
+        y = x @ np.array([1.0, 2.0]) + np.array([-1.0, 1.0, -1.0, 1.0])
+        result = ols_estimation(y, x, restriction=(np.empty((2, 0)), np.array([1.0, 2.0])))
+        assert_allclose(result.beta, [1.0, 2.0])
+        assert_allclose(result.vcv, 0)
+        assert result.df_residual == 4
+>       assert np.isnan(result.f_stat)
+E       AssertionError: assert np.False_
+E        +  where np.False_ = <ufunc 'isnan'>(np.float64(-28.0))
+E        +    where <ufunc 'isnan'> = np.isnan
+E        +    and   np.float64(-28.0) = OLSEstimationResult(beta=array([1., 2.]), stderr=array([0., 0.]), vcv=array([[0., 0.],\n       [0., 0.]]), residuals=ar....0), sigma2=np.float64(1.0), f_stat=np.float64(-28.0), f_pvalue=np.float64(nan), df_residual=4, n_obs=4, n_obs_valid=4).f_stat
+
+tests/econometrics/test_ols_reliability.py:83: AssertionError
+_________________ test_invalid_weights_are_rejected[weights0] __________________
+
+weights = [1.0, -1.0, 1.0]
+
+    @pytest.mark.parametrize("weights", [[1.0, -1.0, 1.0], [1.0, np.nan, 1.0], [1.0, np.inf, 1.0], [1.0]])
+    def test_invalid_weights_are_rejected(weights):
+>       with pytest.raises(ValueError, match="finite nonnegative"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/econometrics/test_ols_reliability.py:88: Failed
+_________________ test_invalid_weights_are_rejected[weights1] __________________
+
+weights = [1.0, nan, 1.0]
+
+    @pytest.mark.parametrize("weights", [[1.0, -1.0, 1.0], [1.0, np.nan, 1.0], [1.0, np.inf, 1.0], [1.0]])
+    def test_invalid_weights_are_rejected(weights):
+>       with pytest.raises(ValueError, match="finite nonnegative"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/econometrics/test_ols_reliability.py:88: Failed
+_________________ test_invalid_weights_are_rejected[weights2] __________________
+
+weights = [1.0, inf, 1.0]
+
+    @pytest.mark.parametrize("weights", [[1.0, -1.0, 1.0], [1.0, np.nan, 1.0], [1.0, np.inf, 1.0], [1.0]])
+    def test_invalid_weights_are_rejected(weights):
+>       with pytest.raises(ValueError, match="finite nonnegative"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/econometrics/test_ols_reliability.py:88: Failed
+_________________ test_invalid_weights_are_rejected[weights3] __________________
+
+weights = [1.0]
+
+    @pytest.mark.parametrize("weights", [[1.0, -1.0, 1.0], [1.0, np.nan, 1.0], [1.0, np.inf, 1.0], [1.0]])
+    def test_invalid_weights_are_rejected(weights):
+        with pytest.raises(ValueError, match="finite nonnegative"):
+>           ols_estimation([1.0, 2.0, 3.0], np.ones((3, 1)), weights=weights)
+
+tests/econometrics/test_ols_reliability.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+y = array([1., 2., 3.]), x = array([[1.],
+       [1.],
+       [1.]])
+restriction = None, weights = [1.0]
+
+    def ols_estimation(
+        y: np.ndarray,
+        x: np.ndarray,
+        restriction: tuple[np.ndarray, np.ndarray] | None = None,
+        weights: np.ndarray | None = None,
+    ) -> OLSEstimationResult:
+        """Weighted, linearly-restricted OLS: beta = RR @ gamma + r, estimating
+        the free parameter gamma by weighted least squares.
+    
+        Original: ects/{ols_estimation,ols_constrained_estimation}.m
+        """
+        y = np.asarray(y, dtype=float).flatten()
+        x = np.asarray(x, dtype=float)
+        n_obs = y.shape[0]
+        n_params = x.shape[1]
+    
+        rr, r = _default_restriction(n_params) if restriction is None else restriction
+        rr = np.asarray(rr, dtype=float)
+        r = np.asarray(r, dtype=float).flatten()
+        n_free = rr.shape[1]
+    
+        w = np.ones(n_obs) if weights is None else np.asarray(weights, dtype=float).flatten()
+    
+        valid = ~np.isnan(y) & ~np.isnan(x).any(axis=1)
+        valid_idx = np.where(valid)[0]
+>       y_v, x_v, w_v = y[valid], x[valid], w[valid]
+                                            ^^^^^^^^
+E       IndexError: boolean index did not match indexed array along axis 0; size of axis is 1 but size of corresponding boolean axis is 3
+
+/tmp/hsf-followup-20261220-tu31qz2b/before/QuantToolBox/src/quanttoolbox/econometrics/estimation.py:98: IndexError
+________________ test_empty_or_saturated_estimation_is_rejected ________________
+
+    def test_empty_or_saturated_estimation_is_rejected():
+>       with pytest.raises(ValueError, match="positive-weight observation"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'positive-weight observation'
+E         Actual message: 'Singular matrix'
+
+tests/econometrics/test_ols_reliability.py:93: AssertionError
+=============================== warnings summary ===============================
+tests/stats/test_regression_ols_reliability.py::test_invalid_or_empty_ols_data_is_rejected[x5-y5-infinite]
+  /tmp/hsf-followup-20261220-tu31qz2b/before/QuantToolBox/src/quanttoolbox/stats/regression/ols.py:55: RuntimeWarning: invalid value encountered in matmul
+    beta = inv_xx @ (x_valid.T @ y_valid)
+
+tests/stats/test_regression_ols_reliability.py::test_invalid_or_empty_ols_data_is_rejected[x6-y6-infinite]
+  /tmp/hsf-followup-20261220-tu31qz2b/before/QuantToolBox/src/quanttoolbox/stats/regression/ols.py:57: RuntimeWarning: invalid value encountered in subtract
+    u = y_valid - x_valid @ beta
+
+tests/econometrics/test_ols_reliability.py::test_invalid_weights_are_rejected[weights2]
+  /tmp/hsf-followup-20261220-tu31qz2b/before/QuantToolBox/src/quanttoolbox/econometrics/estimation.py:108: RuntimeWarning: invalid value encountered in matmul
+    gamma = inv_xx @ xy
+
+tests/econometrics/test_ols_reliability.py::test_invalid_weights_are_rejected[weights2]
+  /tmp/hsf-followup-20261220-tu31qz2b/before/QuantToolBox/src/quanttoolbox/econometrics/estimation.py:130: RuntimeWarning: invalid value encountered in scalar divide
+    y_bar = np.sum(w_v * y_v) / np.sum(w_v)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/stats/test_regression_ols_reliability.py::test_duplicate_columns_return_minimum_norm_fit_without_false_inference
+FAILED tests/stats/test_regression_ols_reliability.py::test_nearly_collinear_design_matches_independent_qr_predictions
+FAILED tests/stats/test_regression_ols_reliability.py::test_full_rank_homoskedastic_inference_matches_statsmodels[False]
+FAILED tests/stats/test_regression_ols_reliability.py::test_full_rank_homoskedastic_inference_matches_statsmodels[True]
+FAILED tests/stats/test_regression_ols_reliability.py::test_missing_rows_preserve_layout_but_use_observed_degrees_of_freedom
+FAILED tests/stats/test_regression_ols_reliability.py::test_no_residual_degrees_of_freedom_returns_fit_but_no_inference[x0-y0-expected0]
+FAILED tests/stats/test_regression_ols_reliability.py::test_no_residual_degrees_of_freedom_returns_fit_but_no_inference[x1-y1-expected1]
+FAILED tests/stats/test_regression_ols_reliability.py::test_zero_rank_has_zero_fitted_values_and_unidentified_coefficients
+FAILED tests/stats/test_regression_ols_reliability.py::test_invalid_or_empty_ols_data_is_rejected[x0-y0-valid observation]
+FAILED tests/stats/test_regression_ols_reliability.py::test_invalid_or_empty_ols_data_is_rejected[x1-y1-valid observation]
+FAILED tests/stats/test_regression_ols_reliability.py::test_invalid_or_empty_ols_data_is_rejected[x2-y2-2-D design]
+FAILED tests/stats/test_regression_ols_reliability.py::test_invalid_or_empty_ols_data_is_rejected[x3-y3-one row per response]
+FAILED tests/stats/test_regression_ols_reliability.py::test_invalid_or_empty_ols_data_is_rejected[x4-y4-nonempty-column]
+FAILED tests/stats/test_regression_ols_reliability.py::test_invalid_or_empty_ols_data_is_rejected[x5-y5-infinite]
+FAILED tests/stats/test_regression_ols_reliability.py::test_invalid_or_empty_ols_data_is_rejected[x6-y6-infinite]
+FAILED tests/econometrics/test_ols_reliability.py::test_nearly_collinear_weighted_fit_matches_pivoted_qr
+FAILED tests/econometrics/test_ols_reliability.py::test_zero_weight_and_nan_rows_are_excluded_from_residual_degrees_of_freedom
+FAILED tests/econometrics/test_ols_reliability.py::test_nonidentifiable_free_design_fails_explicitly
+FAILED tests/econometrics/test_ols_reliability.py::test_fixed_coefficients_need_no_free_design_inversion
+FAILED tests/econometrics/test_ols_reliability.py::test_invalid_weights_are_rejected[weights0]
+FAILED tests/econometrics/test_ols_reliability.py::test_invalid_weights_are_rejected[weights1]
+FAILED tests/econometrics/test_ols_reliability.py::test_invalid_weights_are_rejected[weights2]
+FAILED tests/econometrics/test_ols_reliability.py::test_invalid_weights_are_rejected[weights3]
+FAILED tests/econometrics/test_ols_reliability.py::test_empty_or_saturated_estimation_is_rejected
+24 failed, 2 passed, 4 warnings in 1.80s
