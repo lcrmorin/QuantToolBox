@@ -6,6 +6,25 @@ pipeline, and statsmodels for ordinary VAR forecasting and diagnostics. The exam
 below show where results agree and where an apparently similar call means something
 different. Explicit CCD, ADMM and primal/dual algorithms remain available for teaching.
 
+## Learning the methods and applying them
+
+The [HSF lesson catalogue](https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md)
+lists 72 paired lessons. Each has an implementation notebook for derivations,
+conventions and numerical comparisons, and a use-case notebook for data, scenarios,
+plots and interpretation. See the [reading guide](https://github.com/lcrmorin/HSF-Notebooks/blob/main/LESSONS.md).
+
+For example, calculating carbon budgets and comparing emissions pathways remain
+in the [carbon-budget use case](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/09a_carbon_budget_accounting.ipynb).
+Its [implementation companion](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/implementations/09a_carbon_budget_accounting.ipynb)
+compares quadrature with analytical and piecewise-linear integration.
+Likewise, Lasso and SVM applications use the library-backed estimators, while
+[CCD/ADMM convergence](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/implementations/15b_lasso_regularization_path.ipynb)
+and [primal/dual SVM formulations](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/implementations/15d_svm_margins_and_duality.ipynb)
+have dedicated implementation notebooks. Applied feasibility checks stay beside
+portfolio results; a comparison of economic scenarios remains an application.
+
+## Running the recipes
+
 Install the source checkout with `python -m pip install -e ".[sklearn,viz]"`.
 Run the Python blocks in page order. All inputs are small synthetic examples;
 the checks compare implementations, not forecasting performance on real data.

@@ -127,6 +127,11 @@ are relative to this repository. A test file means the behavior is checked in
 tests without a separate worked example.
 
 The 11 introductory MATLAB lessons in `tutorial/` are outside the package scope.
+The [paired lesson catalogue](https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md)
+separates implementation notebooks from use cases while retaining the existing
+application filenames. The source-to-destination mappings above still identify
+those applied lessons; each links to its methods companion.
+
 The companion [Python tutorial](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/00_tutorial.ipynb)
 covers introductory Python and NumPy.
 
@@ -365,6 +370,7 @@ not a queue of functions to reproduce one for one.
 | Ridge, ElasticNet and Lasso paths | Integrated and validated | Current/minimum profiles cover rank-deficient fits, penalty conventions, ordering and endpoints. Named teaching algorithms remain. |
 | Bates distribution | Delegated and validated | Scaled SciPy Irwin–Hall passes independent support, shape and moment checks. The missing-feature proposal is closed. |
 | Library interoperability | Documented and tested | Eight runnable blocks explain statistical conventions and library mappings. |
+| Paired teaching lessons | Validated | 72 implementation/use-case pairs pass independently (144 notebooks); the [notebook audit](https://github.com/lcrmorin/HSF-Notebooks/blob/1170738817864d120b2a6ba7276550fffb3a4a5c/reports/lesson-pairs-2026-12-21/summary.md) records 25 runner/helper tests and preserved data. |
 | API reference coverage | Complete | All ten notebook-derived helper modules and public configuration dataclasses appear in the strict-built reference. |
 | Standard statistics | Integrated; validation recorded separately | SciPy handles inverse-Gaussian and sample-moment calculations; normal log-density supplies the lognormal PDF. pandas handles rolling volatility. Centered rolling correlation remains local after the high-offset comparison. |
 | Release 0.4.0 preparation | Prepared; publication open | Release notes, installed-artifact checks and compatible refs are recorded in the release guide. Authorize the release separately before tagging. |
