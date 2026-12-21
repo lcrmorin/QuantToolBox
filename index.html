@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python port of the MATLAB QuantToolBox — econometrics, portfolio optimization, and risk analytics.">
+        <meta name="description" content="Python tools for econometrics, portfolio optimization, and risk analytics.">
       
       
       
@@ -1236,7 +1236,7 @@
   <span class="md-ellipsis">
     
   
-    Notes for translators
+    Sources and maintenance
   
 
     
@@ -1252,7 +1252,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Notes for translators
+    Sources and maintenance
   
 
           </label>
@@ -1272,7 +1272,7 @@
   <span class="md-ellipsis">
     
   
-    Migration map
+    Source catalogue
   
 
     
@@ -1429,8 +1429,7 @@
 
 
 <h1 id="quanttoolbox">QuantToolBox<a class="headerlink" href="#quanttoolbox" title="Permanent link">&para;</a></h1>
-<p>A Python port of the MATLAB QuantToolBox: econometrics, portfolio
-optimization, and risk analytics.</p>
+<p>Python tools for econometrics, portfolio optimization, and risk analytics.</p>
 <h2 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h2>
 <p>These pages follow the unreleased <code>main</code> branch. Install that source version to
 run the current Lasso/SVM examples and reusable QP solver:</p>
@@ -1445,19 +1444,16 @@ which does not include the new development APIs:</p>
 </code></pre></div>
 <h2 id="whats-here">What's here<a class="headerlink" href="#whats-here" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong><a href="examples/">Examples</a></strong> — worked examples with real numeric
-  output, translated from the original MATLAB toolbox's own example
-  scripts (many referencing Roncalli's <em>Introduction to Risk Parity and
-  Budgeting</em>).</li>
-<li><strong><a href="api/">API Reference</a></strong> — auto-generated from the docstrings
-  throughout the package.</li>
-<li><strong><a href="migration_map/">Notes for translators</a></strong> — the file-by-file
-  mapping back to the original MATLAB source (including a per-example
-  translation tracker), genuine bugs found in that source during
-  porting, and an assessment of which modules should be replaced with
-  mature Python libraries versus which justify staying custom — and, for
-  those, whether the gap is worth contributing back upstream.</li>
+<li><strong><a href="examples/">Examples</a></strong> — worked examples with plots and numerical results.</li>
+<li><strong><a href="api/">API reference</a></strong> — functions, parameters, and return values.</li>
+<li><strong><a href="migration_map/">Source catalogue</a></strong> — source files, Python implementations,
+  coverage notes, and maintenance plans.</li>
+<li><strong><a href="library_alternatives/">Library alternatives</a></strong> — when to use the toolbox
+  and when an established Python library is a better fit.</li>
 </ul>
+<p>The package builds on Thierry Roncalli's QuantToolBox and <em>Handbook of
+Sustainable Finance</em> materials. Several portfolio lessons use examples from his
+<em>Introduction to Risk Parity and Budgeting</em>. The catalogue records their sources.</p>
 <h2 id="quick-example">Quick example<a class="headerlink" href="#quick-example" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.portfolio.risk_budgeting</span><span class="w"> </span><span class="kn">import</span> <span class="n">erc_portfolio</span>

@@ -5,24 +5,17 @@ Learning goal
 Run a local-linear-trend model with fixed noise parameters. Separate the latent level,
 its slope, and observation noise.
 
+The data are 61 annual US GNP observations from 1909–1969, embedded below,
+from Harvey (1990), *Forecasting, Structural Time Series and the Kalman
+Filter*, pages 89–90. The state contains level and slope; the observation,
+level, and slope noise standard deviations are 1, 0.5, and 0.5.
+
+`a_pred` is the state before observing the current value; `a_filt` is the
+state after incorporating it.
+
 Try it
 ------
 Increase slope noise and observe how quickly the estimated slope can change.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/ects/kalman2a.m -- Harvey [1990],
-"Forecasting, Structural Time Series and the Kalman Filter", pages
-89-90: runs the Kalman filter for a Local Linear Trend (LLT) model
-(state = [level, slope]) on 61 annual US GNP observations (1909-1969,
-Gnp.asc, embedded directly below), with fixed
-(sigma_epsilon, sigma_eta1, sigma_eta2) = (1, 0.5, 0.5) -- numeric core
-only, the original's dual-axes plot (level + slope) is dropped.
-
-`results.a_cond` (the filtered-ahead state a(t|t-1), used for the level
-sub-plot) maps to `result.a_pred`; `results.a` (the filtered state
-a(t|t), computed but only referenced for completeness in the original)
-maps to `result.a_filt`.
 """
 
 import numpy as np

@@ -5,26 +5,14 @@ Learning goal
 Fit a fourth-order Bloomfield spectrum with an analytical Jacobian. Exponentiation
 ensures a positive spectrum; normalization must match the periodogram.
 
+Fit an order-four Bloomfield exponential spectral density to the 500
+embedded Whittle2 observations, following Dzhaparidze (1986), page 125.
+A custom `sdf_fn` supplies the spectral model to `whittle_estimation`, which
+uses BFGS with no parameter restriction and unit frequency weights.
+
 Try it
 ------
 Change the spectral order and compare fit with parameter count.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/ects/whittle2.m -- fits a Bloomfield
-exponential spectral density (Dzhaparidze [1986], p.125) of order 4 to
-the 500-observation Whittle2.asc series (embedded directly below) via
-Whittle (frequency-domain) maximum likelihood, using a custom `sdf_fn`
-(not one of the two built-in models in `whittle.py`).
-
-The original loops `WHITTLE_algorithm` over 1 and 3 to compare two
-optimizer implementations of the same problem; as established in
-whittle1.py/whittle.py's module docstring, the port only has a single
-optimizer path (BFGS), so there is just one call here. The trailing `0,
-0` positional arguments in `whittle_estimation(y, sdf, sv, 0, 0)`
-(restriction, weights) are the GAUSS/MATLAB-toolbox "use the default"
-sentinel and map to `restriction=None, weights=1.0`, i.e. the keyword
-defaults -- so they're simply omitted below.
 """
 
 import io

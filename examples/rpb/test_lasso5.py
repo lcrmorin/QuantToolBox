@@ -5,15 +5,12 @@ Learning goal
 Compare shrinkage toward equal weights and toward a nonuniform allocation. The target is
 part of the model, not merely a numerical setting.
 
+The two targets are equal weights and a 20/20/30/30 allocation. Compare
+ridge, lasso, and mixed penalties using each target.
+
 Try it
 ------
 Use identical targets in both cases and check that the corresponding solutions agree.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/rpb/test_lasso5.m -- ridge/lasso/mixed
-portfolios with two different ridge/lasso target vectors (equal-weight
-and a custom 20/20/30/30 target).
 """
 
 import numpy as np

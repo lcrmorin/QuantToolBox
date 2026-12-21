@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python port of the MATLAB QuantToolBox — econometrics, portfolio optimization, and risk analytics.">
+        <meta name="description" content="Python tools for econometrics, portfolio optimization, and risk analytics.">
       
       
       
@@ -632,10 +632,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#where-this-comes-from" class="md-nav__link">
+  <a href="#a-real-time-series" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Where this comes from
+        A real time series
       
     </span>
   </a>
@@ -1251,7 +1251,7 @@
   <span class="md-ellipsis">
     
   
-    Notes for translators
+    Sources and maintenance
   
 
     
@@ -1267,7 +1267,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Notes for translators
+    Sources and maintenance
   
 
           </label>
@@ -1287,7 +1287,7 @@
   <span class="md-ellipsis">
     
   
-    Migration map
+    Source catalogue
   
 
     
@@ -1424,10 +1424,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#where-this-comes-from" class="md-nav__link">
+  <a href="#a-real-time-series" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Where this comes from
+        A real time series
       
     </span>
   </a>
@@ -1455,8 +1455,7 @@
 
 
 <h1 id="whittle-frequency-domain-estimation">Whittle (frequency-domain) estimation<a class="headerlink" href="#whittle-frequency-domain-estimation" title="Permanent link">&para;</a></h1>
-<p><strong>Goal:</strong> estimate two noise scales from a simulated time series with known
-parameters. Read the periodogram examples in the <a href="../#numerical-mathematics">catalog</a>
+<p>Estimate two noise scales from a simulated time series with known parameters. Read the periodogram examples in the <a href="../#numerical-mathematics">catalog</a>
 first if frequency-domain representations are unfamiliar.</p>
 <p>Whittle estimation fits a parametric spectral density to a periodogram using
 an approximate likelihood. It provides a different route to estimation from
@@ -1572,14 +1571,13 @@ reference</a> has a full worked example fitting a
 4th-order Bloomfield exponential spectral density (Dzhaparidze, 1986) to
 a real 500-observation series, with an analytical Jacobian passed
 through for faster convergence — see the <code>whittle2.py</code> example there for
-the complete, live-synced source.</p>
-<h2 id="where-this-comes-from">Where this comes from<a class="headerlink" href="#where-this-comes-from" title="Permanent link">&para;</a></h2>
-<p>Both examples above are simplified/simulated versions of the same
-model the original toolbox's <code>Examples/ects/whittle1.m</code> fits to a real
-71-observation "Purse" series (Harvey, 1990, <em>Forecasting, Structural
-Time Series and the Kalman Filter</em>, pages 89-90) — see the
-<code>econometrics.md</code> API page for that exact translated example, which
-reproduces the textbook numbers directly.</p>
+the complete source.</p>
+<h2 id="a-real-time-series">A real time series<a class="headerlink" href="#a-real-time-series" title="Permanent link">&para;</a></h2>
+<p>For a real-data application, see <code>whittle1.py</code> in the
+<a href="../../api/econometrics/">econometrics examples</a>. It fits the same model to
+the 71-observation "Purse" series from Harvey (1990), <em>Forecasting,
+Structural Time Series and the Kalman Filter</em>, pages 89–90, and reproduces
+the textbook results.</p>
 
 
 

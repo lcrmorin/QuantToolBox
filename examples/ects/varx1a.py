@@ -5,31 +5,19 @@ Learning goal
 Fit a VAR(2) to log differences of three economic series. Coefficient blocks correspond
 to lagged variables; the constant is a separate regressor.
 
+The example follows Lütkepohl (1991), *Introduction to Multiple Time Series
+Analysis*, section 3.2.3. It fits a VAR(2) to log changes in West German
+investment, income, and consumption from 1960Q1 to 1978Q4, using the first 76
+of the 92 embedded observations.
+
+`varx_estimate` stacks autoregressive coefficients before exogenous
+coefficients, so the constant is the last column of `B`; it appears first in
+the book. Pass `x = np.ones((n, 1))` for a constant. First differences begin
+with a NaN row, which the estimator drops.
+
 Try it
 ------
 Reduce the lag order and compare residual covariance.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/ects/varx1a.m -- Lutkepohl [1991],
-"Introduction to Multiple Time Series Analysis", section 3.2.3:
-estimation of a VAR(2) process on log-differenced West German
-investment/income/consumption data (1960Q1-1978Q4, the first 76 of the
-92 rows in Lutkepohl.asc, embedded directly below per the project's
-convention).
-
-Note (preserved from the original): the constant is the FIRST column of
-B in Lutkepohl's book, but ends up the LAST column of B here, since
-`varx_estimate` places the autoregressive (Phi) columns before the
-exogenous (beta) columns in its stacked coefficient layout -- the same
-convention the original MATLAB program already followed.
-
-`varx_ls(y, 1, 2)` in the original passes the scalar `1` as the
-exogenous regressor `x`, which is the classic GAUSS/MATLAB-toolbox
-shorthand for "just a constant" (equivalent to `ones(n, 1)`); that is
-translated literally as `x = np.ones((n, 1))` below. `lag1` (first row
-undefined/NaN, replaced by `varx_estimate`'s own NaN-row-dropping logic)
-is translated as a plain first-difference with a leading NaN.
 """
 
 import io

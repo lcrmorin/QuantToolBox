@@ -5,15 +5,13 @@ Learning goal
 Repeat the VARX restrictions with conditional maximum likelihood. Cross-equation
 residual covariance influences a restricted system fit.
 
+Use the same data and coefficient restrictions as `varx2b.py`, following
+Lütkepohl (1991), chapter 10. Here `varx_estimate_cml` fits the model by
+concentrated, iterated maximum likelihood.
+
 Try it
 ------
 Compare estimates and residual covariance with varx2b.py.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/ects/varx2c.m -- identical setup to
-varx2b.py, but estimated via `varx_cml` -> `varx_estimate_cml`
-(concentrated/iterated ML) instead of restricted LS.
 """
 
 import io

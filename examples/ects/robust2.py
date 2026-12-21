@@ -5,18 +5,13 @@ Learning goal
 Compare loss functions on the same simulated regression. Read the convergence flag:
 close coefficients do not establish successful iterative convergence.
 
+The fixed-seed simulation has three predictors. Median quantile regression
+and least absolute deviations minimize the same loss; Huber regression uses
+a quadratic loss near zero and a linear loss for larger residuals.
+
 Try it
 ------
 Add one response outlier and compare coefficient changes across estimators.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/ects/robust2.m -- OLS vs. median (quantile,
-alpha=0.5) regression, LAD regression, and Huber regression, on a
-simulated 3-predictor dataset.
-
-The original draws x/u from MATLAB's unseeded `rand`/`randn`; a fixed
-seed (`np.random.default_rng(0)`) is substituted here.
 """
 
 import numpy as np

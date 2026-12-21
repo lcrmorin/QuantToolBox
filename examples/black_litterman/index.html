@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python port of the MATLAB QuantToolBox — econometrics, portfolio optimization, and risk analytics.">
+        <meta name="description" content="Python tools for econometrics, portfolio optimization, and risk analytics.">
       
       
       
@@ -1229,7 +1229,7 @@
   <span class="md-ellipsis">
     
   
-    Notes for translators
+    Sources and maintenance
   
 
     
@@ -1245,7 +1245,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Notes for translators
+    Sources and maintenance
   
 
           </label>
@@ -1265,7 +1265,7 @@
   <span class="md-ellipsis">
     
   
-    Migration map
+    Source catalogue
   
 
     
@@ -1411,14 +1411,13 @@
 
 
 <h1 id="black-litterman">Black-Litterman<a class="headerlink" href="#black-litterman" title="Permanent link">&para;</a></h1>
-<p><strong>Goal:</strong> translate two beliefs into matrix rows and inspect how uncertainty
-controls the update. Read <a href="../mean_variance/">Mean-variance</a> first.</p>
+<p>Express two investor views as matrix rows and see how their uncertainty
+affects the estimated returns. Read <a href="../mean_variance/">Mean-variance</a> first.</p>
 <p>Use one return horizon throughout. <code>pi</code> is an excess return; <code>mu_tilde</code> and the
 absolute view in <code>Q</code> are total returns. <code>Omega</code> stores view-error <strong>variances</strong>,
 not standard deviations. Larger entries represent less confidence.</p>
-<p>Translated from <code>Examples/rpb/test_bl1.m</code>, which reproduces the example
-on page 24 of Roncalli, T. (2013), <em>Introduction to Risk Parity and
-Budgeting</em>.</p>
+<p>The example follows page 24 of Roncalli, T. (2013), <em>Introduction to Risk
+Parity and Budgeting</em>.</p>
 <p>Four assets, a market-cap-weighted reference portfolio <code>x</code>, and two
 investor views: (1) asset 1's absolute return, (2) the <em>spread</em> between
 asset 2 and asset 3's returns.</p>
@@ -1465,8 +1464,8 @@ posterior mu_bar: [4.39 6.64 7.68 7.61]
 </code></pre></div>
 <p>Notice how the posterior expected returns move toward the views: asset
 1's posterior return (<code>4.39%</code>) shifts down from its equilibrium value
-(<code>5.47%</code>) toward the view target (<code>4%</code>), and the asset‑2‑minus‑asset‑3
-spread narrows from its equilibrium value toward the <code>-1%</code> view target,
+(<code>5.47%</code>) toward the view target (<code>4%</code>), and the spread between assets 2 and 3
+narrows from its equilibrium value toward the <code>-1%</code> view target,
 with the joint update determined by the prior covariance and view uncertainty.
 Correlations allow a view on one asset to change other assets too.</p>
 <h2 id="weaken-the-views">Weaken the views<a class="headerlink" href="#weaken-the-views" title="Permanent link">&para;</a></h2>

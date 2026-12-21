@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python port of the MATLAB QuantToolBox — econometrics, portfolio optimization, and risk analytics.">
+        <meta name="description" content="Python tools for econometrics, portfolio optimization, and risk analytics.">
       
       
       
@@ -1617,7 +1617,7 @@
   <span class="md-ellipsis">
     
   
-    Notes for translators
+    Sources and maintenance
   
 
     
@@ -1633,7 +1633,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Notes for translators
+    Sources and maintenance
   
 
           </label>
@@ -1653,7 +1653,7 @@
   <span class="md-ellipsis">
     
   
-    Migration map
+    Source catalogue
   
 
     
@@ -2206,33 +2206,11 @@
 
     <div class="doc doc-contents first">
 
-        <p>Proximal operators for L1/L2/Linf norms, box/equality/inequality
-constraints, and combined ("Dykstra alternating projection") constraint sets.</p>
-<p>Ported from QuantToolBox/optim/{proximal_L1,proximal_L2,proximal_Linfinity,
-proximal_max,proximal_bounds,proximal_equality,proximal_inequality,
-proximal_linear_constraints,proximal_turnover,soft_thresholding}.m</p>
-<p>Translation notes:</p>
-<ul>
-<li><code>proximal_L1</code> and <code>soft_thresholding</code> (2-argument form) are
-  algebraically identical in the original; only <code>soft_thresholding</code> is
-  kept here (as the more common name), with <code>proximal_l1</code> as an alias.</li>
-<li><code>proximal_bounds</code>' original had two branches: a trivial closed-form
-  clip (<code>Proximal_Algorithm == 1</code>) and a redundant <code>quadprog</code> call for
-  the same box projection (<code>Proximal_Algorithm == 2</code>, which solves the
-  <em>exact same problem</em> -- projecting onto a box has a closed-form
-  solution, so a QP solver is never actually needed). Only the closed-form
-  clip is ported.</li>
-<li><code>proximal_equality</code>'s Dykstra-loop branch was commented out in the
-  original in favor of the closed-form <code>pinv</code> solution (which is exact
-  for a single equality-constraint projection); that closed form is what's
-  ported here.</li>
-<li><code>proximal_inequality</code>/<code>proximal_linear_constraints</code>/
-  <code>proximal_turnover</code>'s Dykstra alternating-projection loops (combining
-  multiple constraint sets) are preserved, since combined constraint
-  projection generally has no closed form.</li>
-<li>MATLAB's <code>global Proximal_MaxIters</code> is replaced by
-  <code>quanttoolbox.config.ProximalConfig</code>.</li>
-</ul>
+        <p>Proximal operators for norms and linear, box, and turnover constraints.</p>
+<p><code>proximal_l1</code> is an alias for soft thresholding. Box projection uses
+clipping, and equality projection uses a pseudoinverse. Combined constraints
+use Dykstra's alternating projections. Configure iteration limits and
+tolerances with <code>ProximalConfig</code>.</p>
 
 
 
@@ -2266,22 +2244,15 @@ proximal_linear_constraints,proximal_turnover,soft_thresholding}.m</p>
     <div class="doc doc-contents ">
 
         <p>Projection onto a box [lb, ub] (closed-form clip).</p>
-<p>Original: optim/proximal_bounds.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/proximal.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 99</span>
-<span class="normal">100</span>
-<span class="normal">101</span>
-<span class="normal">102</span>
-<span class="normal">103</span>
-<span class="normal">104</span>
-<span class="normal">105</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">proximal_bounds</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lb</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span> <span class="n">ub</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Projection onto a box [lb, ub] (closed-form clip).</span>
-
-<span class="sd">    Original: optim/proximal_bounds.m</span>
-<span class="sd">    """</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">68</span>
+<span class="normal">69</span>
+<span class="normal">70</span>
+<span class="normal">71</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">proximal_bounds</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lb</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span> <span class="n">ub</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Projection onto a box [lb, ub] (closed-form clip)."""</span>
     <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">lb</span><span class="p">,</span> <span class="n">ub</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
@@ -2304,30 +2275,25 @@ proximal_linear_constraints,proximal_turnover,soft_thresholding}.m</p>
         <p>Project onto {x : A_eq @ x == b_eq} using a pseudoinverse.</p>
 <p>Returns (x, 0) on success and (v, -1) for inconsistent equalities.
 Invalid shapes or nonfinite inputs raise ValueError.</p>
-<p>Original: optim/proximal_equality.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/proximal.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">259</span>
-<span class="normal">260</span>
-<span class="normal">261</span>
-<span class="normal">262</span>
-<span class="normal">263</span>
-<span class="normal">264</span>
-<span class="normal">265</span>
-<span class="normal">266</span>
-<span class="normal">267</span>
-<span class="normal">268</span>
-<span class="normal">269</span>
-<span class="normal">270</span>
-<span class="normal">271</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">proximal_equality</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">a_eq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">b_eq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span>
+<span class="normal">233</span>
+<span class="normal">234</span>
+<span class="normal">235</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">proximal_equality</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">a_eq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">b_eq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Project onto {x : A_eq @ x == b_eq} using a pseudoinverse.</span>
 
 <span class="sd">    Returns (x, 0) on success and (v, -1) for inconsistent equalities.</span>
 <span class="sd">    Invalid shapes or nonfinite inputs raise ValueError.</span>
-
-<span class="sd">    Original: optim/proximal_equality.m</span>
 <span class="sd">    """</span>
     <span class="n">v</span> <span class="o">=</span> <span class="n">_projection_vector</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
     <span class="n">projectors</span><span class="p">,</span> <span class="n">possible</span> <span class="o">=</span> <span class="n">_linear_projectors</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">ProximalConfig</span><span class="p">(),</span> <span class="n">a_eq</span><span class="o">=</span><span class="n">a_eq</span><span class="p">,</span> <span class="n">b_eq</span><span class="o">=</span><span class="n">b_eq</span><span class="p">)</span>
@@ -2356,24 +2322,21 @@ Invalid shapes or nonfinite inputs raise ValueError.</p>
 checks converge. Returns the last iterate with retcode -1 on exhaustion
 or an infeasible intersection; that candidate is not a successful projection.
 Zero rows are harmless when their bounds permit zero, otherwise infeasible.</p>
-<p>Original: optim/proximal_inequality.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/proximal.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">274</span>
-<span class="normal">275</span>
-<span class="normal">276</span>
-<span class="normal">277</span>
-<span class="normal">278</span>
-<span class="normal">279</span>
-<span class="normal">280</span>
-<span class="normal">281</span>
-<span class="normal">282</span>
-<span class="normal">283</span>
-<span class="normal">284</span>
-<span class="normal">285</span>
-<span class="normal">286</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">proximal_inequality</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">238</span>
+<span class="normal">239</span>
+<span class="normal">240</span>
+<span class="normal">241</span>
+<span class="normal">242</span>
+<span class="normal">243</span>
+<span class="normal">244</span>
+<span class="normal">245</span>
+<span class="normal">246</span>
+<span class="normal">247</span>
+<span class="normal">248</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">proximal_inequality</span><span class="p">(</span>
     <span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">c_ineq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">d_ineq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">ProximalConfig</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Project onto {x : C_ineq @ x &lt;= D_ineq} by Dykstra halfspace cycles.</span>
@@ -2382,8 +2345,6 @@ Zero rows are harmless when their bounds permit zero, otherwise infeasible.</p>
 <span class="sd">    checks converge. Returns the last iterate with retcode -1 on exhaustion</span>
 <span class="sd">    or an infeasible intersection; that candidate is not a successful projection.</span>
 <span class="sd">    Zero rows are harmless when their bounds permit zero, otherwise infeasible.</span>
-
-<span class="sd">    Original: optim/proximal_inequality.m</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">proximal_linear_constraints</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">c_ineq</span><span class="o">=</span><span class="n">c_ineq</span><span class="p">,</span> <span class="n">d_ineq</span><span class="o">=</span><span class="n">d_ineq</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
@@ -2405,24 +2366,19 @@ Zero rows are harmless when their bounds permit zero, otherwise infeasible.</p>
 
         <p>Proximal operator of the (scaled) L2 norm: shrinks v toward the
 origin by at most lambda_ in Euclidean length.</p>
-<p>Original: optim/proximal_L2.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/proximal.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">62</span>
-<span class="normal">63</span>
-<span class="normal">64</span>
-<span class="normal">65</span>
-<span class="normal">66</span>
-<span class="normal">67</span>
-<span class="normal">68</span>
-<span class="normal">69</span>
-<span class="normal">70</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">proximal_l2</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lambda_</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">proximal_l2</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lambda_</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Proximal operator of the (scaled) L2 norm: shrinks v toward the</span>
 <span class="sd">    origin by at most lambda_ in Euclidean length.</span>
-
-<span class="sd">    Original: optim/proximal_L2.m</span>
 <span class="sd">    """</span>
     <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">norm_v</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
@@ -2453,39 +2409,36 @@ there is no nested, potentially unfinished polyhedron solve.</p>
 are inconsistent or max_iters is exhausted. A failed iterate is not a
 usable projection. Invalid input shapes, bounds or config raise ValueError.
 <code>config.tol</code> scales residuals by max(1, ||x||_infinity).</p>
-<p>Original: optim/proximal_linear_constraints.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/proximal.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">289</span>
-<span class="normal">290</span>
-<span class="normal">291</span>
-<span class="normal">292</span>
-<span class="normal">293</span>
-<span class="normal">294</span>
-<span class="normal">295</span>
-<span class="normal">296</span>
-<span class="normal">297</span>
-<span class="normal">298</span>
-<span class="normal">299</span>
-<span class="normal">300</span>
-<span class="normal">301</span>
-<span class="normal">302</span>
-<span class="normal">303</span>
-<span class="normal">304</span>
-<span class="normal">305</span>
-<span class="normal">306</span>
-<span class="normal">307</span>
-<span class="normal">308</span>
-<span class="normal">309</span>
-<span class="normal">310</span>
-<span class="normal">311</span>
-<span class="normal">312</span>
-<span class="normal">313</span>
-<span class="normal">314</span>
-<span class="normal">315</span>
-<span class="normal">316</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">proximal_linear_constraints</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">251</span>
+<span class="normal">252</span>
+<span class="normal">253</span>
+<span class="normal">254</span>
+<span class="normal">255</span>
+<span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">proximal_linear_constraints</span><span class="p">(</span>
     <span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">a_eq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">b_eq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -2506,8 +2459,6 @@ usable projection. Invalid input shapes, bounds or config raise ValueError.
 <span class="sd">    are inconsistent or max_iters is exhausted. A failed iterate is not a</span>
 <span class="sd">    usable projection. Invalid input shapes, bounds or config raise ValueError.</span>
 <span class="sd">    ``config.tol`` scales residuals by max(1, ||x||_infinity).</span>
-
-<span class="sd">    Original: optim/proximal_linear_constraints.m</span>
 <span class="sd">    """</span>
     <span class="n">v</span> <span class="o">=</span> <span class="n">_projection_vector</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
     <span class="n">config</span> <span class="o">=</span> <span class="n">_projection_config</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
@@ -2531,22 +2482,15 @@ usable projection. Invalid input shapes, bounds or config raise ValueError.
     <div class="doc doc-contents ">
 
         <p>Proximal operator of lambda * ||v||_infinity.</p>
-<p>Original: optim/proximal_Linfinity.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/proximal.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">90</span>
-<span class="normal">91</span>
-<span class="normal">92</span>
-<span class="normal">93</span>
-<span class="normal">94</span>
-<span class="normal">95</span>
-<span class="normal">96</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">proximal_linfinity</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lambda_</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Proximal operator of lambda * ||v||_infinity.</span>
-
-<span class="sd">    Original: optim/proximal_Linfinity.m</span>
-<span class="sd">    """</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">62</span>
+<span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">proximal_linfinity</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lambda_</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Proximal operator of lambda * ||v||_infinity."""</span>
     <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">*</span> <span class="n">proximal_max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">v</span><span class="p">),</span> <span class="n">lambda_</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
@@ -2569,31 +2513,26 @@ usable projection. Invalid input shapes, bounds or config raise ValueError.
         <p>Proximal operator of lambda * max(v): caps the largest entries of v
 so that the total amount "shaved off" sums to lambda_ (used inside
 proximal_Linfinity / projection_L1's simplex-style water-filling step).</p>
-<p>Original: optim/proximal_max.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/proximal.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">73</span>
-<span class="normal">74</span>
-<span class="normal">75</span>
-<span class="normal">76</span>
-<span class="normal">77</span>
-<span class="normal">78</span>
-<span class="normal">79</span>
-<span class="normal">80</span>
-<span class="normal">81</span>
-<span class="normal">82</span>
-<span class="normal">83</span>
-<span class="normal">84</span>
-<span class="normal">85</span>
-<span class="normal">86</span>
-<span class="normal">87</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">proximal_max</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lambda_</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span>
+<span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span>
+<span class="normal">58</span>
+<span class="normal">59</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">proximal_max</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lambda_</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Proximal operator of lambda * max(v): caps the largest entries of v</span>
 <span class="sd">    so that the total amount "shaved off" sums to lambda_ (used inside</span>
 <span class="sd">    proximal_Linfinity / projection_L1's simplex-style water-filling step).</span>
-
-<span class="sd">    Original: optim/proximal_max.m</span>
 <span class="sd">    """</span>
     <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">n</span> <span class="o">=</span> <span class="n">v</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
@@ -2625,46 +2564,43 @@ proximal_Linfinity / projection_L1's simplex-style water-filling step).</p>
 proximal_linear_constraints. Returns (x, 0) on convergence and
 (last_iterate, -1) on infeasibility or exhausted iterations.
 A zero turnover budget fixes x to x0; None omits the turnover set.</p>
-<p>Original: optim/proximal_turnover.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/proximal.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">319</span>
-<span class="normal">320</span>
-<span class="normal">321</span>
-<span class="normal">322</span>
-<span class="normal">323</span>
-<span class="normal">324</span>
-<span class="normal">325</span>
-<span class="normal">326</span>
-<span class="normal">327</span>
-<span class="normal">328</span>
-<span class="normal">329</span>
-<span class="normal">330</span>
-<span class="normal">331</span>
-<span class="normal">332</span>
-<span class="normal">333</span>
-<span class="normal">334</span>
-<span class="normal">335</span>
-<span class="normal">336</span>
-<span class="normal">337</span>
-<span class="normal">338</span>
-<span class="normal">339</span>
-<span class="normal">340</span>
-<span class="normal">341</span>
-<span class="normal">342</span>
-<span class="normal">343</span>
-<span class="normal">344</span>
-<span class="normal">345</span>
-<span class="normal">346</span>
-<span class="normal">347</span>
-<span class="normal">348</span>
-<span class="normal">349</span>
-<span class="normal">350</span>
-<span class="normal">351</span>
-<span class="normal">352</span>
-<span class="normal">353</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">proximal_turnover</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">279</span>
+<span class="normal">280</span>
+<span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span>
+<span class="normal">285</span>
+<span class="normal">286</span>
+<span class="normal">287</span>
+<span class="normal">288</span>
+<span class="normal">289</span>
+<span class="normal">290</span>
+<span class="normal">291</span>
+<span class="normal">292</span>
+<span class="normal">293</span>
+<span class="normal">294</span>
+<span class="normal">295</span>
+<span class="normal">296</span>
+<span class="normal">297</span>
+<span class="normal">298</span>
+<span class="normal">299</span>
+<span class="normal">300</span>
+<span class="normal">301</span>
+<span class="normal">302</span>
+<span class="normal">303</span>
+<span class="normal">304</span>
+<span class="normal">305</span>
+<span class="normal">306</span>
+<span class="normal">307</span>
+<span class="normal">308</span>
+<span class="normal">309</span>
+<span class="normal">310</span>
+<span class="normal">311</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">proximal_turnover</span><span class="p">(</span>
     <span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">a_eq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">b_eq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
@@ -2682,8 +2618,6 @@ A zero turnover budget fixes x to x0; None omits the turnover set.</p>
 <span class="sd">    proximal_linear_constraints. Returns (x, 0) on convergence and</span>
 <span class="sd">    (last_iterate, -1) on infeasibility or exhausted iterations.</span>
 <span class="sd">    A zero turnover budget fixes x to x0; None omits the turnover set.</span>
-
-<span class="sd">    Original: optim/proximal_turnover.m</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.optim.projection</span><span class="w"> </span><span class="kn">import</span> <span class="n">projection_l1</span>
 
@@ -2719,36 +2653,31 @@ A zero turnover budget fixes x to x0; None omits the turnover set.</p>
         <p>Soft-thresholding / proximal operator of the L1 norm.</p>
 <p>One-argument-lambda form: symmetric soft threshold, sign(v) * max(|v|-lambda, 0).
 Two-argument form: asymmetric threshold with separate positive/negative shrinkage.</p>
-<p>Original: optim/soft_thresholding.m (also optim/proximal_L1.m, identical)</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/proximal.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">40</span>
-<span class="normal">41</span>
-<span class="normal">42</span>
-<span class="normal">43</span>
-<span class="normal">44</span>
-<span class="normal">45</span>
-<span class="normal">46</span>
-<span class="normal">47</span>
-<span class="normal">48</span>
-<span class="normal">49</span>
-<span class="normal">50</span>
-<span class="normal">51</span>
-<span class="normal">52</span>
-<span class="normal">53</span>
-<span class="normal">54</span>
-<span class="normal">55</span>
-<span class="normal">56</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">soft_thresholding</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">soft_thresholding</span><span class="p">(</span>
     <span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lambda_minus</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">lambda_plus</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Soft-thresholding / proximal operator of the L1 norm.</span>
 
 <span class="sd">    One-argument-lambda form: symmetric soft threshold, sign(v) * max(|v|-lambda, 0).</span>
 <span class="sd">    Two-argument form: asymmetric threshold with separate positive/negative shrinkage.</span>
-
-<span class="sd">    Original: optim/soft_thresholding.m (also optim/proximal_L1.m, identical)</span>
 <span class="sd">    """</span>
     <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">lambda_plus</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -2783,18 +2712,9 @@ Two-argument form: asymmetric threshold with separate positive/negative shrinkag
 
     <div class="doc doc-contents first">
 
-        <p>Projection operators onto L1/L2/Linf norm balls and a box-intersect-L2-ball set.</p>
-<p>Ported from QuantToolBox/optim/{projection_L1,projection_L2,
-projection_Linfinity,projection_box_L2}.m</p>
-<p>Translation notes:</p>
-<ul>
-<li><code>projection_L2</code> is literally <code>v - proximal_l2(v, lambda)</code> in the
-  original (projection = identity minus the proximal/shrinkage step);
-  reproduced as-is here rather than re-derived, to stay faithful.</li>
-<li><code>projection_box_L2</code> (project onto a box intersected with an L2 ball
-  centered at c) uses Dykstra's alternating projection algorithm, same
-  pattern as <code>proximal_linear_constraints</code>.</li>
-</ul>
+        <p>Project onto L1, L2, and Linf balls, or a box intersected with an L2 ball.</p>
+<p>L2-ball projection uses the identity minus the L2 proximal operator.
+<code>projection_box_l2</code> combines projections with Dykstra's algorithm.</p>
 
 
 
@@ -2833,50 +2753,47 @@ repeating intermediate projections alone does not. Returns (x, 1) on
 success (the historical success code), or (last_iterate, -1) on
 infeasibility or iteration exhaustion. A failed candidate is not a
 successful projection. A zero radius fixes x to c.</p>
-<p>Original: optim/projection_box_L2.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/projection.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 76</span>
-<span class="normal"> 77</span>
-<span class="normal"> 78</span>
-<span class="normal"> 79</span>
-<span class="normal"> 80</span>
-<span class="normal"> 81</span>
-<span class="normal"> 82</span>
-<span class="normal"> 83</span>
-<span class="normal"> 84</span>
-<span class="normal"> 85</span>
-<span class="normal"> 86</span>
-<span class="normal"> 87</span>
-<span class="normal"> 88</span>
-<span class="normal"> 89</span>
-<span class="normal"> 90</span>
-<span class="normal"> 91</span>
-<span class="normal"> 92</span>
-<span class="normal"> 93</span>
-<span class="normal"> 94</span>
-<span class="normal"> 95</span>
-<span class="normal"> 96</span>
-<span class="normal"> 97</span>
-<span class="normal"> 98</span>
-<span class="normal"> 99</span>
-<span class="normal">100</span>
-<span class="normal">101</span>
-<span class="normal">102</span>
-<span class="normal">103</span>
-<span class="normal">104</span>
-<span class="normal">105</span>
-<span class="normal">106</span>
-<span class="normal">107</span>
-<span class="normal">108</span>
-<span class="normal">109</span>
-<span class="normal">110</span>
-<span class="normal">111</span>
-<span class="normal">112</span>
-<span class="normal">113</span>
-<span class="normal">114</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">projection_box_l2</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">61</span>
+<span class="normal">62</span>
+<span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span>
+<span class="normal">68</span>
+<span class="normal">69</span>
+<span class="normal">70</span>
+<span class="normal">71</span>
+<span class="normal">72</span>
+<span class="normal">73</span>
+<span class="normal">74</span>
+<span class="normal">75</span>
+<span class="normal">76</span>
+<span class="normal">77</span>
+<span class="normal">78</span>
+<span class="normal">79</span>
+<span class="normal">80</span>
+<span class="normal">81</span>
+<span class="normal">82</span>
+<span class="normal">83</span>
+<span class="normal">84</span>
+<span class="normal">85</span>
+<span class="normal">86</span>
+<span class="normal">87</span>
+<span class="normal">88</span>
+<span class="normal">89</span>
+<span class="normal">90</span>
+<span class="normal">91</span>
+<span class="normal">92</span>
+<span class="normal">93</span>
+<span class="normal">94</span>
+<span class="normal">95</span>
+<span class="normal">96</span>
+<span class="normal">97</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">projection_box_l2</span><span class="p">(</span>
     <span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">x_minus</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span>
     <span class="n">x_plus</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span>
@@ -2891,8 +2808,6 @@ successful projection. A zero radius fixes x to c.</p>
 <span class="sd">    success (the historical success code), or (last_iterate, -1) on</span>
 <span class="sd">    infeasibility or iteration exhaustion. A failed candidate is not a</span>
 <span class="sd">    successful projection. A zero radius fixes x to c.</span>
-
-<span class="sd">    Original: optim/projection_box_L2.m</span>
 <span class="sd">    """</span>
     <span class="n">v</span> <span class="o">=</span> <span class="n">_projection_vector</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
     <span class="n">c</span> <span class="o">=</span> <span class="n">_projection_vector</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
@@ -2935,12 +2850,20 @@ successful projection. A zero radius fixes x to c.</p>
         <p>Euclidean projection of v onto the L1 ball of the given radius.</p>
 <p>method=1 (default): exact sorted-cumsum water-filling algorithm.
 method=2: equivalent computation via proximal_max.</p>
-<p>Original: optim/projection_L1.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/projection.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">31</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
 <span class="normal">32</span>
 <span class="normal">33</span>
 <span class="normal">34</span>
@@ -2951,24 +2874,11 @@ method=2: equivalent computation via proximal_max.</p>
 <span class="normal">39</span>
 <span class="normal">40</span>
 <span class="normal">41</span>
-<span class="normal">42</span>
-<span class="normal">43</span>
-<span class="normal">44</span>
-<span class="normal">45</span>
-<span class="normal">46</span>
-<span class="normal">47</span>
-<span class="normal">48</span>
-<span class="normal">49</span>
-<span class="normal">50</span>
-<span class="normal">51</span>
-<span class="normal">52</span>
-<span class="normal">53</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">projection_l1</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">radius</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="normal">42</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">projection_l1</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">radius</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Euclidean projection of v onto the L1 ball of the given radius.</span>
 
 <span class="sd">    method=1 (default): exact sorted-cumsum water-filling algorithm.</span>
 <span class="sd">    method=2: equivalent computation via proximal_max.</span>
-
-<span class="sd">    Original: optim/projection_L1.m</span>
 <span class="sd">    """</span>
     <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">v</span><span class="p">))</span> <span class="o">&lt;=</span> <span class="n">radius</span><span class="p">:</span>
@@ -3004,23 +2914,18 @@ method=2: equivalent computation via proximal_max.</p>
 
         <p>Euclidean projection removing at most lambda_ of v's L2 length
 (identity minus the L2 proximal/shrinkage step).</p>
-<p>Original: optim/projection_L2.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/projection.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">56</span>
-<span class="normal">57</span>
-<span class="normal">58</span>
-<span class="normal">59</span>
-<span class="normal">60</span>
-<span class="normal">61</span>
-<span class="normal">62</span>
-<span class="normal">63</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">projection_l2</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lambda_</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">projection_l2</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lambda_</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Euclidean projection removing at most lambda_ of v's L2 length</span>
 <span class="sd">    (identity minus the L2 proximal/shrinkage step).</span>
-
-<span class="sd">    Original: optim/projection_L2.m</span>
 <span class="sd">    """</span>
     <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">v</span> <span class="o">-</span> <span class="n">proximal_l2</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">lambda_</span><span class="p">)</span>
@@ -3043,23 +2948,18 @@ method=2: equivalent computation via proximal_max.</p>
 
         <p>Euclidean projection of v onto the L-infinity ball of the given radius
 (simple elementwise clip to [-radius, radius]).</p>
-<p>Original: optim/projection_Linfinity.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/projection.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">66</span>
-<span class="normal">67</span>
-<span class="normal">68</span>
-<span class="normal">69</span>
-<span class="normal">70</span>
-<span class="normal">71</span>
-<span class="normal">72</span>
-<span class="normal">73</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">projection_linfinity</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">radius</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span>
+<span class="normal">58</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">projection_linfinity</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">radius</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Euclidean projection of v onto the L-infinity ball of the given radius</span>
 <span class="sd">    (simple elementwise clip to [-radius, radius]).</span>
-
-<span class="sd">    Original: optim/projection_Linfinity.m</span>
 <span class="sd">    """</span>
     <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="o">-</span><span class="n">radius</span><span class="p">,</span> <span class="n">radius</span><span class="p">)</span>
@@ -3085,30 +2985,14 @@ method=2: equivalent computation via proximal_max.</p>
 <span class="sd">Compare projections onto boxes, equalities, inequalities, and their intersection. Check</span>
 <span class="sd">feasibility and the convergence status of iterative projection.</span>
 
+<span class="sd">Project the same fixed-seed point onto boxes, equality sets, inequality</span>
+<span class="sd">sets, and combined linear constraints. Bounds and equality projections use</span>
+<span class="sd">their direct formulas; multiple inequalities and combined constraints use</span>
+<span class="sd">Dykstra's algorithm. Check feasibility separately from convergence.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Tighten a bound and inspect which constraints become active.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/optim/proximal1.m -- proximal projections onto</span>
-<span class="sd">boxes, single/multiple inequality constraints, single/multiple equality</span>
-<span class="sd">constraints, and combined linear-constraint sets, on a fixed random</span>
-<span class="sd">starting point.</span>
-
-<span class="sd">The original compares `Proximal_Algorithm = 1` (closed-form, where one</span>
-<span class="sd">exists) against `Proximal_Algorithm = 2` (an alternate/QP-based</span>
-<span class="sd">computation of the *same* projection) side by side. During porting, the</span>
-<span class="sd">redundant `Proximal_Algorithm == 2` branches for `proximal_bounds` and</span>
-<span class="sd">`proximal_equality` were dropped (see `proximal.py`'s module docstring --</span>
-<span class="sd">they solve the exact same problem the closed form already solves exactly,</span>
-<span class="sd">so keeping both added no information), and `proximal_inequality`/</span>
-<span class="sd">`proximal_linear_constraints` only ever had one (Dykstra) implementation.</span>
-<span class="sd">So there is no second variant left to compare here -- each constraint</span>
-<span class="sd">type is projected onto once below, rather than twice.</span>
-
-<span class="sd">The original draws x from MATLAB's unseeded `rand`; a fixed seed</span>
-<span class="sd">(`np.random.default_rng(0)`) is substituted here.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -3216,20 +3100,13 @@ method=2: equivalent computation via proximal_max.</p>
 <span class="sd">Contrast soft thresholding with projection onto an L1 ball. A penalty strength and a</span>
 <span class="sd">ball radius are different inputs even when numerically equal.</span>
 
+<span class="sd">Compare soft thresholding with projection onto an L1 ball at two starting</span>
+<span class="sd">points and penalty values. The two projection methods use sorted cumulative</span>
+<span class="sd">sums and `proximal_max`, respectively. Random draws use a fixed seed.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Tighten the ball radius and check the L1 distance from the reference holdings.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/optim/prox_turnover1.m -- compares the L1</span>
-<span class="sd">proximal (soft-thresholding) operator against the L1-ball projection (both</span>
-<span class="sd">its default sorted-cumsum algorithm and its `proximal_max`-based</span>
-<span class="sd">alternative) at two different starting points and lambda values.</span>
-
-<span class="sd">The original draws `v` from MATLAB's unseeded `rand`; a fixed seed</span>
-<span class="sd">(`np.random.default_rng(0)`) is substituted here for reproducibility, same</span>
-<span class="sd">convention used elsewhere in this port (see matrix1.py, building_blocks.md).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -3327,47 +3204,13 @@ checks complement solver optimality status; they do not prove optimality alone.<
 
     <div class="doc doc-contents first">
 
-        <p>Quadratic programming: a general QP solver plus ridge/lasso/turnover
-penalized variants, and the closed-form QP-on-a-hyperplane solution.</p>
-<p>Ported from QuantToolBox/optim/{quadprog_bc_ccd,quadprog_lasso,
-quadprog_ridge,quadprog_turnover,quadprog_mixed_norm,
-quadprog_mixed2_norm,qp_hyperplane}.m</p>
-<p>Translation notes -- this is the single biggest architectural
-simplification in the whole port:</p>
-<p>MATLAB's Optimization Toolbox <code>quadprog</code> cannot express an L1 penalty
-term directly, so the original toolbox works around this with a
-"variable-splitting" trick: introduce two extra non-negative variable
-blocks per L1 term (x = x+ - x-), turning each lasso/mixed-norm/turnover
-problem into a <em>bigger</em>, purely-quadratic QP that quadprog can solve. This
-produces four near-duplicate ~100-line MATLAB functions
-(quadprog_lasso/ridge/mixed_norm/mixed2_norm), each hand-building the
-block matrices for a different combination of penalties.</p>
-<p><code>cvxpy</code> supports L1/L2 norm terms and turnover (L1-ball) constraints
-<em>natively</em> in its objective/constraint DSL, so none of that
-variable-splitting machinery is needed here. All four MATLAB functions
-above collapse into one function, <code>solve_qp</code>, parameterized by which
-penalty terms and constraints are supplied:</p>
-<div class="highlight"><pre><span></span><code>solve_qp(q, r)                                    # plain QP  (replaces quadprog_ridge with no penalty)
-solve_qp(q, r, ridge_penalty=(gamma, x_target))    # replaces quadprog_ridge
-solve_qp(q, r, lasso_penalty=(gamma, x_target))    # replaces quadprog_lasso
-solve_qp(q, r, ridge_penalty=..., lasso_penalty=...)  # replaces quadprog_mixed_norm
-solve_qp(q, r, turnover=(x0, tau))                 # replaces the turnover-constrained
-                                                    # branch of quadprog_turnover
-</code></pre></div>
-<p>(<code>quadprog_mixed2_norm</code>'s "two separate lasso/ridge penalties toward two
-different targets" case is representable by simply adding the two ridge
-penalties together algebraically, since ridge penalties toward different
-targets combine into a single quadratic form -- not separately exposed as
-a distinct code path here.)</p>
-<p>The objective throughout is <code>0.5 * x'Qx - R'x</code> (MATLAB's convention,
-note the <em>minus</em> sign on the linear term), matching every one of the
-original functions' calling convention.</p>
-<p><code>quadprog_bc_ccd</code> (box-constrained QP via cyclical coordinate descent)
-is preserved as a separate, dependency-free NumPy implementation since
-it's a genuinely different (iterative, matrix-free-friendly) algorithm
-worth keeping available alongside the cvxpy path.</p>
-<p><code>qp_hyperplane</code> (closed-form QP with a single equality constraint) has
-an exact closed-form Lagrangian solution and needs no solver at all.</p>
+        <p>Quadratic programs with linear, box, ridge, lasso, and turnover constraints.</p>
+<p>The objective is <code>0.5 * x'Qx - R'x</code>. <code>solve_qp</code> expresses penalties and
+constraints through CVXPY. <code>ReusableQP</code> reuses compilation when the
+matrices and penalty structure remain fixed.</p>
+<p><code>qp_bc_ccd</code> provides an explicit NumPy coordinate-descent algorithm
+for box-constrained QPs. <code>qp_hyperplane</code> solves a QP with one equality
+constraint in closed form.</p>
 
 
 
@@ -3487,7 +3330,52 @@ explicitly projected to zero. Larger negative eigenvalues are rejected.</p>
 
                   <details class="mkdocstrings-source">
                     <summary>Source code in <code>src/quanttoolbox/optim/quadprog.py</code></summary>
-                    <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">291</span>
+                    <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">246</span>
+<span class="normal">247</span>
+<span class="normal">248</span>
+<span class="normal">249</span>
+<span class="normal">250</span>
+<span class="normal">251</span>
+<span class="normal">252</span>
+<span class="normal">253</span>
+<span class="normal">254</span>
+<span class="normal">255</span>
+<span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span>
+<span class="normal">280</span>
+<span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span>
+<span class="normal">285</span>
+<span class="normal">286</span>
+<span class="normal">287</span>
+<span class="normal">288</span>
+<span class="normal">289</span>
+<span class="normal">290</span>
+<span class="normal">291</span>
 <span class="normal">292</span>
 <span class="normal">293</span>
 <span class="normal">294</span>
@@ -3523,52 +3411,7 @@ explicitly projected to zero. Larger negative eigenvalues are rejected.</p>
 <span class="normal">324</span>
 <span class="normal">325</span>
 <span class="normal">326</span>
-<span class="normal">327</span>
-<span class="normal">328</span>
-<span class="normal">329</span>
-<span class="normal">330</span>
-<span class="normal">331</span>
-<span class="normal">332</span>
-<span class="normal">333</span>
-<span class="normal">334</span>
-<span class="normal">335</span>
-<span class="normal">336</span>
-<span class="normal">337</span>
-<span class="normal">338</span>
-<span class="normal">339</span>
-<span class="normal">340</span>
-<span class="normal">341</span>
-<span class="normal">342</span>
-<span class="normal">343</span>
-<span class="normal">344</span>
-<span class="normal">345</span>
-<span class="normal">346</span>
-<span class="normal">347</span>
-<span class="normal">348</span>
-<span class="normal">349</span>
-<span class="normal">350</span>
-<span class="normal">351</span>
-<span class="normal">352</span>
-<span class="normal">353</span>
-<span class="normal">354</span>
-<span class="normal">355</span>
-<span class="normal">356</span>
-<span class="normal">357</span>
-<span class="normal">358</span>
-<span class="normal">359</span>
-<span class="normal">360</span>
-<span class="normal">361</span>
-<span class="normal">362</span>
-<span class="normal">363</span>
-<span class="normal">364</span>
-<span class="normal">365</span>
-<span class="normal">366</span>
-<span class="normal">367</span>
-<span class="normal">368</span>
-<span class="normal">369</span>
-<span class="normal">370</span>
-<span class="normal">371</span>
-<span class="normal">372</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+<span class="normal">327</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">q</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -3688,7 +3531,52 @@ while retaining the compiled expression structure.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/quadprog.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">409</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">364</span>
+<span class="normal">365</span>
+<span class="normal">366</span>
+<span class="normal">367</span>
+<span class="normal">368</span>
+<span class="normal">369</span>
+<span class="normal">370</span>
+<span class="normal">371</span>
+<span class="normal">372</span>
+<span class="normal">373</span>
+<span class="normal">374</span>
+<span class="normal">375</span>
+<span class="normal">376</span>
+<span class="normal">377</span>
+<span class="normal">378</span>
+<span class="normal">379</span>
+<span class="normal">380</span>
+<span class="normal">381</span>
+<span class="normal">382</span>
+<span class="normal">383</span>
+<span class="normal">384</span>
+<span class="normal">385</span>
+<span class="normal">386</span>
+<span class="normal">387</span>
+<span class="normal">388</span>
+<span class="normal">389</span>
+<span class="normal">390</span>
+<span class="normal">391</span>
+<span class="normal">392</span>
+<span class="normal">393</span>
+<span class="normal">394</span>
+<span class="normal">395</span>
+<span class="normal">396</span>
+<span class="normal">397</span>
+<span class="normal">398</span>
+<span class="normal">399</span>
+<span class="normal">400</span>
+<span class="normal">401</span>
+<span class="normal">402</span>
+<span class="normal">403</span>
+<span class="normal">404</span>
+<span class="normal">405</span>
+<span class="normal">406</span>
+<span class="normal">407</span>
+<span class="normal">408</span>
+<span class="normal">409</span>
 <span class="normal">410</span>
 <span class="normal">411</span>
 <span class="normal">412</span>
@@ -3709,52 +3597,7 @@ while retaining the compiled expression structure.</p>
 <span class="normal">427</span>
 <span class="normal">428</span>
 <span class="normal">429</span>
-<span class="normal">430</span>
-<span class="normal">431</span>
-<span class="normal">432</span>
-<span class="normal">433</span>
-<span class="normal">434</span>
-<span class="normal">435</span>
-<span class="normal">436</span>
-<span class="normal">437</span>
-<span class="normal">438</span>
-<span class="normal">439</span>
-<span class="normal">440</span>
-<span class="normal">441</span>
-<span class="normal">442</span>
-<span class="normal">443</span>
-<span class="normal">444</span>
-<span class="normal">445</span>
-<span class="normal">446</span>
-<span class="normal">447</span>
-<span class="normal">448</span>
-<span class="normal">449</span>
-<span class="normal">450</span>
-<span class="normal">451</span>
-<span class="normal">452</span>
-<span class="normal">453</span>
-<span class="normal">454</span>
-<span class="normal">455</span>
-<span class="normal">456</span>
-<span class="normal">457</span>
-<span class="normal">458</span>
-<span class="normal">459</span>
-<span class="normal">460</span>
-<span class="normal">461</span>
-<span class="normal">462</span>
-<span class="normal">463</span>
-<span class="normal">464</span>
-<span class="normal">465</span>
-<span class="normal">466</span>
-<span class="normal">467</span>
-<span class="normal">468</span>
-<span class="normal">469</span>
-<span class="normal">470</span>
-<span class="normal">471</span>
-<span class="normal">472</span>
-<span class="normal">473</span>
-<span class="normal">474</span>
-<span class="normal">475</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">solve</span><span class="p">(</span>
+<span class="normal">430</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">solve</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">r</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -3851,63 +3694,60 @@ while retaining the compiled expression structure.</p>
 via cyclical coordinate descent -- a lightweight, dependency-free
 alternative to solve_qp for this specific (box-only) case.</p>
 <p>A missing lower or upper bound leaves that side unbounded.</p>
-<p>Original: optim/quadprog_bc_ccd.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/quadprog.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">478</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">433</span>
+<span class="normal">434</span>
+<span class="normal">435</span>
+<span class="normal">436</span>
+<span class="normal">437</span>
+<span class="normal">438</span>
+<span class="normal">439</span>
+<span class="normal">440</span>
+<span class="normal">441</span>
+<span class="normal">442</span>
+<span class="normal">443</span>
+<span class="normal">444</span>
+<span class="normal">445</span>
+<span class="normal">446</span>
+<span class="normal">447</span>
+<span class="normal">448</span>
+<span class="normal">449</span>
+<span class="normal">450</span>
+<span class="normal">451</span>
+<span class="normal">452</span>
+<span class="normal">453</span>
+<span class="normal">454</span>
+<span class="normal">455</span>
+<span class="normal">456</span>
+<span class="normal">457</span>
+<span class="normal">458</span>
+<span class="normal">459</span>
+<span class="normal">460</span>
+<span class="normal">461</span>
+<span class="normal">462</span>
+<span class="normal">463</span>
+<span class="normal">464</span>
+<span class="normal">465</span>
+<span class="normal">466</span>
+<span class="normal">467</span>
+<span class="normal">468</span>
+<span class="normal">469</span>
+<span class="normal">470</span>
+<span class="normal">471</span>
+<span class="normal">472</span>
+<span class="normal">473</span>
+<span class="normal">474</span>
+<span class="normal">475</span>
+<span class="normal">476</span>
+<span class="normal">477</span>
+<span class="normal">478</span>
 <span class="normal">479</span>
 <span class="normal">480</span>
 <span class="normal">481</span>
-<span class="normal">482</span>
-<span class="normal">483</span>
-<span class="normal">484</span>
-<span class="normal">485</span>
-<span class="normal">486</span>
-<span class="normal">487</span>
-<span class="normal">488</span>
-<span class="normal">489</span>
-<span class="normal">490</span>
-<span class="normal">491</span>
-<span class="normal">492</span>
-<span class="normal">493</span>
-<span class="normal">494</span>
-<span class="normal">495</span>
-<span class="normal">496</span>
-<span class="normal">497</span>
-<span class="normal">498</span>
-<span class="normal">499</span>
-<span class="normal">500</span>
-<span class="normal">501</span>
-<span class="normal">502</span>
-<span class="normal">503</span>
-<span class="normal">504</span>
-<span class="normal">505</span>
-<span class="normal">506</span>
-<span class="normal">507</span>
-<span class="normal">508</span>
-<span class="normal">509</span>
-<span class="normal">510</span>
-<span class="normal">511</span>
-<span class="normal">512</span>
-<span class="normal">513</span>
-<span class="normal">514</span>
-<span class="normal">515</span>
-<span class="normal">516</span>
-<span class="normal">517</span>
-<span class="normal">518</span>
-<span class="normal">519</span>
-<span class="normal">520</span>
-<span class="normal">521</span>
-<span class="normal">522</span>
-<span class="normal">523</span>
-<span class="normal">524</span>
-<span class="normal">525</span>
-<span class="normal">526</span>
-<span class="normal">527</span>
-<span class="normal">528</span>
-<span class="normal">529</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">qp_bc_ccd</span><span class="p">(</span>
+<span class="normal">482</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">qp_bc_ccd</span><span class="p">(</span>
     <span class="n">q</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">r</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">x_minus</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -3920,8 +3760,6 @@ alternative to solve_qp for this specific (box-only) case.</p>
 <span class="sd">    alternative to solve_qp for this specific (box-only) case.</span>
 
 <span class="sd">    A missing lower or upper bound leaves that side unbounded.</span>
-
-<span class="sd">    Original: optim/quadprog_bc_ccd.m</span>
 <span class="sd">    """</span>
     <span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
@@ -3978,36 +3816,31 @@ alternative to solve_qp for this specific (box-only) case.</p>
 
         <p>Closed-form solution of min 0.5*x'Qx - R'x s.t. a'x = b (single
 equality constraint), via the Lagrangian stationary conditions.</p>
-<p>Original: optim/qp_hyperplane.m</p>
 <p>Returns (x, lagrange_multiplier).</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/quadprog.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">532</span>
-<span class="normal">533</span>
-<span class="normal">534</span>
-<span class="normal">535</span>
-<span class="normal">536</span>
-<span class="normal">537</span>
-<span class="normal">538</span>
-<span class="normal">539</span>
-<span class="normal">540</span>
-<span class="normal">541</span>
-<span class="normal">542</span>
-<span class="normal">543</span>
-<span class="normal">544</span>
-<span class="normal">545</span>
-<span class="normal">546</span>
-<span class="normal">547</span>
-<span class="normal">548</span>
-<span class="normal">549</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">qp_hyperplane</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">485</span>
+<span class="normal">486</span>
+<span class="normal">487</span>
+<span class="normal">488</span>
+<span class="normal">489</span>
+<span class="normal">490</span>
+<span class="normal">491</span>
+<span class="normal">492</span>
+<span class="normal">493</span>
+<span class="normal">494</span>
+<span class="normal">495</span>
+<span class="normal">496</span>
+<span class="normal">497</span>
+<span class="normal">498</span>
+<span class="normal">499</span>
+<span class="normal">500</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">qp_hyperplane</span><span class="p">(</span>
     <span class="n">q</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">a</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">float</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Closed-form solution of min 0.5*x'Qx - R'x s.t. a'x = b (single</span>
 <span class="sd">    equality constraint), via the Lagrangian stationary conditions.</span>
-
-<span class="sd">    Original: optim/qp_hyperplane.m</span>
 
 <span class="sd">    Returns (x, lagrange_multiplier).</span>
 <span class="sd">    """</span>
@@ -4038,9 +3871,6 @@ equality constraint), via the Lagrangian stationary conditions.</p>
 
         <p>Solve min 0.5*x'Qx - R'x subject to the given constraints and
 optional ridge/lasso penalty terms and turnover budget.</p>
-<p>Original: optim/{quadprog_lasso,quadprog_ridge,quadprog_turnover,
-quadprog_mixed_norm,quadprog_mixed2_norm}.m (consolidated -- see
-module docstring)</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -4240,8 +4070,7 @@ full matrix.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>the default sum(x) == 1 budget constraint (matches the original's
-<code>isscalar(A) &amp;&amp; A==0</code> sentinel convention).</p>
+                <p>the default sum(x) == 1 budget constraint.</p>
               </div>
             </td>
             <td>
@@ -4254,7 +4083,47 @@ full matrix.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/quadprog.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 85</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 45</span>
+<span class="normal"> 46</span>
+<span class="normal"> 47</span>
+<span class="normal"> 48</span>
+<span class="normal"> 49</span>
+<span class="normal"> 50</span>
+<span class="normal"> 51</span>
+<span class="normal"> 52</span>
+<span class="normal"> 53</span>
+<span class="normal"> 54</span>
+<span class="normal"> 55</span>
+<span class="normal"> 56</span>
+<span class="normal"> 57</span>
+<span class="normal"> 58</span>
+<span class="normal"> 59</span>
+<span class="normal"> 60</span>
+<span class="normal"> 61</span>
+<span class="normal"> 62</span>
+<span class="normal"> 63</span>
+<span class="normal"> 64</span>
+<span class="normal"> 65</span>
+<span class="normal"> 66</span>
+<span class="normal"> 67</span>
+<span class="normal"> 68</span>
+<span class="normal"> 69</span>
+<span class="normal"> 70</span>
+<span class="normal"> 71</span>
+<span class="normal"> 72</span>
+<span class="normal"> 73</span>
+<span class="normal"> 74</span>
+<span class="normal"> 75</span>
+<span class="normal"> 76</span>
+<span class="normal"> 77</span>
+<span class="normal"> 78</span>
+<span class="normal"> 79</span>
+<span class="normal"> 80</span>
+<span class="normal"> 81</span>
+<span class="normal"> 82</span>
+<span class="normal"> 83</span>
+<span class="normal"> 84</span>
+<span class="normal"> 85</span>
 <span class="normal"> 86</span>
 <span class="normal"> 87</span>
 <span class="normal"> 88</span>
@@ -4303,52 +4172,7 @@ full matrix.</p>
 <span class="normal">131</span>
 <span class="normal">132</span>
 <span class="normal">133</span>
-<span class="normal">134</span>
-<span class="normal">135</span>
-<span class="normal">136</span>
-<span class="normal">137</span>
-<span class="normal">138</span>
-<span class="normal">139</span>
-<span class="normal">140</span>
-<span class="normal">141</span>
-<span class="normal">142</span>
-<span class="normal">143</span>
-<span class="normal">144</span>
-<span class="normal">145</span>
-<span class="normal">146</span>
-<span class="normal">147</span>
-<span class="normal">148</span>
-<span class="normal">149</span>
-<span class="normal">150</span>
-<span class="normal">151</span>
-<span class="normal">152</span>
-<span class="normal">153</span>
-<span class="normal">154</span>
-<span class="normal">155</span>
-<span class="normal">156</span>
-<span class="normal">157</span>
-<span class="normal">158</span>
-<span class="normal">159</span>
-<span class="normal">160</span>
-<span class="normal">161</span>
-<span class="normal">162</span>
-<span class="normal">163</span>
-<span class="normal">164</span>
-<span class="normal">165</span>
-<span class="normal">166</span>
-<span class="normal">167</span>
-<span class="normal">168</span>
-<span class="normal">169</span>
-<span class="normal">170</span>
-<span class="normal">171</span>
-<span class="normal">172</span>
-<span class="normal">173</span>
-<span class="normal">174</span>
-<span class="normal">175</span>
-<span class="normal">176</span>
-<span class="normal">177</span>
-<span class="normal">178</span>
-<span class="normal">179</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">solve_qp</span><span class="p">(</span>
+<span class="normal">134</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">solve_qp</span><span class="p">(</span>
     <span class="n">q</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">r</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">a_eq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -4365,10 +4189,6 @@ full matrix.</p>
 <span class="w">    </span><span class="sd">"""Solve min 0.5*x'Qx - R'x subject to the given constraints and</span>
 <span class="sd">    optional ridge/lasso penalty terms and turnover budget.</span>
 
-<span class="sd">    Original: optim/{quadprog_lasso,quadprog_ridge,quadprog_turnover,</span>
-<span class="sd">    quadprog_mixed_norm,quadprog_mixed2_norm}.m (consolidated -- see</span>
-<span class="sd">    module docstring)</span>
-
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    q, r : QP objective 0.5*x'Qx - R'x.</span>
@@ -4382,8 +4202,7 @@ full matrix.</p>
 <span class="sd">        objective (elementwise L1, gamma may be scalar or vector).</span>
 <span class="sd">    turnover : (x0, tau) constrains ||x - x0||_1 &lt;= tau.</span>
 <span class="sd">    default_budget_constraint : if True and a_eq/b_eq are not given, adds</span>
-<span class="sd">        the default sum(x) == 1 budget constraint (matches the original's</span>
-<span class="sd">        ``isscalar(A) &amp;&amp; A==0`` sentinel convention).</span>
+<span class="sd">        the default sum(x) == 1 budget constraint.</span>
 <span class="sd">    """</span>
     <span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
@@ -4520,25 +4339,16 @@ full matrix.</p>
 <span class="sd">Separate an unconstrained quadratic optimum from a fully invested portfolio. Ridge and</span>
 <span class="sd">L1 penalties pull holdings toward their specified reference allocations.</span>
 
+<span class="sd">Following Roncalli (2013), *Introduction to Risk Parity and Budgeting*,</span>
+<span class="sd">Example 1, page 53, compare the unrestricted quadratic optimum with a</span>
+<span class="sd">fully invested portfolio and L1/L2 penalties toward zero or equal weights.</span>
+
+<span class="sd">`mvo_portfolio` adds a budget constraint by default. The unrestricted case</span>
+<span class="sd">therefore calls `solve_qp` directly, omitting equality and bound arguments.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare the sum of weights in the unconstrained and budget-constrained cases.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_lasso1.m -- Roncalli [2013],</span>
-<span class="sd">"Introduction to Risk Parity and Budgeting", Example 1 (page 53):</span>
-<span class="sd">compares an unconstrained gamma-problem MVO portfolio against the same</span>
-<span class="sd">problem with a budget (sum-to-1) constraint, and ridge/lasso-penalized</span>
-<span class="sd">variants (toward 0 and toward equal-weight) of the unconstrained</span>
-<span class="sd">problem.</span>
-
-<span class="sd">`compute_mvo_portfolio`/`quadprog_ridge`/`quadprog_lasso` map to</span>
-<span class="sd">`mvo_portfolio`/`solve_qp(..., ridge_penalty=...)`/`solve_qp(...,</span>
-<span class="sd">lasso_penalty=...)` as established in test_lasso3.py/test_lasso5.py; the</span>
-<span class="sd">original's `0, 0` sentinel arguments for "no equality constraint" /</span>
-<span class="sd">"no bounds" map to omitting those keywords in solve_qp. The mvo_portfolio wrapper</span>
-<span class="sd">adds a budget by default, so the unrestricted case calls solve_qp directly.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -4593,15 +4403,12 @@ full matrix.</p>
 <span class="sd">Compare shrinkage toward equal weights and toward a nonuniform allocation. The target is</span>
 <span class="sd">part of the model, not merely a numerical setting.</span>
 
+<span class="sd">The two targets are equal weights and a 20/20/30/30 allocation. Compare</span>
+<span class="sd">ridge, lasso, and mixed penalties using each target.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Use identical targets in both cases and check that the corresponding solutions agree.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_lasso5.m -- ridge/lasso/mixed</span>
-<span class="sd">portfolios with two different ridge/lasso target vectors (equal-weight</span>
-<span class="sd">and a custom 20/20/30/30 target).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -4672,16 +4479,13 @@ full matrix.</p>
 <span class="sd">For nonnegative weights summing to one, their L1 norm is always one. An L1 penalty</span>
 <span class="sd">toward zero is then constant; a penalty toward existing holdings can still matter.</span>
 
+<span class="sd">Use `solve_qp` for mean-variance, ridge, lasso, and mixed-penalty portfolios.</span>
+<span class="sd">The `ridge_penalty` and `lasso_penalty` arguments add the respective terms</span>
+<span class="sd">to the same objective.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare zero-target L1 weights with the unpenalized long-only solution.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_lasso3.m (byte-identical to</span>
-<span class="sd">test_lasso4.m) -- MVO/ridge/lasso/mixed-penalty portfolios via the</span>
-<span class="sd">consolidated solve_qp (replacing the original's separate quadprog_ridge/</span>
-<span class="sd">quadprog_lasso/quadprog_mixed calls -- see optim/quadprog.py docstring).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -4789,26 +4593,12 @@ full matrix.</p>
 
     <div class="doc doc-contents first">
 
-        <p>Scalar (or elementwise-vectorized) bisection root-finding, and linear
-constraint explicit&lt;-&gt;implicit (null-space) parametrization conversion.</p>
-<p>Ported from QuantToolBox/optim/{bisection,bisection2,explicit2implicit,
-implicit2explicit}.m</p>
-<p>Translation notes:</p>
-<ul>
-<li>Both bisection variants are vectorized in the original (operating on
-  arrays <code>a</code>/<code>b</code> elementwise, not just scalars) -- preserved here via
-  plain NumPy elementwise operations.</li>
-<li><code>bisection2</code> carries an auxiliary state variable <code>z</code> through the
-  function evaluations (useful when <code>fhandle</code> also needs to return some
-  side computation to warm-start the next evaluation); the Python
-  signature keeps the same <code>(y, z) = fhandle(x, z)</code> calling convention.</li>
-<li><code>explicit2implicit</code>/<code>implicit2explicit</code> convert between an explicit
-  linear-constraint representation (<code>C @ x = c</code>) and an implicit
-  null-space parametrization (<code>x = R @ r</code> for free parameter r) --
-  MATLAB's <code>null(...)</code> maps to <code>scipy.linalg.null_space</code>.</li>
-<li>MATLAB's <code>global BISECTION_Tol</code> is replaced by
-  <code>quanttoolbox.config.BisectionConfig</code>.</li>
-</ul>
+        <p>Bisection root finding and conversion between linear constraint forms.</p>
+<p>Both bisection variants support scalars and elementwise arrays.
+<code>bisection2</code> also carries an auxiliary state through evaluations using
+<code>(y, z) = fhandle(x, z)</code>. Configure tolerances with <code>BisectionConfig</code>.</p>
+<p>Linear constraints can be expressed as <code>C @ x = c</code> or through a null-space
+parametrization. The conversion helpers use <code>scipy.linalg.null_space</code>.</p>
 
 
 
@@ -4846,27 +4636,24 @@ implicit2explicit}.m</p>
 function value or exhausted iteration budget returns NaN only for the
 affected element. Opposite endpoint signs establish the bracket; a
 continuous function is required for the usual root guarantee.</p>
-<p>Original: optim/bisection.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/bisection.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">78</span>
-<span class="normal">79</span>
-<span class="normal">80</span>
-<span class="normal">81</span>
-<span class="normal">82</span>
-<span class="normal">83</span>
-<span class="normal">84</span>
-<span class="normal">85</span>
-<span class="normal">86</span>
-<span class="normal">87</span>
-<span class="normal">88</span>
-<span class="normal">89</span>
-<span class="normal">90</span>
-<span class="normal">91</span>
-<span class="normal">92</span>
-<span class="normal">93</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">bisection</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span>
+<span class="normal">68</span>
+<span class="normal">69</span>
+<span class="normal">70</span>
+<span class="normal">71</span>
+<span class="normal">72</span>
+<span class="normal">73</span>
+<span class="normal">74</span>
+<span class="normal">75</span>
+<span class="normal">76</span>
+<span class="normal">77</span>
+<span class="normal">78</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">bisection</span><span class="p">(</span>
     <span class="n">fhandle</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span>
     <span class="n">a</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span>
     <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span>
@@ -4878,8 +4665,6 @@ continuous function is required for the usual root guarantee.</p>
 <span class="sd">    function value or exhausted iteration budget returns NaN only for the</span>
 <span class="sd">    affected element. Opposite endpoint signs establish the bracket; a</span>
 <span class="sd">    continuous function is required for the usual root guarantee.</span>
-
-<span class="sd">    Original: optim/bisection.m</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">_bisect_root</span><span class="p">(</span><span class="n">fhandle</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">config</span> <span class="ow">or</span> <span class="n">BisectionConfig</span><span class="p">())</span>
 </code></pre></div></td></tr></table></div>
@@ -4905,12 +4690,26 @@ match :func:<code>bisection</code>. After successful elements converge, a final
 evaluation at those roots updates the returned state. Failed elements
 use their original lower bound in that final evaluation; their state
 entries must not be interpreted as successful root results.</p>
-<p>Original: optim/bisection2.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/bisection.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 96</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 81</span>
+<span class="normal"> 82</span>
+<span class="normal"> 83</span>
+<span class="normal"> 84</span>
+<span class="normal"> 85</span>
+<span class="normal"> 86</span>
+<span class="normal"> 87</span>
+<span class="normal"> 88</span>
+<span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
 <span class="normal"> 97</span>
 <span class="normal"> 98</span>
 <span class="normal"> 99</span>
@@ -4921,24 +4720,7 @@ entries must not be interpreted as successful root results.</p>
 <span class="normal">104</span>
 <span class="normal">105</span>
 <span class="normal">106</span>
-<span class="normal">107</span>
-<span class="normal">108</span>
-<span class="normal">109</span>
-<span class="normal">110</span>
-<span class="normal">111</span>
-<span class="normal">112</span>
-<span class="normal">113</span>
-<span class="normal">114</span>
-<span class="normal">115</span>
-<span class="normal">116</span>
-<span class="normal">117</span>
-<span class="normal">118</span>
-<span class="normal">119</span>
-<span class="normal">120</span>
-<span class="normal">121</span>
-<span class="normal">122</span>
-<span class="normal">123</span>
-<span class="normal">124</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">bisection2</span><span class="p">(</span>
+<span class="normal">107</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">bisection2</span><span class="p">(</span>
     <span class="n">fhandle</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]],</span>
     <span class="n">a</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span>
     <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span>
@@ -4952,8 +4734,6 @@ entries must not be interpreted as successful root results.</p>
 <span class="sd">    evaluation at those roots updates the returned state. Failed elements</span>
 <span class="sd">    use their original lower bound in that final evaluation; their state</span>
 <span class="sd">    entries must not be interpreted as successful root results.</span>
-
-<span class="sd">    Original: optim/bisection2.m</span>
 <span class="sd">    """</span>
     <span class="n">state</span> <span class="o">=</span> <span class="n">z0</span>
 
@@ -4986,34 +4766,29 @@ entries must not be interpreted as successful root results.</p>
 
         <p>Convert an explicit linear-constraint system (CC @ x = c) into an
 implicit null-space parametrization x = RR @ r + r0, returning (RR, r0).</p>
-<p>Original: optim/explicit2implicit.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/bisection.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">127</span>
-<span class="normal">128</span>
-<span class="normal">129</span>
-<span class="normal">130</span>
-<span class="normal">131</span>
-<span class="normal">132</span>
-<span class="normal">133</span>
-<span class="normal">134</span>
-<span class="normal">135</span>
-<span class="normal">136</span>
-<span class="normal">137</span>
-<span class="normal">138</span>
-<span class="normal">139</span>
-<span class="normal">140</span>
-<span class="normal">141</span>
-<span class="normal">142</span>
-<span class="normal">143</span>
-<span class="normal">144</span>
-<span class="normal">145</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">explicit_to_implicit</span><span class="p">(</span><span class="n">cc</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">c</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span>
+<span class="normal">113</span>
+<span class="normal">114</span>
+<span class="normal">115</span>
+<span class="normal">116</span>
+<span class="normal">117</span>
+<span class="normal">118</span>
+<span class="normal">119</span>
+<span class="normal">120</span>
+<span class="normal">121</span>
+<span class="normal">122</span>
+<span class="normal">123</span>
+<span class="normal">124</span>
+<span class="normal">125</span>
+<span class="normal">126</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">explicit_to_implicit</span><span class="p">(</span><span class="n">cc</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">c</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Convert an explicit linear-constraint system (CC @ x = c) into an</span>
 <span class="sd">    implicit null-space parametrization x = RR @ r + r0, returning (RR, r0).</span>
-
-<span class="sd">    Original: optim/explicit2implicit.m</span>
 <span class="sd">    """</span>
     <span class="n">cc</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cc</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
@@ -5047,34 +4822,29 @@ implicit null-space parametrization x = RR @ r + r0, returning (RR, r0).</p>
 
         <p>Convert an implicit null-space parametrization (x = RR @ r) back into
 an explicit linear-constraint system (CC @ x = c).</p>
-<p>Original: optim/implicit2explicit.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/optim/bisection.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">148</span>
-<span class="normal">149</span>
-<span class="normal">150</span>
-<span class="normal">151</span>
-<span class="normal">152</span>
-<span class="normal">153</span>
-<span class="normal">154</span>
-<span class="normal">155</span>
-<span class="normal">156</span>
-<span class="normal">157</span>
-<span class="normal">158</span>
-<span class="normal">159</span>
-<span class="normal">160</span>
-<span class="normal">161</span>
-<span class="normal">162</span>
-<span class="normal">163</span>
-<span class="normal">164</span>
-<span class="normal">165</span>
-<span class="normal">166</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">implicit_to_explicit</span><span class="p">(</span><span class="n">rr</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">129</span>
+<span class="normal">130</span>
+<span class="normal">131</span>
+<span class="normal">132</span>
+<span class="normal">133</span>
+<span class="normal">134</span>
+<span class="normal">135</span>
+<span class="normal">136</span>
+<span class="normal">137</span>
+<span class="normal">138</span>
+<span class="normal">139</span>
+<span class="normal">140</span>
+<span class="normal">141</span>
+<span class="normal">142</span>
+<span class="normal">143</span>
+<span class="normal">144</span>
+<span class="normal">145</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">implicit_to_explicit</span><span class="p">(</span><span class="n">rr</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Convert an implicit null-space parametrization (x = RR @ r) back into</span>
 <span class="sd">    an explicit linear-constraint system (CC @ x = c).</span>
-
-<span class="sd">    Original: optim/implicit2explicit.m</span>
 <span class="sd">    """</span>
     <span class="n">rr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">rr</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
@@ -5111,16 +4881,13 @@ an explicit linear-constraint system (CC @ x = c).</p>
 <span class="sd">Three restrictions leave five free coordinates in an eight-parameter vector. Validate</span>
 <span class="sd">the reconstructed vector rather than comparing basis entries.</span>
 
+<span class="sd">Three coordinates of an eight-parameter vector are fixed at zero, as in</span>
+<span class="sd">zero restrictions on selected VAR coefficients. The remaining coordinates</span>
+<span class="sd">form the lower-dimensional parameterization.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Add another independent zero restriction and predict the new basis shape.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/optim/explicit3.m -- explicit-to-implicit</span>
-<span class="sd">conversion for three simultaneous zero-restrictions on an 8-parameter</span>
-<span class="sd">vector (as would arise e.g. from AR1_12=0, MA1_11=0, MA1_21=0 in a VAR</span>
-<span class="sd">specification).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -5146,18 +4913,15 @@ an explicit linear-constraint system (CC @ x = c).</p>
 
 <span class="sd">Learning goal</span>
 <span class="sd">-------------</span>
-<span class="sd">Translate x[0]=x[1] into a lower-dimensional parametrization. Different null-space bases</span>
+<span class="sd">Express x[0]=x[1] as a lower-dimensional parametrization. Different null-space bases</span>
 <span class="sd">can represent the same feasible set.</span>
+
+<span class="sd">Convert between an equality constraint and an affine parameterization for</span>
+<span class="sd">`x[0] = x[1]`. A second example builds a `design` matrix from category indices.</span>
 
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Choose free coordinates, reconstruct x, and check the equality residual.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/optim/explicit2.m -- explicit&lt;-&gt;implicit</span>
-<span class="sd">constraint conversion for a single equality constraint (x[0] = x[1]), plus</span>
-<span class="sd">a `design` matrix built from a category-index vector.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>

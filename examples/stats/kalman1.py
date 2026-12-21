@@ -5,35 +5,19 @@ Learning goal
 Fit noise parameters, then inspect one-step predicted states. Predicted states precede
 the current observation; filtered states incorporate it.
 
+The 200-observation simulation has
+`y_t = b0_t + x1_t * b1_t + u_t`, with random-walk coefficients starting at
+10 and 4. A fixed seed makes the simulation reproducible.
+
+`scipy.optimize.minimize` with L-BFGS-B fits the initial state and noise
+scales under box constraints. The observation scale is bounded below by
+1e-5 and the two state scales by 1e-4; all have an upper bound of 100.
+Squaring the scales gives variances. The initial state covariance equals
+the per-period state innovation covariance, an explicit modeling assumption.
+
 Try it
 ------
 Compare a_pred with a_filt to see the effect of each observation.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/stats/kalman1.m -- simulates a 200-
-observation time-varying-coefficient regression y_t = b0_t + x1_t*b1_t +
-u_t, where b0_t and b1_t are independent random walks starting at 10 and
-4 respectively, then recovers (a0, sigma_epsilon, sigma_b0, sigma_b1) by
-*bounded* maximum likelihood (the original uses `fmincon` with explicit
-lower/upper bounds) and re-runs the time-varying Kalman filter with the
-estimated parameters.
-
-`quanttoolbox.econometrics.estimation.ml_estimation` doesn't support box
-constraints, so -- to preserve the original's bounded optimization
-faithfully rather than silently dropping it -- this calls
-`scipy.optimize.minimize(..., method="L-BFGS-B", bounds=...)` directly
-on the negative summed Kalman log-likelihood instead. As in the
-original, `theta[2:5]` (sigma_epsilon, sigma_b0, sigma_b1) are bounded
-to `[1e-5, 100]` (`[1e-4, 100]` for the two sigma_b's) and then *also*
-squared inside the likelihood -- `P0`'s diagonal is set from the same
-squared theta[3]/theta[4] that also become the (constant) process-noise
-covariance Q, i.e. the model assumes the state's initial uncertainty
-equals its per-period innovation variance, exactly as the original does.
-
-The original draws from MATLAB's unseeded `randn`; a fixed seed
-(`np.random.default_rng(0)`) is substituted here, in the same call order
-(b0 innovations, b1 innovations, x1, u) as the original.
 """
 
 import numpy as np

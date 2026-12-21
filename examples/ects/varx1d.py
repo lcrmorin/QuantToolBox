@@ -5,25 +5,17 @@ Learning goal
 Impose zero restrictions and compare least squares with conditional maximum likelihood.
 Selecting restrictions after inspecting significance changes inferential interpretation.
 
+Following Lütkepohl (1991), chapter 5, fourteen of the VAR(2)'s 21
+coefficients are fixed at zero. Compare restricted least squares with
+concentrated, iterated maximum likelihood for the seven remaining parameters.
+
+`design(w)` creates a 21-by-7 restriction matrix: zero marks a fixed
+coefficient, while a positive index selects a free parameter. Pass this
+matrix and the fixed offsets as `restriction=(RR, r)`.
+
 Try it
 ------
 Reconstruct the full coefficient array and verify every imposed zero.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/ects/varx1d.m -- Lutkepohl [1991], chapter 5:
-re-estimates the VAR(2) model from varx1a.py with 14 of its 21
-coefficients restricted to exactly 0 (the ones that came out
-non-significant in the unrestricted fit), leaving only 7 free
-parameters, via both the LS (`varx_cls` -> `varx_estimate(...,
-method="ls")`) and concentrated/iterated-ML (`varx_cml` ->
-`varx_estimate_cml`) restricted estimators, and compares the two
-resulting B = [Phi, beta] matrices.
-
-`RR = design(w)` builds the (21, 7) restriction matrix directly from the
-free-parameter index vector `w` (0 = restricted to r=0, k = maps to free
-parameter k), exactly matching `quanttoolbox`'s `restriction=(RR, r)`
-convention.
 """
 
 import io

@@ -5,19 +5,14 @@ Learning goal
 Compare an IRLS approximation with a linear-programming quantile fit. Check convergence
 and asymmetric loss, not just rounded coefficients.
 
+The fixed-seed simulation compares OLS, LAD, and quantile regression at
+levels 0.5 and 0.90. `quantile_m_regression` uses an iterative approximation;
+`quantile_regression` solves the linear program. Compare their achieved loss
+as well as their coefficients.
+
 Try it
 ------
 Vary the target quantile and inspect the two objective values.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/ects/robust3.m -- OLS vs. median regression,
-LAD regression, and quantile regression at alpha=0.90, both via the IRLS
-M-estimator (`quantile_m_regression`) and the exact LP formulation
-(`quantile_regression`), on a simulated 3-predictor dataset.
-
-The original draws x/u from MATLAB's unseeded `rand`/`randn`; a fixed
-seed (`np.random.default_rng(0)`) is substituted here.
 """
 
 import numpy as np

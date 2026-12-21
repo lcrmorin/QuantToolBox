@@ -6,23 +6,13 @@ Compare three funding representations. Annual volatility scales by the square ro
 time; the annual simple cash rate scales by time. Inspect discrepancies as well as
 endpoint values.
 
+The three formulations use funded prices, funded prices with an explicit cash
+leg, and excess returns with a funded cash leg. Unfunding and refunding should
+preserve the economic exposure. The simulation uses a fixed random seed.
+
 Try it
 ------
 Set the cash rate to zero and compare the three paths.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/backtest/unfunded1.m -- compares a funded
-(price-return) backtest against economically equivalent unfunded
-(excess-return) formulations, three different ways:
-Backtest1 -- pure funded weights on funded prices.
-Backtest2 -- funded weights plus an explicit cash/LIBOR leg, funded prices.
-Backtest3 -- generate_backtest_funded_unfunded with the LIBOR leg funded
-and the risky assets unfunded (price_to_unfunded'd), which should match
-Backtest1/Backtest2 economically since unfunding + re-funding is neutral.
-
-The original draws R from MATLAB's unseeded `randn`; a fixed seed
-(`np.random.default_rng(0)`) is substituted here. Plotting is dropped.
 """
 
 import numpy as np

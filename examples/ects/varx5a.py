@@ -6,33 +6,24 @@ Compare structural estimation methods and their implied reduced form. Identifica
 restrictions and instrument validity are substantive assumptions; iterative fits need
 convergence checks.
 
+This three-equation simultaneous model follows Judge, Hill, Griffiths,
+Lütkepohl and Lee (1988), pages 636–663, using 20 embedded observations.
+Compare OLS, two-stage and three-stage feasible GLS, and limited-information
+maximum likelihood. Each fit yields structural matrices `Gamma` and `B` and
+a reduced form `PI = -B @ inv(Gamma)`.
+
+Each GLS step uses the preceding residual covariance. The ML estimator
+starts its internal covariance iteration from the identity, so convergence
+to the same solution as a fit with another starting covariance is not
+guaranteed. Inspect the likelihood and convergence diagnostics; a tolerance
+of 1e-20 is below ordinary floating-point resolution.
+
+`reshaper` reconstructs `Gamma` and `B` in row-major order from their
+respective sections of the parameter vector.
+
 Try it
 ------
 Compare reduced-form predictions as well as structural coefficient tables.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/ects/varx5a.m -- Judge, Hill, Griffiths,
-Lutkepohl & Lee [1988], pages 636-663: a 3-equation simultaneous linear
-model estimated four ways -- OLS, GLS-2S, GLS-3S, LIML -- on a
-20-observation embedded dataset, recovering the structural Gamma/B
-matrices and the implied reduced form PI = -B @ inv(Gamma) at each step.
-
-The original manually iterates feasible GLS across steps 1-3 (each
-`varx_cls` call re-estimates Sigma, then feeds it into the next call as
-the GLS weight) before switching to `varx_cml` (-> `varx_estimate_cml`,
-concentrated/iterated ML) for the LIML step, seeded from step 3's Sigma
-via `VARX_Tol = 1e-20`. `varx_estimate_cml` here always starts its own
-internal iteration from the identity matrix rather than accepting a
-seed Sigma. The translation therefore calls `varx_estimate_cml` directly.
-Convergence to the same solution from different starting covariances is
-not guaranteed; inspect the fitted likelihood and convergence diagnostics.
-The historical tolerance 1e-20 is below ordinary floating-point resolution.
-
-`theta(1:9)` reshaped (row-major, truncating/ignoring the rest) into
-Gamma, and `theta(10:24)` reshaped into B, are both translated via the
-ported `reshaper` (row-major reshape/recycle) exactly as in the
-original.
 """
 
 import numpy as np

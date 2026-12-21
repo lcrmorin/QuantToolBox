@@ -5,21 +5,16 @@ Learning goal
 Test restrictions on the residual covariance parameterization. Contemporaneous
 correlation alone does not identify a causal direction.
 
+Following Lütkepohl (1991), section 3.6, the Wald test concerns
+instantaneous causality from income and consumption to investment. With
+`method="ml"`, `theta` contains 21 regression coefficients followed by the
+six lower-triangular entries of the residual covariance's Cholesky factor.
+The tested positions 23 and 24, using one-based numbering, lie in that
+Cholesky block.
+
 Try it
 ------
 Compare the residual correlation matrix with the tested restriction.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/ects/varx1c.m -- Lutkepohl [1991], section
-3.6: Wald test for no instantaneous causality from income/consumption to
-investment, on the ML estimate of the VAR(2) model from varx1a.py/
-varx1b.py's data. `varx_ls`/`varx_ml` map to `varx_estimate(...,
-method="ls"|"ml")`; with method="ml" the returned `theta` is the
-21-element stacked coefficient vector followed by the 6-element vech of
-the Cholesky factor of Sigma (`varx_estimate`'s documented ML
-convention), so theta[23]/theta[24] (1-indexed) fall within that
-appended Cholesky block -- exactly as in the original.
 """
 
 import io

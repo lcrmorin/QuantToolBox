@@ -5,15 +5,13 @@ Learning goal
 Fit a beta distribution to loss-given-default observations between zero and one.
 Distribution shape parameters must stay positive.
 
+The sample contains 13 loss-given-default observations. Compare Hessian,
+score outer-product, and heteroskedasticity-consistent covariance estimates
+for the two beta-distribution shape parameters.
+
 Try it
 ------
 Compare the fitted mean with the sample mean and inspect behavior near the endpoints.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/ects/ml3.m -- Beta-distribution MLE (LGD --
-Loss Given Default -- modeling), comparing the Hessian/OPG/HC covariance
-estimators, on 13 observed LGD values.
 """
 
 import numpy as np
@@ -27,7 +25,7 @@ sv = np.array([1.0, 1.0])
 
 
 def logpdf(theta):
-    theta = np.sqrt(theta**2)  # force positivity, matches the original
+    theta = np.sqrt(theta**2)  # Keep the shape parameters nonnegative.
     a, b = theta[0], theta[1]
     return np.log(beta_dist.pdf(lgd, a, b))
 

@@ -5,14 +5,11 @@ Learning goal
 Start at zero penalty, then inspect which standardized coefficients vanish. Correlated
 predictors can exchange weight along the path.
 
+Fit several penalty values to the standardized 15-observation sample.
+
 Try it
 ------
 Compare the zero-penalty fitted values with ordinary least squares.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/stats/lasso2.m -- penalized-form lasso
-(regLasso2) at several lambda values, on the same 15-obs dataset.
 """
 
 import numpy as np

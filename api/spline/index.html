@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python port of the MATLAB QuantToolBox — econometrics, portfolio optimization, and risk analytics.">
+        <meta name="description" content="Python tools for econometrics, portfolio optimization, and risk analytics.">
       
       
       
@@ -1290,7 +1290,7 @@
   <span class="md-ellipsis">
     
   
-    Notes for translators
+    Sources and maintenance
   
 
     
@@ -1306,7 +1306,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Notes for translators
+    Sources and maintenance
   
 
           </label>
@@ -1326,7 +1326,7 @@
   <span class="md-ellipsis">
     
   
-    Migration map
+    Source catalogue
   
 
     
@@ -1535,7 +1535,7 @@
 <h1 id="quanttoolboxspline"><code>quanttoolbox.spline</code><a class="headerlink" href="#quanttoolboxspline" title="Permanent link">&para;</a></h1>
 <div class="admonition info">
 <p class="admonition-title">Python alternatives</p>
-<p><strong>Switch</strong> to <code>scipy.interpolate.CubicSpline</code> for pure interpolation (already verified to match to machine precision) or <code>scipy.interpolate.UnivariateSpline</code>/<code>make_smoothing_spline</code> for smoothing — more mature and actively maintained. The friction: our <code>p</code> parameter (a <code>[0,1]</code> blend) and scipy's <code>s</code> parameter (a target residual sum-of-squares) are different smoothness parameterizations, not directly interchangeable. <strong>Keep</strong> this module only where exact <code>p</code>-parameterized behavior needs to match existing MATLAB-based analysis.</p>
+<p>SciPy provides <code>CubicSpline</code> for interpolation and <code>UnivariateSpline</code> or <code>make_smoothing_spline</code> for smoothing. The toolbox's <code>p</code> in <code>[0, 1]</code> is a different convention from SciPy's residual-budget <code>s</code> or regularization penalty; values cannot be copied between these interfaces. Keep the toolbox API when its <code>p</code> convention is needed.</p>
 </div>
 <h2 id="splinespline"><code>spline.spline</code><a class="headerlink" href="#splinespline" title="Permanent link">&para;</a></h2>
 
@@ -1552,27 +1552,10 @@
 
     <div class="doc doc-contents first">
 
-        <p>Cubic smoothing splines: fit, evaluate (value/derivative/integral), and
-invert.</p>
-<p>Ported from QuantToolBox/spline/{csspline,dspline,fspline,intspline,
-invspline}.m (+ band.m/bandrv.m/bandsolpd.m/rotater.m -- see note below).</p>
-<p>Consolidation notes:</p>
-<ul>
-<li>The original implements its own banded Cholesky solver
-  (band.m/bandrv.m/bandsolpd.m, ported from a GAUSS procedure) purely as
-  an efficiency trick for solving the smoothing-spline system, which has
-  half-bandwidth 2 by construction. This is replaced here with
-  <code>scipy.linalg.cho_factor</code>/<code>cho_solve</code> on the (small, dense) system
-  matrix directly -- standard, well-tested LAPACK-backed routines, with
-  no need to hand-roll banded storage/factorization. <code>rotater.m</code> (a
-  GAUSS row-rotation idiom used only to build the banded matrices from
-  column vectors) is likewise not ported; the same tridiagonal/banded
-  matrices are built directly with <code>numpy.diag</code> instead.</li>
-<li><code>fspline.m</code> (evaluate spline value only) is redundant with
-  <code>dspline.m</code>'s k=0 case; only <code>evaluate_spline</code> (covering all of
-  value/derivative/integral via a <code>order=</code> argument, i.e. <code>dspline</code>)
-  is ported.</li>
-</ul>
+        <p>Cubic smoothing splines: fit, evaluate, integrate, and invert.</p>
+<p>Fitting uses SciPy Cholesky routines on the dense smoothing system.
+<code>evaluate_spline</code> selects values or derivatives through its <code>order</code>
+argument; integration and inversion have dedicated functions.</p>
 
 
 
@@ -1658,12 +1641,30 @@ s(x) = c0[i] + c1[i]<em>z + c2[i]</em>z^2/2 + c3[i]*z^3/6, z = x - x[i].</p>
         <p>Evaluate a spline, its derivatives, or its integral at points x.</p>
 <p>order=-1: integral (from the spline's first knot). order=0 (default):
 value. order=1/2/3: first/second/third derivative.</p>
-<p>Original: spline/dspline.m (also covers spline/fspline.m's order=0 case)</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/spline/spline.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">114</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span>
+<span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span>
+<span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span>
+<span class="normal">113</span>
+<span class="normal">114</span>
 <span class="normal">115</span>
 <span class="normal">116</span>
 <span class="normal">117</span>
@@ -1671,34 +1672,11 @@ value. order=1/2/3: first/second/third derivative.</p>
 <span class="normal">119</span>
 <span class="normal">120</span>
 <span class="normal">121</span>
-<span class="normal">122</span>
-<span class="normal">123</span>
-<span class="normal">124</span>
-<span class="normal">125</span>
-<span class="normal">126</span>
-<span class="normal">127</span>
-<span class="normal">128</span>
-<span class="normal">129</span>
-<span class="normal">130</span>
-<span class="normal">131</span>
-<span class="normal">132</span>
-<span class="normal">133</span>
-<span class="normal">134</span>
-<span class="normal">135</span>
-<span class="normal">136</span>
-<span class="normal">137</span>
-<span class="normal">138</span>
-<span class="normal">139</span>
-<span class="normal">140</span>
-<span class="normal">141</span>
-<span class="normal">142</span>
-<span class="normal">143</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">evaluate_spline</span><span class="p">(</span><span class="n">spline</span><span class="p">:</span> <span class="n">SplineCoefficients</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="normal">122</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">evaluate_spline</span><span class="p">(</span><span class="n">spline</span><span class="p">:</span> <span class="n">SplineCoefficients</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Evaluate a spline, its derivatives, or its integral at points x.</span>
 
 <span class="sd">    order=-1: integral (from the spline's first knot). order=0 (default):</span>
 <span class="sd">    value. order=1/2/3: first/second/third derivative.</span>
-
-<span class="sd">    Original: spline/dspline.m (also covers spline/fspline.m's order=0 case)</span>
 <span class="sd">    """</span>
     <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">))</span>
     <span class="n">c</span> <span class="o">=</span> <span class="n">spline</span>
@@ -1744,77 +1722,74 @@ p * sum(w_i * (y_i - s(x_i))^2) + (1-p) * integral(s''(t)^2 dt).</p>
 <p>p=1: pure interpolating spline (no smoothing). p=0: linear least-squares
 fit (maximum smoothing). Weights are divided by their mean before the
 fit, so the objective uses mean-one weights. x must be strictly increasing.</p>
-<p>Original: spline/csspline.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/spline/spline.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 46</span>
-<span class="normal"> 47</span>
-<span class="normal"> 48</span>
-<span class="normal"> 49</span>
-<span class="normal"> 50</span>
-<span class="normal"> 51</span>
-<span class="normal"> 52</span>
-<span class="normal"> 53</span>
-<span class="normal"> 54</span>
-<span class="normal"> 55</span>
-<span class="normal"> 56</span>
-<span class="normal"> 57</span>
-<span class="normal"> 58</span>
-<span class="normal"> 59</span>
-<span class="normal"> 60</span>
-<span class="normal"> 61</span>
-<span class="normal"> 62</span>
-<span class="normal"> 63</span>
-<span class="normal"> 64</span>
-<span class="normal"> 65</span>
-<span class="normal"> 66</span>
-<span class="normal"> 67</span>
-<span class="normal"> 68</span>
-<span class="normal"> 69</span>
-<span class="normal"> 70</span>
-<span class="normal"> 71</span>
-<span class="normal"> 72</span>
-<span class="normal"> 73</span>
-<span class="normal"> 74</span>
-<span class="normal"> 75</span>
-<span class="normal"> 76</span>
-<span class="normal"> 77</span>
-<span class="normal"> 78</span>
-<span class="normal"> 79</span>
-<span class="normal"> 80</span>
-<span class="normal"> 81</span>
-<span class="normal"> 82</span>
-<span class="normal"> 83</span>
-<span class="normal"> 84</span>
-<span class="normal"> 85</span>
-<span class="normal"> 86</span>
-<span class="normal"> 87</span>
-<span class="normal"> 88</span>
-<span class="normal"> 89</span>
-<span class="normal"> 90</span>
-<span class="normal"> 91</span>
-<span class="normal"> 92</span>
-<span class="normal"> 93</span>
-<span class="normal"> 94</span>
-<span class="normal"> 95</span>
-<span class="normal"> 96</span>
-<span class="normal"> 97</span>
-<span class="normal"> 98</span>
-<span class="normal"> 99</span>
-<span class="normal">100</span>
-<span class="normal">101</span>
-<span class="normal">102</span>
-<span class="normal">103</span>
-<span class="normal">104</span>
-<span class="normal">105</span>
-<span class="normal">106</span>
-<span class="normal">107</span>
-<span class="normal">108</span>
-<span class="normal">109</span>
-<span class="normal">110</span>
-<span class="normal">111</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_smoothing_spline</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span>
+<span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span>
+<span class="normal">58</span>
+<span class="normal">59</span>
+<span class="normal">60</span>
+<span class="normal">61</span>
+<span class="normal">62</span>
+<span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span>
+<span class="normal">68</span>
+<span class="normal">69</span>
+<span class="normal">70</span>
+<span class="normal">71</span>
+<span class="normal">72</span>
+<span class="normal">73</span>
+<span class="normal">74</span>
+<span class="normal">75</span>
+<span class="normal">76</span>
+<span class="normal">77</span>
+<span class="normal">78</span>
+<span class="normal">79</span>
+<span class="normal">80</span>
+<span class="normal">81</span>
+<span class="normal">82</span>
+<span class="normal">83</span>
+<span class="normal">84</span>
+<span class="normal">85</span>
+<span class="normal">86</span>
+<span class="normal">87</span>
+<span class="normal">88</span>
+<span class="normal">89</span>
+<span class="normal">90</span>
+<span class="normal">91</span>
+<span class="normal">92</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_smoothing_spline</span><span class="p">(</span>
     <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">w</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">p</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SplineCoefficients</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Fit a cubic smoothing spline: minimizes</span>
@@ -1823,8 +1798,6 @@ fit, so the objective uses mean-one weights. x must be strictly increasing.</p>
 <span class="sd">    p=1: pure interpolating spline (no smoothing). p=0: linear least-squares</span>
 <span class="sd">    fit (maximum smoothing). Weights are divided by their mean before the</span>
 <span class="sd">    fit, so the objective uses mean-one weights. x must be strictly increasing.</span>
-
-<span class="sd">    Original: spline/csspline.m</span>
 <span class="sd">    """</span>
     <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
     <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
@@ -1899,12 +1872,32 @@ fit, so the objective uses mean-one weights. x must be strictly increasing.</p>
 
         <p>Definite integral of the spline between pairs of limits.</p>
 <p>limits: (2, n) array, limits[0] = upper bounds, limits[1] = lower bounds.</p>
-<p>Original: spline/intspline.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/spline/spline.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">146</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">125</span>
+<span class="normal">126</span>
+<span class="normal">127</span>
+<span class="normal">128</span>
+<span class="normal">129</span>
+<span class="normal">130</span>
+<span class="normal">131</span>
+<span class="normal">132</span>
+<span class="normal">133</span>
+<span class="normal">134</span>
+<span class="normal">135</span>
+<span class="normal">136</span>
+<span class="normal">137</span>
+<span class="normal">138</span>
+<span class="normal">139</span>
+<span class="normal">140</span>
+<span class="normal">141</span>
+<span class="normal">142</span>
+<span class="normal">143</span>
+<span class="normal">144</span>
+<span class="normal">145</span>
+<span class="normal">146</span>
 <span class="normal">147</span>
 <span class="normal">148</span>
 <span class="normal">149</span>
@@ -1912,35 +1905,10 @@ fit, so the objective uses mean-one weights. x must be strictly increasing.</p>
 <span class="normal">151</span>
 <span class="normal">152</span>
 <span class="normal">153</span>
-<span class="normal">154</span>
-<span class="normal">155</span>
-<span class="normal">156</span>
-<span class="normal">157</span>
-<span class="normal">158</span>
-<span class="normal">159</span>
-<span class="normal">160</span>
-<span class="normal">161</span>
-<span class="normal">162</span>
-<span class="normal">163</span>
-<span class="normal">164</span>
-<span class="normal">165</span>
-<span class="normal">166</span>
-<span class="normal">167</span>
-<span class="normal">168</span>
-<span class="normal">169</span>
-<span class="normal">170</span>
-<span class="normal">171</span>
-<span class="normal">172</span>
-<span class="normal">173</span>
-<span class="normal">174</span>
-<span class="normal">175</span>
-<span class="normal">176</span>
-<span class="normal">177</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">integrate_spline</span><span class="p">(</span><span class="n">spline</span><span class="p">:</span> <span class="n">SplineCoefficients</span><span class="p">,</span> <span class="n">limits</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="normal">154</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">integrate_spline</span><span class="p">(</span><span class="n">spline</span><span class="p">:</span> <span class="n">SplineCoefficients</span><span class="p">,</span> <span class="n">limits</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Definite integral of the spline between pairs of limits.</span>
 
 <span class="sd">    limits: (2, n) array, limits[0] = upper bounds, limits[1] = lower bounds.</span>
-
-<span class="sd">    Original: spline/intspline.m</span>
 <span class="sd">    """</span>
     <span class="n">limits</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">limits</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">limits</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
@@ -1986,12 +1954,34 @@ fit, so the objective uses mean-one weights. x must be strictly increasing.</p>
 
         <p>Invert a (monotonic) spline: find x such that spline(x) = y, via
 Newton's method starting from the bracketing knot.</p>
-<p>Original: spline/invspline.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/spline/spline.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">180</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">157</span>
+<span class="normal">158</span>
+<span class="normal">159</span>
+<span class="normal">160</span>
+<span class="normal">161</span>
+<span class="normal">162</span>
+<span class="normal">163</span>
+<span class="normal">164</span>
+<span class="normal">165</span>
+<span class="normal">166</span>
+<span class="normal">167</span>
+<span class="normal">168</span>
+<span class="normal">169</span>
+<span class="normal">170</span>
+<span class="normal">171</span>
+<span class="normal">172</span>
+<span class="normal">173</span>
+<span class="normal">174</span>
+<span class="normal">175</span>
+<span class="normal">176</span>
+<span class="normal">177</span>
+<span class="normal">178</span>
+<span class="normal">179</span>
+<span class="normal">180</span>
 <span class="normal">181</span>
 <span class="normal">182</span>
 <span class="normal">183</span>
@@ -2000,36 +1990,9 @@ Newton's method starting from the bracketing knot.</p>
 <span class="normal">186</span>
 <span class="normal">187</span>
 <span class="normal">188</span>
-<span class="normal">189</span>
-<span class="normal">190</span>
-<span class="normal">191</span>
-<span class="normal">192</span>
-<span class="normal">193</span>
-<span class="normal">194</span>
-<span class="normal">195</span>
-<span class="normal">196</span>
-<span class="normal">197</span>
-<span class="normal">198</span>
-<span class="normal">199</span>
-<span class="normal">200</span>
-<span class="normal">201</span>
-<span class="normal">202</span>
-<span class="normal">203</span>
-<span class="normal">204</span>
-<span class="normal">205</span>
-<span class="normal">206</span>
-<span class="normal">207</span>
-<span class="normal">208</span>
-<span class="normal">209</span>
-<span class="normal">210</span>
-<span class="normal">211</span>
-<span class="normal">212</span>
-<span class="normal">213</span>
-<span class="normal">214</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">invert_spline</span><span class="p">(</span><span class="n">spline</span><span class="p">:</span> <span class="n">SplineCoefficients</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-6</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="normal">189</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">invert_spline</span><span class="p">(</span><span class="n">spline</span><span class="p">:</span> <span class="n">SplineCoefficients</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-6</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Invert a (monotonic) spline: find x such that spline(x) = y, via</span>
 <span class="sd">    Newton's method starting from the bracketing knot.</span>
-
-<span class="sd">    Original: spline/invspline.m</span>
 <span class="sd">    """</span>
     <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">))</span>
     <span class="n">c</span> <span class="o">=</span> <span class="n">spline</span>

@@ -6,15 +6,12 @@ Compare two elastic-net mixing parameters on standardized predictors. L1 encoura
 zeros; L2 stabilizes correlated coefficients. This is a two-point comparison, not a full
 path.
 
+Both mixing parameters use the same standardized 15-observation sample as
+the ridge and lasso examples.
+
 Try it
 ------
 Add intermediate mixing parameters while holding the overall penalty fixed.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/stats/elasticnet1.m and elasticnet2.m --
-elastic net regression at two different alpha (L1/L2 mix) values,
-on the same 15-observation dataset used in ridge1.m/lasso1.m.
 """
 
 import numpy as np

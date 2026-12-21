@@ -6,33 +6,20 @@ With P=I and equal prior and view covariances, the posterior mean is the midpoin
 prior and views. Posterior mean uncertainty is not automatically asset-return
 covariance.
 
+Every asset receives a direct view: `P=I`, `Q=mu`, and equal prior and view
+uncertainty `Omega=Sigma_epsilon=covMatrix`. The posterior mean is halfway
+between the equilibrium prior and the return views; this is not full
+confidence. Changing the covariance illustrates sensitivity, not
+interchangeability between posterior mean uncertainty and return covariance.
+
+Compare four cases against the same benchmark: a fixed-return-reward
+portfolio and a one-percent tracking-error target, each using either
+`Sigma_BL` or the pre-view covariance. A fifth calculation repeats the
+`Sigma_BL` tracking-error case as a reproducibility check.
+
 Try it
 ------
 Verify the midpoint identity, then compare weights under the two covariance choices.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/rpb/test_bl5.m -- a second, independent 4-asset
-Black-Litterman + tracking-error worked example (no book page cited in the
-original). Every asset gets a direct view (`P=I`, `Q=mu`, equal prior and view uncertainty
-`Omega=Sigma_epsilon=covMatrix`). The posterior mean is halfway between
-the equilibrium prior and the specified return views; this is not full confidence.
-The two covariance choices below illustrate sensitivity, not a claim that
-posterior mean uncertainty is interchangeable with asset-return covariance.
-
-Four blocks, each comparing the resulting active portfolio (x) against the
-x0 benchmark:
-
-1. gamma-problem MVO (mu_BL, Sigma_BL) at the implied return-reward gamma0.
-2. sigma-problem TE-target=1% (mu_BL, Sigma_BL), i.e. `te_target_portfolio`.
-3. gamma-problem MVO (mu_BL, covMatrix) -- same posterior mean, but
-   optimized against the *original* (pre-view) covariance rather than the
-   BL posterior covariance Sigma_BL.
-4. sigma-problem TE-target=1% (mu_BL, covMatrix).
-
-The original's final block repeats block 2 verbatim (mu_BL, Sigma_BL again)
--- included here too for a faithful translation, and it does reproduce
-identical numbers, as expected.
 """
 
 import numpy as np

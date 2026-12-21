@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python port of the MATLAB QuantToolBox — econometrics, portfolio optimization, and risk analytics.">
+        <meta name="description" content="Python tools for econometrics, portfolio optimization, and risk analytics.">
       
       
       
@@ -1229,7 +1229,7 @@
   <span class="md-ellipsis">
     
   
-    Notes for translators
+    Sources and maintenance
   
 
     
@@ -1245,7 +1245,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Notes for translators
+    Sources and maintenance
   
 
           </label>
@@ -1265,7 +1265,7 @@
   <span class="md-ellipsis">
     
   
-    Migration map
+    Source catalogue
   
 
     
@@ -1411,14 +1411,13 @@
 
 
 <h1 id="risk-budgeting-erc-var-and-es-contributions">Risk budgeting: ERC, VaR, and ES contributions<a class="headerlink" href="#risk-budgeting-erc-var-and-es-contributions" title="Permanent link">&para;</a></h1>
-<p><strong>Goal:</strong> distinguish an asset's capital weight from its share of portfolio risk.
+<p>Compare an asset's capital weight with its share of portfolio risk.
 Read <a href="../mean_variance/">Mean-variance</a> first for covariance construction.</p>
 <p>Returns and covariance use one consistent horizon. VaR and ES below assume
 Gaussian returns with zero mean; they are parametric loss measures, not an
 empirical tail backtest. Multiplying by 100 changes decimals to percent.</p>
-<p>Translated from <code>Examples/rpb/test_erc1.m</code>, which reproduces Tables 2.2,
-2.3, and 2.4 (pages 81–82) of Roncalli, T. (2013), <em>Introduction to Risk
-Parity and Budgeting</em>.</p>
+<p>The numerical example follows Tables 2.2–2.4 (pages 81–82) of Roncalli, T.
+(2013), <em>Introduction to Risk Parity and Budgeting</em>.</p>
 <p>Three assets with given volatilities and correlations; a fixed
 (non-equal-risk) weight vector <code>x = [0.50, 0.20, 0.30]</code>. The example
 computes the risk contribution decomposition under three different risk
@@ -1463,9 +1462,8 @@ pct risk contribution: [70.43 15.93 13.64]
 <p>The <code>20.87%</code> portfolio volatility and the <code>[70.43, 15.93, 13.64]</code> percent
 risk contribution split match the published Table 2.2 values at the displayed precision.</p>
 <h2 id="equal-risk-contribution-portfolio">Equal Risk Contribution portfolio<a class="headerlink" href="#equal-risk-contribution-portfolio" title="Permanent link">&para;</a></h2>
-<p>The same covariance matrix, but solving <em>for</em> the weights that make each
-asset's risk contribution equal (rather than decomposing a given,
-unequal weight vector):</p>
+<p>Now use the same covariance matrix to find weights that give every asset
+an equal share of portfolio risk:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.portfolio.risk_budgeting</span><span class="w"> </span><span class="kn">import</span> <span class="n">erc_portfolio</span>
 
 <span class="n">erc</span> <span class="o">=</span> <span class="n">erc_portfolio</span><span class="p">(</span><span class="n">cov_matrix</span><span class="p">)</span>

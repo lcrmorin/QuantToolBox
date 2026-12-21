@@ -5,25 +5,14 @@ Learning goal
 Despite its historical filename, this is one univariate series, not panel-data
 regression. Separate the observed series from its latent level.
 
+The local-level model uses the 71-observation Purse series from Harvey
+(1990), *Forecasting, Structural Time Series and the Kalman Filter*, pages
+89–90. Despite the filename, this is a single time series, not a panel model.
+The filter compares noisy observations with one-step predictions.
+
 Try it
 ------
 Increase observation-noise variance and predict how smoothing will change.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/ects/panel1.m -- despite its filename and the
-tracker's earlier note ("panel-data example; no ported panel module
-yet"), this is actually a local-level (random-walk-plus-noise) Kalman
-filter example (Harvey 1990, pp.89-90) applied to a 71-observation
-"Purse" series -- it doesn't touch any panel-data functionality. Since
-`quanttoolbox.econometrics.kalman` *is* ported, this is translated
-properly rather than left as a gap; the tracker entry is corrected
-accordingly.
-
-The 71 observations from Purse.asc are embedded directly below, matching
-the project's convention of self-contained example scripts (numeric core
-only; the original's plot of y_t vs. the one-step-ahead prediction is
-dropped).
 """
 
 import numpy as np

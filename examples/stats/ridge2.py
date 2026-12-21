@@ -5,16 +5,13 @@ Learning goal
 Compare requested norm targets with a penalty-grid solution. Grid resolution and range
 limit how accurately a target can be reached.
 
+The 15-observation sample is shared with the lasso and elastic-net examples.
+`ridge_tau_targeted` searches for a coefficient norm in absolute or
+OLS-relative units; `ridge` provides the fixed-penalty comparison.
+
 Try it
 ------
 Refine the grid and compare achieved norms, not just the selected lambda.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/stats/ridge2.m -- tau-targeted ridge regression
-(`ridge_tau_targeted`) cross-checked against fixed-lambda ridge (`ridge`),
-in both absolute and OLS-relative tau modes, on the same 15-observation
-dataset used throughout stats/.
 """
 
 import numpy as np

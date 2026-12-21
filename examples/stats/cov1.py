@@ -6,26 +6,13 @@ Compare OLS and Gaussian maximum likelihood with Hessian, outer-product, and san
 covariance estimates. Coefficient estimates and their standard errors answer different
 questions.
 
+`ml_estimation` selects Hessian, score outer-product, and sandwich covariance
+estimates with `cov="hessian"`, `"opg"`, and `"hc"`. The Gaussian
+log-density is defined below, and the simulation uses a fixed random seed.
+
 Try it
 ------
 Increase the sample size and compare the scale of the standard errors.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/stats/cov1.m -- OLS in closed form vs. maximum
-likelihood (Gaussian log-likelihood, same model), comparing standard
-errors from the Hessian, OPG, and "sandwich" (HC) covariance estimators.
-
-The original's `ml_robust_vcv` helper computing 5 partially-redundant
-covariance variants (2 Hessian-based, 1 pure-OPG, 1 sandwich, plus a
-duplicate) isn't ported as a standalone function; this package's
-`ml_estimation(..., cov=...)` covers the same three conceptual estimators
-directly (`cov="hessian"`, `"opg"`, `"hc"`), used here instead.
-
-The original draws x/u from MATLAB's unseeded `rand`/`randn`; a fixed seed
-(`np.random.default_rng(0)`) is substituted here. `ml_ols.m` (the
-per-observation log-density) is inlined below rather than kept as a
-separate file, matching its role as a helper, not a standalone example.
 """
 
 import numpy as np

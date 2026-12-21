@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python port of the MATLAB QuantToolBox — econometrics, portfolio optimization, and risk analytics.">
+        <meta name="description" content="Python tools for econometrics, portfolio optimization, and risk analytics.">
       
       
       
@@ -1705,7 +1705,7 @@
   <span class="md-ellipsis">
     
   
-    Notes for translators
+    Sources and maintenance
   
 
     
@@ -1721,7 +1721,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Notes for translators
+    Sources and maintenance
   
 
           </label>
@@ -1741,7 +1741,7 @@
   <span class="md-ellipsis">
     
   
-    Migration map
+    Source catalogue
   
 
     
@@ -2366,7 +2366,7 @@
 <h2 id="portfoliorisk_budgeting"><code>portfolio.risk_budgeting</code><a class="headerlink" href="#portfoliorisk_budgeting" title="Permanent link">&para;</a></h2>
 <div class="admonition info">
 <p class="admonition-title">Python alternatives</p>
-<p><strong>Keep</strong> — the single largest and most-tested piece of custom work in the whole port (75+ original MATLAB files consolidated). <a href="https://github.com/mirca/riskparityportfolio"><code>riskparityportfolio</code></a> covers basic risk parity but not the box-constrained/general-linear-constrained/VaR-ES/target-matching breadth here. Genuinely the strongest "keep" case in the whole library.</p>
+<p><a href="https://github.com/mirca/riskparityportfolio"><code>riskparityportfolio</code></a> covers basic risk parity. This module also supports box and general linear constraints, Gaussian VaR and ES risk budgets, and return or volatility targets. Choose the interface that covers the constraints and risk measure needed.</p>
 </div>
 
 
@@ -2382,66 +2382,17 @@
 
     <div class="doc doc-contents first">
 
-        <p>Risk budgeting / risk parity portfolio construction.</p>
-<p>Ported from QuantToolBox/rpb/{compute_risk_contribution,compute_rc_sd,
-compute_rc_vol,compute_rb_sd,compute_rb_sd_ccd,compute_rb_sd_newton,
-lagrange_rb_sd,compute_erc_portfolio}.m and
-QuantToolBox/crb/compute_rb_sd_bc_admm1*.m (+ ~40 near-duplicate ADMM
-variants), and QuantToolBox/mloapa/compute_ERC_{ADMM,CCD}.m.</p>
-<p>Consolidation notes -- this is the single largest simplification in the
-whole port:</p>
-<p>The original has ~75 files across rpb/ and crb/ implementing risk
-budgeting under different combinations of {solver algorithm} x
-{constraint type}. The solver algorithms (CCD, Newton, ADMM+Newton,
-ADMM+CCD, ADMM+QP, ADMM+fmincon, bisection-on-lambda) are all just
-different numerical routes to the <em>same</em> mathematical solution -- they
-don't change what problem is being solved, only how. This module ports:</p>
-<ul>
-<li><code>risk_contribution</code> -- the risk-decomposition arithmetic shared by
-  every variant (consolidates compute_risk_contribution/compute_rc_sd/
-  compute_rc_vol).</li>
-<li><code>solve_unconstrained</code> -- CCD (default, Roncalli's cyclical coordinate
-  descent -- the standard reference algorithm) or Newton, for the
-  classic budget-constrained-only (sum(x)=1) risk budgeting problem.</li>
-<li><code>solve_box_constrained</code> -- ADMM (Newton-based x-update, closed-form
-  box-projection z-update, bisection on the budget-constraint Lagrange
-  multiplier lambda) for box-constrained [x_minus, x_plus] risk budgeting.
-  This one function replaces the entire ~40-file family of
-  crb/compute_rb_sd_bc_admm{1,2,3,4}(_lambda).m and
-  crb/compute_rb_sd_bc_ccd(_lambda).m variants, which differ only in
-  which inner solver (Newton/CCD/QP/fmincon) handles the ADMM x-update or
-  whether lambda is searched via bisection vs. passed directly -- all
-  converge to the same box-constrained solution.</li>
-<li><code>solve_constrained</code> -- the same ADMM structure, generalized to any
-  combination of extra linear equality/inequality constraints and box
-  bounds (the z-update projects onto their intersection via
-  <code>optim.proximal.proximal_linear_constraints</code>'s Dykstra algorithm
-  instead of a closed-form box clip). Consolidates the
-  crb/compute_rb_sd_constrained_admm*.m family. <code>solve_box_constrained</code>
-  is now a thin wrapper around this for the box-only case.</li>
-<li><code>solve_unconstrained_var</code>/<code>solve_unconstrained_es</code> --
-  Value-at-Risk / Expected-Shortfall risk budgeting under a Gaussian
-  assumption, by mapping the confidence level alpha to the equivalent
-  standard-deviation multiplier c and reusing <code>solve_unconstrained</code>
-  directly (consolidates compute_rb_var.m/compute_rb_es.m/
-  compute_rc_var.m/compute_rc_es.m -- each just a 5-line wrapper in the
-  original, computing a different scalar multiplier).</li>
-<li><code>erc_portfolio</code> -- Equal Risk Contribution, the b=1/n special case
-  (consolidates compute_erc_portfolio and mloapa/compute_ERC_{ADMM,CCD}.m,
-  which are just the unconstrained solver called with equal budgets).</li>
-<li><code>risk_budgeting_target</code> -- bisects the risk-aversion parameter c to
-  hit a target active return or active volatility (relative to an
-  optional benchmark), covering the "mu-problem"/"sigma-problem" modes of
-  compute_risk_parity_portfolio.m/compute_risk_parity_portfolio_bounds.m.
-  Works with any of the three solvers above via a <code>solver=</code> argument
-  ("unconstrained"/"box"/"constrained"), consolidating both original
-  functions (and their four small _return/_volatility objective-function
-  helper files) into one ~80-line implementation built on
-  <code>quanttoolbox.optim.bisection</code> -- versus the originals' ~550 lines
-  combined.</li>
-</ul>
-<p>MATLAB's <code>global RB_CCD_*</code>/<code>RB_Newton_*</code>/<code>RB_ADMM_*</code> blocks are
-replaced by <code>quanttoolbox.config.{CCDConfig,NewtonConfig,ADMMConfig}</code>.</p>
+        <p>Risk-budgeting and risk-parity portfolio construction.</p>
+<p><code>risk_contribution</code> decomposes portfolio volatility by asset.
+<code>solve_unconstrained</code> uses coordinate descent or Newton iterations for
+budget-constrained risk budgeting. <code>erc_portfolio</code> sets equal risk budgets.</p>
+<p><code>solve_constrained</code> uses ADMM with a Newton update and projection onto
+linear and box constraints. <code>solve_box_constrained</code> selects its box-only
+case. The VaR and ES variants assume Gaussian returns and reuse the
+unconstrained solver with the corresponding risk multiplier.</p>
+<p><code>risk_budgeting_target</code> searches for a risk-aversion parameter that matches
+an active return or volatility target relative to an optional benchmark.
+Solver settings use <code>CCDConfig</code>, <code>NewtonConfig</code>, and <code>ADMMConfig</code>.</p>
 
 
 
@@ -2476,32 +2427,24 @@ replaced by <code>quanttoolbox.config.{CCDConfig,NewtonConfig,ADMMConfig}</code>
 
         <p>Equal Risk Contribution portfolio: risk budgeting with all budgets
 equal (b = 1/n), pure volatility risk measure.</p>
-<p>Original: rpb/compute_erc_portfolio.m (+ mloapa/compute_ERC_{ADMM,CCD}.m,
-equivalent alternative solvers for the same problem)</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/risk_budgeting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">488</span>
-<span class="normal">489</span>
-<span class="normal">490</span>
-<span class="normal">491</span>
-<span class="normal">492</span>
-<span class="normal">493</span>
-<span class="normal">494</span>
-<span class="normal">495</span>
-<span class="normal">496</span>
-<span class="normal">497</span>
-<span class="normal">498</span>
-<span class="normal">499</span>
-<span class="normal">500</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">erc_portfolio</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">428</span>
+<span class="normal">429</span>
+<span class="normal">430</span>
+<span class="normal">431</span>
+<span class="normal">432</span>
+<span class="normal">433</span>
+<span class="normal">434</span>
+<span class="normal">435</span>
+<span class="normal">436</span>
+<span class="normal">437</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">erc_portfolio</span><span class="p">(</span>
     <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">x0</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"ccd"</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RiskBudgetingResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Equal Risk Contribution portfolio: risk budgeting with all budgets</span>
 <span class="sd">    equal (b = 1/n), pure volatility risk measure.</span>
-
-<span class="sd">    Original: rpb/compute_erc_portfolio.m (+ mloapa/compute_ERC_{ADMM,CCD}.m,</span>
-<span class="sd">    equivalent alternative solvers for the same problem)</span>
 <span class="sd">    """</span>
     <span class="n">n</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cov_matrix</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">solve_unconstrained</span><span class="p">(</span>
@@ -2526,31 +2469,28 @@ equivalent alternative solvers for the same problem)</p>
 
         <p>Evaluate the risk budgeting solution at each risk-aversion value in
 c_values (the "gamma-problem" mode of compute_risk_parity_portfolio.m).</p>
-<p>See module docstring for target-matching modes not ported here.</p>
-<p>Original: rpb/compute_risk_parity_portfolio.m (gamma-problem branch)</p>
+<p>For a target return or volatility, use <code>risk_budgeting_target</code>.</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/risk_budgeting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">503</span>
-<span class="normal">504</span>
-<span class="normal">505</span>
-<span class="normal">506</span>
-<span class="normal">507</span>
-<span class="normal">508</span>
-<span class="normal">509</span>
-<span class="normal">510</span>
-<span class="normal">511</span>
-<span class="normal">512</span>
-<span class="normal">513</span>
-<span class="normal">514</span>
-<span class="normal">515</span>
-<span class="normal">516</span>
-<span class="normal">517</span>
-<span class="normal">518</span>
-<span class="normal">519</span>
-<span class="normal">520</span>
-<span class="normal">521</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">risk_budgeting_frontier</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">440</span>
+<span class="normal">441</span>
+<span class="normal">442</span>
+<span class="normal">443</span>
+<span class="normal">444</span>
+<span class="normal">445</span>
+<span class="normal">446</span>
+<span class="normal">447</span>
+<span class="normal">448</span>
+<span class="normal">449</span>
+<span class="normal">450</span>
+<span class="normal">451</span>
+<span class="normal">452</span>
+<span class="normal">453</span>
+<span class="normal">454</span>
+<span class="normal">455</span>
+<span class="normal">456</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">risk_budgeting_frontier</span><span class="p">(</span>
     <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">mu</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
@@ -2560,9 +2500,7 @@ c_values (the "gamma-problem" mode of compute_risk_parity_portfolio.m).</p>
 <span class="w">    </span><span class="sd">"""Evaluate the risk budgeting solution at each risk-aversion value in</span>
 <span class="sd">    c_values (the "gamma-problem" mode of compute_risk_parity_portfolio.m).</span>
 
-<span class="sd">    See module docstring for target-matching modes not ported here.</span>
-
-<span class="sd">    Original: rpb/compute_risk_parity_portfolio.m (gamma-problem branch)</span>
+<span class="sd">    For a target return or volatility, use ``risk_budgeting_target``.</span>
 <span class="sd">    """</span>
     <span class="n">cov_matrix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cov_matrix</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="k">return</span> <span class="p">[</span>
@@ -2598,15 +2536,86 @@ solver_kwargs are forwarded to it (e.g. x_minus/x_plus for "box",
 a_eq/b_eq/c_ineq/d_ineq/x_minus/x_plus for "constrained").</p>
 <p>Returns a result with weights all-NaN and converged=False if <code>target</code>
 lies outside the achievable range [c_min, c_max] maps to.</p>
-<p>Original: rpb/{compute_risk_parity_portfolio,
-compute_risk_parity_portfolio_bounds}.m ("mu-problem"/"sigma-problem"
-branches, consolidated with their _return/_volatility objective
-helper files -- see module docstring)</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/risk_budgeting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">639</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">564</span>
+<span class="normal">565</span>
+<span class="normal">566</span>
+<span class="normal">567</span>
+<span class="normal">568</span>
+<span class="normal">569</span>
+<span class="normal">570</span>
+<span class="normal">571</span>
+<span class="normal">572</span>
+<span class="normal">573</span>
+<span class="normal">574</span>
+<span class="normal">575</span>
+<span class="normal">576</span>
+<span class="normal">577</span>
+<span class="normal">578</span>
+<span class="normal">579</span>
+<span class="normal">580</span>
+<span class="normal">581</span>
+<span class="normal">582</span>
+<span class="normal">583</span>
+<span class="normal">584</span>
+<span class="normal">585</span>
+<span class="normal">586</span>
+<span class="normal">587</span>
+<span class="normal">588</span>
+<span class="normal">589</span>
+<span class="normal">590</span>
+<span class="normal">591</span>
+<span class="normal">592</span>
+<span class="normal">593</span>
+<span class="normal">594</span>
+<span class="normal">595</span>
+<span class="normal">596</span>
+<span class="normal">597</span>
+<span class="normal">598</span>
+<span class="normal">599</span>
+<span class="normal">600</span>
+<span class="normal">601</span>
+<span class="normal">602</span>
+<span class="normal">603</span>
+<span class="normal">604</span>
+<span class="normal">605</span>
+<span class="normal">606</span>
+<span class="normal">607</span>
+<span class="normal">608</span>
+<span class="normal">609</span>
+<span class="normal">610</span>
+<span class="normal">611</span>
+<span class="normal">612</span>
+<span class="normal">613</span>
+<span class="normal">614</span>
+<span class="normal">615</span>
+<span class="normal">616</span>
+<span class="normal">617</span>
+<span class="normal">618</span>
+<span class="normal">619</span>
+<span class="normal">620</span>
+<span class="normal">621</span>
+<span class="normal">622</span>
+<span class="normal">623</span>
+<span class="normal">624</span>
+<span class="normal">625</span>
+<span class="normal">626</span>
+<span class="normal">627</span>
+<span class="normal">628</span>
+<span class="normal">629</span>
+<span class="normal">630</span>
+<span class="normal">631</span>
+<span class="normal">632</span>
+<span class="normal">633</span>
+<span class="normal">634</span>
+<span class="normal">635</span>
+<span class="normal">636</span>
+<span class="normal">637</span>
+<span class="normal">638</span>
+<span class="normal">639</span>
 <span class="normal">640</span>
 <span class="normal">641</span>
 <span class="normal">642</span>
@@ -2627,87 +2636,7 @@ helper files -- see module docstring)</p>
 <span class="normal">657</span>
 <span class="normal">658</span>
 <span class="normal">659</span>
-<span class="normal">660</span>
-<span class="normal">661</span>
-<span class="normal">662</span>
-<span class="normal">663</span>
-<span class="normal">664</span>
-<span class="normal">665</span>
-<span class="normal">666</span>
-<span class="normal">667</span>
-<span class="normal">668</span>
-<span class="normal">669</span>
-<span class="normal">670</span>
-<span class="normal">671</span>
-<span class="normal">672</span>
-<span class="normal">673</span>
-<span class="normal">674</span>
-<span class="normal">675</span>
-<span class="normal">676</span>
-<span class="normal">677</span>
-<span class="normal">678</span>
-<span class="normal">679</span>
-<span class="normal">680</span>
-<span class="normal">681</span>
-<span class="normal">682</span>
-<span class="normal">683</span>
-<span class="normal">684</span>
-<span class="normal">685</span>
-<span class="normal">686</span>
-<span class="normal">687</span>
-<span class="normal">688</span>
-<span class="normal">689</span>
-<span class="normal">690</span>
-<span class="normal">691</span>
-<span class="normal">692</span>
-<span class="normal">693</span>
-<span class="normal">694</span>
-<span class="normal">695</span>
-<span class="normal">696</span>
-<span class="normal">697</span>
-<span class="normal">698</span>
-<span class="normal">699</span>
-<span class="normal">700</span>
-<span class="normal">701</span>
-<span class="normal">702</span>
-<span class="normal">703</span>
-<span class="normal">704</span>
-<span class="normal">705</span>
-<span class="normal">706</span>
-<span class="normal">707</span>
-<span class="normal">708</span>
-<span class="normal">709</span>
-<span class="normal">710</span>
-<span class="normal">711</span>
-<span class="normal">712</span>
-<span class="normal">713</span>
-<span class="normal">714</span>
-<span class="normal">715</span>
-<span class="normal">716</span>
-<span class="normal">717</span>
-<span class="normal">718</span>
-<span class="normal">719</span>
-<span class="normal">720</span>
-<span class="normal">721</span>
-<span class="normal">722</span>
-<span class="normal">723</span>
-<span class="normal">724</span>
-<span class="normal">725</span>
-<span class="normal">726</span>
-<span class="normal">727</span>
-<span class="normal">728</span>
-<span class="normal">729</span>
-<span class="normal">730</span>
-<span class="normal">731</span>
-<span class="normal">732</span>
-<span class="normal">733</span>
-<span class="normal">734</span>
-<span class="normal">735</span>
-<span class="normal">736</span>
-<span class="normal">737</span>
-<span class="normal">738</span>
-<span class="normal">739</span>
-<span class="normal">740</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">risk_budgeting_target</span><span class="p">(</span>
+<span class="normal">660</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">risk_budgeting_target</span><span class="p">(</span>
     <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">mu</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">target</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
@@ -2736,11 +2665,6 @@ helper files -- see module docstring)</p>
 
 <span class="sd">    Returns a result with weights all-NaN and converged=False if `target`</span>
 <span class="sd">    lies outside the achievable range [c_min, c_max] maps to.</span>
-
-<span class="sd">    Original: rpb/{compute_risk_parity_portfolio,</span>
-<span class="sd">    compute_risk_parity_portfolio_bounds}.m ("mu-problem"/"sigma-problem"</span>
-<span class="sd">    branches, consolidated with their _return/_volatility objective</span>
-<span class="sd">    helper files -- see module docstring)</span>
 <span class="sd">    """</span>
     <span class="n">cov_matrix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cov_matrix</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">n</span> <span class="o">=</span> <span class="n">cov_matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
@@ -2827,39 +2751,29 @@ helper files -- see module docstring)</p>
     <div class="doc doc-contents ">
 
         <p>Evaluate <code>risk_budgeting_target</code> at each value in <code>targets</code>.</p>
-<p>Original: rpb/{compute_risk_parity_portfolio,
-compute_risk_parity_portfolio_bounds}.m (looping over multiple targets)</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/risk_budgeting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">743</span>
-<span class="normal">744</span>
-<span class="normal">745</span>
-<span class="normal">746</span>
-<span class="normal">747</span>
-<span class="normal">748</span>
-<span class="normal">749</span>
-<span class="normal">750</span>
-<span class="normal">751</span>
-<span class="normal">752</span>
-<span class="normal">753</span>
-<span class="normal">754</span>
-<span class="normal">755</span>
-<span class="normal">756</span>
-<span class="normal">757</span>
-<span class="normal">758</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">risk_budgeting_target_frontier</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">663</span>
+<span class="normal">664</span>
+<span class="normal">665</span>
+<span class="normal">666</span>
+<span class="normal">667</span>
+<span class="normal">668</span>
+<span class="normal">669</span>
+<span class="normal">670</span>
+<span class="normal">671</span>
+<span class="normal">672</span>
+<span class="normal">673</span>
+<span class="normal">674</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">risk_budgeting_target_frontier</span><span class="p">(</span>
     <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">mu</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">targets</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">target_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"return"</span><span class="p">,</span>
     <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">RiskBudgetingTargetResult</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Evaluate ``risk_budgeting_target`` at each value in `targets`.</span>
-
-<span class="sd">    Original: rpb/{compute_risk_parity_portfolio,</span>
-<span class="sd">    compute_risk_parity_portfolio_bounds}.m (looping over multiple targets)</span>
-<span class="sd">    """</span>
+<span class="w">    </span><span class="sd">"""Evaluate ``risk_budgeting_target`` at each value in `targets`."""</span>
     <span class="k">return</span> <span class="p">[</span>
         <span class="n">risk_budgeting_target</span><span class="p">(</span><span class="n">cov_matrix</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">target_type</span><span class="o">=</span><span class="n">target_type</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">targets</span><span class="p">)</span>
@@ -2887,38 +2801,35 @@ marginal and total risk contribution.</p>
 compute_risk_contribution.m / compute_rc_vol.m). With mu != 0 it's the
 standard-deviation-based measure net of expected return
 (compute_rc_sd.m).</p>
-<p>Original: rpb/{compute_risk_contribution,compute_rc_sd,compute_rc_vol}.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/risk_budgeting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 87</span>
-<span class="normal"> 88</span>
-<span class="normal"> 89</span>
-<span class="normal"> 90</span>
-<span class="normal"> 91</span>
-<span class="normal"> 92</span>
-<span class="normal"> 93</span>
-<span class="normal"> 94</span>
-<span class="normal"> 95</span>
-<span class="normal"> 96</span>
-<span class="normal"> 97</span>
-<span class="normal"> 98</span>
-<span class="normal"> 99</span>
-<span class="normal">100</span>
-<span class="normal">101</span>
-<span class="normal">102</span>
-<span class="normal">103</span>
-<span class="normal">104</span>
-<span class="normal">105</span>
-<span class="normal">106</span>
-<span class="normal">107</span>
-<span class="normal">108</span>
-<span class="normal">109</span>
-<span class="normal">110</span>
-<span class="normal">111</span>
-<span class="normal">112</span>
-<span class="normal">113</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">risk_contribution</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span>
+<span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span>
+<span class="normal">58</span>
+<span class="normal">59</span>
+<span class="normal">60</span>
+<span class="normal">61</span>
+<span class="normal">62</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">risk_contribution</span><span class="p">(</span>
     <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">mu</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">c</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RiskContribution</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Decompose portfolio risk = -x'mu + c*sqrt(x'Cov*x) into each asset's</span>
@@ -2928,8 +2839,6 @@ standard-deviation-based measure net of expected return
 <span class="sd">    compute_risk_contribution.m / compute_rc_vol.m). With mu != 0 it's the</span>
 <span class="sd">    standard-deviation-based measure net of expected return</span>
 <span class="sd">    (compute_rc_sd.m).</span>
-
-<span class="sd">    Original: rpb/{compute_risk_contribution,compute_rc_sd,compute_rc_vol}.m</span>
 <span class="sd">    """</span>
     <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
     <span class="n">cov_matrix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cov_matrix</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
@@ -2963,25 +2872,18 @@ standard-deviation-based measure net of expected return
     <div class="doc doc-contents ">
 
         <p>Risk contribution decomposition under the (Gaussian) ES risk measure.</p>
-<p>Original: rpb/compute_rc_es.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/risk_budgeting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">588</span>
-<span class="normal">589</span>
-<span class="normal">590</span>
-<span class="normal">591</span>
-<span class="normal">592</span>
-<span class="normal">593</span>
-<span class="normal">594</span>
-<span class="normal">595</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">risk_contribution_es</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">516</span>
+<span class="normal">517</span>
+<span class="normal">518</span>
+<span class="normal">519</span>
+<span class="normal">520</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">risk_contribution_es</span><span class="p">(</span>
     <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">mu</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span> <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RiskContribution</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Risk contribution decomposition under the (Gaussian) ES risk measure.</span>
-
-<span class="sd">    Original: rpb/compute_rc_es.m</span>
-<span class="sd">    """</span>
+<span class="w">    </span><span class="sd">"""Risk contribution decomposition under the (Gaussian) ES risk measure."""</span>
     <span class="k">return</span> <span class="n">risk_contribution</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">cov_matrix</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">_es_multiplier</span><span class="p">(</span><span class="n">alpha</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -3001,25 +2903,18 @@ standard-deviation-based measure net of expected return
     <div class="doc doc-contents ">
 
         <p>Risk contribution decomposition under the (Gaussian) VaR risk measure.</p>
-<p>Original: rpb/compute_rc_var.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/risk_budgeting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">578</span>
-<span class="normal">579</span>
-<span class="normal">580</span>
-<span class="normal">581</span>
-<span class="normal">582</span>
-<span class="normal">583</span>
-<span class="normal">584</span>
-<span class="normal">585</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">risk_contribution_var</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">509</span>
+<span class="normal">510</span>
+<span class="normal">511</span>
+<span class="normal">512</span>
+<span class="normal">513</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">risk_contribution_var</span><span class="p">(</span>
     <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">mu</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span> <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RiskContribution</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Risk contribution decomposition under the (Gaussian) VaR risk measure.</span>
-
-<span class="sd">    Original: rpb/compute_rc_var.m</span>
-<span class="sd">    """</span>
+<span class="w">    </span><span class="sd">"""Risk contribution decomposition under the (Gaussian) VaR risk measure."""</span>
     <span class="k">return</span> <span class="n">risk_contribution</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">cov_matrix</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">_var_multiplier</span><span class="p">(</span><span class="n">alpha</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -3042,44 +2937,39 @@ standard-deviation-based measure net of expected return
 (in addition to the sum(x)=1 budget constraint). Thin wrapper around
 <code>solve_constrained</code> for the box-only case (uses the cheaper
 closed-form box projection directly, no Dykstra iteration needed).</p>
-<p>Original: crb/compute_rb_sd_bc_admm1*.m (+ ~40 equivalent solver
-variants -- see module docstring)</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/risk_budgeting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">454</span>
-<span class="normal">455</span>
-<span class="normal">456</span>
-<span class="normal">457</span>
-<span class="normal">458</span>
-<span class="normal">459</span>
-<span class="normal">460</span>
-<span class="normal">461</span>
-<span class="normal">462</span>
-<span class="normal">463</span>
-<span class="normal">464</span>
-<span class="normal">465</span>
-<span class="normal">466</span>
-<span class="normal">467</span>
-<span class="normal">468</span>
-<span class="normal">469</span>
-<span class="normal">470</span>
-<span class="normal">471</span>
-<span class="normal">472</span>
-<span class="normal">473</span>
-<span class="normal">474</span>
-<span class="normal">475</span>
-<span class="normal">476</span>
-<span class="normal">477</span>
-<span class="normal">478</span>
-<span class="normal">479</span>
-<span class="normal">480</span>
-<span class="normal">481</span>
-<span class="normal">482</span>
-<span class="normal">483</span>
-<span class="normal">484</span>
-<span class="normal">485</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">solve_box_constrained</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">397</span>
+<span class="normal">398</span>
+<span class="normal">399</span>
+<span class="normal">400</span>
+<span class="normal">401</span>
+<span class="normal">402</span>
+<span class="normal">403</span>
+<span class="normal">404</span>
+<span class="normal">405</span>
+<span class="normal">406</span>
+<span class="normal">407</span>
+<span class="normal">408</span>
+<span class="normal">409</span>
+<span class="normal">410</span>
+<span class="normal">411</span>
+<span class="normal">412</span>
+<span class="normal">413</span>
+<span class="normal">414</span>
+<span class="normal">415</span>
+<span class="normal">416</span>
+<span class="normal">417</span>
+<span class="normal">418</span>
+<span class="normal">419</span>
+<span class="normal">420</span>
+<span class="normal">421</span>
+<span class="normal">422</span>
+<span class="normal">423</span>
+<span class="normal">424</span>
+<span class="normal">425</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">solve_box_constrained</span><span class="p">(</span>
     <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">x_minus</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span>
     <span class="n">x_plus</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span>
@@ -3095,9 +2985,6 @@ variants -- see module docstring)</p>
 <span class="sd">    (in addition to the sum(x)=1 budget constraint). Thin wrapper around</span>
 <span class="sd">    ``solve_constrained`` for the box-only case (uses the cheaper</span>
 <span class="sd">    closed-form box projection directly, no Dykstra iteration needed).</span>
-
-<span class="sd">    Original: crb/compute_rb_sd_bc_admm1*.m (+ ~40 equivalent solver</span>
-<span class="sd">    variants -- see module docstring)</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">solve_constrained</span><span class="p">(</span>
         <span class="n">cov_matrix</span><span class="p">,</span>
@@ -3142,9 +3029,6 @@ Dykstra alternating-projection algorithm) instead of just a box.
 for the box-only case (using the cheaper closed-form box projection
 directly, no Dykstra iteration needed, when no other constraints are
 given).</p>
-<p>Original: crb/compute_rb_sd_constrained_admm1*.m (+ equivalent solver
-variants, same consolidation as <code>solve_box_constrained</code> -- see
-module docstring)</p>
 <p>The Dykstra z-update checks feasibility and correction-state convergence.
 A failed inner projection stops the solve and returns NaN portfolio
 metrics with <code>converged=False</code> rather than using an uncertified iterate.</p>
@@ -3152,7 +3036,60 @@ metrics with <code>converged=False</code> rather than using an uncertified itera
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/risk_budgeting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">302</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">249</span>
+<span class="normal">250</span>
+<span class="normal">251</span>
+<span class="normal">252</span>
+<span class="normal">253</span>
+<span class="normal">254</span>
+<span class="normal">255</span>
+<span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span>
+<span class="normal">280</span>
+<span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span>
+<span class="normal">285</span>
+<span class="normal">286</span>
+<span class="normal">287</span>
+<span class="normal">288</span>
+<span class="normal">289</span>
+<span class="normal">290</span>
+<span class="normal">291</span>
+<span class="normal">292</span>
+<span class="normal">293</span>
+<span class="normal">294</span>
+<span class="normal">295</span>
+<span class="normal">296</span>
+<span class="normal">297</span>
+<span class="normal">298</span>
+<span class="normal">299</span>
+<span class="normal">300</span>
+<span class="normal">301</span>
+<span class="normal">302</span>
 <span class="normal">303</span>
 <span class="normal">304</span>
 <span class="normal">305</span>
@@ -3244,64 +3181,7 @@ metrics with <code>converged=False</code> rather than using an uncertified itera
 <span class="normal">391</span>
 <span class="normal">392</span>
 <span class="normal">393</span>
-<span class="normal">394</span>
-<span class="normal">395</span>
-<span class="normal">396</span>
-<span class="normal">397</span>
-<span class="normal">398</span>
-<span class="normal">399</span>
-<span class="normal">400</span>
-<span class="normal">401</span>
-<span class="normal">402</span>
-<span class="normal">403</span>
-<span class="normal">404</span>
-<span class="normal">405</span>
-<span class="normal">406</span>
-<span class="normal">407</span>
-<span class="normal">408</span>
-<span class="normal">409</span>
-<span class="normal">410</span>
-<span class="normal">411</span>
-<span class="normal">412</span>
-<span class="normal">413</span>
-<span class="normal">414</span>
-<span class="normal">415</span>
-<span class="normal">416</span>
-<span class="normal">417</span>
-<span class="normal">418</span>
-<span class="normal">419</span>
-<span class="normal">420</span>
-<span class="normal">421</span>
-<span class="normal">422</span>
-<span class="normal">423</span>
-<span class="normal">424</span>
-<span class="normal">425</span>
-<span class="normal">426</span>
-<span class="normal">427</span>
-<span class="normal">428</span>
-<span class="normal">429</span>
-<span class="normal">430</span>
-<span class="normal">431</span>
-<span class="normal">432</span>
-<span class="normal">433</span>
-<span class="normal">434</span>
-<span class="normal">435</span>
-<span class="normal">436</span>
-<span class="normal">437</span>
-<span class="normal">438</span>
-<span class="normal">439</span>
-<span class="normal">440</span>
-<span class="normal">441</span>
-<span class="normal">442</span>
-<span class="normal">443</span>
-<span class="normal">444</span>
-<span class="normal">445</span>
-<span class="normal">446</span>
-<span class="normal">447</span>
-<span class="normal">448</span>
-<span class="normal">449</span>
-<span class="normal">450</span>
-<span class="normal">451</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">solve_constrained</span><span class="p">(</span>
+<span class="normal">394</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">solve_constrained</span><span class="p">(</span>
     <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">mu</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
@@ -3333,10 +3213,6 @@ metrics with <code>converged=False</code> rather than using an uncertified itera
 <span class="sd">    for the box-only case (using the cheaper closed-form box projection</span>
 <span class="sd">    directly, no Dykstra iteration needed, when no other constraints are</span>
 <span class="sd">    given).</span>
-
-<span class="sd">    Original: crb/compute_rb_sd_constrained_admm1*.m (+ equivalent solver</span>
-<span class="sd">    variants, same consolidation as ``solve_box_constrained`` -- see</span>
-<span class="sd">    module docstring)</span>
 
 <span class="sd">    The Dykstra z-update checks feasibility and correction-state convergence.</span>
 <span class="sd">    A failed inner projection stops the solve and returns NaN portfolio</span>
@@ -3473,56 +3349,53 @@ problem: find weights x such that each asset's risk contribution
 matches its target budget b.</p>
 <p>method="ccd" (default): Roncalli's cyclical coordinate descent.
 method="newton": Newton's method on the Lagrangian stationary conditions.</p>
-<p>Original: rpb/{compute_rb_sd,compute_rb_sd_ccd,compute_rb_sd_newton}.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/risk_budgeting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">225</span>
-<span class="normal">226</span>
-<span class="normal">227</span>
-<span class="normal">228</span>
-<span class="normal">229</span>
-<span class="normal">230</span>
-<span class="normal">231</span>
-<span class="normal">232</span>
-<span class="normal">233</span>
-<span class="normal">234</span>
-<span class="normal">235</span>
-<span class="normal">236</span>
-<span class="normal">237</span>
-<span class="normal">238</span>
-<span class="normal">239</span>
-<span class="normal">240</span>
-<span class="normal">241</span>
-<span class="normal">242</span>
-<span class="normal">243</span>
-<span class="normal">244</span>
-<span class="normal">245</span>
-<span class="normal">246</span>
-<span class="normal">247</span>
-<span class="normal">248</span>
-<span class="normal">249</span>
-<span class="normal">250</span>
-<span class="normal">251</span>
-<span class="normal">252</span>
-<span class="normal">253</span>
-<span class="normal">254</span>
-<span class="normal">255</span>
-<span class="normal">256</span>
-<span class="normal">257</span>
-<span class="normal">258</span>
-<span class="normal">259</span>
-<span class="normal">260</span>
-<span class="normal">261</span>
-<span class="normal">262</span>
-<span class="normal">263</span>
-<span class="normal">264</span>
-<span class="normal">265</span>
-<span class="normal">266</span>
-<span class="normal">267</span>
-<span class="normal">268</span>
-<span class="normal">269</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">solve_unconstrained</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">174</span>
+<span class="normal">175</span>
+<span class="normal">176</span>
+<span class="normal">177</span>
+<span class="normal">178</span>
+<span class="normal">179</span>
+<span class="normal">180</span>
+<span class="normal">181</span>
+<span class="normal">182</span>
+<span class="normal">183</span>
+<span class="normal">184</span>
+<span class="normal">185</span>
+<span class="normal">186</span>
+<span class="normal">187</span>
+<span class="normal">188</span>
+<span class="normal">189</span>
+<span class="normal">190</span>
+<span class="normal">191</span>
+<span class="normal">192</span>
+<span class="normal">193</span>
+<span class="normal">194</span>
+<span class="normal">195</span>
+<span class="normal">196</span>
+<span class="normal">197</span>
+<span class="normal">198</span>
+<span class="normal">199</span>
+<span class="normal">200</span>
+<span class="normal">201</span>
+<span class="normal">202</span>
+<span class="normal">203</span>
+<span class="normal">204</span>
+<span class="normal">205</span>
+<span class="normal">206</span>
+<span class="normal">207</span>
+<span class="normal">208</span>
+<span class="normal">209</span>
+<span class="normal">210</span>
+<span class="normal">211</span>
+<span class="normal">212</span>
+<span class="normal">213</span>
+<span class="normal">214</span>
+<span class="normal">215</span>
+<span class="normal">216</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">solve_unconstrained</span><span class="p">(</span>
     <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">mu</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
@@ -3537,8 +3410,6 @@ method="newton": Newton's method on the Lagrangian stationary conditions.</p>
 
 <span class="sd">    method="ccd" (default): Roncalli's cyclical coordinate descent.</span>
 <span class="sd">    method="newton": Newton's method on the Lagrangian stationary conditions.</span>
-
-<span class="sd">    Original: rpb/{compute_rb_sd,compute_rb_sd_ccd,compute_rb_sd_newton}.m</span>
 <span class="sd">    """</span>
     <span class="n">cov_matrix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cov_matrix</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">n</span> <span class="o">=</span> <span class="n">cov_matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
@@ -3586,28 +3457,25 @@ method="newton": Newton's method on the Lagrangian stationary conditions.</p>
 
         <p>Risk budgeting under a (Gaussian) Expected Shortfall risk measure at
 confidence level alpha. See <code>solve_unconstrained_var</code>.</p>
-<p>Original: rpb/{compute_rb_es,compute_rc_es}.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/risk_budgeting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">559</span>
-<span class="normal">560</span>
-<span class="normal">561</span>
-<span class="normal">562</span>
-<span class="normal">563</span>
-<span class="normal">564</span>
-<span class="normal">565</span>
-<span class="normal">566</span>
-<span class="normal">567</span>
-<span class="normal">568</span>
-<span class="normal">569</span>
-<span class="normal">570</span>
-<span class="normal">571</span>
-<span class="normal">572</span>
-<span class="normal">573</span>
-<span class="normal">574</span>
-<span class="normal">575</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">solve_unconstrained_es</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">492</span>
+<span class="normal">493</span>
+<span class="normal">494</span>
+<span class="normal">495</span>
+<span class="normal">496</span>
+<span class="normal">497</span>
+<span class="normal">498</span>
+<span class="normal">499</span>
+<span class="normal">500</span>
+<span class="normal">501</span>
+<span class="normal">502</span>
+<span class="normal">503</span>
+<span class="normal">504</span>
+<span class="normal">505</span>
+<span class="normal">506</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">solve_unconstrained_es</span><span class="p">(</span>
     <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -3618,8 +3486,6 @@ confidence level alpha. See <code>solve_unconstrained_var</code>.</p>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RiskBudgetingResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Risk budgeting under a (Gaussian) Expected Shortfall risk measure at</span>
 <span class="sd">    confidence level alpha. See ``solve_unconstrained_var``.</span>
-
-<span class="sd">    Original: rpb/{compute_rb_es,compute_rc_es}.m</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">solve_unconstrained</span><span class="p">(</span>
         <span class="n">cov_matrix</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="n">b</span><span class="p">,</span> <span class="n">mu</span><span class="o">=</span><span class="n">mu</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">_es_multiplier</span><span class="p">(</span><span class="n">alpha</span><span class="p">),</span> <span class="n">x0</span><span class="o">=</span><span class="n">x0</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span>
@@ -3646,31 +3512,28 @@ confidence level alpha, rather than plain volatility -- solved by
 mapping alpha to the equivalent standard-deviation multiplier c and
 reusing <code>solve_unconstrained</code> directly (VaR is just a rescaled
 standard-deviation measure under normality).</p>
-<p>Original: rpb/{compute_rb_var,compute_rc_vol}.m (VaR variant)</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/risk_budgeting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">537</span>
-<span class="normal">538</span>
-<span class="normal">539</span>
-<span class="normal">540</span>
-<span class="normal">541</span>
-<span class="normal">542</span>
-<span class="normal">543</span>
-<span class="normal">544</span>
-<span class="normal">545</span>
-<span class="normal">546</span>
-<span class="normal">547</span>
-<span class="normal">548</span>
-<span class="normal">549</span>
-<span class="normal">550</span>
-<span class="normal">551</span>
-<span class="normal">552</span>
-<span class="normal">553</span>
-<span class="normal">554</span>
-<span class="normal">555</span>
-<span class="normal">556</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">solve_unconstrained_var</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">472</span>
+<span class="normal">473</span>
+<span class="normal">474</span>
+<span class="normal">475</span>
+<span class="normal">476</span>
+<span class="normal">477</span>
+<span class="normal">478</span>
+<span class="normal">479</span>
+<span class="normal">480</span>
+<span class="normal">481</span>
+<span class="normal">482</span>
+<span class="normal">483</span>
+<span class="normal">484</span>
+<span class="normal">485</span>
+<span class="normal">486</span>
+<span class="normal">487</span>
+<span class="normal">488</span>
+<span class="normal">489</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">solve_unconstrained_var</span><span class="p">(</span>
     <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -3684,8 +3547,6 @@ standard-deviation measure under normality).</p>
 <span class="sd">    mapping alpha to the equivalent standard-deviation multiplier c and</span>
 <span class="sd">    reusing ``solve_unconstrained`` directly (VaR is just a rescaled</span>
 <span class="sd">    standard-deviation measure under normality).</span>
-
-<span class="sd">    Original: rpb/{compute_rb_var,compute_rc_vol}.m (VaR variant)</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">solve_unconstrained</span><span class="p">(</span>
         <span class="n">cov_matrix</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="n">b</span><span class="p">,</span> <span class="n">mu</span><span class="o">=</span><span class="n">mu</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">_var_multiplier</span><span class="p">(</span><span class="n">alpha</span><span class="p">),</span> <span class="n">x0</span><span class="o">=</span><span class="n">x0</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span>
@@ -3712,15 +3573,12 @@ standard-deviation measure under normality).</p>
 <span class="sd">Tight boxes around initial holdings can prevent equal risk contributions. Wider boxes</span>
 <span class="sd">approach the unrestricted ERC allocation.</span>
 
+<span class="sd">Compare equal-risk-contribution portfolios with box-constrained risk</span>
+<span class="sd">budgeting portfolios as bounds widen around the starting allocation.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare risk contributions, not just weights, as the box widens.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_box1.m -- ERC and box-constrained</span>
-<span class="sd">("C-ERC") risk budgeting portfolios at progressively wider bounds around</span>
-<span class="sd">a starting position.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -3757,14 +3615,12 @@ standard-deviation measure under normality).</p>
 <span class="sd">Allocate to 20/20/30/30 risk budgets in a correlated four-asset model. Check convergence</span>
 <span class="sd">and achieved contributions rather than expecting those capital weights.</span>
 
+<span class="sd">The unequal target risk budgets follow Roncalli (2013), *Introduction to</span>
+<span class="sd">Risk Parity and Budgeting*, Example 17, page 123.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Switch to equal budgets and compare both allocations and risk shares.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_erc3.m -- Example 17 (page 123),</span>
-<span class="sd">Roncalli (2013). RB portfolio with unequal target budgets.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -3796,15 +3652,13 @@ standard-deviation measure under normality).</p>
 <span class="sd">Compare a fixed allocation, equal risk budgets, and budgets numerically equal to that</span>
 <span class="sd">allocation. Equal capital weights do not generally imply equal risk.</span>
 
+<span class="sd">This risk-contribution decomposition and target-budget comparison follows</span>
+<span class="sd">Roncalli (2013), *Introduction to Risk Parity and Budgeting*, Example 7,</span>
+<span class="sd">page 80.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Increase one asset volatility and inspect its ERC weight.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_erc2.m -- Example 7 (page 80),</span>
-<span class="sd">Roncalli (2013). Risk contribution decomposition + risk budgeting at</span>
-<span class="sd">various target budgets.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -3831,7 +3685,7 @@ standard-deviation measure under normality).</p>
 <h2 id="portfoliomean_variance-portfolioblack_litterman-portfoliotracking_error"><code>portfolio.mean_variance</code>, <code>portfolio.black_litterman</code>, <code>portfolio.tracking_error</code><a class="headerlink" href="#portfoliomean_variance-portfolioblack_litterman-portfoliotracking_error" title="Permanent link">&para;</a></h2>
 <div class="admonition info">
 <p class="admonition-title">Python alternatives</p>
-<p><strong>Hybrid</strong>: <a href="https://github.com/robertmartin8/PyPortfolioOpt"><code>PyPortfolioOpt</code></a> is mature and actively maintained, covering mean-variance, Black-Litterman, CVaR, and discrete allocation — genuinely worth using directly for standard portfolio construction. Keep these modules for tighter integration with the rest of this codebase (shared <code>solve_qp</code>, direct ridge/lasso penalty composability).</p>
+<p><a href="https://github.com/robertmartin8/PyPortfolioOpt"><code>PyPortfolioOpt</code></a> covers mean-variance, Black-Litterman, CVaR, and discrete allocation. The toolbox uses a shared QP interface and supports ridge and lasso penalties alongside its other portfolio functions. See <a href="../../library_alternatives/">Library alternatives</a> for the comparison.</p>
 </div>
 
 
@@ -3848,10 +3702,6 @@ standard-deviation measure under normality).</p>
     <div class="doc doc-contents first">
 
         <p>Mean-variance, minimum-variance, and most-diversified portfolios.</p>
-<p>Original: QuantToolBox/rpb/{compute_mvo_portfolio,compute_minvar_portfolio,
-compute_mdp_portfolio,compute_mdp_objective_function}.m. The alternative
-solvers in mloapa/{compute_MDP_ADMM,compute_MinVar_ADMM1,compute_MinVar_ADMM2}.m
-are consolidated into the same portfolio interfaces.</p>
 <p>Mean-variance optimization uses <code>optim.quadprog.solve_qp</code>. Its <code>gamma</code>
 parameter weights expected return relative to variance: zero gives the
 minimum-variance portfolio; larger values give return more weight.
@@ -4000,12 +3850,26 @@ objective. See <code>docs/migration_map.md</code> for source mappings and
         <p>Most Diversified Portfolio: maximize the diversification ratio
 (weighted-average individual volatility / portfolio volatility), i.e.
 minimize log(portfolio vol) - log(weighted-average individual vol).</p>
-<p>Original: rpb/{compute_mdp_portfolio,compute_mdp_objective_function}.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/mean_variance.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">271</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
 <span class="normal">272</span>
 <span class="normal">273</span>
 <span class="normal">274</span>
@@ -4055,24 +3919,7 @@ minimize log(portfolio vol) - log(weighted-average individual vol).</p>
 <span class="normal">318</span>
 <span class="normal">319</span>
 <span class="normal">320</span>
-<span class="normal">321</span>
-<span class="normal">322</span>
-<span class="normal">323</span>
-<span class="normal">324</span>
-<span class="normal">325</span>
-<span class="normal">326</span>
-<span class="normal">327</span>
-<span class="normal">328</span>
-<span class="normal">329</span>
-<span class="normal">330</span>
-<span class="normal">331</span>
-<span class="normal">332</span>
-<span class="normal">333</span>
-<span class="normal">334</span>
-<span class="normal">335</span>
-<span class="normal">336</span>
-<span class="normal">337</span>
-<span class="normal">338</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">mdp_portfolio</span><span class="p">(</span>
+<span class="normal">321</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">mdp_portfolio</span><span class="p">(</span>
     <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">a_eq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">b_eq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -4085,8 +3932,6 @@ minimize log(portfolio vol) - log(weighted-average individual vol).</p>
 <span class="w">    </span><span class="sd">"""Most Diversified Portfolio: maximize the diversification ratio</span>
 <span class="sd">    (weighted-average individual volatility / portfolio volatility), i.e.</span>
 <span class="sd">    minimize log(portfolio vol) - log(weighted-average individual vol).</span>
-
-<span class="sd">    Original: rpb/{compute_mdp_portfolio,compute_mdp_objective_function}.m</span>
 <span class="sd">    """</span>
     <span class="n">cov_matrix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cov_matrix</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">n</span> <span class="o">=</span> <span class="n">cov_matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
@@ -4158,12 +4003,23 @@ minimize log(portfolio vol) - log(weighted-average individual vol).</p>
     <div class="doc doc-contents ">
 
         <p>Minimum-variance portfolio (mean-variance optimal with gamma=0).</p>
-<p>Original: rpb/compute_minvar_portfolio.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/mean_variance.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">235</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span>
+<span class="normal">233</span>
+<span class="normal">234</span>
+<span class="normal">235</span>
 <span class="normal">236</span>
 <span class="normal">237</span>
 <span class="normal">238</span>
@@ -4173,22 +4029,7 @@ minimize log(portfolio vol) - log(weighted-average individual vol).</p>
 <span class="normal">242</span>
 <span class="normal">243</span>
 <span class="normal">244</span>
-<span class="normal">245</span>
-<span class="normal">246</span>
-<span class="normal">247</span>
-<span class="normal">248</span>
-<span class="normal">249</span>
-<span class="normal">250</span>
-<span class="normal">251</span>
-<span class="normal">252</span>
-<span class="normal">253</span>
-<span class="normal">254</span>
-<span class="normal">255</span>
-<span class="normal">256</span>
-<span class="normal">257</span>
-<span class="normal">258</span>
-<span class="normal">259</span>
-<span class="normal">260</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">minvar_portfolio</span><span class="p">(</span>
+<span class="normal">245</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">minvar_portfolio</span><span class="p">(</span>
     <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">a_eq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">b_eq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -4197,10 +4038,7 @@ minimize log(portfolio vol) - log(weighted-average individual vol).</p>
     <span class="n">lb</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">ub</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PortfolioResult</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Minimum-variance portfolio (mean-variance optimal with gamma=0).</span>
-
-<span class="sd">    Original: rpb/compute_minvar_portfolio.m</span>
-<span class="sd">    """</span>
+<span class="w">    </span><span class="sd">"""Minimum-variance portfolio (mean-variance optimal with gamma=0)."""</span>
     <span class="n">cov_matrix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cov_matrix</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">n</span> <span class="o">=</span> <span class="n">cov_matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">mvo_portfolio</span><span class="p">(</span>
@@ -4239,22 +4077,22 @@ target-matching modes.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/mean_variance.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 90</span>
-<span class="normal"> 91</span>
-<span class="normal"> 92</span>
-<span class="normal"> 93</span>
-<span class="normal"> 94</span>
-<span class="normal"> 95</span>
-<span class="normal"> 96</span>
-<span class="normal"> 97</span>
-<span class="normal"> 98</span>
-<span class="normal"> 99</span>
-<span class="normal">100</span>
-<span class="normal">101</span>
-<span class="normal">102</span>
-<span class="normal">103</span>
-<span class="normal">104</span>
-<span class="normal">105</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">mvo_frontier</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">83</span>
+<span class="normal">84</span>
+<span class="normal">85</span>
+<span class="normal">86</span>
+<span class="normal">87</span>
+<span class="normal">88</span>
+<span class="normal">89</span>
+<span class="normal">90</span>
+<span class="normal">91</span>
+<span class="normal">92</span>
+<span class="normal">93</span>
+<span class="normal">94</span>
+<span class="normal">95</span>
+<span class="normal">96</span>
+<span class="normal">97</span>
+<span class="normal">98</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">mvo_frontier</span><span class="p">(</span>
     <span class="n">mu</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">gamma_values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
@@ -4292,12 +4130,16 @@ subject to a budget constraint (sum(x)=1 by default) and any other
 given constraints.</p>
 <p>gamma=0 gives the minimum-variance portfolio; larger gamma weights
 expected return more heavily relative to risk.</p>
-<p>Original: rpb/compute_mvo_portfolio.m (gamma-problem branch)</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/mean_variance.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">47</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
 <span class="normal">48</span>
 <span class="normal">49</span>
 <span class="normal">50</span>
@@ -4330,14 +4172,7 @@ expected return more heavily relative to risk.</p>
 <span class="normal">77</span>
 <span class="normal">78</span>
 <span class="normal">79</span>
-<span class="normal">80</span>
-<span class="normal">81</span>
-<span class="normal">82</span>
-<span class="normal">83</span>
-<span class="normal">84</span>
-<span class="normal">85</span>
-<span class="normal">86</span>
-<span class="normal">87</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">mvo_portfolio</span><span class="p">(</span>
+<span class="normal">80</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">mvo_portfolio</span><span class="p">(</span>
     <span class="n">mu</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">gamma</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
@@ -4356,8 +4191,6 @@ expected return more heavily relative to risk.</p>
 
 <span class="sd">    gamma=0 gives the minimum-variance portfolio; larger gamma weights</span>
 <span class="sd">    expected return more heavily relative to risk.</span>
-
-<span class="sd">    Original: rpb/compute_mvo_portfolio.m (gamma-problem branch)</span>
 <span class="sd">    """</span>
     <span class="n">mu</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">mu</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
     <span class="n">cov_matrix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cov_matrix</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
@@ -4399,10 +4232,6 @@ expected return more heavily relative to risk.</p>
 <p>For each value in <code>targets</code>, find the return-weight parameter whose
 <code>mvo_portfolio</code> solution achieves the expected return (<code>problem="mu"</code>)
 or volatility (<code>problem="sigma"</code>).</p>
-<p>Original: rpb/compute_mvo_portfolio.m (mu-problem/problem=1 and
-sigma-problem/problem=2 branches), via
-compute_mvo_portfolio_return.m/compute_mvo_portfolio_volatility.m as
-the bisection objective.</p>
 <p>For each target, first the gamma=0 and gamma=<code>gamma_max</code> solutions
 are used to bracket what's achievable:</p>
 <ul>
@@ -4427,7 +4256,14 @@ than claiming an exact match to the requested target.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/mean_variance.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">108</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span>
+<span class="normal">108</span>
 <span class="normal">109</span>
 <span class="normal">110</span>
 <span class="normal">111</span>
@@ -4539,19 +4375,7 @@ than claiming an exact match to the requested target.</p>
 <span class="normal">217</span>
 <span class="normal">218</span>
 <span class="normal">219</span>
-<span class="normal">220</span>
-<span class="normal">221</span>
-<span class="normal">222</span>
-<span class="normal">223</span>
-<span class="normal">224</span>
-<span class="normal">225</span>
-<span class="normal">226</span>
-<span class="normal">227</span>
-<span class="normal">228</span>
-<span class="normal">229</span>
-<span class="normal">230</span>
-<span class="normal">231</span>
-<span class="normal">232</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">mvo_target_portfolio</span><span class="p">(</span>
+<span class="normal">220</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">mvo_target_portfolio</span><span class="p">(</span>
     <span class="n">mu</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">targets</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span>
@@ -4570,11 +4394,6 @@ than claiming an exact match to the requested target.</p>
 <span class="sd">    For each value in ``targets``, find the return-weight parameter whose</span>
 <span class="sd">    ``mvo_portfolio`` solution achieves the expected return (``problem="mu"``)</span>
 <span class="sd">    or volatility (``problem="sigma"``).</span>
-
-<span class="sd">    Original: rpb/compute_mvo_portfolio.m (mu-problem/problem=1 and</span>
-<span class="sd">    sigma-problem/problem=2 branches), via</span>
-<span class="sd">    compute_mvo_portfolio_return.m/compute_mvo_portfolio_volatility.m as</span>
-<span class="sd">    the bisection objective.</span>
 
 <span class="sd">    For each target, first the gamma=0 and gamma=``gamma_max`` solutions</span>
 <span class="sd">    are used to bracket what's achievable:</span>
@@ -4703,8 +4522,6 @@ than claiming an exact match to the requested target.</p>
     <div class="doc doc-contents first">
 
         <p>Black-Litterman implied returns and posterior (view-updated) moments.</p>
-<p>Ported from QuantToolBox/rpb/{implied_risk_premia,
-compute_Black_Litterman_moments}.m</p>
 
 
 
@@ -4741,7 +4558,6 @@ compute_Black_Litterman_moments}.m</p>
 views (P @ mu = Q, view uncertainty Omega) into posterior expected
 returns and covariance, via the standard Black-Litterman conditional
 normal update.</p>
-<p>Original: rpb/compute_Black_Litterman_moments.m</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -4842,7 +4658,13 @@ small scalar).</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/black_litterman.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">48</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
 <span class="normal">49</span>
 <span class="normal">50</span>
 <span class="normal">51</span>
@@ -4870,15 +4692,7 @@ small scalar).</p>
 <span class="normal">73</span>
 <span class="normal">74</span>
 <span class="normal">75</span>
-<span class="normal">76</span>
-<span class="normal">77</span>
-<span class="normal">78</span>
-<span class="normal">79</span>
-<span class="normal">80</span>
-<span class="normal">81</span>
-<span class="normal">82</span>
-<span class="normal">83</span>
-<span class="normal">84</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">black_litterman_moments</span><span class="p">(</span>
+<span class="normal">76</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">black_litterman_moments</span><span class="p">(</span>
     <span class="n">mu_tilde</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">gamma_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">p</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
@@ -4889,8 +4703,6 @@ small scalar).</p>
 <span class="sd">    views (P @ mu = Q, view uncertainty Omega) into posterior expected</span>
 <span class="sd">    returns and covariance, via the standard Black-Litterman conditional</span>
 <span class="sd">    normal update.</span>
-
-<span class="sd">    Original: rpb/compute_Black_Litterman_moments.m</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -4936,12 +4748,15 @@ small scalar).</p>
 parameters) consistent with a given market-cap-weighted portfolio x
 achieving Sharpe ratio sharpe_ratio -- the standard first step of the
 Black-Litterman framework's equilibrium prior.</p>
-<p>Original: rpb/implied_risk_premia.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/black_litterman.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">21</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
 <span class="normal">22</span>
 <span class="normal">23</span>
 <span class="normal">24</span>
@@ -4953,21 +4768,13 @@ Black-Litterman framework's equilibrium prior.</p>
 <span class="normal">30</span>
 <span class="normal">31</span>
 <span class="normal">32</span>
-<span class="normal">33</span>
-<span class="normal">34</span>
-<span class="normal">35</span>
-<span class="normal">36</span>
-<span class="normal">37</span>
-<span class="normal">38</span>
-<span class="normal">39</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">implied_risk_premia</span><span class="p">(</span>
+<span class="normal">33</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">implied_risk_premia</span><span class="p">(</span>
     <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">sharpe_ratio</span><span class="p">:</span> <span class="nb">float</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ImpliedRiskPremia</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Back out the implied excess-return vector (and risk-aversion</span>
 <span class="sd">    parameters) consistent with a given market-cap-weighted portfolio x</span>
 <span class="sd">    achieving Sharpe ratio sharpe_ratio -- the standard first step of the</span>
 <span class="sd">    Black-Litterman framework's equilibrium prior.</span>
-
-<span class="sd">    Original: rpb/implied_risk_premia.m</span>
 <span class="sd">    """</span>
     <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
     <span class="n">cov_matrix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cov_matrix</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
@@ -5004,28 +4811,14 @@ Black-Litterman framework's equilibrium prior.</p>
 
     <div class="doc doc-contents first">
 
-        <p>Tracking-error-optimized portfolio construction relative to a benchmark.</p>
-<p>Ported from QuantToolBox/rpb/{compute_te_portfolio,
-compute_minimum_te_portfolio,compute_te_portfolio_mixed_norm}.m.</p>
-<p>Consolidation notes:</p>
-<ul>
-<li>All three original functions solve the same underlying QP (minimize
-  active variance minus a return-tilt term) via <code>quadprog</code>; here they
-  route through <code>quanttoolbox.optim.quadprog.solve_qp</code>.
-  <code>te_portfolio_mixed_norm</code> folds naturally into <code>te_portfolio</code> as
-  optional <code>ridge_penalty</code>/<code>lasso_penalty</code> arguments (already
-  supported directly by <code>solve_qp</code>) rather than being a separate
-  function.</li>
-<li><code>minimum_te_portfolio</code> is <code>te_portfolio</code> with gamma=0 (pure
-  tracking-error minimization, no return tilt).</li>
-<li><code>te_frontier</code> covers the "gamma-problem" mode (evaluate at a list of
-  gamma values, <code>problem=0</code>). <code>te_target_portfolio</code> covers the
-  "mu-problem"/"sigma-problem" target-matching modes (<code>problem=1</code>/
-  <code>problem=2</code>). As in <code>mean_variance.mvo_target_portfolio</code>, default
-  boundary checks and bisection now share the interval <code>[0, gamma_max]</code>.
-  See that function's docstring for boundary handling and explicit
-  search-bracket overrides.</li>
-</ul>
+        <p>Portfolio construction relative to a benchmark.</p>
+<p><code>te_portfolio</code> minimizes active variance minus a return tilt, using
+<code>solve_qp</code> with optional ridge and lasso penalties. Setting <code>gamma=0</code>
+gives the minimum-tracking-error portfolio.</p>
+<p><code>te_frontier</code> evaluates a grid of gamma values. <code>te_target_portfolio</code>
+searches for a return or volatility target. By default, its boundary checks
+and bisection share the interval <code>[0, gamma_max]</code>; an explicit
+<code>gamma_bracket</code> can override that search interval.</p>
 
 
 
@@ -5204,7 +4997,6 @@ is false. <code>success</code> requires both solver convergence and feasibility.
 
         <p>Minimum-tracking-error portfolio (te_portfolio with gamma=0, no
 return tilt).</p>
-<p>Original: rpb/compute_minimum_te_portfolio.m</p>
 <p>on_infeasible : {"raise", "return", "nearest"}
     By default, infeasible or failed solves raise <code>RuntimeError</code>.
     <code>"return"</code> returns NaN weights/metrics with unsuccessful solver
@@ -5216,7 +5008,31 @@ return tilt).</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/tracking_error.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">567</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">543</span>
+<span class="normal">544</span>
+<span class="normal">545</span>
+<span class="normal">546</span>
+<span class="normal">547</span>
+<span class="normal">548</span>
+<span class="normal">549</span>
+<span class="normal">550</span>
+<span class="normal">551</span>
+<span class="normal">552</span>
+<span class="normal">553</span>
+<span class="normal">554</span>
+<span class="normal">555</span>
+<span class="normal">556</span>
+<span class="normal">557</span>
+<span class="normal">558</span>
+<span class="normal">559</span>
+<span class="normal">560</span>
+<span class="normal">561</span>
+<span class="normal">562</span>
+<span class="normal">563</span>
+<span class="normal">564</span>
+<span class="normal">565</span>
+<span class="normal">566</span>
+<span class="normal">567</span>
 <span class="normal">568</span>
 <span class="normal">569</span>
 <span class="normal">570</span>
@@ -5258,33 +5074,7 @@ return tilt).</p>
 <span class="normal">606</span>
 <span class="normal">607</span>
 <span class="normal">608</span>
-<span class="normal">609</span>
-<span class="normal">610</span>
-<span class="normal">611</span>
-<span class="normal">612</span>
-<span class="normal">613</span>
-<span class="normal">614</span>
-<span class="normal">615</span>
-<span class="normal">616</span>
-<span class="normal">617</span>
-<span class="normal">618</span>
-<span class="normal">619</span>
-<span class="normal">620</span>
-<span class="normal">621</span>
-<span class="normal">622</span>
-<span class="normal">623</span>
-<span class="normal">624</span>
-<span class="normal">625</span>
-<span class="normal">626</span>
-<span class="normal">627</span>
-<span class="normal">628</span>
-<span class="normal">629</span>
-<span class="normal">630</span>
-<span class="normal">631</span>
-<span class="normal">632</span>
-<span class="normal">633</span>
-<span class="normal">634</span>
-<span class="normal">635</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">minimum_te_portfolio</span><span class="p">(</span>
+<span class="normal">609</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">minimum_te_portfolio</span><span class="p">(</span>
     <span class="n">x_benchmark</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">a_eq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -5297,8 +5087,6 @@ return tilt).</p>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TrackingErrorResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Minimum-tracking-error portfolio (te_portfolio with gamma=0, no</span>
 <span class="sd">    return tilt).</span>
-
-<span class="sd">    Original: rpb/compute_minimum_te_portfolio.m</span>
 
 <span class="sd">    on_infeasible : {"raise", "return", "nearest"}</span>
 <span class="sd">        By default, infeasible or failed solves raise ``RuntimeError``.</span>
@@ -5390,13 +5178,32 @@ carbon_intensity@x_benchmark</code>. Because <code>C_MD</code>/<code>C_DTS</code
 diagonal, these L1 terms are not expressible via <code>solve_qp</code>'s
 elementwise <code>lasso_penalty</code> and need this dedicated two-path
 implementation instead.</p>
-<p>Not ported from the MATLAB HSF toolbox -- no .m file in hfs-archive
-implements this. Promoted from HSF-Notebooks chapter 11b/16f.</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/tracking_error.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">364</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">343</span>
+<span class="normal">344</span>
+<span class="normal">345</span>
+<span class="normal">346</span>
+<span class="normal">347</span>
+<span class="normal">348</span>
+<span class="normal">349</span>
+<span class="normal">350</span>
+<span class="normal">351</span>
+<span class="normal">352</span>
+<span class="normal">353</span>
+<span class="normal">354</span>
+<span class="normal">355</span>
+<span class="normal">356</span>
+<span class="normal">357</span>
+<span class="normal">358</span>
+<span class="normal">359</span>
+<span class="normal">360</span>
+<span class="normal">361</span>
+<span class="normal">362</span>
+<span class="normal">363</span>
+<span class="normal">364</span>
 <span class="normal">365</span>
 <span class="normal">366</span>
 <span class="normal">367</span>
@@ -5572,31 +5379,7 @@ implements this. Promoted from HSF-Notebooks chapter 11b/16f.</p>
 <span class="normal">537</span>
 <span class="normal">538</span>
 <span class="normal">539</span>
-<span class="normal">540</span>
-<span class="normal">541</span>
-<span class="normal">542</span>
-<span class="normal">543</span>
-<span class="normal">544</span>
-<span class="normal">545</span>
-<span class="normal">546</span>
-<span class="normal">547</span>
-<span class="normal">548</span>
-<span class="normal">549</span>
-<span class="normal">550</span>
-<span class="normal">551</span>
-<span class="normal">552</span>
-<span class="normal">553</span>
-<span class="normal">554</span>
-<span class="normal">555</span>
-<span class="normal">556</span>
-<span class="normal">557</span>
-<span class="normal">558</span>
-<span class="normal">559</span>
-<span class="normal">560</span>
-<span class="normal">561</span>
-<span class="normal">562</span>
-<span class="normal">563</span>
-<span class="normal">564</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">solve_mixed_norm_te_portfolio</span><span class="p">(</span>
+<span class="normal">540</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">solve_mixed_norm_te_portfolio</span><span class="p">(</span>
     <span class="n">x_benchmark</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">carbon_intensity</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">md</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
@@ -5632,9 +5415,6 @@ implements this. Promoted from HSF-Notebooks chapter 11b/16f.</p>
 <span class="sd">    diagonal, these L1 terms are not expressible via ``solve_qp``'s</span>
 <span class="sd">    elementwise ``lasso_penalty`` and need this dedicated two-path</span>
 <span class="sd">    implementation instead.</span>
-
-<span class="sd">    Not ported from the MATLAB HSF toolbox -- no .m file in hfs-archive</span>
-<span class="sd">    implements this. Promoted from HSF-Notebooks chapter 11b/16f.</span>
 <span class="sd">    """</span>
     <span class="n">x_benchmark</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x_benchmark</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
     <span class="n">carbon_intensity</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">carbon_intensity</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
@@ -5820,20 +5600,20 @@ gamma_values (the "gamma-problem" mode of compute_te_portfolio.m).</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/tracking_error.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">231</span>
-<span class="normal">232</span>
-<span class="normal">233</span>
-<span class="normal">234</span>
-<span class="normal">235</span>
-<span class="normal">236</span>
-<span class="normal">237</span>
-<span class="normal">238</span>
-<span class="normal">239</span>
-<span class="normal">240</span>
-<span class="normal">241</span>
-<span class="normal">242</span>
-<span class="normal">243</span>
-<span class="normal">244</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">te_frontier</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">215</span>
+<span class="normal">216</span>
+<span class="normal">217</span>
+<span class="normal">218</span>
+<span class="normal">219</span>
+<span class="normal">220</span>
+<span class="normal">221</span>
+<span class="normal">222</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">te_frontier</span><span class="p">(</span>
     <span class="n">x_benchmark</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">mu</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
@@ -5867,13 +5647,24 @@ gamma_values (the "gamma-problem" mode of compute_te_portfolio.m).</p>
         <p>Tracking-error-optimal portfolio: minimize 0.5<em>(x-x_b)'Cov</em>(x-x_b) -
 gamma*mu'x, i.e. trade off tracking error against active return.</p>
 <p>gamma=0 gives pure tracking-error minimization (no return tilt).</p>
-<p>Original: rpb/compute_te_portfolio.m (gamma-problem branch), also
-covers compute_te_portfolio_mixed_norm.m via ridge_penalty/lasso_penalty.</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/tracking_error.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">163</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">150</span>
+<span class="normal">151</span>
+<span class="normal">152</span>
+<span class="normal">153</span>
+<span class="normal">154</span>
+<span class="normal">155</span>
+<span class="normal">156</span>
+<span class="normal">157</span>
+<span class="normal">158</span>
+<span class="normal">159</span>
+<span class="normal">160</span>
+<span class="normal">161</span>
+<span class="normal">162</span>
+<span class="normal">163</span>
 <span class="normal">164</span>
 <span class="normal">165</span>
 <span class="normal">166</span>
@@ -5922,23 +5713,7 @@ covers compute_te_portfolio_mixed_norm.m via ridge_penalty/lasso_penalty.</p>
 <span class="normal">209</span>
 <span class="normal">210</span>
 <span class="normal">211</span>
-<span class="normal">212</span>
-<span class="normal">213</span>
-<span class="normal">214</span>
-<span class="normal">215</span>
-<span class="normal">216</span>
-<span class="normal">217</span>
-<span class="normal">218</span>
-<span class="normal">219</span>
-<span class="normal">220</span>
-<span class="normal">221</span>
-<span class="normal">222</span>
-<span class="normal">223</span>
-<span class="normal">224</span>
-<span class="normal">225</span>
-<span class="normal">226</span>
-<span class="normal">227</span>
-<span class="normal">228</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">te_portfolio</span><span class="p">(</span>
+<span class="normal">212</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">te_portfolio</span><span class="p">(</span>
     <span class="n">x_benchmark</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">mu</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
@@ -5956,9 +5731,6 @@ covers compute_te_portfolio_mixed_norm.m via ridge_penalty/lasso_penalty.</p>
 <span class="sd">    gamma*mu'x, i.e. trade off tracking error against active return.</span>
 
 <span class="sd">    gamma=0 gives pure tracking-error minimization (no return tilt).</span>
-
-<span class="sd">    Original: rpb/compute_te_portfolio.m (gamma-problem branch), also</span>
-<span class="sd">    covers compute_te_portfolio_mixed_norm.m via ridge_penalty/lasso_penalty.</span>
 <span class="sd">    """</span>
     <span class="n">x_benchmark</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x_benchmark</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
     <span class="n">mu</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">mu</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
@@ -6026,10 +5798,6 @@ covers compute_te_portfolio_mixed_norm.m via ridge_penalty/lasso_penalty.</p>
 solution achieves that target active return (<code>problem="mu"</code>) or
 that target tracking error (<code>problem="sigma"</code>), via bisection on
 gamma.</p>
-<p>Original: rpb/compute_te_portfolio.m (mu-problem/problem=1 and
-sigma-problem/problem=2 branches), via
-compute_te_portfolio_return.m/compute_te_portfolio_volatility.m as the
-bisection objective.</p>
 <p>Same boundary-case and bisection-bracket structure as
 <code>mean_variance.mvo_target_portfolio</code> -- see that function's
 docstring for the full boundary rules. By default the search interval
@@ -6040,7 +5808,23 @@ record their actual gamma, including <code>gamma_max</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/tracking_error.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">247</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">231</span>
+<span class="normal">232</span>
+<span class="normal">233</span>
+<span class="normal">234</span>
+<span class="normal">235</span>
+<span class="normal">236</span>
+<span class="normal">237</span>
+<span class="normal">238</span>
+<span class="normal">239</span>
+<span class="normal">240</span>
+<span class="normal">241</span>
+<span class="normal">242</span>
+<span class="normal">243</span>
+<span class="normal">244</span>
+<span class="normal">245</span>
+<span class="normal">246</span>
+<span class="normal">247</span>
 <span class="normal">248</span>
 <span class="normal">249</span>
 <span class="normal">250</span>
@@ -6133,28 +5917,7 @@ record their actual gamma, including <code>gamma_max</code>.</p>
 <span class="normal">337</span>
 <span class="normal">338</span>
 <span class="normal">339</span>
-<span class="normal">340</span>
-<span class="normal">341</span>
-<span class="normal">342</span>
-<span class="normal">343</span>
-<span class="normal">344</span>
-<span class="normal">345</span>
-<span class="normal">346</span>
-<span class="normal">347</span>
-<span class="normal">348</span>
-<span class="normal">349</span>
-<span class="normal">350</span>
-<span class="normal">351</span>
-<span class="normal">352</span>
-<span class="normal">353</span>
-<span class="normal">354</span>
-<span class="normal">355</span>
-<span class="normal">356</span>
-<span class="normal">357</span>
-<span class="normal">358</span>
-<span class="normal">359</span>
-<span class="normal">360</span>
-<span class="normal">361</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">te_target_portfolio</span><span class="p">(</span>
+<span class="normal">340</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">te_target_portfolio</span><span class="p">(</span>
     <span class="n">x_benchmark</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">mu</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
@@ -6174,11 +5937,6 @@ record their actual gamma, including <code>gamma_max</code>.</p>
 <span class="sd">    solution achieves that target active return (``problem="mu"``) or</span>
 <span class="sd">    that target tracking error (``problem="sigma"``), via bisection on</span>
 <span class="sd">    gamma.</span>
-
-<span class="sd">    Original: rpb/compute_te_portfolio.m (mu-problem/problem=1 and</span>
-<span class="sd">    sigma-problem/problem=2 branches), via</span>
-<span class="sd">    compute_te_portfolio_return.m/compute_te_portfolio_volatility.m as the</span>
-<span class="sd">    bisection objective.</span>
 
 <span class="sd">    Same boundary-case and bisection-bracket structure as</span>
 <span class="sd">    ``mean_variance.mvo_target_portfolio`` -- see that function's</span>
@@ -6291,21 +6049,14 @@ record their actual gamma, including <code>gamma_max</code>.</p>
 <span class="sd">Increase the active risk budget against a fixed benchmark. Expected active return is</span>
 <span class="sd">model-implied, not realized performance.</span>
 
+<span class="sd">Following Roncalli (2013), *Introduction to Risk Parity and Budgeting*, page</span>
+<span class="sd">24, use one Black–Litterman view to build a tracking-error frontier against</span>
+<span class="sd">the benchmark. Six targets range from approximately zero to five percent.</span>
+<span class="sd">Here the information ratio is active return divided by tracking error.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Inspect how close the achieved tracking error is to each target.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_bl4.m -- Roncalli [2013], "Introduction</span>
-<span class="sd">to Risk Parity and Budgeting", page 24: a single Black-Litterman view</span>
-<span class="sd">(same P/Q/Omega/tau as test_bl3.py's scenario 1) turned into a *tracking-error*</span>
-<span class="sd">frontier against the x0 benchmark -- the sigma-problem branch of</span>
-<span class="sd">`compute_te_portfolio.m`, now covered by `te_target_portfolio`. Six target</span>
-<span class="sd">tracking-error levels (effectively 0% through 5%) show how active return and</span>
-<span class="sd">the information ratio (alpha/te, here genuinely dimensionless -- unlike</span>
-<span class="sd">test_bl3.py's alpha/sigma_x convention) scale with the amount of tracking</span>
-<span class="sd">error taken.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -6351,15 +6102,12 @@ record their actual gamma, including <code>gamma_max</code>.</p>
 <span class="sd">Vary view returns, uncertainty, and prior scaling while keeping the return-reward gamma</span>
 <span class="sd">fixed. Omega contains variances; a larger Omega means weaker views.</span>
 
+<span class="sd">Six scenarios vary the views, their uncertainty, and tau. Each posterior</span>
+<span class="sd">mean is used in a mean-variance portfolio with a fixed return reward.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Increase only one view variance and compare the posterior portfolio with the benchmark.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_bl2.m -- Black-Litterman sensitivity</span>
-<span class="sd">analysis across 6 scenarios (base case + 5 view/uncertainty/tau variants),</span>
-<span class="sd">each solved as a fixed-return-reward MVO portfolio.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -6440,30 +6188,19 @@ record their actual gamma, including <code>gamma_max</code>.</p>
 <span class="sd">historical alpha/portfolio-volatility ratio is not the usual information ratio</span>
 <span class="sd">alpha/tracking-error.</span>
 
+<span class="sd">The five view scenarios follow Roncalli (2013), *Introduction to Risk Parity</span>
+<span class="sd">and Budgeting*, pages 24–26. Each portfolio targets the benchmark's</span>
+<span class="sd">volatility. The output reports weights, expected return, volatility, and</span>
+<span class="sd">active return.</span>
+
+<span class="sd">The column labelled `100*IR` is 100 times active return divided by the</span>
+<span class="sd">portfolio's own volatility. This historical convention matches the book's</span>
+<span class="sd">table; it is not the usual information ratio, whose denominator is tracking</span>
+<span class="sd">error.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compute alpha divided by tracking error and compare it with the historical ratio.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_bl3.m -- Roncalli [2013], "Introduction</span>
-<span class="sd">to Risk Parity and Budgeting", page 24: five Black-Litterman view scenarios</span>
-<span class="sd">(varying the view itself, its confidence Omega, and the scaling tau), each</span>
-<span class="sd">turned into a portfolio matched to the *same* target volatility as the</span>
-<span class="sd">original x0 benchmark -- the sigma-problem branch of</span>
-<span class="sd">`compute_mvo_portfolio.m`, now covered by `mvo_target_portfolio`. For each</span>
-<span class="sd">scenario this reports the resulting weights, expected return, volatility</span>
-<span class="sd">(pinned to sigma0 by construction), active return (alpha) and information</span>
-<span class="sd">ratio relative to x0.</span>
-
-<span class="sd">Note on the displayed IR: the original computes</span>
-<span class="sd">`IR_x(i) = alpha_x(i)/sigma_x(i)` (active return over the portfolio's *own*</span>
-<span class="sd">volatility, not tracking error -- both are dimensionless ratios), and then</span>
-<span class="sd">the whole results matrix is multiplied by 100 for percent-style display</span>
-<span class="sd">before formatting. Since IR_x is already a ratio, that display convention</span>
-<span class="sd">ends up printing 100*IR rather than IR itself; this translation keeps that</span>
-<span class="sd">same convention (labelled `100*IR`) so the printed numbers match the</span>
-<span class="sd">original table (Roncalli page 26) directly.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -6519,33 +6256,20 @@ record their actual gamma, including <code>gamma_max</code>.</p>
 <span class="sd">prior and views. Posterior mean uncertainty is not automatically asset-return</span>
 <span class="sd">covariance.</span>
 
+<span class="sd">Every asset receives a direct view: `P=I`, `Q=mu`, and equal prior and view</span>
+<span class="sd">uncertainty `Omega=Sigma_epsilon=covMatrix`. The posterior mean is halfway</span>
+<span class="sd">between the equilibrium prior and the return views; this is not full</span>
+<span class="sd">confidence. Changing the covariance illustrates sensitivity, not</span>
+<span class="sd">interchangeability between posterior mean uncertainty and return covariance.</span>
+
+<span class="sd">Compare four cases against the same benchmark: a fixed-return-reward</span>
+<span class="sd">portfolio and a one-percent tracking-error target, each using either</span>
+<span class="sd">`Sigma_BL` or the pre-view covariance. A fifth calculation repeats the</span>
+<span class="sd">`Sigma_BL` tracking-error case as a reproducibility check.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Verify the midpoint identity, then compare weights under the two covariance choices.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_bl5.m -- a second, independent 4-asset</span>
-<span class="sd">Black-Litterman + tracking-error worked example (no book page cited in the</span>
-<span class="sd">original). Every asset gets a direct view (`P=I`, `Q=mu`, equal prior and view uncertainty</span>
-<span class="sd">`Omega=Sigma_epsilon=covMatrix`). The posterior mean is halfway between</span>
-<span class="sd">the equilibrium prior and the specified return views; this is not full confidence.</span>
-<span class="sd">The two covariance choices below illustrate sensitivity, not a claim that</span>
-<span class="sd">posterior mean uncertainty is interchangeable with asset-return covariance.</span>
-
-<span class="sd">Four blocks, each comparing the resulting active portfolio (x) against the</span>
-<span class="sd">x0 benchmark:</span>
-
-<span class="sd">1. gamma-problem MVO (mu_BL, Sigma_BL) at the implied return-reward gamma0.</span>
-<span class="sd">2. sigma-problem TE-target=1% (mu_BL, Sigma_BL), i.e. `te_target_portfolio`.</span>
-<span class="sd">3. gamma-problem MVO (mu_BL, covMatrix) -- same posterior mean, but</span>
-<span class="sd">   optimized against the *original* (pre-view) covariance rather than the</span>
-<span class="sd">   BL posterior covariance Sigma_BL.</span>
-<span class="sd">4. sigma-problem TE-target=1% (mu_BL, covMatrix).</span>
-
-<span class="sd">The original's final block repeats block 2 verbatim (mu_BL, Sigma_BL again)</span>
-<span class="sd">-- included here too for a faithful translation, and it does reproduce</span>
-<span class="sd">identical numbers, as expected.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -6649,23 +6373,15 @@ record their actual gamma, including <code>gamma_max</code>.</p>
 <span class="sd">Compare a return-reward gamma, a target return, and a target volatility. Larger gamma</span>
 <span class="sd">emphasizes return in 0.5*w@cov@w - gamma*mu@w.</span>
 
+<span class="sd">This four-asset comparison follows Roncalli (2013), *Introduction to Risk</span>
+<span class="sd">Parity and Budgeting*, Example 1, pages 7–8. `mvo_frontier` varies the return</span>
+<span class="sd">reward; `mvo_target_portfolio` finds the reward needed to reach a specified</span>
+<span class="sd">return or volatility. Explicit bounds of -100 and 100 allow broad signed</span>
+<span class="sd">positions.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Match an achieved return with a return-target solve and compare weights.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_mvo2.m -- Roncalli [2013], "Introduction</span>
-<span class="sd">to Risk Parity and Budgeting", Example 1 (pages 7-8): the same 4-asset</span>
-<span class="sd">mean-variance problem evaluated three ways -- the gamma-problem (pick a</span>
-<span class="sd">return reward, solve directly), the mu-problem (pick a target expected</span>
-<span class="sd">return, bisect on gamma to hit it), and the sigma-problem (pick a target</span>
-<span class="sd">volatility, bisect on gamma to hit it). All three route through</span>
-<span class="sd">`compute_mvo_portfolio.m`'s three branches; here that's</span>
-<span class="sd">`mvo_frontier`/`mvo_target_portfolio`.</span>
-
-<span class="sd">The original passes `lb=0, ub=0` (MATLAB's "use the default -100/100 wide</span>
-<span class="sd">bounds" sentinel); passed through explicitly here as `lb=-100, ub=100`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -6718,25 +6434,16 @@ record their actual gamma, including <code>gamma_max</code>.</p>
 <span class="sd">Separate an unconstrained quadratic optimum from a fully invested portfolio. Ridge and</span>
 <span class="sd">L1 penalties pull holdings toward their specified reference allocations.</span>
 
+<span class="sd">Following Roncalli (2013), *Introduction to Risk Parity and Budgeting*,</span>
+<span class="sd">Example 1, page 53, compare the unrestricted quadratic optimum with a</span>
+<span class="sd">fully invested portfolio and L1/L2 penalties toward zero or equal weights.</span>
+
+<span class="sd">`mvo_portfolio` adds a budget constraint by default. The unrestricted case</span>
+<span class="sd">therefore calls `solve_qp` directly, omitting equality and bound arguments.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare the sum of weights in the unconstrained and budget-constrained cases.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_lasso1.m -- Roncalli [2013],</span>
-<span class="sd">"Introduction to Risk Parity and Budgeting", Example 1 (page 53):</span>
-<span class="sd">compares an unconstrained gamma-problem MVO portfolio against the same</span>
-<span class="sd">problem with a budget (sum-to-1) constraint, and ridge/lasso-penalized</span>
-<span class="sd">variants (toward 0 and toward equal-weight) of the unconstrained</span>
-<span class="sd">problem.</span>
-
-<span class="sd">`compute_mvo_portfolio`/`quadprog_ridge`/`quadprog_lasso` map to</span>
-<span class="sd">`mvo_portfolio`/`solve_qp(..., ridge_penalty=...)`/`solve_qp(...,</span>
-<span class="sd">lasso_penalty=...)` as established in test_lasso3.py/test_lasso5.py; the</span>
-<span class="sd">original's `0, 0` sentinel arguments for "no equality constraint" /</span>
-<span class="sd">"no bounds" map to omitting those keywords in solve_qp. The mvo_portfolio wrapper</span>
-<span class="sd">adds a budget by default, so the unrestricted case calls solve_qp directly.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -6791,15 +6498,12 @@ record their actual gamma, including <code>gamma_max</code>.</p>
 <span class="sd">Minimize variance with a budget, w[0]+w[1]=0, and w[3]&gt;=0.9. Wide signed bounds permit</span>
 <span class="sd">short positions; full investment alone does not prevent leverage.</span>
 
+<span class="sd">The minimum-variance problem combines linear equality constraints, linear</span>
+<span class="sd">inequality constraints, and explicit box bounds.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Print every equality and inequality residual for the returned weights.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_minvar2.m -- minimum-variance</span>
-<span class="sd">portfolio with general linear equality/inequality constraints and box</span>
-<span class="sd">bounds.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -6833,15 +6537,12 @@ record their actual gamma, including <code>gamma_max</code>.</p>
 <span class="sd">Compare shrinkage toward equal weights and toward a nonuniform allocation. The target is</span>
 <span class="sd">part of the model, not merely a numerical setting.</span>
 
+<span class="sd">The two targets are equal weights and a 20/20/30/30 allocation. Compare</span>
+<span class="sd">ridge, lasso, and mixed penalties using each target.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Use identical targets in both cases and check that the corresponding solutions agree.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_lasso5.m -- ridge/lasso/mixed</span>
-<span class="sd">portfolios with two different ridge/lasso target vectors (equal-weight</span>
-<span class="sd">and a custom 20/20/30/30 target).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -6912,24 +6613,17 @@ record their actual gamma, including <code>gamma_max</code>.</p>
 <span class="sd">Compare direct quadratic programming with the portfolio wrapper and target-based</span>
 <span class="sd">formulation. Agreement checks the formulation, not future investment performance.</span>
 
+<span class="sd">Use the four-asset setup from `test_bl5.py`. Compare a direct QP with</span>
+<span class="sd">`te_portfolio` at fixed gamma, then give `te_target_portfolio` the tracking</span>
+<span class="sd">error that solution achieves.</span>
+
+<span class="sd">The direct QP uses Hessian `covMatrix` and linear reward</span>
+<span class="sd">`gamma0 * mu + covMatrix @ x0`, matching the benchmark-relative objective</span>
+<span class="sd">inside `te_portfolio`.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Change the benchmark and compare achieved tracking error again.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_bl6.m -- same 4-asset setup as</span>
-<span class="sd">test_bl5.py, demonstrating that a raw QP call and `te_portfolio` at a fixed</span>
-<span class="sd">gamma agree, then cross-checking that fixed-gamma solution against</span>
-<span class="sd">`te_target_portfolio`'s sigma-problem mode targeting the tracking error that</span>
-<span class="sd">fixed-gamma solution actually achieves.</span>
-
-<span class="sd">The original's raw `quadprog(H, f, ..., A, B, lb, ub, x0, options)` call</span>
-<span class="sd">with `H=covMatrix`, `f=-gamma0*mu - covMatrix*x0` is exactly what</span>
-<span class="sd">`te_portfolio(x0, mu, covMatrix, gamma=gamma0, ...)` computes internally</span>
-<span class="sd">(see tracking_error.py's `r_lin = gamma*mu + cov_matrix @ x_benchmark`) --</span>
-<span class="sd">so it's translated directly as a `te_portfolio` call rather than a raw</span>
-<span class="sd">`solve_qp` call, and the two are verified to agree below.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -6948,8 +6642,7 @@ record their actual gamma, including <code>gamma_max</code>.</p>
 <span class="n">x0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.40</span><span class="p">,</span> <span class="mf">0.40</span><span class="p">,</span> <span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.10</span><span class="p">])</span>
 <span class="n">gamma0</span> <span class="o">=</span> <span class="mf">0.0422</span>
 
-<span class="c1"># Raw quadprog(H, f, [], [], A, B, lb, ub, x0, options) call from the</span>
-<span class="c1"># original, translated literally via solve_qp.</span>
+<span class="c1"># Solve the benchmark-relative quadratic objective directly.</span>
 <span class="n">x_raw</span> <span class="o">=</span> <span class="n">solve_qp</span><span class="p">(</span>
     <span class="n">cov_matrix</span><span class="p">,</span>
     <span class="n">gamma0</span> <span class="o">*</span> <span class="n">mu</span> <span class="o">+</span> <span class="n">cov_matrix</span> <span class="o">@</span> <span class="n">x0</span><span class="p">,</span>
@@ -6998,16 +6691,13 @@ record their actual gamma, including <code>gamma_max</code>.</p>
 <span class="sd">For nonnegative weights summing to one, their L1 norm is always one. An L1 penalty</span>
 <span class="sd">toward zero is then constant; a penalty toward existing holdings can still matter.</span>
 
+<span class="sd">Use `solve_qp` for mean-variance, ridge, lasso, and mixed-penalty portfolios.</span>
+<span class="sd">The `ridge_penalty` and `lasso_penalty` arguments add the respective terms</span>
+<span class="sd">to the same objective.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare zero-target L1 weights with the unpenalized long-only solution.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_lasso3.m (byte-identical to</span>
-<span class="sd">test_lasso4.m) -- MVO/ridge/lasso/mixed-penalty portfolios via the</span>
-<span class="sd">consolidated solve_qp (replacing the original's separate quadprog_ridge/</span>
-<span class="sd">quadprog_lasso/quadprog_mixed calls -- see optim/quadprog.py docstring).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -7105,37 +6795,19 @@ record their actual gamma, including <code>gamma_max</code>.</p>
 <span class="sd">Compare penalties toward zero with penalties toward existing equal-weight holdings.</span>
 <span class="sd">Budget constraints and penalty targets both affect the interpretation.</span>
 
+<span class="sd">Following Roncalli (2013), *Introduction to Risk Parity and Budgeting*,</span>
+<span class="sd">Example 1, page 53, evaluate representative penalty strengths for four</span>
+<span class="sd">cases: L2 or L1 penalties toward zero with a budget constraint, and toward</span>
+<span class="sd">equal weights without a budget constraint.</span>
+
+<span class="sd">`solve_qp` expresses the L1 penalty directly through CVXPY. An independent</span>
+<span class="sd">Octave comparison was inconclusive because its variable-splitting QP</span>
+<span class="sd">returned infeasible or degenerate results for the L1 cases. Do not treat</span>
+<span class="sd">this example as evidence of agreement with that implementation.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Set penalties to zero before attributing any difference to regularization.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_lasso2.m -- Roncalli [2013],</span>
-<span class="sd">"Introduction to Risk Parity and Budgeting", Example 1 (page 53): the</span>
-<span class="sd">original sweeps 250 ridge/lasso penalty strengths and plots the resulting</span>
-<span class="sd">weight paths (4 subplots: ridge toward zero with a budget constraint,</span>
-<span class="sd">ridge toward equal-weight with no budget constraint, and the same two</span>
-<span class="sd">cases for lasso). This translates the *numeric core* at a handful of</span>
-<span class="sd">representative penalty strengths spanning each sweep's range, rather than</span>
-<span class="sd">the full 250-point plot -- same "numeric core, plot dropped" convention</span>
-<span class="sd">used throughout this port, and the same</span>
-<span class="sd">`solve_qp(..., ridge_penalty=...)`/`solve_qp(..., lasso_penalty=...)`</span>
-<span class="sd">machinery test_lasso1.py/test_lasso3.py already establish for</span>
-<span class="sd">quadprog_ridge/quadprog_lasso (see optim/quadprog.py's docstring for why</span>
-<span class="sd">the variable-splitting original collapses into these two keyword</span>
-<span class="sd">arguments).</span>
-
-<span class="sd">Not cross-verified against Octave: the original's raw</span>
-<span class="sd">`quadprog_ridge`/`quadprog_lasso` variable-splitting formulation turned</span>
-<span class="sd">out to be numerically fragile for the *lasso* branches specifically under</span>
-<span class="sd">Octave's free `quadprog` (returns an infeasible/degenerate all-zero</span>
-<span class="sd">result, retcode=-3, even for the small, well-conditioned inputs used</span>
-<span class="sd">here), which made an apples-to-apples comparison unreliable in this</span>
-<span class="sd">environment; `solve_qp`'s native (variable-splitting-free) L1 handling via</span>
-<span class="sd">cvxpy does not have that problem and returns sensible, well-conditioned</span>
-<span class="sd">weights throughout, consistent with test_lasso1.py's already-established</span>
-<span class="sd">output.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -7204,38 +6876,18 @@ record their actual gamma, including <code>gamma_max</code>.</p>
 <span class="sd">Compare broad signed bounds, long-only weights, and a 40 percent cap. Constraints alter</span>
 <span class="sd">the feasible risk-return set and may make targets unattainable.</span>
 
+<span class="sd">The constrained-frontier comparison follows Roncalli (2013), *Introduction</span>
+<span class="sd">to Risk Parity and Budgeting*, Example 1, page 10. Compare broad signed</span>
+<span class="sd">bounds, long-only weights, and long-only weights capped at 40 percent.</span>
+
+<span class="sd">Always check the achieved volatility against the requested target. The</span>
+<span class="sd">source audit in `docs/matlab_bugs_found.md` documents how an unset stopping</span>
+<span class="sd">tolerance can silently prevent target matching; the solver here receives</span>
+<span class="sd">an explicit tolerance.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Check achieved volatility and weight bounds for each target.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_mvo3.m -- Roncalli [2013], "Introduction</span>
-<span class="sd">to Risk Parity and Budgeting", Example 1 (page 10): the same sigma-problem</span>
-<span class="sd">target-matching as test_mvo2.py's section 3, now under three different</span>
-<span class="sd">weight-bound configurations (unconstrained-ish, long-only, long-only capped</span>
-<span class="sd">at 40% per asset), showing how the achievable target range narrows as</span>
-<span class="sd">constraints tighten.</span>
-
-<span class="sd">**A genuine bug in the original**, found while cross-checking this example</span>
-<span class="sd">against Octave: `test_mvo3.m` (unlike `test_mvo2.m` and every other example</span>
-<span class="sd">in this cluster) never calls `init_global`, which is what sets the global</span>
-<span class="sd">`BISECTION_Tol` that `bisection.m`'s convergence loop depends on. With</span>
-<span class="sd">`BISECTION_Tol` undefined, `while max(abs(a-b)) &gt; BISECTION_Tol` compares</span>
-<span class="sd">against an empty value, which both MATLAB and Octave treat as false --</span>
-<span class="sd">so the loop runs zero iterations and `bisection` silently returns the raw</span>
-<span class="sd">bracket midpoint `(0+10)/2 = 5.0` for every target, regardless of what the</span>
-<span class="sd">target actually is. `compute_mvo_portfolio` then reports this as a</span>
-<span class="sd">successful solve (retcode=1) even though the resulting portfolio doesn't</span>
-<span class="sd">come close to the requested volatility target. Running `test_mvo3.m`</span>
-<span class="sd">standalone in a fresh MATLAB/Octave session reproduces this; running it</span>
-<span class="sd">right after `test_mvo2.m` in the same session "accidentally" works, because</span>
-<span class="sd">`clear` (unlike `clear all`) doesn't clear globals, so `test_mvo2.m`'s</span>
-<span class="sd">earlier `init_global` call leaves `BISECTION_Tol` set. See</span>
-<span class="sd">`docs/matlab_bugs_found.md` for the full writeup. This translation produces</span>
-<span class="sd">the *correct* target-matching numbers (as `test_mvo3.m` would if it called</span>
-<span class="sd">`init_global` like its neighbors do), since `mvo_target_portfolio`'s Python</span>
-<span class="sd">`bisection` always has a well-defined tolerance.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -7285,12 +6937,8 @@ discussion.</p>
 
     <div class="doc doc-contents first">
 
-        <p>Convenience exports for equal-risk-contribution and diversified portfolios.</p>
-<p><code>erc_portfolio</code> is implemented in <code>portfolio.risk_budgeting</code> as the
-equal-budget case; <code>mdp_portfolio</code> is implemented in
-<code>portfolio.mean_variance</code> using nonlinear optimization.</p>
-<p>Original entry points: QuantToolBox/rpb/compute_erc_portfolio.m and
-QuantToolBox/mloapa/compute_{ERC_ADMM,ERC_CCD,MDP_ADMM}.m.</p>
+        <p>Convenience imports for equal-risk-contribution and most-diversified portfolios.</p>
+<p>Implementations live in <code>risk_budgeting</code> and <code>mean_variance</code>.</p>
 
 
 
@@ -7325,32 +6973,24 @@ QuantToolBox/mloapa/compute_{ERC_ADMM,ERC_CCD,MDP_ADMM}.m.</p>
 
         <p>Equal Risk Contribution portfolio: risk budgeting with all budgets
 equal (b = 1/n), pure volatility risk measure.</p>
-<p>Original: rpb/compute_erc_portfolio.m (+ mloapa/compute_ERC_{ADMM,CCD}.m,
-equivalent alternative solvers for the same problem)</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/risk_budgeting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">488</span>
-<span class="normal">489</span>
-<span class="normal">490</span>
-<span class="normal">491</span>
-<span class="normal">492</span>
-<span class="normal">493</span>
-<span class="normal">494</span>
-<span class="normal">495</span>
-<span class="normal">496</span>
-<span class="normal">497</span>
-<span class="normal">498</span>
-<span class="normal">499</span>
-<span class="normal">500</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">erc_portfolio</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">428</span>
+<span class="normal">429</span>
+<span class="normal">430</span>
+<span class="normal">431</span>
+<span class="normal">432</span>
+<span class="normal">433</span>
+<span class="normal">434</span>
+<span class="normal">435</span>
+<span class="normal">436</span>
+<span class="normal">437</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">erc_portfolio</span><span class="p">(</span>
     <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">x0</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"ccd"</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RiskBudgetingResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Equal Risk Contribution portfolio: risk budgeting with all budgets</span>
 <span class="sd">    equal (b = 1/n), pure volatility risk measure.</span>
-
-<span class="sd">    Original: rpb/compute_erc_portfolio.m (+ mloapa/compute_ERC_{ADMM,CCD}.m,</span>
-<span class="sd">    equivalent alternative solvers for the same problem)</span>
 <span class="sd">    """</span>
     <span class="n">n</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cov_matrix</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">solve_unconstrained</span><span class="p">(</span>
@@ -7376,12 +7016,26 @@ equivalent alternative solvers for the same problem)</p>
         <p>Most Diversified Portfolio: maximize the diversification ratio
 (weighted-average individual volatility / portfolio volatility), i.e.
 minimize log(portfolio vol) - log(weighted-average individual vol).</p>
-<p>Original: rpb/{compute_mdp_portfolio,compute_mdp_objective_function}.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/portfolio/mean_variance.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">271</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
 <span class="normal">272</span>
 <span class="normal">273</span>
 <span class="normal">274</span>
@@ -7431,24 +7085,7 @@ minimize log(portfolio vol) - log(weighted-average individual vol).</p>
 <span class="normal">318</span>
 <span class="normal">319</span>
 <span class="normal">320</span>
-<span class="normal">321</span>
-<span class="normal">322</span>
-<span class="normal">323</span>
-<span class="normal">324</span>
-<span class="normal">325</span>
-<span class="normal">326</span>
-<span class="normal">327</span>
-<span class="normal">328</span>
-<span class="normal">329</span>
-<span class="normal">330</span>
-<span class="normal">331</span>
-<span class="normal">332</span>
-<span class="normal">333</span>
-<span class="normal">334</span>
-<span class="normal">335</span>
-<span class="normal">336</span>
-<span class="normal">337</span>
-<span class="normal">338</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">mdp_portfolio</span><span class="p">(</span>
+<span class="normal">321</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">mdp_portfolio</span><span class="p">(</span>
     <span class="n">cov_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">a_eq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">b_eq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -7461,8 +7098,6 @@ minimize log(portfolio vol) - log(weighted-average individual vol).</p>
 <span class="w">    </span><span class="sd">"""Most Diversified Portfolio: maximize the diversification ratio</span>
 <span class="sd">    (weighted-average individual volatility / portfolio volatility), i.e.</span>
 <span class="sd">    minimize log(portfolio vol) - log(weighted-average individual vol).</span>
-
-<span class="sd">    Original: rpb/{compute_mdp_portfolio,compute_mdp_objective_function}.m</span>
 <span class="sd">    """</span>
     <span class="n">cov_matrix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cov_matrix</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">n</span> <span class="o">=</span> <span class="n">cov_matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>

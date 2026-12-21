@@ -5,25 +5,18 @@ Learning goal
 Fit log-level endogenous series with a lagged exogenous investment series and a
 constant. Including levels does not establish stationarity.
 
+Following Lütkepohl (1991), chapter 10, equation 10.2.4, fit income and
+consumption to their own lag and lagged investment. Use the same 76
+observations as `varx1a.py`, but in log levels.
+
+`varx_estimate` adds the endogenous lag automatically for `p=1`. The
+exogenous columns are a constant and lagged investment. Stacking `phi` and
+`beta` gives coefficients in the order lagged income, lagged consumption,
+constant, and lagged investment.
+
 Try it
 ------
 Identify each lag block in the design before changing the lag order.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/ects/varx2a.m -- Lutkepohl [1991], chapter
-10: estimation of the reduced form (10.2.4) of a system of dynamic
-simultaneous equations relating West German Income and Consumption to
-their own lag and lagged Investment, on the same 76-row Lutkepohl.asc
-data as varx1a.py (log-levels here, not log-differences).
-
-`varx_ls(y, x, 1)` with `x = [ones(76,1) lag1(Investment)]` and p=1
-means the regressors are the endogenous lag y_{t-1} = [Income(t-1),
-Consumption(t-1)] (added automatically by `varx_estimate` for p=1) plus
-the exogenous [constant, Investment(t-1)] -- exactly the 4-column layout
-the original prints under the header "Inc(t-1)  Cons(t-1)  Constant
-Inv(t-1)". `results.B` (not a field on `VARXResult`) is reconstructed as
-`np.hstack([phi, beta])`, matching that same column order.
 """
 
 import io

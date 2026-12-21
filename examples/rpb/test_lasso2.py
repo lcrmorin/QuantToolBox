@@ -5,37 +5,19 @@ Learning goal
 Compare penalties toward zero with penalties toward existing equal-weight holdings.
 Budget constraints and penalty targets both affect the interpretation.
 
+Following Roncalli (2013), *Introduction to Risk Parity and Budgeting*,
+Example 1, page 53, evaluate representative penalty strengths for four
+cases: L2 or L1 penalties toward zero with a budget constraint, and toward
+equal weights without a budget constraint.
+
+`solve_qp` expresses the L1 penalty directly through CVXPY. An independent
+Octave comparison was inconclusive because its variable-splitting QP
+returned infeasible or degenerate results for the L1 cases. Do not treat
+this example as evidence of agreement with that implementation.
+
 Try it
 ------
 Set penalties to zero before attributing any difference to regularization.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/rpb/test_lasso2.m -- Roncalli [2013],
-"Introduction to Risk Parity and Budgeting", Example 1 (page 53): the
-original sweeps 250 ridge/lasso penalty strengths and plots the resulting
-weight paths (4 subplots: ridge toward zero with a budget constraint,
-ridge toward equal-weight with no budget constraint, and the same two
-cases for lasso). This translates the *numeric core* at a handful of
-representative penalty strengths spanning each sweep's range, rather than
-the full 250-point plot -- same "numeric core, plot dropped" convention
-used throughout this port, and the same
-`solve_qp(..., ridge_penalty=...)`/`solve_qp(..., lasso_penalty=...)`
-machinery test_lasso1.py/test_lasso3.py already establish for
-quadprog_ridge/quadprog_lasso (see optim/quadprog.py's docstring for why
-the variable-splitting original collapses into these two keyword
-arguments).
-
-Not cross-verified against Octave: the original's raw
-`quadprog_ridge`/`quadprog_lasso` variable-splitting formulation turned
-out to be numerically fragile for the *lasso* branches specifically under
-Octave's free `quadprog` (returns an infeasible/degenerate all-zero
-result, retcode=-3, even for the small, well-conditioned inputs used
-here), which made an apples-to-apples comparison unreliable in this
-environment; `solve_qp`'s native (variable-splitting-free) L1 handling via
-cvxpy does not have that problem and returns sensible, well-conditioned
-weights throughout, consistent with test_lasso1.py's already-established
-output.
 """
 
 import numpy as np

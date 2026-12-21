@@ -5,18 +5,15 @@ Learning goal
 Solve the soft-margin problem through dual multipliers. Compare decision scores with
 svm3.py using the same data and C, allowing solver tolerance.
 
+The dual hinge-loss formulation uses the same 17 observations and four C
+values as `svm3.py`.
+
 Try it
 ------
 Inspect which multipliers lie near zero or their upper bound C.
 
 The result.margin field is 1 / (beta @ beta), the squared geometric
 half-margin. The geometric half-margin is 1 / np.linalg.norm(beta).
-
-Source and implementation notes
--------------------------------
-Translated from Examples/svm/svm4.m -- soft margin SVM classification
-(binary hinge loss), dual formulation, at 4 different C values. Same
-17-point dataset as svm3.m.
 """
 
 import numpy as np

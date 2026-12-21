@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python port of the MATLAB QuantToolBox — econometrics, portfolio optimization, and risk analytics.">
+        <meta name="description" content="Python tools for econometrics, portfolio optimization, and risk analytics.">
       
       
       
@@ -1389,7 +1389,7 @@
   <span class="md-ellipsis">
     
   
-    Notes for translators
+    Sources and maintenance
   
 
     
@@ -1405,7 +1405,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Notes for translators
+    Sources and maintenance
   
 
           </label>
@@ -1425,7 +1425,7 @@
   <span class="md-ellipsis">
     
   
-    Migration map
+    Source catalogue
   
 
     
@@ -1753,26 +1753,12 @@ column-wise (<code>vech(..., method=2)</code>); the toolbox's default row-wise
 
     <div class="doc doc-contents first">
 
-        <p>Special matrix operations: vec/vech/xpnd, commutation/duplication/elimination.</p>
-<p>Ported from QuantToolBox/matrix/{vec,vech,vecr,xpnd,commutation_matrix,
-duplication_matrix,elimination_matrix,reshapec,reshaper,diagrv,lowmat,
-upmat,design}.m</p>
-<p>Key translation notes (apply throughout this module and beyond):</p>
-<ul>
-<li>MATLAB is column-major; NumPy defaults to row-major (C order). The
-  original <code>vec(X)</code> (column-major flatten) is <code>X.flatten(order="F")</code>.
-  The original <code>vecr(X)</code> (row-major flatten, called "vec by rows" in the
-  MATLAB code) is simply <code>X.flatten(order="C")</code> -- no special casing
-  needed, it's NumPy's default.</li>
-<li>MATLAB is 1-indexed with inclusive slice ends; all loop bounds below are
-  converted to 0-indexed, exclusive-end Python/NumPy equivalents.</li>
-<li>MATLAB "column vectors" (shape (n,1)) are represented here as flat 1-D
-  NumPy arrays (shape (n,)), which is the idiomatic NumPy convention.
-  Downstream ports should not assume a trailing singleton dimension.</li>
-<li>Commutation, duplication and elimination matrices delegate to statsmodels.
-  These use column-wise half-vectorization, i.e. <code>vech(..., method=2)</code>;
-  the toolbox's default row-wise <code>vech</code>/<code>xpnd</code> convention is unchanged.</li>
-</ul>
+        <p>Matrix packing, reshaping, and commutation, duplication, and elimination.</p>
+<p><code>vec</code> flattens by columns (Fortran order); <code>vecr</code> flattens by rows
+(C order). Vectors are one-dimensional NumPy arrays.</p>
+<p>Commutation, duplication, and elimination matrices use the statsmodels
+constructors and column-wise half-vectorization, <code>vech(..., method=2)</code>.
+The default <code>vech</code> and <code>xpnd</code> convention is row-wise.</p>
 
 
 
@@ -1806,21 +1792,14 @@ upmat,design}.m</p>
     <div class="doc doc-contents ">
 
         <p>Commutation matrix K_(m,n) such that K @ vec(A) == vec(A.T) for an m x n A.</p>
-<p>Original: matrix/commutation_matrix.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/linalg/special_matrices.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">128</span>
-<span class="normal">129</span>
-<span class="normal">130</span>
-<span class="normal">131</span>
-<span class="normal">132</span>
-<span class="normal">133</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">commutation_matrix</span><span class="p">(</span><span class="n">m</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Commutation matrix K_(m,n) such that K @ vec(A) == vec(A.T) for an m x n A.</span>
-
-<span class="sd">    Original: matrix/commutation_matrix.m</span>
-<span class="sd">    """</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">commutation_matrix</span><span class="p">(</span><span class="n">m</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Commutation matrix K_(m,n) such that K @ vec(A) == vec(A.T) for an m x n A."""</span>
     <span class="k">return</span> <span class="n">_commutation_matrix</span><span class="p">(</span><span class="n">_matrix_dimension</span><span class="p">(</span><span class="n">m</span><span class="p">),</span> <span class="n">_matrix_dimension</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -1842,34 +1821,29 @@ upmat,design}.m</p>
         <p>Build a 0/1 design (indicator) matrix from a vector of category indices.</p>
 <p>v[i] (1-indexed category, values &lt;= 0 produce an all-zero row) selects
 the column that gets a 1 in row i.</p>
-<p>Original: matrix/design.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/linalg/special_matrices.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">219</span>
-<span class="normal">220</span>
-<span class="normal">221</span>
-<span class="normal">222</span>
-<span class="normal">223</span>
-<span class="normal">224</span>
-<span class="normal">225</span>
-<span class="normal">226</span>
-<span class="normal">227</span>
-<span class="normal">228</span>
-<span class="normal">229</span>
-<span class="normal">230</span>
-<span class="normal">231</span>
-<span class="normal">232</span>
-<span class="normal">233</span>
-<span class="normal">234</span>
-<span class="normal">235</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">design</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">174</span>
+<span class="normal">175</span>
+<span class="normal">176</span>
+<span class="normal">177</span>
+<span class="normal">178</span>
+<span class="normal">179</span>
+<span class="normal">180</span>
+<span class="normal">181</span>
+<span class="normal">182</span>
+<span class="normal">183</span>
+<span class="normal">184</span>
+<span class="normal">185</span>
+<span class="normal">186</span>
+<span class="normal">187</span>
+<span class="normal">188</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">design</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Build a 0/1 design (indicator) matrix from a vector of category indices.</span>
 
 <span class="sd">    v[i] (1-indexed category, values &lt;= 0 produce an all-zero row) selects</span>
 <span class="sd">    the column that gets a 1 in row i.</span>
-
-<span class="sd">    Original: matrix/design.m</span>
 <span class="sd">    """</span>
     <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
     <span class="n">n</span> <span class="o">=</span> <span class="n">v</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
@@ -1898,23 +1872,16 @@ the column that gets a 1 in row i.</p>
     <div class="doc doc-contents ">
 
         <p>Return a copy of x with its diagonal replaced by v.</p>
-<p>Original: matrix/diagrv.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/linalg/special_matrices.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">187</span>
-<span class="normal">188</span>
-<span class="normal">189</span>
-<span class="normal">190</span>
-<span class="normal">191</span>
-<span class="normal">192</span>
-<span class="normal">193</span>
-<span class="normal">194</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">diagrv</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return a copy of x with its diagonal replaced by v.</span>
-
-<span class="sd">    Original: matrix/diagrv.m</span>
-<span class="sd">    """</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">149</span>
+<span class="normal">150</span>
+<span class="normal">151</span>
+<span class="normal">152</span>
+<span class="normal">153</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">diagrv</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return a copy of x with its diagonal replaced by v."""</span>
     <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">np</span><span class="o">.</span><span class="n">fill_diagonal</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">y</span>
@@ -1936,22 +1903,15 @@ the column that gets a 1 in row i.</p>
     <div class="doc doc-contents ">
 
         <p>D_m satisfying <code>D @ vech(A, method=2) == vec(A)</code> for symmetric A.</p>
-<p>Original: matrix/duplication_matrix.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/linalg/special_matrices.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">136</span>
-<span class="normal">137</span>
-<span class="normal">138</span>
-<span class="normal">139</span>
-<span class="normal">140</span>
-<span class="normal">141</span>
-<span class="normal">142</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">duplication_matrix</span><span class="p">(</span><span class="n">m</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""D_m satisfying ``D @ vech(A, method=2) == vec(A)`` for symmetric A.</span>
-
-<span class="sd">    Original: matrix/duplication_matrix.m</span>
-<span class="sd">    """</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">duplication_matrix</span><span class="p">(</span><span class="n">m</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""D_m satisfying ``D @ vech(A, method=2) == vec(A)`` for symmetric A."""</span>
     <span class="n">m</span> <span class="o">=</span> <span class="n">_matrix_dimension</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">_duplication_matrix</span><span class="p">(</span><span class="n">m</span><span class="p">)</span> <span class="k">if</span> <span class="n">m</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
@@ -1972,21 +1932,14 @@ the column that gets a 1 in row i.</p>
     <div class="doc doc-contents ">
 
         <p>L_m satisfying <code>L @ vec(A) == vech(A, method=2)</code> for square A.</p>
-<p>Original: matrix/elimination_matrix.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/linalg/special_matrices.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">145</span>
-<span class="normal">146</span>
-<span class="normal">147</span>
-<span class="normal">148</span>
-<span class="normal">149</span>
-<span class="normal">150</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">elimination_matrix</span><span class="p">(</span><span class="n">m</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""L_m satisfying ``L @ vec(A) == vech(A, method=2)`` for square A.</span>
-
-<span class="sd">    Original: matrix/elimination_matrix.m</span>
-<span class="sd">    """</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">114</span>
+<span class="normal">115</span>
+<span class="normal">116</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">elimination_matrix</span><span class="p">(</span><span class="n">m</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""L_m satisfying ``L @ vec(A) == vech(A, method=2)`` for square A."""</span>
     <span class="k">return</span> <span class="n">_elimination_matrix</span><span class="p">(</span><span class="n">_matrix_dimension</span><span class="p">(</span><span class="n">m</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -2007,24 +1960,19 @@ the column that gets a 1 in row i.</p>
 
         <p>Return the lower-triangular part of x (including diagonal), with the
 strictly-upper part filled with v.</p>
-<p>Original: matrix/lowmat.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/linalg/special_matrices.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">197</span>
-<span class="normal">198</span>
-<span class="normal">199</span>
-<span class="normal">200</span>
-<span class="normal">201</span>
-<span class="normal">202</span>
-<span class="normal">203</span>
-<span class="normal">204</span>
-<span class="normal">205</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">lowmat</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">156</span>
+<span class="normal">157</span>
+<span class="normal">158</span>
+<span class="normal">159</span>
+<span class="normal">160</span>
+<span class="normal">161</span>
+<span class="normal">162</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">lowmat</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the lower-triangular part of x (including diagonal), with the</span>
 <span class="sd">    strictly-upper part filled with v.</span>
-
-<span class="sd">    Original: matrix/lowmat.m</span>
 <span class="sd">    """</span>
     <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
     <span class="n">r</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span>
@@ -2048,30 +1996,25 @@ strictly-upper part filled with v.</p>
 
         <p>Reshape (and recycle/truncate as needed) a vector into an n x m matrix,
 column-major.</p>
-<p>Original: matrix/reshapec.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/linalg/special_matrices.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">153</span>
-<span class="normal">154</span>
-<span class="normal">155</span>
-<span class="normal">156</span>
-<span class="normal">157</span>
-<span class="normal">158</span>
-<span class="normal">159</span>
-<span class="normal">160</span>
-<span class="normal">161</span>
-<span class="normal">162</span>
-<span class="normal">163</span>
-<span class="normal">164</span>
-<span class="normal">165</span>
-<span class="normal">166</span>
-<span class="normal">167</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">reshapec</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">m</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">119</span>
+<span class="normal">120</span>
+<span class="normal">121</span>
+<span class="normal">122</span>
+<span class="normal">123</span>
+<span class="normal">124</span>
+<span class="normal">125</span>
+<span class="normal">126</span>
+<span class="normal">127</span>
+<span class="normal">128</span>
+<span class="normal">129</span>
+<span class="normal">130</span>
+<span class="normal">131</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">reshapec</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">m</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Reshape (and recycle/truncate as needed) a vector into an n x m matrix,</span>
 <span class="sd">    column-major.</span>
-
-<span class="sd">    Original: matrix/reshapec.m</span>
 <span class="sd">    """</span>
     <span class="n">v</span> <span class="o">=</span> <span class="n">vec</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">v</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
@@ -2101,30 +2044,25 @@ column-major.</p>
 
         <p>Reshape (and recycle/truncate as needed) a vector into an n x m matrix,
 row-major.</p>
-<p>Original: matrix/reshaper.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/linalg/special_matrices.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">170</span>
-<span class="normal">171</span>
-<span class="normal">172</span>
-<span class="normal">173</span>
-<span class="normal">174</span>
-<span class="normal">175</span>
-<span class="normal">176</span>
-<span class="normal">177</span>
-<span class="normal">178</span>
-<span class="normal">179</span>
-<span class="normal">180</span>
-<span class="normal">181</span>
-<span class="normal">182</span>
-<span class="normal">183</span>
-<span class="normal">184</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">reshaper</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">m</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">134</span>
+<span class="normal">135</span>
+<span class="normal">136</span>
+<span class="normal">137</span>
+<span class="normal">138</span>
+<span class="normal">139</span>
+<span class="normal">140</span>
+<span class="normal">141</span>
+<span class="normal">142</span>
+<span class="normal">143</span>
+<span class="normal">144</span>
+<span class="normal">145</span>
+<span class="normal">146</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">reshaper</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">m</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Reshape (and recycle/truncate as needed) a vector into an n x m matrix,</span>
 <span class="sd">    row-major.</span>
-
-<span class="sd">    Original: matrix/reshaper.m</span>
 <span class="sd">    """</span>
     <span class="n">v</span> <span class="o">=</span> <span class="n">vecr</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">v</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
@@ -2154,24 +2092,19 @@ row-major.</p>
 
         <p>Return the upper-triangular part of x (including diagonal), with the
 strictly-lower part filled with v.</p>
-<p>Original: matrix/upmat.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/linalg/special_matrices.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">208</span>
-<span class="normal">209</span>
-<span class="normal">210</span>
-<span class="normal">211</span>
-<span class="normal">212</span>
-<span class="normal">213</span>
-<span class="normal">214</span>
-<span class="normal">215</span>
-<span class="normal">216</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upmat</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">165</span>
+<span class="normal">166</span>
+<span class="normal">167</span>
+<span class="normal">168</span>
+<span class="normal">169</span>
+<span class="normal">170</span>
+<span class="normal">171</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upmat</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the upper-triangular part of x (including diagonal), with the</span>
 <span class="sd">    strictly-lower part filled with v.</span>
-
-<span class="sd">    Original: matrix/upmat.m</span>
 <span class="sd">    """</span>
     <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
     <span class="n">r</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span>
@@ -2194,21 +2127,14 @@ strictly-lower part filled with v.</p>
     <div class="doc doc-contents ">
 
         <p>Column-major ("Fortran order") flatten of a matrix.</p>
-<p>Original: matrix/vec.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/linalg/special_matrices.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">34</span>
-<span class="normal">35</span>
-<span class="normal">36</span>
-<span class="normal">37</span>
-<span class="normal">38</span>
-<span class="normal">39</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">vec</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Column-major ("Fortran order") flatten of a matrix.</span>
-
-<span class="sd">    Original: matrix/vec.m</span>
-<span class="sd">    """</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">vec</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Column-major ("Fortran order") flatten of a matrix."""</span>
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">(</span><span class="n">order</span><span class="o">=</span><span class="s2">"F"</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -2228,44 +2154,36 @@ strictly-lower part filled with v.</p>
     <div class="doc doc-contents ">
 
         <p>Half-vectorization: stack the lower triangle of a square matrix.</p>
-<p>method=1 (default) or 'r': row-wise ordering (matches MATLAB default).
-method=2 or 'c': column-wise ordering (the more common convention
-elsewhere -- e.g. this is what most other vech implementations do).</p>
-<p>Original: matrix/vech.m</p>
+<p>method=1 (default) or 'r': row-wise ordering.
+method=2 or 'c': column-wise ordering.</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/linalg/special_matrices.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">51</span>
-<span class="normal">52</span>
-<span class="normal">53</span>
-<span class="normal">54</span>
-<span class="normal">55</span>
-<span class="normal">56</span>
-<span class="normal">57</span>
-<span class="normal">58</span>
-<span class="normal">59</span>
-<span class="normal">60</span>
-<span class="normal">61</span>
-<span class="normal">62</span>
-<span class="normal">63</span>
-<span class="normal">64</span>
-<span class="normal">65</span>
-<span class="normal">66</span>
-<span class="normal">67</span>
-<span class="normal">68</span>
-<span class="normal">69</span>
-<span class="normal">70</span>
-<span class="normal">71</span>
-<span class="normal">72</span>
-<span class="normal">73</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">vech</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">vech</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Half-vectorization: stack the lower triangle of a square matrix.</span>
 
-<span class="sd">    method=1 (default) or 'r': row-wise ordering (matches MATLAB default).</span>
-<span class="sd">    method=2 or 'c': column-wise ordering (the more common convention</span>
-<span class="sd">    elsewhere -- e.g. this is what most other vech implementations do).</span>
-
-<span class="sd">    Original: matrix/vech.m</span>
+<span class="sd">    method=1 (default) or 'r': row-wise ordering.</span>
+<span class="sd">    method=2 or 'c': column-wise ordering.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
         <span class="n">method</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"r"</span> <span class="k">else</span> <span class="mi">2</span>
@@ -2299,24 +2217,14 @@ elsewhere -- e.g. this is what most other vech implementations do).</p>
     <div class="doc doc-contents ">
 
         <p>Row-major ("C order") flatten of a matrix.</p>
-<p>Original: matrix/vecr.m -- MATLAB computed this as <code>vec(x')</code>, which
-is algebraically identical to a native row-major flatten of <code>x</code>.</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/linalg/special_matrices.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">42</span>
-<span class="normal">43</span>
-<span class="normal">44</span>
-<span class="normal">45</span>
-<span class="normal">46</span>
-<span class="normal">47</span>
-<span class="normal">48</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">vecr</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Row-major ("C order") flatten of a matrix.</span>
-
-<span class="sd">    Original: matrix/vecr.m -- MATLAB computed this as ``vec(x')``, which</span>
-<span class="sd">    is algebraically identical to a native row-major flatten of ``x``.</span>
-<span class="sd">    """</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">vecr</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Row-major ("C order") flatten of a matrix."""</span>
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">(</span><span class="n">order</span><span class="o">=</span><span class="s2">"C"</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -2336,56 +2244,51 @@ is algebraically identical to a native row-major flatten of <code>x</code>.</p>
     <div class="doc doc-contents ">
 
         <p>Inverse of vech: expand a half-vectorized vector back to a symmetric matrix.</p>
-<p>method=1 (default) or 'r': row-wise ordering (matches MATLAB default).
+<p>method=1 (default) or 'r': row-wise ordering.
 method=2 or 'c': column-wise ordering.</p>
-<p>Original: matrix/xpnd.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/linalg/special_matrices.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 76</span>
-<span class="normal"> 77</span>
-<span class="normal"> 78</span>
-<span class="normal"> 79</span>
-<span class="normal"> 80</span>
-<span class="normal"> 81</span>
-<span class="normal"> 82</span>
-<span class="normal"> 83</span>
-<span class="normal"> 84</span>
-<span class="normal"> 85</span>
-<span class="normal"> 86</span>
-<span class="normal"> 87</span>
-<span class="normal"> 88</span>
-<span class="normal"> 89</span>
-<span class="normal"> 90</span>
-<span class="normal"> 91</span>
-<span class="normal"> 92</span>
-<span class="normal"> 93</span>
-<span class="normal"> 94</span>
-<span class="normal"> 95</span>
-<span class="normal"> 96</span>
-<span class="normal"> 97</span>
-<span class="normal"> 98</span>
-<span class="normal"> 99</span>
-<span class="normal">100</span>
-<span class="normal">101</span>
-<span class="normal">102</span>
-<span class="normal">103</span>
-<span class="normal">104</span>
-<span class="normal">105</span>
-<span class="normal">106</span>
-<span class="normal">107</span>
-<span class="normal">108</span>
-<span class="normal">109</span>
-<span class="normal">110</span>
-<span class="normal">111</span>
-<span class="normal">112</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">xpnd</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span>
+<span class="normal">58</span>
+<span class="normal">59</span>
+<span class="normal">60</span>
+<span class="normal">61</span>
+<span class="normal">62</span>
+<span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span>
+<span class="normal">68</span>
+<span class="normal">69</span>
+<span class="normal">70</span>
+<span class="normal">71</span>
+<span class="normal">72</span>
+<span class="normal">73</span>
+<span class="normal">74</span>
+<span class="normal">75</span>
+<span class="normal">76</span>
+<span class="normal">77</span>
+<span class="normal">78</span>
+<span class="normal">79</span>
+<span class="normal">80</span>
+<span class="normal">81</span>
+<span class="normal">82</span>
+<span class="normal">83</span>
+<span class="normal">84</span>
+<span class="normal">85</span>
+<span class="normal">86</span>
+<span class="normal">87</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">xpnd</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Inverse of vech: expand a half-vectorized vector back to a symmetric matrix.</span>
 
-<span class="sd">    method=1 (default) or 'r': row-wise ordering (matches MATLAB default).</span>
+<span class="sd">    method=1 (default) or 'r': row-wise ordering.</span>
 <span class="sd">    method=2 or 'c': column-wise ordering.</span>
-
-<span class="sd">    Original: matrix/xpnd.m</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
         <span class="n">method</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"r"</span> <span class="k">else</span> <span class="mi">2</span>
@@ -2438,15 +2341,12 @@ method=2 or 'c': column-wise ordering.</p>
 <span class="sd">Vary view returns, uncertainty, and prior scaling while keeping the return-reward gamma</span>
 <span class="sd">fixed. Omega contains variances; a larger Omega means weaker views.</span>
 
+<span class="sd">Six scenarios vary the views, their uncertainty, and tau. Each posterior</span>
+<span class="sd">mean is used in a mean-variance portfolio with a fixed return reward.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Increase only one view variance and compare the posterior portfolio with the benchmark.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_bl2.m -- Black-Litterman sensitivity</span>
-<span class="sd">analysis across 6 scenarios (base case + 5 view/uncertainty/tau variants),</span>
-<span class="sd">each solved as a fixed-return-reward MVO portfolio.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -2526,23 +2426,14 @@ method=2 or 'c': column-wise ordering.</p>
 <span class="sd">Check elimination, duplication, and commutation identities for increasing matrix sizes.</span>
 <span class="sd">Dimensions connect M-by-M matrices with full and half vectorizations.</span>
 
+<span class="sd">Check seven identities involving elimination, duplication, and commutation</span>
+<span class="sd">matrices for dimensions one through ten. Selection matrices have exact zero</span>
+<span class="sd">and one entries, but inverse-based expressions can incur rounding error.</span>
+<span class="sd">Use `np.isclose` and `np.allclose` for the comparisons.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Work through the M=2 case by hand, then inspect the corresponding matrices.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/matrix/matrix2.m -- checks seven algebraic</span>
-<span class="sd">identities relating the elimination, duplication, and commutation</span>
-<span class="sd">matrices, for M = 1..10.</span>
-
-<span class="sd">The original compares matrix products against identity/zero matrices with</span>
-<span class="sd">exact `==`; since these matrices are built from exact 0/1 selections the</span>
-<span class="sd">products are exact in floating point for the equality- and sum-based</span>
-<span class="sd">checks, but `inv(D'*D)` (a genuine matrix inversion) is not bit-exact, so</span>
-<span class="sd">`np.isclose`/`np.allclose` are used throughout instead of `==` to make the</span>
-<span class="sd">comparison robust the way an equivalent MATLAB run using a tolerance</span>
-<span class="sd">would be.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -2587,15 +2478,12 @@ method=2 or 'c': column-wise ordering.</p>
 <span class="sd">Tight boxes around initial holdings can prevent equal risk contributions. Wider boxes</span>
 <span class="sd">approach the unrestricted ERC allocation.</span>
 
+<span class="sd">Compare equal-risk-contribution portfolios with box-constrained risk</span>
+<span class="sd">budgeting portfolios as bounds widen around the starting allocation.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare risk contributions, not just weights, as the box widens.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_box1.m -- ERC and box-constrained</span>
-<span class="sd">("C-ERC") risk budgeting portfolios at progressively wider bounds around</span>
-<span class="sd">a starting position.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -2629,18 +2517,15 @@ method=2 or 'c': column-wise ordering.</p>
 
 <span class="sd">Learning goal</span>
 <span class="sd">-------------</span>
-<span class="sd">Translate x[0]=x[1] into a lower-dimensional parametrization. Different null-space bases</span>
+<span class="sd">Express x[0]=x[1] as a lower-dimensional parametrization. Different null-space bases</span>
 <span class="sd">can represent the same feasible set.</span>
+
+<span class="sd">Convert between an equality constraint and an affine parameterization for</span>
+<span class="sd">`x[0] = x[1]`. A second example builds a `design` matrix from category indices.</span>
 
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Choose free coordinates, reconstruct x, and check the equality residual.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/optim/explicit2.m -- explicit&lt;-&gt;implicit</span>
-<span class="sd">constraint conversion for a single equality constraint (x[0] = x[1]), plus</span>
-<span class="sd">a `design` matrix built from a category-index vector.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -2679,25 +2564,18 @@ method=2 or 'c': column-wise ordering.</p>
 <span class="sd">Compare two sets of cross-equation restrictions in a SUR model. Changing restrictions</span>
 <span class="sd">also changes the covariance used for weighting.</span>
 
+<span class="sd">This three-equation example follows Judge, Hill, Griffiths, Lütkepohl and</span>
+<span class="sd">Lee (1988), pages 460–462. The 30-observation sample relates log income to</span>
+<span class="sd">log prices and log quantity. Restrictions reduce 15 coefficients to either</span>
+<span class="sd">nine or seven free parameters.</span>
+
+<span class="sd">Estimate a residual covariance under each restriction, then use each</span>
+<span class="sd">covariance to weight the final restricted SUR fit. The seven-parameter</span>
+<span class="sd">model ties positions 8 and 12 to position 4 in the restriction index.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Count free coefficients in each model and verify the restricted equalities.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx4b.m -- Judge, Hill, Griffiths,</span>
-<span class="sd">Lutkepohl &amp; Lee [1988], pages 460-462: restricted SUR estimation of a</span>
-<span class="sd">3-equation system (log income on log prices + log quantity, 15 stacked</span>
-<span class="sd">coefficients restricted to 7/9 free parameters) on a 30-observation</span>
-<span class="sd">embedded dataset, comparing two different restricted-residual Sigma</span>
-<span class="sd">estimates used as the GLS weighting matrix for the final restricted SUR</span>
-<span class="sd">fit.</span>
-
-<span class="sd">Three steps, exactly as the original: (1) Sigma1 from a 9-free-parameter</span>
-<span class="sd">restriction (`w`), (2) Sigma2 from a more tightly restricted 7-free-</span>
-<span class="sd">parameter version of the same `w` (indices 8 and 12 tied to the same</span>
-<span class="sd">free parameter as index 4), (3) the final restricted SUR fit run once</span>
-<span class="sd">with each Sigma.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -2780,23 +2658,15 @@ method=2 or 'c': column-wise ordering.</p>
 <span class="sd">Compare a return-reward gamma, a target return, and a target volatility. Larger gamma</span>
 <span class="sd">emphasizes return in 0.5*w@cov@w - gamma*mu@w.</span>
 
+<span class="sd">This four-asset comparison follows Roncalli (2013), *Introduction to Risk</span>
+<span class="sd">Parity and Budgeting*, Example 1, pages 7–8. `mvo_frontier` varies the return</span>
+<span class="sd">reward; `mvo_target_portfolio` finds the reward needed to reach a specified</span>
+<span class="sd">return or volatility. Explicit bounds of -100 and 100 allow broad signed</span>
+<span class="sd">positions.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Match an achieved return with a return-target solve and compare weights.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_mvo2.m -- Roncalli [2013], "Introduction</span>
-<span class="sd">to Risk Parity and Budgeting", Example 1 (pages 7-8): the same 4-asset</span>
-<span class="sd">mean-variance problem evaluated three ways -- the gamma-problem (pick a</span>
-<span class="sd">return reward, solve directly), the mu-problem (pick a target expected</span>
-<span class="sd">return, bisect on gamma to hit it), and the sigma-problem (pick a target</span>
-<span class="sd">volatility, bisect on gamma to hit it). All three route through</span>
-<span class="sd">`compute_mvo_portfolio.m`'s three branches; here that's</span>
-<span class="sd">`mvo_frontier`/`mvo_target_portfolio`.</span>
-
-<span class="sd">The original passes `lb=0, ub=0` (MATLAB's "use the default -100/100 wide</span>
-<span class="sd">bounds" sentinel); passed through explicitly here as `lb=-100, ub=100`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -2849,25 +2719,16 @@ method=2 or 'c': column-wise ordering.</p>
 <span class="sd">Separate an unconstrained quadratic optimum from a fully invested portfolio. Ridge and</span>
 <span class="sd">L1 penalties pull holdings toward their specified reference allocations.</span>
 
+<span class="sd">Following Roncalli (2013), *Introduction to Risk Parity and Budgeting*,</span>
+<span class="sd">Example 1, page 53, compare the unrestricted quadratic optimum with a</span>
+<span class="sd">fully invested portfolio and L1/L2 penalties toward zero or equal weights.</span>
+
+<span class="sd">`mvo_portfolio` adds a budget constraint by default. The unrestricted case</span>
+<span class="sd">therefore calls `solve_qp` directly, omitting equality and bound arguments.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare the sum of weights in the unconstrained and budget-constrained cases.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_lasso1.m -- Roncalli [2013],</span>
-<span class="sd">"Introduction to Risk Parity and Budgeting", Example 1 (page 53):</span>
-<span class="sd">compares an unconstrained gamma-problem MVO portfolio against the same</span>
-<span class="sd">problem with a budget (sum-to-1) constraint, and ridge/lasso-penalized</span>
-<span class="sd">variants (toward 0 and toward equal-weight) of the unconstrained</span>
-<span class="sd">problem.</span>
-
-<span class="sd">`compute_mvo_portfolio`/`quadprog_ridge`/`quadprog_lasso` map to</span>
-<span class="sd">`mvo_portfolio`/`solve_qp(..., ridge_penalty=...)`/`solve_qp(...,</span>
-<span class="sd">lasso_penalty=...)` as established in test_lasso3.py/test_lasso5.py; the</span>
-<span class="sd">original's `0, 0` sentinel arguments for "no equality constraint" /</span>
-<span class="sd">"no bounds" map to omitting those keywords in solve_qp. The mvo_portfolio wrapper</span>
-<span class="sd">adds a budget by default, so the unrestricted case calls solve_qp directly.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -2922,15 +2783,12 @@ method=2 or 'c': column-wise ordering.</p>
 <span class="sd">Minimize variance with a budget, w[0]+w[1]=0, and w[3]&gt;=0.9. Wide signed bounds permit</span>
 <span class="sd">short positions; full investment alone does not prevent leverage.</span>
 
+<span class="sd">The minimum-variance problem combines linear equality constraints, linear</span>
+<span class="sd">inequality constraints, and explicit box bounds.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Print every equality and inequality residual for the returned weights.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_minvar2.m -- minimum-variance</span>
-<span class="sd">portfolio with general linear equality/inequality constraints and box</span>
-<span class="sd">bounds.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -2964,15 +2822,12 @@ method=2 or 'c': column-wise ordering.</p>
 <span class="sd">Compare shrinkage toward equal weights and toward a nonuniform allocation. The target is</span>
 <span class="sd">part of the model, not merely a numerical setting.</span>
 
+<span class="sd">The two targets are equal weights and a 20/20/30/30 allocation. Compare</span>
+<span class="sd">ridge, lasso, and mixed penalties using each target.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Use identical targets in both cases and check that the corresponding solutions agree.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_lasso5.m -- ridge/lasso/mixed</span>
-<span class="sd">portfolios with two different ridge/lasso target vectors (equal-weight</span>
-<span class="sd">and a custom 20/20/30/30 target).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -3043,14 +2898,12 @@ method=2 or 'c': column-wise ordering.</p>
 <span class="sd">For three standardized variables with correlation 0.8, eigenvalues are 2.6, 0.2, 0.2.</span>
 <span class="sd">Eigenvector signs and bases within repeated eigenspaces are not unique.</span>
 
+<span class="sd">The correlation matrix represents three assets with equal pairwise</span>
+<span class="sd">correlations.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Set the correlation to zero and predict the explained-variance shares.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/stats/pca1.m -- PCA on a 3-asset correlation</span>
-<span class="sd">matrix.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -3074,26 +2927,18 @@ method=2 or 'c': column-wise ordering.</p>
 <span class="sd">Fit two equations with restrictions, then use estimated cross-equation residual</span>
 <span class="sd">covariance for feasible GLS. This covariance describes errors, not regressors.</span>
 
+<span class="sd">This two-equation example follows Judge, Hill, Griffiths, Lütkepohl and Lee</span>
+<span class="sd">(1988), *Introduction to the Theory and Practice of Econometrics*, pages</span>
+<span class="sd">444–455. The embedded sample has 20 observations; restrictions reduce ten</span>
+<span class="sd">coefficients to five free parameters.</span>
+
+<span class="sd">First fit with an identity residual covariance, then use the estimated</span>
+<span class="sd">residual covariance for GLS. With `p=0`, there are no autoregressive lags</span>
+<span class="sd">and the coefficient matrix is `result.beta`.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare the initial and updated residual covariance estimates.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx4a.m -- Judge, Hill, Griffiths,</span>
-<span class="sd">Lutkepohl &amp; Lee [1988], "Introduction to the Theory and Practice of</span>
-<span class="sd">Econometrics", pages 444-455: restricted SUR (seemingly-unrelated-</span>
-<span class="sd">regressions) estimation of a 2-equation system with 10 stacked</span>
-<span class="sd">coefficients restricted down to 5 free parameters (via `design(w)`), on</span>
-<span class="sd">a small 20-observation embedded dataset.</span>
-
-<span class="sd">Two-step procedure, exactly as the original: first estimate with an</span>
-<span class="sd">identity residual covariance (`sigma=None`) to obtain a residual</span>
-<span class="sd">covariance estimate, then re-estimate using that Sigma as the GLS</span>
-<span class="sd">weighting matrix (`varx_cls` -&gt; `varx_estimate(..., method="ls")` in</span>
-<span class="sd">both steps; `p=0` means no autoregressive lags, i.e. this is a pure</span>
-<span class="sd">restricted SUR regression via the VARX machinery, `results.B` here is</span>
-<span class="sd">just `result.beta` since `p=0` makes `result.phi` empty).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -3155,15 +3000,13 @@ method=2 or 'c': column-wise ordering.</p>
 <span class="sd">Repeat the VARX restrictions with conditional maximum likelihood. Cross-equation</span>
 <span class="sd">residual covariance influences a restricted system fit.</span>
 
+<span class="sd">Use the same data and coefficient restrictions as `varx2b.py`, following</span>
+<span class="sd">Lütkepohl (1991), chapter 10. Here `varx_estimate_cml` fits the model by</span>
+<span class="sd">concentrated, iterated maximum likelihood.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare estimates and residual covariance with varx2b.py.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx2c.m -- identical setup to</span>
-<span class="sd">varx2b.py, but estimated via `varx_cml` -&gt; `varx_estimate_cml`</span>
-<span class="sd">(concentrated/iterated ML) instead of restricted LS.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -3287,25 +3130,17 @@ method=2 or 'c': column-wise ordering.</p>
 <span class="sd">Impose zero restrictions and compare least squares with conditional maximum likelihood.</span>
 <span class="sd">Selecting restrictions after inspecting significance changes inferential interpretation.</span>
 
+<span class="sd">Following Lütkepohl (1991), chapter 5, fourteen of the VAR(2)'s 21</span>
+<span class="sd">coefficients are fixed at zero. Compare restricted least squares with</span>
+<span class="sd">concentrated, iterated maximum likelihood for the seven remaining parameters.</span>
+
+<span class="sd">`design(w)` creates a 21-by-7 restriction matrix: zero marks a fixed</span>
+<span class="sd">coefficient, while a positive index selects a free parameter. Pass this</span>
+<span class="sd">matrix and the fixed offsets as `restriction=(RR, r)`.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Reconstruct the full coefficient array and verify every imposed zero.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx1d.m -- Lutkepohl [1991], chapter 5:</span>
-<span class="sd">re-estimates the VAR(2) model from varx1a.py with 14 of its 21</span>
-<span class="sd">coefficients restricted to exactly 0 (the ones that came out</span>
-<span class="sd">non-significant in the unrestricted fit), leaving only 7 free</span>
-<span class="sd">parameters, via both the LS (`varx_cls` -&gt; `varx_estimate(...,</span>
-<span class="sd">method="ls")`) and concentrated/iterated-ML (`varx_cml` -&gt;</span>
-<span class="sd">`varx_estimate_cml`) restricted estimators, and compares the two</span>
-<span class="sd">resulting B = [Phi, beta] matrices.</span>
-
-<span class="sd">`RR = design(w)` builds the (21, 7) restriction matrix directly from the</span>
-<span class="sd">free-parameter index vector `w` (0 = restricted to r=0, k = maps to free</span>
-<span class="sd">parameter k), exactly matching `quanttoolbox`'s `restriction=(RR, r)`</span>
-<span class="sd">convention.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -3440,19 +3275,15 @@ method=2 or 'c': column-wise ordering.</p>
 <span class="sd">Impose coefficient values, including a fixed one and fixed zeros. Restrictions reduce</span>
 <span class="sd">free coordinates rather than deleting observed variables.</span>
 
+<span class="sd">Following Lütkepohl (1991), chapter 10, impose four restrictions on the</span>
+<span class="sd">model in `varx2a.py`: the income autoregressive coefficient is one; lagged</span>
+<span class="sd">consumption and the constant are zero in the income equation; and lagged</span>
+<span class="sd">investment is zero in the consumption equation. Fit with restricted least</span>
+<span class="sd">squares.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Verify the imposed values directly in the fitted coefficient matrix.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx2b.m -- Lutkepohl [1991], chapter</span>
-<span class="sd">10: re-estimates the reduced-form dynamic simultaneous-equations model</span>
-<span class="sd">from varx2a.py with four coefficients restricted: the Inc(t-1)</span>
-<span class="sd">coefficient in the Inc(t) equation fixed at 1, and the Cons(t-1)/</span>
-<span class="sd">constant coefficients in the Inc(t) equation and the Inv(t-1)</span>
-<span class="sd">coefficient in the Cons(t) equation all fixed at 0 -- via `varx_cls` -&gt;</span>
-<span class="sd">`varx_estimate(..., method="ls")`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -3578,16 +3409,13 @@ method=2 or 'c': column-wise ordering.</p>
 <span class="sd">For nonnegative weights summing to one, their L1 norm is always one. An L1 penalty</span>
 <span class="sd">toward zero is then constant; a penalty toward existing holdings can still matter.</span>
 
+<span class="sd">Use `solve_qp` for mean-variance, ridge, lasso, and mixed-penalty portfolios.</span>
+<span class="sd">The `ridge_penalty` and `lasso_penalty` arguments add the respective terms</span>
+<span class="sd">to the same objective.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare zero-target L1 weights with the unpenalized long-only solution.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_lasso3.m (byte-identical to</span>
-<span class="sd">test_lasso4.m) -- MVO/ridge/lasso/mixed-penalty portfolios via the</span>
-<span class="sd">consolidated solve_qp (replacing the original's separate quadprog_ridge/</span>
-<span class="sd">quadprog_lasso/quadprog_mixed calls -- see optim/quadprog.py docstring).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -3685,14 +3513,12 @@ method=2 or 'c': column-wise ordering.</p>
 <span class="sd">Allocate to 20/20/30/30 risk budgets in a correlated four-asset model. Check convergence</span>
 <span class="sd">and achieved contributions rather than expecting those capital weights.</span>
 
+<span class="sd">The unequal target risk budgets follow Roncalli (2013), *Introduction to</span>
+<span class="sd">Risk Parity and Budgeting*, Example 17, page 123.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Switch to equal budgets and compare both allocations and risk shares.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_erc3.m -- Example 17 (page 123),</span>
-<span class="sd">Roncalli (2013). RB portfolio with unequal target budgets.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -3724,15 +3550,13 @@ method=2 or 'c': column-wise ordering.</p>
 <span class="sd">Compare a fixed allocation, equal risk budgets, and budgets numerically equal to that</span>
 <span class="sd">allocation. Equal capital weights do not generally imply equal risk.</span>
 
+<span class="sd">This risk-contribution decomposition and target-budget comparison follows</span>
+<span class="sd">Roncalli (2013), *Introduction to Risk Parity and Budgeting*, Example 7,</span>
+<span class="sd">page 80.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Increase one asset volatility and inspect its ERC weight.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/rpb/test_erc2.m -- Example 7 (page 80),</span>
-<span class="sd">Roncalli (2013). Risk contribution decomposition + risk budgeting at</span>
-<span class="sd">various target budgets.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -3766,33 +3590,24 @@ method=2 or 'c': column-wise ordering.</p>
 <span class="sd">restrictions and instrument validity are substantive assumptions; iterative fits need</span>
 <span class="sd">convergence checks.</span>
 
+<span class="sd">This three-equation simultaneous model follows Judge, Hill, Griffiths,</span>
+<span class="sd">Lütkepohl and Lee (1988), pages 636–663, using 20 embedded observations.</span>
+<span class="sd">Compare OLS, two-stage and three-stage feasible GLS, and limited-information</span>
+<span class="sd">maximum likelihood. Each fit yields structural matrices `Gamma` and `B` and</span>
+<span class="sd">a reduced form `PI = -B @ inv(Gamma)`.</span>
+
+<span class="sd">Each GLS step uses the preceding residual covariance. The ML estimator</span>
+<span class="sd">starts its internal covariance iteration from the identity, so convergence</span>
+<span class="sd">to the same solution as a fit with another starting covariance is not</span>
+<span class="sd">guaranteed. Inspect the likelihood and convergence diagnostics; a tolerance</span>
+<span class="sd">of 1e-20 is below ordinary floating-point resolution.</span>
+
+<span class="sd">`reshaper` reconstructs `Gamma` and `B` in row-major order from their</span>
+<span class="sd">respective sections of the parameter vector.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare reduced-form predictions as well as structural coefficient tables.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx5a.m -- Judge, Hill, Griffiths,</span>
-<span class="sd">Lutkepohl &amp; Lee [1988], pages 636-663: a 3-equation simultaneous linear</span>
-<span class="sd">model estimated four ways -- OLS, GLS-2S, GLS-3S, LIML -- on a</span>
-<span class="sd">20-observation embedded dataset, recovering the structural Gamma/B</span>
-<span class="sd">matrices and the implied reduced form PI = -B @ inv(Gamma) at each step.</span>
-
-<span class="sd">The original manually iterates feasible GLS across steps 1-3 (each</span>
-<span class="sd">`varx_cls` call re-estimates Sigma, then feeds it into the next call as</span>
-<span class="sd">the GLS weight) before switching to `varx_cml` (-&gt; `varx_estimate_cml`,</span>
-<span class="sd">concentrated/iterated ML) for the LIML step, seeded from step 3's Sigma</span>
-<span class="sd">via `VARX_Tol = 1e-20`. `varx_estimate_cml` here always starts its own</span>
-<span class="sd">internal iteration from the identity matrix rather than accepting a</span>
-<span class="sd">seed Sigma. The translation therefore calls `varx_estimate_cml` directly.</span>
-<span class="sd">Convergence to the same solution from different starting covariances is</span>
-<span class="sd">not guaranteed; inspect the fitted likelihood and convergence diagnostics.</span>
-<span class="sd">The historical tolerance 1e-20 is below ordinary floating-point resolution.</span>
-
-<span class="sd">`theta(1:9)` reshaped (row-major, truncating/ignoring the rest) into</span>
-<span class="sd">Gamma, and `theta(10:24)` reshaped into B, are both translated via the</span>
-<span class="sd">ported `reshaper` (row-major reshape/recycle) exactly as in the</span>
-<span class="sd">original.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -3868,19 +3683,12 @@ method=2 or 'c': column-wise ordering.</p>
 <span class="sd">Compare row-major and column-major ordering. Half-vectorization discards one triangle,</span>
 <span class="sd">so expanding a nonsymmetric input cannot recover that input.</span>
 
+<span class="sd">The fixed 4-by-4 matrix illustrates both row-wise and column-wise packing</span>
+<span class="sd">with `vech` and `xpnd`, followed by `reshaper` and `reshapec`.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Use a symmetric input and verify the vech/xpnd round trip.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/matrix/reshape1.m -- vech/xpnd (both row- and</span>
-<span class="sd">column-wise orderings) and reshaper/reshapec on a fixed 4x4 matrix.</span>
-
-<span class="sd">The original also exercises `shiftr` (a lagged-shift primitive); that</span>
-<span class="sd">function is not ported (superseded by NumPy roll/slicing idioms -- see</span>
-<span class="sd">`matrix/shiftr1.m`'s own tracker entry) and is skipped here rather than</span>
-<span class="sd">reimplemented.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>

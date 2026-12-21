@@ -5,26 +5,18 @@ Learning goal
 Fit two equations with restrictions, then use estimated cross-equation residual
 covariance for feasible GLS. This covariance describes errors, not regressors.
 
+This two-equation example follows Judge, Hill, Griffiths, Lütkepohl and Lee
+(1988), *Introduction to the Theory and Practice of Econometrics*, pages
+444–455. The embedded sample has 20 observations; restrictions reduce ten
+coefficients to five free parameters.
+
+First fit with an identity residual covariance, then use the estimated
+residual covariance for GLS. With `p=0`, there are no autoregressive lags
+and the coefficient matrix is `result.beta`.
+
 Try it
 ------
 Compare the initial and updated residual covariance estimates.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/ects/varx4a.m -- Judge, Hill, Griffiths,
-Lutkepohl & Lee [1988], "Introduction to the Theory and Practice of
-Econometrics", pages 444-455: restricted SUR (seemingly-unrelated-
-regressions) estimation of a 2-equation system with 10 stacked
-coefficients restricted down to 5 free parameters (via `design(w)`), on
-a small 20-observation embedded dataset.
-
-Two-step procedure, exactly as the original: first estimate with an
-identity residual covariance (`sigma=None`) to obtain a residual
-covariance estimate, then re-estimate using that Sigma as the GLS
-weighting matrix (`varx_cls` -> `varx_estimate(..., method="ls")` in
-both steps; `p=0` means no autoregressive lags, i.e. this is a pure
-restricted SUR regression via the VARX machinery, `results.B` here is
-just `result.beta` since `p=0` makes `result.phi` empty).
 """
 
 import numpy as np

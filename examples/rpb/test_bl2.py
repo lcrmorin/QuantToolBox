@@ -5,15 +5,12 @@ Learning goal
 Vary view returns, uncertainty, and prior scaling while keeping the return-reward gamma
 fixed. Omega contains variances; a larger Omega means weaker views.
 
+Six scenarios vary the views, their uncertainty, and tau. Each posterior
+mean is used in a mean-variance portfolio with a fixed return reward.
+
 Try it
 ------
 Increase only one view variance and compare the posterior portfolio with the benchmark.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/rpb/test_bl2.m -- Black-Litterman sensitivity
-analysis across 6 scenarios (base case + 5 view/uncertainty/tau variants),
-each solved as a fixed-return-reward MVO portfolio.
 """
 
 import numpy as np

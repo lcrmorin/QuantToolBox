@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python port of the MATLAB QuantToolBox — econometrics, portfolio optimization, and risk analytics.">
+        <meta name="description" content="Python tools for econometrics, portfolio optimization, and risk analytics.">
       
       
       
@@ -25,7 +25,7 @@
     
     
       
-        <title>Migration map - QuantToolBox</title>
+        <title>Source catalogue - QuantToolBox</title>
       
     
     
@@ -78,7 +78,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#migration-map-matlab-python" class="md-skip">
+        <a href="#source-catalogue" class="md-skip">
           Skip to content
         </a>
       
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Migration map
+              Source catalogue
             
           </span>
         </div>
@@ -1160,7 +1160,7 @@
   <span class="md-ellipsis">
     
   
-    Notes for translators
+    Sources and maintenance
   
 
     
@@ -1176,7 +1176,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Notes for translators
+    Sources and maintenance
   
 
           </label>
@@ -1205,7 +1205,7 @@
   <span class="md-ellipsis">
     
   
-    Migration map
+    Source catalogue
   
 
     
@@ -1223,7 +1223,7 @@
   <span class="md-ellipsis">
     
   
-    Migration map
+    Source catalogue
   
 
     
@@ -1260,6 +1260,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#notebook-derived-helpers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notebook-derived helpers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#not-ported" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1271,15 +1282,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#example-translation-tracker" class="md-nav__link">
+  <a href="#example-source-catalogue" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Example translation tracker
+        Example source catalogue
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Example translation tracker">
+    <nav class="md-nav" aria-label="Example source catalogue">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1459,10 +1470,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#notes-for-translators" class="md-nav__link">
+  <a href="#implementation-conventions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Notes for translators
+        Implementation conventions
       
     </span>
   </a>
@@ -1579,6 +1590,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#notebook-derived-helpers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notebook-derived helpers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#not-ported" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1590,15 +1612,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#example-translation-tracker" class="md-nav__link">
+  <a href="#example-source-catalogue" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Example translation tracker
+        Example source catalogue
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Example translation tracker">
+    <nav class="md-nav" aria-label="Example source catalogue">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1778,10 +1800,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#notes-for-translators" class="md-nav__link">
+  <a href="#implementation-conventions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Notes for translators
+        Implementation conventions
       
     </span>
   </a>
@@ -1808,30 +1830,29 @@
   
 
 
-<h1 id="migration-map-matlab-python">Migration Map: MATLAB → Python<a class="headerlink" href="#migration-map-matlab-python" title="Permanent link">&para;</a></h1>
-<p><code>quanttoolbox</code> is a Python port of two original MATLAB code bases:
-Roncalli's general <strong>QuantToolBox</strong>, and the <strong>Handbook of Sustainable
-Finance</strong> toolbox from <a href="https://github.com/lcrmorin/hfs-archive"><code>hfs-archive</code></a>.
-Both are tracked together below as one module map — from the Python side
-they're just <code>quanttoolbox</code>, and which original repo a given file came
-from is a historical detail, not something a user of the package needs
-to think about.</p>
-<p>See also <a href="../library_alternatives/">Library alternatives</a> for which
-ported modules should be replaced with mature Python libraries versus
-which genuinely justify staying custom, and <a href="../matlab_bugs_found/">MATLAB bugs
-found</a> for defects discovered in the original
-source during porting.</p>
+<h1 id="source-catalogue">Source catalogue<a class="headerlink" href="#source-catalogue" title="Permanent link">&para;</a></h1>
+<p><a id="migration-map-matlab-python"></a></p>
+<p>This catalogue records the MATLAB source files and their Python destinations.
+The original work is Thierry Roncalli's QuantToolBox and the companion code for
+<em>Handbook of Sustainable Finance</em>, available in the
+<a href="https://github.com/lcrmorin/hfs-archive">code archive</a>.</p>
+<p>Use the <a href="../examples/#standalone-catalogue">example catalogue</a> to choose a
+lesson. The tables here record source coverage, including combined examples and
+files covered by tests or standard libraries. Source mappings describe ancestry;
+they do not imply identical implementations or numerical results.</p>
+<p>See <a href="../library_alternatives/">Library alternatives</a> for implementation choices and
+<a href="../matlab_bugs_found/">Source corrections</a> for documented numerical defects.</p>
 <h2 id="module-map">Module map<a class="headerlink" href="#module-map" title="Permanent link">&para;</a></h2>
-<p>Status: ✅ ported &amp; tested · 🟨 partially ported (see Notes). Every
-MATLAB source file is accounted for below, either with a Python module
-or in the <a href="#not-ported">Not ported</a> list. This tracks original MATLAB
-translation coverage; maintenance, release gates and research follow-up
-are tracked in the <a href="#current-package-work-plan-2026-12-20">current package work plan</a>.</p>
+<p>Status: ✅ implemented and tested; 🟨 partly covered (see Notes). The table
+records toolbox source files by destination module, with standard-library
+equivalents listed <a href="#not-ported">below</a>. Python module paths are relative to
+<code>src/quanttoolbox/</code>. Maintenance and release work are tracked in the
+<a href="#current-package-work-plan-2026-12-20">current package work plan</a>.</p>
 <table>
 <thead>
 <tr>
-<th>Python module</th>
-<th>Original MATLAB source</th>
+<th>Python destination file</th>
+<th>MATLAB source files</th>
 <th>Status</th>
 <th>Notes</th>
 </tr>
@@ -2139,9 +2160,85 @@ are tracked in the <a href="#current-package-work-plan-2026-12-20">current packa
 notebook 15a; they do not require new library code. <code>maths/arccosh.m</code>/<code>arcsinh.m</code>
 appear in both source trees but are covered by the <a href="#not-ported">Not
 ported</a> list below (superseded by NumPy either way).</p>
+<h2 id="notebook-derived-helpers">Notebook-derived helpers<a class="headerlink" href="#notebook-derived-helpers" title="Permanent link">&para;</a></h2>
+<p>These mappings cover shared helpers developed in the companion notebooks. They
+are not a complete source-file index for every section of those lessons. Where
+no MATLAB function exists, the Python lesson is listed as the source.</p>
+<table>
+<thead>
+<tr>
+<th>MATLAB source files</th>
+<th>Companion notebook</th>
+<th>Python destination file</th>
+<th>Coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No corresponding MATLAB function</td>
+<td><a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/02a_ratings_and_transitions.ipynb">02a_ratings_and_transitions.ipynb</a></td>
+<td><a href="https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/credit/markov_chain.py"><code>src/quanttoolbox/credit/markov_chain.py</code></a></td>
+<td>Expected hitting times; developed in the Python lesson.</td>
+</tr>
+<tr>
+<td>No corresponding MATLAB function</td>
+<td><a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/13gj_conditional_default_and_portfolio_distributions.ipynb">13gj_conditional_default_and_portfolio_distributions.ipynb</a><br><a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/13hi_lgd_models_and_calibration.ipynb">13hi_lgd_models_and_calibration.ipynb</a></td>
+<td><a href="https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/credit/vasicek.py"><code>src/quanttoolbox/credit/vasicek.py</code></a></td>
+<td>Vasicek credit formulas; developed in the Python lessons.</td>
+</tr>
+<tr>
+<td>No corresponding MATLAB function</td>
+<td><a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/11hi_net_zero_optimization_and_results.ipynb">11hi_net_zero_optimization_and_results.ipynb</a></td>
+<td><a href="https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/linalg/rank_reduction.py"><code>src/quanttoolbox/linalg/rank_reduction.py</code></a></td>
+<td>Equality-constraint preprocessing; developed in the Python lesson.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/HSF/11.%20Portfolio%20Optimization/chap11_net_zero5.m"><code>HSF/11. Portfolio Optimization/chap11_net_zero5.m</code></a></td>
+<td><a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/11hi_net_zero_optimization_and_results.ipynb">11hi_net_zero_optimization_and_results.ipynb</a></td>
+<td><a href="https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/optim/l1_minimize.py"><code>src/quanttoolbox/optim/l1_minimize.py</code></a></td>
+<td>Generalized smooth L1 objective from the duration-neutral portfolio example.</td>
+</tr>
+<tr>
+<td>No corresponding MATLAB function</td>
+<td><a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/03b_pastor_pedersen_te.ipynb">03b_pastor_pedersen_te.ipynb</a></td>
+<td><a href="https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/portfolio/attribution.py"><code>src/quanttoolbox/portfolio/attribution.py</code></a></td>
+<td>Reference-portfolio beta decomposition; developed in the Python lesson.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/HSF/2.%20ESG%20Scoring/chap2_scoring9.m"><code>HSF/2. ESG Scoring/chap2_scoring9.m</code></a><br><a href="https://github.com/lcrmorin/hfs-archive/blob/main/HSF/2.%20ESG%20Scoring/chap2_scoring10.m"><code>HSF/2. ESG Scoring/chap2_scoring10.m</code></a></td>
+<td><a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/02b_scoring_methodology.ipynb">02b_scoring_methodology.ipynb</a></td>
+<td><a href="https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/stats/scoring.py"><code>src/quanttoolbox/stats/scoring.py</code></a></td>
+<td>Score transformations and aggregation.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/HSF/5.%20Impact%20Investing/blended_finance_simulation.m"><code>HSF/5. Impact Investing/blended_finance_simulation.m</code></a></td>
+<td><a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/05a_impact_market_instruments.ipynb">05a_impact_market_instruments.ipynb</a></td>
+<td><a href="https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/sustainable_finance/impact.py"><code>src/quanttoolbox/sustainable_finance/impact.py</code></a></td>
+<td>Blended-finance cash flows and loss allocation.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/HSF/8.%20Economic%20Modeling/chap8_physic4d.m"><code>HSF/8. Economic Modeling/chap8_physic4d.m</code></a><br><a href="https://github.com/lcrmorin/hfs-archive/blob/main/HSF/8.%20Economic%20Modeling/chap8_physic4e.m"><code>HSF/8. Economic Modeling/chap8_physic4e.m</code></a><br><a href="https://github.com/lcrmorin/hfs-archive/blob/main/HSF/8.%20Economic%20Modeling/chap8_physic4h.m"><code>HSF/8. Economic Modeling/chap8_physic4h.m</code></a><br><a href="https://github.com/lcrmorin/hfs-archive/blob/main/HSF/8.%20Economic%20Modeling/chap8_physic4i.m"><code>HSF/8. Economic Modeling/chap8_physic4i.m</code></a><br><a href="https://github.com/lcrmorin/hfs-archive/blob/main/HSF/8.%20Economic%20Modeling/chap8_physic4j.m"><code>HSF/8. Economic Modeling/chap8_physic4j.m</code></a><br><a href="https://github.com/lcrmorin/hfs-archive/blob/main/HSF/12.%20Physical%20Risk/compute_horizontal_resolution.m"><code>HSF/12. Physical Risk/compute_horizontal_resolution.m</code></a></td>
+<td><a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/08c_physics_ice_albedo.ipynb">08c_physics_ice_albedo.ipynb</a><br><a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/12b_geodesy_wind_and_map_projections.ipynb">12b_geodesy_wind_and_map_projections.ipynb</a><br><a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/12cd_climate_model_grid_resolution.ipynb">12cd_climate_model_grid_resolution.ipynb</a></td>
+<td><a href="https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/sustainable_finance/physical_risk.py"><code>src/quanttoolbox/sustainable_finance/physical_risk.py</code></a></td>
+<td>Ice-albedo and horizontal-resolution formulas. Angular inversion and Wiechel projection were developed in Python.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/HSF/10.%20Transition%20Risk/chap10_externality5a.m"><code>HSF/10. Transition Risk/chap10_externality5a.m</code></a><br><a href="https://github.com/lcrmorin/hfs-archive/blob/main/HSF/10.%20Transition%20Risk/chap10_externality5b.m"><code>HSF/10. Transition Risk/chap10_externality5b.m</code></a><br><a href="https://github.com/lcrmorin/hfs-archive/blob/main/HSF/10.%20Transition%20Risk/chap10_externality5d.m"><code>HSF/10. Transition Risk/chap10_externality5d.m</code></a></td>
+<td><a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/10cde_externalities_and_environmental_policy.ipynb">10cde_externalities_and_environmental_policy.ipynb</a></td>
+<td><a href="https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/sustainable_finance/policy.py"><code>src/quanttoolbox/sustainable_finance/policy.py</code></a></td>
+<td>Combined price-versus-quantity policy examples.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/HSF/16.%20Exercise%20Solution/chap16_chap10_exercise1a.m"><code>HSF/16. Exercise Solution/chap16_chap10_exercise1a.m</code></a><br><a href="https://github.com/lcrmorin/hfs-archive/blob/main/HSF/16.%20Exercise%20Solution/chap16_chap10_exercise1b.m"><code>HSF/16. Exercise Solution/chap16_chap10_exercise1b.m</code></a></td>
+<td><a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/16e_chap10_transition_risk_welfare.ipynb">16e_chap10_transition_risk_welfare.ipynb</a></td>
+<td><a href="https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/sustainable_finance/welfare.py"><code>src/quanttoolbox/sustainable_finance/welfare.py</code></a></td>
+<td>Combined Cobb–Douglas demand and welfare calculations.</td>
+</tr>
+</tbody>
+</table>
 <h2 id="not-ported">Not ported<a class="headerlink" href="#not-ported" title="Permanent link">&para;</a></h2>
-<p>MATLAB source with no Python equivalent — each one because a standard
-library already covers it, not because of missing effort.</p>
+<p>The following utilities are covered by standard libraries and do not need
+separate toolbox implementations.</p>
 <table>
 <thead>
 <tr>
@@ -2180,85 +2277,93 @@ library already covers it, not because of missing effort.</p>
 </tr>
 </tbody>
 </table>
-<h2 id="example-translation-tracker">Example translation tracker<a class="headerlink" href="#example-translation-tracker" title="Permanent link">&para;</a></h2>
-<p>Tracks every script in the original MATLAB <code>Examples/</code> folder (138
-files across 10 subfolders) against its Python translation. The
-<code>tutorial/</code> folder (11 generic MATLAB-101 lessons, unrelated to any
-<code>quanttoolbox</code> function) is out of scope — see
-<a href="https://github.com/lcrmorin/HSF-Notebooks">HSF-Notebooks</a>'s
-<code>notebooks/hsf/00_tutorial.ipynb</code> for its Python translation.</p>
-<p>Legend: <strong>Port?</strong> Yes = a Python translation belongs here; No =
-intentionally skipped (reason in Notes) and excluded from remaining-work
-counts. <strong>Status</strong> ✅ done · ⬜ not done. The only cell that's <code>Port:
-Yes</code> and <code>Status: ⬜</code> anywhere in this tracker is <code>stats/lasso3.m</code> — the
-same deliberately deferred standalone wrapper as <code>stats/regression/lasso.py</code>
-above; its ordering lesson is covered in companion notebook 15b (P-17).</p>
-<p>The <strong>Notes</strong> column also flags examples that called <code>plot</code>/<code>figure</code> or
-<code>xlsread</code>/<code>xlswrite</code>/<code>readtable</code>/<code>writetable</code> in the original: these are
-translated for their <em>numeric</em> logic only, with plotting/Excel I/O
-dropped.</p>
+<p><a id="example-translation-tracker"></a></p>
+<h2 id="example-source-catalogue">Example source catalogue<a class="headerlink" href="#example-source-catalogue" title="Permanent link">&para;</a></h2>
+<p>The tables cover 138 scripts in the original <code>Examples/</code> folder. Each row
+names the source and its Python destination, including shared destinations for
+combined examples. Source paths are relative to the code archive; Python paths
+are relative to this repository. A test file means the behavior is checked in
+tests without a separate worked example.</p>
+<p>The 11 introductory MATLAB lessons in <code>tutorial/</code> are outside the package scope.
+The companion <a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/00_tutorial.ipynb">Python tutorial</a>
+covers introductory Python and NumPy.</p>
+<p><strong>Included?</strong> records whether the example belongs in the package coverage count.
+<strong>Status:</strong> ✅ covered; ⬜ deferred; — excluded. The standalone <code>selectLasso</code>
+wrapper remains deferred; notebook 15b teaches ordering from coefficient paths.
+Some examples retain the calculations without reproducing the original plotting
+or spreadsheet I/O.</p>
 <hr />
 <h3 id="backtest-9-files">backtest/ (9 files)<a class="headerlink" href="#backtest-9-files" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>MATLAB file</th>
-<th>Port?</th>
+<th>MATLAB source file</th>
+<th>Python destination file</th>
+<th>Included?</th>
 <th>Status</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>backtest1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/backtest/backtest1.m"><code>Examples/backtest/backtest1.m</code></a></td>
+<td>No standalone file</td>
 <td>No</td>
 <td>—</td>
 <td>Exercises <code>fillmiss</code>/<code>findnomiss</code>, now private helpers, not public functions</td>
 </tr>
 <tr>
-<td><code>backtest2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/backtest/backtest2.m"><code>Examples/backtest/backtest2.m</code></a></td>
+<td><a href="../examples/backtest/backtest2.py"><code>docs/examples/backtest/backtest2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>3 rebalancing schedules (single, 4 fixed positions, date-subset)</td>
 </tr>
 <tr>
-<td><code>backtest3.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/backtest/backtest3.m"><code>Examples/backtest/backtest3.m</code></a></td>
+<td><a href="../examples/backtest/backtest3.py"><code>docs/examples/backtest/backtest3.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td><code>generate_backtest</code> at 4 rebalancing frequencies</td>
 </tr>
 <tr>
-<td><code>backtest4.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/backtest/backtest4.m"><code>Examples/backtest/backtest4.m</code></a></td>
+<td><a href="../examples/backtest/backtest4.py"><code>docs/examples/backtest/backtest4.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Per-asset bid/ask transaction costs; turnover cross-checked against <code>static_turnover</code></td>
 </tr>
 <tr>
-<td><code>backtest5.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/backtest/backtest5.m"><code>Examples/backtest/backtest5.m</code></a></td>
+<td><a href="../examples/backtest/backtest5.py"><code>docs/examples/backtest/backtest5.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Flat transaction cost under the actually-exercised rebalancing schedule</td>
 </tr>
 <tr>
-<td><code>fillmiss1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/backtest/fillmiss1.m"><code>Examples/backtest/fillmiss1.m</code></a></td>
+<td>No standalone file</td>
 <td>No</td>
 <td>—</td>
 <td>Same reason as <code>backtest1.m</code></td>
 </tr>
 <tr>
-<td><code>mdd1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/backtest/mdd1.m"><code>Examples/backtest/mdd1.m</code></a></td>
+<td><a href="../examples/backtest/mdd1.py"><code>docs/examples/backtest/mdd1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td><code>maximum_drawdown</code>, relative mode</td>
 </tr>
 <tr>
-<td><code>unfunded1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/backtest/unfunded1.m"><code>Examples/backtest/unfunded1.m</code></a></td>
+<td><a href="../examples/backtest/unfunded1.py"><code>docs/examples/backtest/unfunded1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Funded vs. two unfunded formulations, cross-checked against each other</td>
 </tr>
 <tr>
-<td><code>unfunded2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/backtest/unfunded2.m"><code>Examples/backtest/unfunded2.m</code></a></td>
+<td><a href="../examples/backtest/unfunded2.py"><code>docs/examples/backtest/unfunded2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Small hand-traceable n=8 version of <code>unfunded1.py</code>'s round-trip</td>
@@ -2269,39 +2374,45 @@ dropped.</p>
 <table>
 <thead>
 <tr>
-<th>MATLAB file</th>
-<th>Port?</th>
+<th>MATLAB source file</th>
+<th>Python destination file</th>
+<th>Included?</th>
 <th>Status</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>date1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/dates/date1.m"><code>Examples/dates/date1.m</code></a></td>
+<td>No standalone file</td>
 <td>No</td>
 <td>—</td>
 <td>Excel I/O only, no numeric core to keep</td>
 </tr>
 <tr>
-<td><code>date2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/dates/date2.m"><code>Examples/dates/date2.m</code></a></td>
+<td>No standalone file</td>
 <td>No</td>
 <td>—</td>
 <td>Excel I/O only</td>
 </tr>
 <tr>
-<td><code>date3.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/dates/date3.m"><code>Examples/dates/date3.m</code></a></td>
+<td><a href="../examples/building_blocks/"><code>docs/examples/building_blocks.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>See <code>examples/building_blocks.md</code></td>
 </tr>
 <tr>
-<td><code>date4.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/dates/date4.m"><code>Examples/dates/date4.m</code></a></td>
+<td><a href="../examples/building_blocks/"><code>docs/examples/building_blocks.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Identical <code>generate_trading_dates</code> call already covered by <code>date3.m</code></td>
 </tr>
 <tr>
-<td><code>rebalancing_dates.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/dates/rebalancing_dates.m"><code>Examples/dates/rebalancing_dates.m</code></a></td>
+<td><a href="https://github.com/lcrmorin/QuantToolBox/blob/main/tests/dates/test_rebalancing.py"><code>tests/dates/test_rebalancing.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Reads a MATLAB <code>.mat</code>/<code>datetime</code> file; underlying functions covered by the test suite with synthetic data instead</td>
@@ -2312,243 +2423,283 @@ dropped.</p>
 <table>
 <thead>
 <tr>
-<th>MATLAB file</th>
-<th>Port?</th>
+<th>MATLAB source file</th>
+<th>Python destination file</th>
+<th>Included?</th>
 <th>Status</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>gmm1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/gmm1.m"><code>Examples/ects/gmm1.m</code></a></td>
+<td><a href="../examples/ects/gmm1.py"><code>docs/examples/ects/gmm1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>OLS/MLE/GMM, unconstrained and restricted, one missing y</td>
 </tr>
 <tr>
-<td><code>kalman1a.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman1a.m"><code>Examples/ects/kalman1a.m</code></a></td>
+<td><a href="../examples/ects/panel1.py"><code>docs/examples/ects/panel1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Byte-identical to <code>panel1.m</code> — already translated as <code>panel1.py</code></td>
 </tr>
 <tr>
-<td><code>kalman1b.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman1b.m"><code>Examples/ects/kalman1b.m</code></a></td>
+<td><a href="../examples/ects/kalman1b.py"><code>docs/examples/ects/kalman1b.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Time-domain ML under two Kalman a0 choices, compared post-hoc</td>
 </tr>
 <tr>
-<td><code>kalman1c.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman1c.m"><code>Examples/ects/kalman1c.m</code></a></td>
+<td><a href="../examples/ects/kalman1c.py"><code>docs/examples/ects/kalman1c.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Time-domain vs. frequency-domain (Whittle) ML, cross-checked against <code>whittle1.py</code></td>
 </tr>
 <tr>
-<td><code>kalman2a.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman2a.m"><code>Examples/ects/kalman2a.m</code></a></td>
+<td><a href="../examples/ects/kalman2a.py"><code>docs/examples/ects/kalman2a.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Local Linear Trend Kalman filter on Gnp.asc, fixed variance parameters</td>
 </tr>
 <tr>
-<td><code>kalman2b.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman2b.m"><code>Examples/ects/kalman2b.m</code></a></td>
+<td><a href="../examples/ects/kalman2b.py"><code>docs/examples/ects/kalman2b.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>LLT model, Whittle (frequency-domain) ML on Gnp.asc</td>
 </tr>
 <tr>
-<td><code>kalman2c.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman2c.m"><code>Examples/ects/kalman2c.m</code></a></td>
+<td><a href="../examples/ects/kalman2c.py"><code>docs/examples/ects/kalman2c.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>LLT model, time-domain ML; cross-checked against <code>kalman2b.py</code></td>
 </tr>
 <tr>
-<td><code>kalman3a.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman3a.m"><code>Examples/ects/kalman3a.m</code></a></td>
+<td><a href="../examples/ects/kalman3a.py"><code>docs/examples/ects/kalman3a.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>2-state/2-obs SSM filter on Kalman3.asc, from steady-state initial mean/covariance</td>
 </tr>
 <tr>
-<td><code>kalman3b.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman3b.m"><code>Examples/ects/kalman3b.m</code></a></td>
+<td><a href="../examples/ects/kalman3b.py"><code>docs/examples/ects/kalman3b.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Same model/data as <code>kalman3a.py</code> via the time-varying code path; reproduces it exactly</td>
 </tr>
 <tr>
-<td><code>kalman3c.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman3c.m"><code>Examples/ects/kalman3c.m</code></a></td>
+<td><a href="../examples/ects/kalman3c.py"><code>docs/examples/ects/kalman3c.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Filtered state + 95% confidence band</td>
 </tr>
 <tr>
-<td><code>kalman3d.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman3d.m"><code>Examples/ects/kalman3d.m</code></a></td>
+<td><a href="../examples/ects/kalman3d.py"><code>docs/examples/ects/kalman3d.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>ML recovery of all 11 free SSM parameters</td>
 </tr>
 <tr>
-<td><code>kalman4a.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman4a.m"><code>Examples/ects/kalman4a.m</code></a></td>
+<td><a href="../examples/ects/kalman4a.py"><code>docs/examples/ects/kalman4a.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Simulated random-walk-coefficient regression; time-varying-Z Kalman filter recovers the path</td>
 </tr>
 <tr>
-<td><code>kalman4b.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman4b.m"><code>Examples/ects/kalman4b.m</code></a></td>
+<td><a href="../examples/ects/kalman4b.py"><code>docs/examples/ects/kalman4b.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Same simulation as <code>kalman4a.py</code>, with variances estimated by ML</td>
 </tr>
 <tr>
-<td><code>ml1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/ml1.m"><code>Examples/ects/ml1.m</code></a></td>
+<td>No standalone file</td>
 <td>No</td>
 <td>—</td>
 <td>Near-duplicate of <code>ml2.m</code>; its distinctive feature (string-name function dispatch) has no Python equivalent</td>
 </tr>
 <tr>
-<td><code>ml1_fn.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/ml1_fn.m"><code>Examples/ects/ml1_fn.m</code></a></td>
+<td>No standalone file</td>
 <td>No</td>
 <td>—</td>
 <td>Helper for <code>ml1.m</code>, not a standalone example</td>
 </tr>
 <tr>
-<td><code>ml2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/ml2.m"><code>Examples/ects/ml2.m</code></a></td>
+<td><a href="../examples/ects/ml2.py"><code>docs/examples/ects/ml2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>OLS vs. Gaussian-MLE covariance, Hessian/OPG/HC estimators</td>
 </tr>
 <tr>
-<td><code>ml3.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/ml3.m"><code>Examples/ects/ml3.m</code></a></td>
+<td><a href="../examples/ects/ml3.py"><code>docs/examples/ects/ml3.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Beta-distribution MLE (LGD modeling), Hessian/OPG/HC covariance</td>
 </tr>
 <tr>
-<td><code>ml4.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/ml4.m"><code>Examples/ects/ml4.m</code></a></td>
+<td><a href="../examples/ects/ml4.py"><code>docs/examples/ects/ml4.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Numerical vs. analytical Jacobian/Hessian, all 3 covariance estimators</td>
 </tr>
 <tr>
-<td><code>ols1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/ols1.m"><code>Examples/ects/ols1.m</code></a></td>
+<td><a href="../examples/regression/"><code>docs/examples/regression.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>See <code>examples/regression.md</code></td>
 </tr>
 <tr>
-<td><code>panel1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/panel1.m"><code>Examples/ects/panel1.m</code></a></td>
+<td><a href="../examples/ects/panel1.py"><code>docs/examples/ects/panel1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Local-level Kalman filter example (Harvey 1990), not panel data despite the filename</td>
 </tr>
 <tr>
-<td><code>quantile1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/quantile1.m"><code>Examples/ects/quantile1.m</code></a></td>
+<td><a href="../examples/ects/quantile1.py"><code>docs/examples/ects/quantile1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Pinball-loss minimization vs. sorted-sample quantile vs. true Normal quantile</td>
 </tr>
 <tr>
-<td><code>quantile2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/quantile2.m"><code>Examples/ects/quantile2.m</code></a></td>
+<td><a href="../examples/ects/quantile2.py"><code>docs/examples/ects/quantile2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Monte Carlo OLS vs. LAD under heteroskedastic noise</td>
 </tr>
 <tr>
-<td><code>robust1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/robust1.m"><code>Examples/ects/robust1.m</code></a></td>
+<td><a href="../examples/regression/"><code>docs/examples/regression.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>See <code>examples/regression.md</code></td>
 </tr>
 <tr>
-<td><code>robust2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/robust2.m"><code>Examples/ects/robust2.m</code></a></td>
+<td><a href="../examples/ects/robust2.py"><code>docs/examples/ects/robust2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>OLS/median/LAD/Huber regression</td>
 </tr>
 <tr>
-<td><code>robust3.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/robust3.m"><code>Examples/ects/robust3.m</code></a></td>
+<td><a href="../examples/ects/robust3.py"><code>docs/examples/ects/robust3.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>OLS/median/LAD, plus quantile regression via IRLS and the exact LP formulation</td>
 </tr>
 <tr>
-<td><code>varx1a.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx1a.m"><code>Examples/ects/varx1a.m</code></a></td>
+<td><a href="../examples/ects/varx1a.py"><code>docs/examples/ects/varx1a.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>VAR(2) on Lutkepohl data via <code>varx_estimate(..., method="ls")</code></td>
 </tr>
 <tr>
-<td><code>varx1b.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx1b.m"><code>Examples/ects/varx1b.m</code></a></td>
+<td><a href="../examples/ects/varx1b.py"><code>docs/examples/ects/varx1b.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Wald test for no Granger-causality via <code>wald_test</code></td>
 </tr>
 <tr>
-<td><code>varx1c.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx1c.m"><code>Examples/ects/varx1c.m</code></a></td>
+<td><a href="../examples/ects/varx1c.py"><code>docs/examples/ects/varx1c.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Wald test for no instantaneous causality</td>
 </tr>
 <tr>
-<td><code>varx1d.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx1d.m"><code>Examples/ects/varx1d.m</code></a></td>
+<td><a href="../examples/ects/varx1d.py"><code>docs/examples/ects/varx1d.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Restricted VAR(2) estimated by both LS and concentrated ML</td>
 </tr>
 <tr>
-<td><code>varx1e.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx1e.m"><code>Examples/ects/varx1e.m</code></a></td>
+<td><a href="../examples/ects/varx1e.py"><code>docs/examples/ects/varx1e.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Lag-order selection via <code>varx_order</code></td>
 </tr>
 <tr>
-<td><code>varx2a.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx2a.m"><code>Examples/ects/varx2a.m</code></a></td>
+<td><a href="../examples/ects/varx2a.py"><code>docs/examples/ects/varx2a.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Reduced form of a dynamic simultaneous-equations system</td>
 </tr>
 <tr>
-<td><code>varx2b.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx2b.m"><code>Examples/ects/varx2b.m</code></a></td>
+<td><a href="../examples/ects/varx2b.py"><code>docs/examples/ects/varx2b.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td><code>varx2a.py</code>'s model with 4 coefficients restricted</td>
 </tr>
 <tr>
-<td><code>varx2c.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx2c.m"><code>Examples/ects/varx2c.m</code></a></td>
+<td><a href="../examples/ects/varx2c.py"><code>docs/examples/ects/varx2c.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Same restricted model via concentrated ML; cross-checked against <code>varx2b.py</code></td>
 </tr>
 <tr>
-<td><code>varx3.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx3.m"><code>Examples/ects/varx3.m</code></a></td>
+<td><a href="../examples/ects/varx3.py"><code>docs/examples/ects/varx3.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Trivial 5-obs OLS vs. <code>varx_estimate(..., p=0)</code> equivalence check</td>
 </tr>
 <tr>
-<td><code>varx4a.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx4a.m"><code>Examples/ects/varx4a.m</code></a></td>
+<td><a href="../examples/ects/varx4a.py"><code>docs/examples/ects/varx4a.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Restricted SUR (2-eq), two-step GLS</td>
 </tr>
 <tr>
-<td><code>varx4b.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx4b.m"><code>Examples/ects/varx4b.m</code></a></td>
+<td><a href="../examples/ects/varx4b.py"><code>docs/examples/ects/varx4b.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Restricted SUR (3-eq), two Sigma variants compared</td>
 </tr>
 <tr>
-<td><code>varx5a.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx5a.m"><code>Examples/ects/varx5a.m</code></a></td>
+<td><a href="../examples/ects/varx5a.py"><code>docs/examples/ects/varx5a.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Simultaneous-equations system, OLS/GLS-2S/GLS-3S/LIML compared</td>
 </tr>
 <tr>
-<td><code>whittle1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/whittle1.m"><code>Examples/ects/whittle1.m</code></a></td>
+<td><a href="../examples/ects/whittle1.py"><code>docs/examples/ects/whittle1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Whittle local-level MLE on the same data as <code>panel1.m</code></td>
 </tr>
 <tr>
-<td><code>whittle2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/whittle2.m"><code>Examples/ects/whittle2.m</code></a></td>
+<td><a href="../examples/ects/whittle2.py"><code>docs/examples/ects/whittle2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Bloomfield exponential spectral density, custom <code>sdf_fn</code></td>
@@ -2559,63 +2710,73 @@ dropped.</p>
 <table>
 <thead>
 <tr>
-<th>MATLAB file</th>
-<th>Port?</th>
+<th>MATLAB source file</th>
+<th>Python destination file</th>
+<th>Included?</th>
 <th>Status</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>grad1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/maths/grad1.m"><code>Examples/maths/grad1.m</code></a></td>
+<td><a href="../examples/building_blocks/"><code>docs/examples/building_blocks.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>See <code>examples/building_blocks.md</code></td>
 </tr>
 <tr>
-<td><code>grad2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/maths/grad2.m"><code>Examples/maths/grad2.m</code></a></td>
+<td><a href="../examples/maths/grad2.py"><code>docs/examples/maths/grad2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Scalar function of 2 variables (poly + log + exp)</td>
 </tr>
 <tr>
-<td><code>grad3.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/maths/grad3.m"><code>Examples/maths/grad3.m</code></a></td>
+<td><a href="../examples/maths/grad3.py"><code>docs/examples/maths/grad3.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Elementwise function summed first, same trick as <code>grad1.m</code></td>
 </tr>
 <tr>
-<td><code>grad4.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/maths/grad4.m"><code>Examples/maths/grad4.m</code></a></td>
+<td><a href="../examples/maths/grad4.py"><code>docs/examples/maths/grad4.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Same elementwise-via-sum trick as <code>grad3.m</code></td>
 </tr>
 <tr>
-<td><code>grad5.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/maths/grad5.m"><code>Examples/maths/grad5.m</code></a></td>
+<td><a href="../examples/maths/grad5.py"><code>docs/examples/maths/grad5.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Both scalar and explicit-sum formulations</td>
 </tr>
 <tr>
-<td><code>hess1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/maths/hess1.m"><code>Examples/maths/hess1.m</code></a></td>
+<td><a href="../examples/building_blocks/"><code>docs/examples/building_blocks.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>See <code>examples/building_blocks.md</code></td>
 </tr>
 <tr>
-<td><code>hess2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/maths/hess2.m"><code>Examples/maths/hess2.m</code></a></td>
+<td><a href="../examples/maths/hess2.py"><code>docs/examples/maths/hess2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Numerical gradient + Hessian vs. analytical</td>
 </tr>
 <tr>
-<td><code>pdgm1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/maths/pdgm1.m"><code>Examples/maths/pdgm1.m</code></a></td>
+<td><a href="../examples/maths/pdgm1.py"><code>docs/examples/maths/pdgm1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Raw periodogram of a 4-obs series, verified against the source's own comment</td>
 </tr>
 <tr>
-<td><code>pdgm2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/maths/pdgm2.m"><code>Examples/maths/pdgm2.m</code></a></td>
+<td><a href="../examples/maths/pdgm2.py"><code>docs/examples/maths/pdgm2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Same as <code>pdgm1.py</code>, 8-obs series</td>
@@ -2626,63 +2787,73 @@ dropped.</p>
 <table>
 <thead>
 <tr>
-<th>MATLAB file</th>
-<th>Port?</th>
+<th>MATLAB source file</th>
+<th>Python destination file</th>
+<th>Included?</th>
 <th>Status</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>design1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/design1.m"><code>Examples/matrix/design1.m</code></a></td>
+<td>No standalone file</td>
 <td>No</td>
 <td>—</td>
 <td><code>design()</code>'s rounding behavior is exercised directly by the test suite instead</td>
 </tr>
 <tr>
-<td><code>matrix1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/matrix1.m"><code>Examples/matrix/matrix1.m</code></a></td>
+<td><a href="../examples/building_blocks/"><code>docs/examples/building_blocks.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Elimination/duplication/commutation matrix shapes and sums</td>
 </tr>
 <tr>
-<td><code>matrix2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/matrix2.m"><code>Examples/matrix/matrix2.m</code></a></td>
+<td><a href="../examples/matrix/matrix2.py"><code>docs/examples/matrix/matrix2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>7 matrix identities checked for M=1..10</td>
 </tr>
 <tr>
-<td><code>reshape1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/reshape1.m"><code>Examples/matrix/reshape1.m</code></a></td>
+<td><a href="../examples/matrix/reshape1.py"><code>docs/examples/matrix/reshape1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>vech/xpnd (both orderings) and reshaper/reshapec</td>
 </tr>
 <tr>
-<td><code>shiftc1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/shiftc1.m"><code>Examples/matrix/shiftc1.m</code></a></td>
+<td>No standalone file</td>
 <td>No</td>
 <td>—</td>
 <td>Exercises <code>shiftc</code>, superseded by <code>numpy.roll</code>/slicing</td>
 </tr>
 <tr>
-<td><code>shiftr1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/shiftr1.m"><code>Examples/matrix/shiftr1.m</code></a></td>
+<td>No standalone file</td>
 <td>No</td>
 <td>—</td>
 <td>Exercises <code>shiftr</code>, same reason</td>
 </tr>
 <tr>
-<td><code>submat1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/submat1.m"><code>Examples/matrix/submat1.m</code></a></td>
+<td>No standalone file</td>
 <td>No</td>
 <td>—</td>
 <td>Exercises <code>submat</code>, superseded by NumPy fancy indexing</td>
 </tr>
 <tr>
-<td><code>vec1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/vec1.m"><code>Examples/matrix/vec1.m</code></a></td>
+<td><a href="../examples/building_blocks/"><code>docs/examples/building_blocks.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>See <code>examples/building_blocks.md</code></td>
 </tr>
 <tr>
-<td><code>vech1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/vech1.m"><code>Examples/matrix/vech1.m</code></a></td>
+<td><a href="../examples/building_blocks/"><code>docs/examples/building_blocks.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>See <code>examples/building_blocks.md</code></td>
@@ -2693,75 +2864,87 @@ dropped.</p>
 <table>
 <thead>
 <tr>
-<th>MATLAB file</th>
-<th>Port?</th>
+<th>MATLAB source file</th>
+<th>Python destination file</th>
+<th>Included?</th>
 <th>Status</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>bisection1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/bisection1.m"><code>Examples/optim/bisection1.m</code></a></td>
+<td><a href="../examples/building_blocks/"><code>docs/examples/building_blocks.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>See <code>examples/building_blocks.md</code></td>
 </tr>
 <tr>
-<td><code>explicit1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/explicit1.m"><code>Examples/optim/explicit1.m</code></a></td>
+<td><a href="../examples/building_blocks/"><code>docs/examples/building_blocks.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>See <code>examples/building_blocks.md</code></td>
 </tr>
 <tr>
-<td><code>explicit2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/explicit2.m"><code>Examples/optim/explicit2.m</code></a></td>
+<td><a href="../examples/optim/explicit2.py"><code>docs/examples/optim/explicit2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Explicit/implicit round-trip for one constraint</td>
 </tr>
 <tr>
-<td><code>explicit3.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/explicit3.m"><code>Examples/optim/explicit3.m</code></a></td>
+<td><a href="../examples/optim/explicit3.py"><code>docs/examples/optim/explicit3.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Explicit-to-implicit for 3 simultaneous zero-restrictions</td>
 </tr>
 <tr>
-<td><code>prox_L1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/prox_L1.m"><code>Examples/optim/prox_L1.m</code></a></td>
+<td><a href="../examples/building_blocks/"><code>docs/examples/building_blocks.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>See <code>examples/building_blocks.md</code></td>
 </tr>
 <tr>
-<td><code>prox_L2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/prox_L2.m"><code>Examples/optim/prox_L2.m</code></a></td>
+<td><a href="../examples/building_blocks/"><code>docs/examples/building_blocks.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>See <code>examples/building_blocks.md</code></td>
 </tr>
 <tr>
-<td><code>prox_Linfinity.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/prox_Linfinity.m"><code>Examples/optim/prox_Linfinity.m</code></a></td>
+<td><a href="../examples/building_blocks/"><code>docs/examples/building_blocks.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>See <code>examples/building_blocks.md</code></td>
 </tr>
 <tr>
-<td><code>prox_turnover1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/prox_turnover1.m"><code>Examples/optim/prox_turnover1.m</code></a></td>
+<td><a href="../examples/optim/prox_turnover1.py"><code>docs/examples/optim/prox_turnover1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Proximal-L1 vs. both projection-L1 algorithms</td>
 </tr>
 <tr>
-<td><code>prox_turnover2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/prox_turnover2.m"><code>Examples/optim/prox_turnover2.m</code></a></td>
+<td>No standalone file</td>
 <td>No</td>
 <td>—</td>
 <td>Exercises <code>proximal_turnover</code> via MATLAB-only <code>fminunc</code>/<code>optimoptions</code>; function already covered by the test suite</td>
 </tr>
 <tr>
-<td><code>proximal1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/proximal1.m"><code>Examples/optim/proximal1.m</code></a></td>
+<td><a href="../examples/optim/proximal1.py"><code>docs/examples/optim/proximal1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Bounds, inequalities, equalities, combined linear constraints</td>
 </tr>
 <tr>
-<td><code>turnover1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/turnover1.m"><code>Examples/optim/turnover1.m</code></a></td>
+<td><a href="../examples/building_blocks/"><code>docs/examples/building_blocks.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>See <code>examples/building_blocks.md</code></td>
@@ -2772,135 +2955,157 @@ dropped.</p>
 <table>
 <thead>
 <tr>
-<th>MATLAB file</th>
-<th>Port?</th>
+<th>MATLAB source file</th>
+<th>Python destination file</th>
+<th>Included?</th>
 <th>Status</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>test_bl1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_bl1.m"><code>Examples/rpb/test_bl1.m</code></a></td>
+<td><a href="../examples/black_litterman/"><code>docs/examples/black_litterman.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>See <code>examples/black_litterman.md</code></td>
 </tr>
 <tr>
-<td><code>test_bl2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_bl2.m"><code>Examples/rpb/test_bl2.m</code></a></td>
+<td><a href="../examples/rpb/test_bl2.py"><code>docs/examples/rpb/test_bl2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Sensitivity analysis across 5 view scenarios</td>
 </tr>
 <tr>
-<td><code>test_bl3.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_bl3.m"><code>Examples/rpb/test_bl3.m</code></a></td>
+<td><a href="../examples/rpb/test_bl3.py"><code>docs/examples/rpb/test_bl3.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Sigma-target MVO mode</td>
 </tr>
 <tr>
-<td><code>test_bl4.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_bl4.m"><code>Examples/rpb/test_bl4.m</code></a></td>
+<td><a href="../examples/rpb/test_bl4.py"><code>docs/examples/rpb/test_bl4.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>TE-target-matching mode</td>
 </tr>
 <tr>
-<td><code>test_bl5.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_bl5.m"><code>Examples/rpb/test_bl5.m</code></a></td>
+<td><a href="../examples/rpb/test_bl5.py"><code>docs/examples/rpb/test_bl5.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>TE-target-matching plus a full-view Black-Litterman example</td>
 </tr>
 <tr>
-<td><code>test_bl6.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_bl6.m"><code>Examples/rpb/test_bl6.m</code></a></td>
+<td><a href="../examples/rpb/test_bl6.py"><code>docs/examples/rpb/test_bl6.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Raw <code>quadprog</code> call plus TE-target-matching and a gamma-recovery check</td>
 </tr>
 <tr>
-<td><code>test_box1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_box1.m"><code>Examples/rpb/test_box1.m</code></a></td>
+<td><a href="../examples/rpb/test_box1.py"><code>docs/examples/rpb/test_box1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>ERC + box-constrained RB at progressively wider bounds</td>
 </tr>
 <tr>
-<td><code>test_erc1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_erc1.m"><code>Examples/rpb/test_erc1.m</code></a></td>
+<td><a href="../examples/risk_budgeting/"><code>docs/examples/risk_budgeting.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>See <code>examples/risk_budgeting.md</code></td>
 </tr>
 <tr>
-<td><code>test_erc2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_erc2.m"><code>Examples/rpb/test_erc2.m</code></a></td>
+<td><a href="../examples/rpb/test_erc2.py"><code>docs/examples/rpb/test_erc2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td></td>
 </tr>
 <tr>
-<td><code>test_erc3.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_erc3.m"><code>Examples/rpb/test_erc3.m</code></a></td>
+<td><a href="../examples/rpb/test_erc3.py"><code>docs/examples/rpb/test_erc3.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td></td>
 </tr>
 <tr>
-<td><code>test_lasso1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_lasso1.m"><code>Examples/rpb/test_lasso1.m</code></a></td>
+<td><a href="../examples/rpb/test_lasso1.py"><code>docs/examples/rpb/test_lasso1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Unconstrained/budget-constrained MVO plus ridge/lasso</td>
 </tr>
 <tr>
-<td><code>test_lasso2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_lasso2.m"><code>Examples/rpb/test_lasso2.m</code></a></td>
+<td><a href="../examples/rpb/test_lasso2.py"><code>docs/examples/rpb/test_lasso2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Representative points from the ridge/lasso static/dynamic sweep</td>
 </tr>
 <tr>
-<td><code>test_lasso3.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_lasso3.m"><code>Examples/rpb/test_lasso3.m</code></a></td>
+<td><a href="../examples/rpb/test_lasso3.py"><code>docs/examples/rpb/test_lasso3.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Ridge/lasso penalties via <code>solve_qp</code></td>
 </tr>
 <tr>
-<td><code>test_lasso4.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_lasso4.m"><code>Examples/rpb/test_lasso4.m</code></a></td>
+<td><a href="../examples/rpb/test_lasso3.py"><code>docs/examples/rpb/test_lasso3.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Byte-identical to <code>test_lasso3.m</code></td>
 </tr>
 <tr>
-<td><code>test_lasso5.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_lasso5.m"><code>Examples/rpb/test_lasso5.m</code></a></td>
+<td><a href="../examples/rpb/test_lasso5.py"><code>docs/examples/rpb/test_lasso5.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Mixed ridge+lasso penalties toward two target vectors</td>
 </tr>
 <tr>
-<td><code>test_minvar1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_minvar1.m"><code>Examples/rpb/test_minvar1.m</code></a></td>
+<td><a href="../examples/mean_variance/"><code>docs/examples/mean_variance.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>See <code>examples/mean_variance.md</code></td>
 </tr>
 <tr>
-<td><code>test_minvar2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_minvar2.m"><code>Examples/rpb/test_minvar2.m</code></a></td>
+<td><a href="../examples/rpb/test_minvar2.py"><code>docs/examples/rpb/test_minvar2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>MinVar with general linear constraints</td>
 </tr>
 <tr>
-<td><code>test_mvo1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_mvo1.m"><code>Examples/rpb/test_mvo1.m</code></a></td>
+<td><a href="../examples/mean_variance/"><code>docs/examples/mean_variance.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>See <code>examples/mean_variance.md</code></td>
 </tr>
 <tr>
-<td><code>test_mvo2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_mvo2.m"><code>Examples/rpb/test_mvo2.m</code></a></td>
+<td><a href="../examples/rpb/test_mvo2.py"><code>docs/examples/rpb/test_mvo2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Gamma-, mu-, and sigma-problem modes</td>
 </tr>
 <tr>
-<td><code>test_mvo3.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_mvo3.m"><code>Examples/rpb/test_mvo3.m</code></a></td>
+<td><a href="../examples/rpb/test_mvo3.py"><code>docs/examples/rpb/test_mvo3.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Sigma-problem under 3 weight-bound configurations</td>
 </tr>
 <tr>
-<td><code>test_te1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_te1.m"><code>Examples/rpb/test_te1.m</code></a></td>
+<td><a href="../examples/mean_variance/"><code>docs/examples/mean_variance.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>See <code>examples/mean_variance.md</code></td>
@@ -2911,117 +3116,136 @@ dropped.</p>
 <table>
 <thead>
 <tr>
-<th>MATLAB file</th>
-<th>Port?</th>
+<th>MATLAB source file</th>
+<th>Python destination file</th>
+<th>Included?</th>
 <th>Status</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>count1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/count1.m"><code>Examples/stats/count1.m</code></a></td>
+<td>No standalone file</td>
 <td>No</td>
 <td>—</td>
 <td>Exercises <code>counts</code>/<code>countmiss</code>, superseded by <code>np.histogram</code>/<code>pd.value_counts</code></td>
 </tr>
 <tr>
-<td><code>cov1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/cov1.m"><code>Examples/stats/cov1.m</code></a></td>
+<td><a href="../examples/stats/cov1.py"><code>docs/examples/stats/cov1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Closed-form OLS vs. Gaussian MLE, Hessian/OPG/HC standard errors</td>
 </tr>
 <tr>
-<td><code>elasticnet1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/elasticnet1.m"><code>Examples/stats/elasticnet1.m</code></a></td>
+<td><a href="../examples/stats/elasticnet1.py"><code>docs/examples/stats/elasticnet1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Elastic net path (alpha=0.5)</td>
 </tr>
 <tr>
-<td><code>elasticnet2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/elasticnet2.m"><code>Examples/stats/elasticnet2.m</code></a></td>
+<td><a href="../examples/stats/elasticnet1.py"><code>docs/examples/stats/elasticnet1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Same translation as <code>elasticnet1.m</code> (alpha=0.25)</td>
 </tr>
 <tr>
-<td><code>kalman1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/kalman1.m"><code>Examples/stats/kalman1.m</code></a></td>
+<td><a href="../examples/stats/kalman1.py"><code>docs/examples/stats/kalman1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Time-varying-beta model, box-constrained MLE</td>
 </tr>
 <tr>
-<td><code>kalman2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/kalman2.m"><code>Examples/stats/kalman2.m</code></a></td>
+<td><a href="../examples/stats/kalman2.py"><code>docs/examples/stats/kalman2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Same model as <code>kalman1.py</code>, deliberately bad start</td>
 </tr>
 <tr>
-<td><code>kernel1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/kernel1.m"><code>Examples/stats/kernel1.m</code></a></td>
+<td><a href="../examples/stats/kernel1.py"><code>docs/examples/stats/kernel1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Gaussian kernel density on two correlated series</td>
 </tr>
 <tr>
-<td><code>lasso1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/lasso1.m"><code>Examples/stats/lasso1.m</code></a></td>
+<td><a href="../examples/stats/lasso1.py"><code>docs/examples/stats/lasso1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Lambda-sweep with R²/df/complexity reporting</td>
 </tr>
 <tr>
-<td><code>lasso2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/lasso2.m"><code>Examples/stats/lasso2.m</code></a></td>
+<td><a href="../examples/stats/lasso2.py"><code>docs/examples/stats/lasso2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Penalized-form lasso path</td>
 </tr>
 <tr>
-<td><code>lasso3.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/lasso3.m"><code>Examples/stats/lasso3.m</code></a></td>
+<td>Deferred; lesson in notebook 15b</td>
 <td>Yes</td>
 <td>⬜</td>
 <td>Standalone <code>selectLasso</code> translation deliberately deferred; notebook 15b derives first-entry order from the existing lasso path, see P-17</td>
 </tr>
 <tr>
-<td><code>ml_ols.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/ml_ols.m"><code>Examples/stats/ml_ols.m</code></a></td>
+<td><a href="../examples/stats/cov1.py"><code>docs/examples/stats/cov1.py</code></a></td>
 <td>No</td>
 <td>—</td>
 <td>Helper for <code>cov1.m</code>, inlined directly into <code>cov1.py</code></td>
 </tr>
 <tr>
-<td><code>pca1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/pca1.m"><code>Examples/stats/pca1.m</code></a></td>
+<td><a href="../examples/stats/pca1.py"><code>docs/examples/stats/pca1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td></td>
 </tr>
 <tr>
-<td><code>qreg1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/qreg1.m"><code>Examples/stats/qreg1.m</code></a></td>
+<td><a href="../examples/stats/qreg1.py"><code>docs/examples/stats/qreg1.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Linear quantile regression at 9 tau levels</td>
 </tr>
 <tr>
-<td><code>qreg2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/qreg2.m"><code>Examples/stats/qreg2.m</code></a></td>
+<td><a href="../examples/stats/qreg2.py"><code>docs/examples/stats/qreg2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Local-linear/quadratic kernel mean &amp; quantile regression</td>
 </tr>
 <tr>
-<td><code>quantile1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/quantile1.m"><code>Examples/stats/quantile1.m</code></a></td>
+<td>No standalone file</td>
 <td>No</td>
 <td>—</td>
 <td>Exercises <code>quantile_classification</code>/<code>unique2</code>, superseded by <code>pd.qcut</code>/<code>np.unique</code></td>
 </tr>
 <tr>
-<td><code>quantile2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/quantile2.m"><code>Examples/stats/quantile2.m</code></a></td>
+<td>No standalone file</td>
 <td>No</td>
 <td>—</td>
 <td>Same reason as <code>quantile1.m</code></td>
 </tr>
 <tr>
-<td><code>ridge1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/ridge1.m"><code>Examples/stats/ridge1.m</code></a></td>
+<td><a href="../examples/regression/"><code>docs/examples/regression.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>See <code>examples/regression.md</code></td>
 </tr>
 <tr>
-<td><code>ridge2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/ridge2.m"><code>Examples/stats/ridge2.m</code></a></td>
+<td><a href="../examples/stats/ridge2.py"><code>docs/examples/stats/ridge2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td><code>ridge_tau_targeted</code> cross-checked against fixed-lambda <code>ridge</code></td>
@@ -3032,81 +3256,94 @@ dropped.</p>
 <table>
 <thead>
 <tr>
-<th>MATLAB file</th>
-<th>Port?</th>
+<th>MATLAB source file</th>
+<th>Python destination file</th>
+<th>Included?</th>
 <th>Status</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>svm1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm1.m"><code>Examples/svm/svm1.m</code></a></td>
+<td><a href="../examples/svm/"><code>docs/examples/svm.md</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>See <code>examples/svm.md</code></td>
 </tr>
 <tr>
-<td><code>svm2.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm2.m"><code>Examples/svm/svm2.m</code></a></td>
+<td><a href="../examples/svm/svm2.py"><code>docs/examples/svm/svm2.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td></td>
 </tr>
 <tr>
-<td><code>svm3.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm3.m"><code>Examples/svm/svm3.m</code></a></td>
+<td><a href="../examples/svm/svm3.py"><code>docs/examples/svm/svm3.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Matches <code>svm4.py</code> exactly (primal/dual duality)</td>
 </tr>
 <tr>
-<td><code>svm4.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm4.m"><code>Examples/svm/svm4.m</code></a></td>
+<td><a href="../examples/svm/svm4.py"><code>docs/examples/svm/svm4.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Matches <code>svm3.py</code> exactly</td>
 </tr>
 <tr>
-<td><code>svm5.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm5.m"><code>Examples/svm/svm5.m</code></a></td>
+<td><a href="../examples/svm/svm5.py"><code>docs/examples/svm/svm5.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Covered by <code>svm3</code>/<code>svm4</code> at 4 representative C values</td>
 </tr>
 <tr>
-<td><code>svm6.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm6.m"><code>Examples/svm/svm6.m</code></a></td>
+<td><a href="../examples/svm/svm6.py"><code>docs/examples/svm/svm6.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>OLS/LAD/quantile/SVM comparison</td>
 </tr>
 <tr>
-<td><code>svm7.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm7.m"><code>Examples/svm/svm7.m</code></a></td>
+<td><a href="../examples/svm/svm7.py"><code>docs/examples/svm/svm7.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Dual formulation, matches <code>svm6.py</code>'s primal results</td>
 </tr>
 <tr>
-<td><code>svm8.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm8.m"><code>Examples/svm/svm8.m</code></a></td>
+<td><a href="../examples/svm/svm8.py"><code>docs/examples/svm/svm8.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Fixed-seed n=1000 synthetic dataset</td>
 </tr>
 <tr>
-<td><code>svm_regression_dual_theo.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm_regression_dual_theo.m"><code>Examples/svm/svm_regression_dual_theo.m</code></a></td>
+<td><a href="https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/svm/svm.py"><code>src/quanttoolbox/svm/svm.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Function source, not an example — merged into <code>svm.py</code></td>
 </tr>
 <tr>
-<td><code>svm_regression_primal_theo.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm_regression_primal_theo.m"><code>Examples/svm/svm_regression_primal_theo.m</code></a></td>
+<td><a href="https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/svm/svm.py"><code>src/quanttoolbox/svm/svm.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Function source, not an example — merged into <code>svm.py</code></td>
 </tr>
 <tr>
-<td><code>theo6.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/theo6.m"><code>Examples/svm/theo6.m</code></a></td>
+<td><a href="../examples/svm/svm6.py"><code>docs/examples/svm/svm6.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Duplicate of <code>svm6.m</code>'s scenario</td>
 </tr>
 <tr>
-<td><code>theo7.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/theo7.m"><code>Examples/svm/theo7.m</code></a></td>
+<td><a href="../examples/svm/svm6.py"><code>docs/examples/svm/svm6.py</code></a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>Duplicate of <code>svm6.m</code>'s scenario</td>
@@ -3117,39 +3354,45 @@ dropped.</p>
 <table>
 <thead>
 <tr>
-<th>MATLAB file</th>
-<th>Port?</th>
+<th>MATLAB source file</th>
+<th>Python destination file</th>
+<th>Included?</th>
 <th>Status</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>hline1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/tools/hline1.m"><code>Examples/tools/hline1.m</code></a></td>
+<td>No standalone file</td>
 <td>No</td>
 <td>—</td>
 <td>Display/formatting helper, not a ported function</td>
 </tr>
 <tr>
-<td><code>indnv1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/tools/indnv1.m"><code>Examples/tools/indnv1.m</code></a></td>
+<td>No standalone file</td>
 <td>No</td>
 <td>—</td>
 <td><code>indnv</code> superseded by NumPy indexing</td>
 </tr>
 <tr>
-<td><code>latex1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/tools/latex1.m"><code>Examples/tools/latex1.m</code></a></td>
+<td>No standalone file</td>
 <td>No</td>
 <td>—</td>
 <td>LaTeX table export, use <code>pandas.to_latex</code></td>
 </tr>
 <tr>
-<td><code>recode1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/tools/recode1.m"><code>Examples/tools/recode1.m</code></a></td>
+<td>No standalone file</td>
 <td>No</td>
 <td>—</td>
 <td><code>recode</code> superseded by <code>numpy.where</code>/pandas idioms</td>
 </tr>
 <tr>
-<td><code>retcode1.m</code></td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/tools/retcode1.m"><code>Examples/tools/retcode1.m</code></a></td>
+<td>No standalone file</td>
 <td>No</td>
 <td>—</td>
 <td>Return-code display helper, not a standalone function</td>
@@ -3262,14 +3505,13 @@ dropped.</p>
 </table>
 <p>The unported original example is <code>stats/lasso3.m</code> / <code>selectLasso.m</code>. Its standalone
 wrapper is deliberately deferred; notebook 15b now teaches first-entry ordering
-with existing path output. The literal translation count is unchanged (P-17).</p>
+with existing path output. The source coverage count is unchanged (P-17).</p>
 <h2 id="current-package-work-plan-2026-12-20">Current package work plan — 2026-12-20<a class="headerlink" href="#current-package-work-plan-2026-12-20" title="Permanent link">&para;</a></h2>
 <p><strong>Publication update — 2026-12-21:</strong> this unreleased main-branch update includes
 the completed correctness, library-reuse, notebook and documentation work below.
 The historical “local complete” labels refer to their validation checkpoints;
 they do not indicate a new PyPI release. Install from source for these APIs.</p>
-<p>This is the package's current actionable list, alongside the original translation
-tracker above. Notebook work and research consumers are tracked in the sibling
+<p>This is the package's current actionable list, alongside the source catalogue above. Notebook work and research consumers are tracked in the sibling
 <code>hsf-notebooks/CHAPTERS.md</code>, under <strong>Follow-up plan — 2026-12-20</strong>.
 Public PRs and ecosystem proposals have their own
 <a href="../library_alternatives/#upstream-follow-up-2026-12-20">upstream follow-up list</a>.
@@ -3434,7 +3676,7 @@ as though they were current passing tests.</p>
 <tr>
 <td>P-18</td>
 <td>P2 / teaching implemented</td>
-<td>Retain the new 15a NORTA walkthrough: normal → uniform → arbitrary marginals, Pearson calibration and finite-sample behavior.</td>
+<td>Retain the new 15a NORTA walkthrough: normal draws, then uniforms and the chosen marginals, Pearson calibration and finite-sample behavior.</td>
 <td>Analytical lognormal/Kendall identities and fixed-seed checks; companion notebook audit.</td>
 </tr>
 <tr>
@@ -3475,7 +3717,8 @@ as though they were current passing tests.</p>
 </tr>
 </tbody>
 </table>
-<h2 id="notes-for-translators">Notes for translators<a class="headerlink" href="#notes-for-translators" title="Permanent link">&para;</a></h2>
+<p><a id="notes-for-translators"></a></p>
+<h2 id="implementation-conventions">Implementation conventions<a class="headerlink" href="#implementation-conventions" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Every module still using MATLAB <code>global</code> state (ADMM/CCD tolerances,
   MVO problem context, GMM/ML/Whittle settings) should take the

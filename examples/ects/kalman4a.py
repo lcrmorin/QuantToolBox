@@ -5,23 +5,14 @@ Learning goal
 Use time-varying observation matrices to filter random-walk coefficients. Filtering only
 uses observations available up to the current date.
 
+The simulation has 200 observations with
+`y_t = x_t1 * beta1_t + x_t2 * beta2_t + eps_t`. The two coefficients follow
+independent random walks generated with `np.cumsum`. A fixed random seed makes
+the comparison reproducible. The Kalman model uses `Z_t = x_t` and `T = I`.
+
 Try it
 ------
 Increase coefficient process noise and inspect responsiveness to new observations.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/ects/kalman4a.m -- simulates a
-200-observation time-varying-coefficient regression y_t = x_t1*beta1_t +
-x_t2*beta2_t + eps_t, where beta1_t and beta2_t follow independent
-random walks (`recserar(sigma*randn(nT,1), 0, 1.0)` with AR coefficient
-1.0 is exactly a cumulative sum starting at 0, translated as
-`np.cumsum`), then recovers the beta_t path with a time-varying-Z Kalman
-filter (Z_t = x_t, a random-walk state-space model with T=I) and
-compares the filtered estimate against the simulated true path.
-
-The original draws from MATLAB's unseeded `randn`/`rand`; a fixed seed
-(`np.random.default_rng(0)`) is substituted here.
 """
 
 import numpy as np

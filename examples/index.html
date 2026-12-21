@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python port of the MATLAB QuantToolBox — econometrics, portfolio optimization, and risk analytics.">
+        <meta name="description" content="Python tools for econometrics, portfolio optimization, and risk analytics.">
       
       
       
@@ -425,15 +425,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#standalone-catalog" class="md-nav__link">
+  <a href="#standalone-catalogue" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Standalone catalog
+        Standalone catalogue
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Standalone catalog">
+    <nav class="md-nav" aria-label="Standalone catalogue">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1334,7 +1334,7 @@
   <span class="md-ellipsis">
     
   
-    Notes for translators
+    Sources and maintenance
   
 
     
@@ -1350,7 +1350,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Notes for translators
+    Sources and maintenance
   
 
           </label>
@@ -1370,7 +1370,7 @@
   <span class="md-ellipsis">
     
   
-    Migration map
+    Source catalogue
   
 
     
@@ -1496,15 +1496,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#standalone-catalog" class="md-nav__link">
+  <a href="#standalone-catalogue" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Standalone catalog
+        Standalone catalogue
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Standalone catalog">
+    <nav class="md-nav" aria-label="Standalone catalogue">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1625,9 +1625,9 @@
 Read the charts first; expand the code to reproduce them, running blocks in page order.
 Start with a guided example, then use the standalone scripts to investigate
 one assumption at a time. There are <strong>eight guided pages and 88 runnable scripts</strong>.
-The scripts retain their historical filenames; the titles below describe what
-you will learn. Original MATLAB coverage is tracked separately in the
-<a href="../migration_map/#example-translation-tracker">translation map</a>.</p>
+The catalogue lists each Python file, its learning goal and the MATLAB source
+files it draws on. The <a href="../migration_map/">source catalogue</a> also covers
+package modules, combined examples and sources without a separate Python file.</p>
 <h2 id="set-up-and-run">Set up and run<a class="headerlink" href="#set-up-and-run" title="Permanent link">&para;</a></h2>
 <p>These examples follow the unreleased <code>main</code> branch. Use a current local checkout,
 then install the package, plotting tools and optional estimator backend:</p>
@@ -1670,8 +1670,8 @@ Read convergence flags and model diagnostics before interpreting estimates.</p>
 <tbody>
 <tr>
 <td>Pricing and allocation</td>
-<td><a href="bond/">Bonds</a> → <a href="mean_variance/">Mean-variance</a></td>
-<td><a href="risk_budgeting/">Risk budgets</a> → <a href="black_litterman/">Black-Litterman</a></td>
+<td><a href="bond/">Bonds</a>, then <a href="mean_variance/">mean-variance portfolios</a></td>
+<td><a href="risk_budgeting/">Risk budgets</a>, then <a href="black_litterman/">Black–Litterman</a></td>
 </tr>
 <tr>
 <td>Numerical foundations</td>
@@ -1681,63 +1681,75 @@ Read convergence flags and model diagnostics before interpreting estimates.</p>
 <tr>
 <td>Statistical estimation</td>
 <td><a href="regression/">Regression</a></td>
-<td>Quantile regression → local-level Kalman models → <a href="whittle/">Whittle</a></td>
+<td>Quantile regression, local-level Kalman models, then <a href="whittle/">Whittle estimation</a></td>
 </tr>
 <tr>
 <td>Classification</td>
 <td><a href="svm/">SVM geometry</a></td>
-<td>Dual hard margins → soft margins → SVM regression</td>
+<td>Dual hard margins, soft margins, then SVM regression</td>
 </tr>
 <tr>
 <td>Backtesting</td>
 <td><code>backtest3.py</code> below</td>
-<td>Funding round trip → rebalance schedules → transaction costs</td>
+<td>Funding round trip, rebalance schedules, then transaction costs</td>
 </tr>
 </tbody>
 </table>
 <p>Use decimal returns and weights unless an output explicitly says percent.
 Keep return and covariance horizons consistent. For fitted models, distinguish
 training fit, numerical convergence, and performance on unseen observations.</p>
-<h2 id="standalone-catalog">Standalone catalog<a class="headerlink" href="#standalone-catalog" title="Permanent link">&para;</a></h2>
-<p>Each script opens with a learning goal, output interpretation, and a small
-experiment. The <a href="../api/">API reference</a> and other module pages
-embed the same source files alongside the relevant functions.</p>
+<p><a id="standalone-catalog"></a></p>
+<h2 id="standalone-catalogue">Standalone catalogue<a class="headerlink" href="#standalone-catalogue" title="Permanent link">&para;</a></h2>
+<p>Each script explains the calculation and how to interpret its output. The
+<a href="../api/">API reference</a> embeds the same scripts beside the relevant
+functions. Source paths below are relative to the
+<a href="https://github.com/lcrmorin/hfs-archive">original code archive</a>. Multiple source
+files in a row indicate a combined example. “New Python example” means there is
+no corresponding MATLAB script.</p>
 <h3 id="backtesting">Backtesting<a class="headerlink" href="#backtesting" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>Script</th>
+<th>Python file</th>
 <th>Learning goal</th>
+<th>MATLAB source file</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="backtest/backtest2.py">backtest2.py</a></td>
 <td>Rebalancing dates and missing prices</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/backtest/backtest2.m"><code>Examples/backtest/backtest2.m</code></a></td>
 </tr>
 <tr>
 <td><a href="backtest/backtest3.py">backtest3.py</a></td>
 <td>Rebalancing by hand</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/backtest/backtest3.m"><code>Examples/backtest/backtest3.m</code></a></td>
 </tr>
 <tr>
 <td><a href="backtest/backtest4.py">backtest4.py</a></td>
 <td>Turnover and trading costs</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/backtest/backtest4.m"><code>Examples/backtest/backtest4.m</code></a></td>
 </tr>
 <tr>
 <td><a href="backtest/backtest5.py">backtest5.py</a></td>
 <td>Compounding the cost of rebalancing</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/backtest/backtest5.m"><code>Examples/backtest/backtest5.m</code></a></td>
 </tr>
 <tr>
 <td><a href="backtest/mdd1.py">mdd1.py</a></td>
 <td>Maximum drawdown and its dates</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/backtest/mdd1.m"><code>Examples/backtest/mdd1.m</code></a></td>
 </tr>
 <tr>
 <td><a href="backtest/unfunded1.py">unfunded1.py</a></td>
 <td>Funded and excess-return backtests</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/backtest/unfunded1.m"><code>Examples/backtest/unfunded1.m</code></a></td>
 </tr>
 <tr>
 <td><a href="backtest/unfunded2.py">unfunded2.py</a></td>
 <td>A funding round trip</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/backtest/unfunded2.m"><code>Examples/backtest/unfunded2.m</code></a></td>
 </tr>
 </tbody>
 </table>
@@ -1745,146 +1757,181 @@ embed the same source files alongside the relevant functions.</p>
 <table>
 <thead>
 <tr>
-<th>Script</th>
+<th>Python file</th>
 <th>Learning goal</th>
+<th>MATLAB source file</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="ects/gmm1.py">gmm1.py</a></td>
 <td>OLS, likelihood, and moment conditions</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/gmm1.m"><code>Examples/ects/gmm1.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/kalman1b.py">kalman1b.py</a></td>
 <td>Likelihood sensitivity to initialization</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman1b.m"><code>Examples/ects/kalman1b.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/kalman1c.py">kalman1c.py</a></td>
 <td>Time-domain and frequency-domain estimation</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman1c.m"><code>Examples/ects/kalman1c.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/kalman2a.py">kalman2a.py</a></td>
 <td>Filtering a level and a slope</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman2a.m"><code>Examples/ects/kalman2a.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/kalman2b.py">kalman2b.py</a></td>
 <td>Whittle estimation before trend filtering</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman2b.m"><code>Examples/ects/kalman2b.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/kalman2c.py">kalman2c.py</a></td>
 <td>Likelihood estimation before trend filtering</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman2c.m"><code>Examples/ects/kalman2c.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/kalman3a.py">kalman3a.py</a></td>
 <td>A multivariate state-space model</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman3a.m"><code>Examples/ects/kalman3a.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/kalman3b.py">kalman3b.py</a></td>
 <td>Time-varying matrix representation</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman3b.m"><code>Examples/ects/kalman3b.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/kalman3c.py">kalman3c.py</a></td>
 <td>Uncertainty around filtered states</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman3c.m"><code>Examples/ects/kalman3c.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/kalman3d.py">kalman3d.py</a></td>
 <td>Identification before state-space estimation</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman3d.m"><code>Examples/ects/kalman3d.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/kalman4a.py">kalman4a.py</a></td>
 <td>Regression coefficients as latent states</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman4a.m"><code>Examples/ects/kalman4a.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/kalman4b.py">kalman4b.py</a></td>
 <td>Estimating coefficient process noise</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/kalman4b.m"><code>Examples/ects/kalman4b.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/ml2.py">ml2.py</a></td>
 <td>Maximum likelihood and covariance estimators</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/ml2.m"><code>Examples/ects/ml2.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/ml3.py">ml3.py</a></td>
 <td>A beta likelihood for bounded observations</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/ml3.m"><code>Examples/ects/ml3.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/ml4.py">ml4.py</a></td>
 <td>Analytical derivatives in maximum likelihood</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/ml4.m"><code>Examples/ects/ml4.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/panel1.py">panel1.py</a></td>
 <td>A first local-level filter</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/panel1.m"><code>Examples/ects/panel1.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/quantile1.py">quantile1.py</a></td>
 <td>Quantiles as asymmetric-loss minimizers</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/quantile1.m"><code>Examples/ects/quantile1.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/quantile2.py">quantile2.py</a></td>
 <td>Monte Carlo comparison of OLS and LAD</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/quantile2.m"><code>Examples/ects/quantile2.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/robust2.py">robust2.py</a></td>
 <td>OLS, median, LAD, and Huber regression</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/robust2.m"><code>Examples/ects/robust2.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/robust3.py">robust3.py</a></td>
 <td>Iterative and exact quantile regression</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/robust3.m"><code>Examples/ects/robust3.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/varx1a.py">varx1a.py</a></td>
 <td>A first vector autoregression</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx1a.m"><code>Examples/ects/varx1a.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/varx1b.py">varx1b.py</a></td>
 <td>Testing predictive restrictions in a VAR</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx1b.m"><code>Examples/ects/varx1b.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/varx1c.py">varx1c.py</a></td>
 <td>Contemporaneous residual dependence</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx1c.m"><code>Examples/ects/varx1c.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/varx1d.py">varx1d.py</a></td>
 <td>A restricted VAR</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx1d.m"><code>Examples/ects/varx1d.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/varx1e.py">varx1e.py</a></td>
 <td>Selecting a VAR lag order</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx1e.m"><code>Examples/ects/varx1e.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/varx2a.py">varx2a.py</a></td>
 <td>Adding exogenous regressors to a VAR</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx2a.m"><code>Examples/ects/varx2a.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/varx2b.py">varx2b.py</a></td>
 <td>Restricted VARX least squares</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx2b.m"><code>Examples/ects/varx2b.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/varx2c.py">varx2c.py</a></td>
 <td>Restricted VARX likelihood</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx2c.m"><code>Examples/ects/varx2c.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/varx3.py">varx3.py</a></td>
 <td>OLS as a zero-lag VAR</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx3.m"><code>Examples/ects/varx3.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/varx4a.py">varx4a.py</a></td>
 <td>Seemingly unrelated regressions</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx4a.m"><code>Examples/ects/varx4a.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/varx4b.py">varx4b.py</a></td>
 <td>Restrictions across a three-equation system</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx4b.m"><code>Examples/ects/varx4b.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/varx5a.py">varx5a.py</a></td>
 <td>Structural and reduced-form systems</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx5a.m"><code>Examples/ects/varx5a.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/whittle1.py">whittle1.py</a></td>
 <td>A spectral fit of a local-level model</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/whittle1.m"><code>Examples/ects/whittle1.m</code></a></td>
 </tr>
 <tr>
 <td><a href="ects/whittle2.py">whittle2.py</a></td>
 <td>Supplying a custom spectral density</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/whittle2.m"><code>Examples/ects/whittle2.m</code></a></td>
 </tr>
 </tbody>
 </table>
@@ -1892,38 +1939,46 @@ embed the same source files alongside the relevant functions.</p>
 <table>
 <thead>
 <tr>
-<th>Script</th>
+<th>Python file</th>
 <th>Learning goal</th>
+<th>MATLAB source file</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="maths/grad2.py">grad2.py</a></td>
 <td>Finite differences for a coupled function</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/maths/grad2.m"><code>Examples/maths/grad2.m</code></a></td>
 </tr>
 <tr>
 <td><a href="maths/grad3.py">grad3.py</a></td>
 <td>Differentiating a separable exponential</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/maths/grad3.m"><code>Examples/maths/grad3.m</code></a></td>
 </tr>
 <tr>
 <td><a href="maths/grad4.py">grad4.py</a></td>
 <td>Checking a product-rule derivative</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/maths/grad4.m"><code>Examples/maths/grad4.m</code></a></td>
 </tr>
 <tr>
 <td><a href="maths/grad5.py">grad5.py</a></td>
 <td>Equivalent formulas, equivalent gradients</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/maths/grad5.m"><code>Examples/maths/grad5.m</code></a></td>
 </tr>
 <tr>
 <td><a href="maths/hess2.py">hess2.py</a></td>
 <td>Curvature and mixed derivatives</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/maths/hess2.m"><code>Examples/maths/hess2.m</code></a></td>
 </tr>
 <tr>
 <td><a href="maths/pdgm1.py">pdgm1.py</a></td>
 <td>FFT coefficients and spectral scaling</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/maths/pdgm1.m"><code>Examples/maths/pdgm1.m</code></a></td>
 </tr>
 <tr>
 <td><a href="maths/pdgm2.py">pdgm2.py</a></td>
 <td>Periodogram frequency resolution</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/maths/pdgm2.m"><code>Examples/maths/pdgm2.m</code></a></td>
 </tr>
 </tbody>
 </table>
@@ -1931,18 +1986,21 @@ embed the same source files alongside the relevant functions.</p>
 <table>
 <thead>
 <tr>
-<th>Script</th>
+<th>Python file</th>
 <th>Learning goal</th>
+<th>MATLAB source file</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="matrix/matrix2.py">matrix2.py</a></td>
 <td>Vectorization matrix identities</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/matrix2.m"><code>Examples/matrix/matrix2.m</code></a></td>
 </tr>
 <tr>
 <td><a href="matrix/reshape1.py">reshape1.py</a></td>
 <td>Reshaping and symmetric reconstruction</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/reshape1.m"><code>Examples/matrix/reshape1.m</code></a></td>
 </tr>
 </tbody>
 </table>
@@ -1950,30 +2008,36 @@ embed the same source files alongside the relevant functions.</p>
 <table>
 <thead>
 <tr>
-<th>Script</th>
+<th>Python file</th>
 <th>Learning goal</th>
+<th>MATLAB source file</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="optim/explicit2.py">explicit2.py</a></td>
 <td>Equality constraints as free coordinates</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/explicit2.m"><code>Examples/optim/explicit2.m</code></a></td>
 </tr>
 <tr>
 <td><a href="optim/explicit3.py">explicit3.py</a></td>
 <td>Fixing selected coefficients at zero</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/explicit3.m"><code>Examples/optim/explicit3.m</code></a></td>
 </tr>
 <tr>
 <td><a href="optim/prox_turnover1.py">prox_turnover1.py</a></td>
 <td>Penalty versus turnover budget</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/prox_turnover1.m"><code>Examples/optim/prox_turnover1.m</code></a></td>
 </tr>
 <tr>
 <td><a href="optim/proximal1.py">proximal1.py</a></td>
 <td>Projection onto intersecting constraints</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/proximal1.m"><code>Examples/optim/proximal1.m</code></a></td>
 </tr>
 <tr>
 <td><a href="optim/reusable_qp.py">reusable_qp.py</a></td>
 <td>Reusing a portfolio QP as the carbon cap changes</td>
+<td>New Python example</td>
 </tr>
 </tbody>
 </table>
@@ -1981,70 +2045,86 @@ embed the same source files alongside the relevant functions.</p>
 <table>
 <thead>
 <tr>
-<th>Script</th>
+<th>Python file</th>
 <th>Learning goal</th>
+<th>MATLAB source file</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="rpb/test_bl2.py">test_bl2.py</a></td>
 <td>How views change portfolio weights</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_bl2.m"><code>Examples/rpb/test_bl2.m</code></a></td>
 </tr>
 <tr>
 <td><a href="rpb/test_bl3.py">test_bl3.py</a></td>
 <td>Comparing views at matched volatility</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_bl3.m"><code>Examples/rpb/test_bl3.m</code></a></td>
 </tr>
 <tr>
 <td><a href="rpb/test_bl4.py">test_bl4.py</a></td>
 <td>A tracking-error frontier</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_bl4.m"><code>Examples/rpb/test_bl4.m</code></a></td>
 </tr>
 <tr>
 <td><a href="rpb/test_bl5.py">test_bl5.py</a></td>
 <td>Prior uncertainty and portfolio risk</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_bl5.m"><code>Examples/rpb/test_bl5.m</code></a></td>
 </tr>
 <tr>
 <td><a href="rpb/test_bl6.py">test_bl6.py</a></td>
 <td>Cross-checking a tracking-error solution</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_bl6.m"><code>Examples/rpb/test_bl6.m</code></a></td>
 </tr>
 <tr>
 <td><a href="rpb/test_box1.py">test_box1.py</a></td>
 <td>Risk budgets under allocation limits</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_box1.m"><code>Examples/rpb/test_box1.m</code></a></td>
 </tr>
 <tr>
 <td><a href="rpb/test_erc2.py">test_erc2.py</a></td>
 <td>Capital weights versus risk budgets</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_erc2.m"><code>Examples/rpb/test_erc2.m</code></a></td>
 </tr>
 <tr>
 <td><a href="rpb/test_erc3.py">test_erc3.py</a></td>
 <td>Unequal risk-contribution targets</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_erc3.m"><code>Examples/rpb/test_erc3.m</code></a></td>
 </tr>
 <tr>
 <td><a href="rpb/test_lasso1.py">test_lasso1.py</a></td>
 <td>Budget constraints and portfolio penalties</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_lasso1.m"><code>Examples/rpb/test_lasso1.m</code></a></td>
 </tr>
 <tr>
 <td><a href="rpb/test_lasso2.py">test_lasso2.py</a></td>
 <td>Static and reference-based regularization</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_lasso2.m"><code>Examples/rpb/test_lasso2.m</code></a></td>
 </tr>
 <tr>
 <td><a href="rpb/test_lasso3.py">test_lasso3.py</a></td>
 <td>When an L1 penalty cannot help</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_lasso3.m"><code>Examples/rpb/test_lasso3.m</code></a><br><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_lasso4.m"><code>Examples/rpb/test_lasso4.m</code></a></td>
 </tr>
 <tr>
 <td><a href="rpb/test_lasso5.py">test_lasso5.py</a></td>
 <td>Choosing the regularization target</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_lasso5.m"><code>Examples/rpb/test_lasso5.m</code></a></td>
 </tr>
 <tr>
 <td><a href="rpb/test_minvar2.py">test_minvar2.py</a></td>
 <td>Reading portfolio constraints</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_minvar2.m"><code>Examples/rpb/test_minvar2.m</code></a></td>
 </tr>
 <tr>
 <td><a href="rpb/test_mvo2.py">test_mvo2.py</a></td>
 <td>Three ways to specify mean-variance portfolios</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_mvo2.m"><code>Examples/rpb/test_mvo2.m</code></a></td>
 </tr>
 <tr>
 <td><a href="rpb/test_mvo3.py">test_mvo3.py</a></td>
 <td>Long-only and capped frontiers</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_mvo3.m"><code>Examples/rpb/test_mvo3.m</code></a></td>
 </tr>
 </tbody>
 </table>
@@ -2052,54 +2132,66 @@ embed the same source files alongside the relevant functions.</p>
 <table>
 <thead>
 <tr>
-<th>Script</th>
+<th>Python file</th>
 <th>Learning goal</th>
+<th>MATLAB source file</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="stats/cov1.py">cov1.py</a></td>
 <td>Uncertainty estimates for regression</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/cov1.m"><code>Examples/stats/cov1.m</code></a></td>
 </tr>
 <tr>
 <td><a href="stats/elasticnet1.py">elasticnet1.py</a></td>
 <td>Mixing L1 and L2 penalties</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/elasticnet1.m"><code>Examples/stats/elasticnet1.m</code></a><br><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/elasticnet2.m"><code>Examples/stats/elasticnet2.m</code></a></td>
 </tr>
 <tr>
 <td><a href="stats/kalman1.py">kalman1.py</a></td>
 <td>Estimating changing regression coefficients</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/kalman1.m"><code>Examples/stats/kalman1.m</code></a></td>
 </tr>
 <tr>
 <td><a href="stats/kalman2.py">kalman2.py</a></td>
 <td>Sensitivity to the initial state</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/kalman2.m"><code>Examples/stats/kalman2.m</code></a></td>
 </tr>
 <tr>
 <td><a href="stats/kernel1.py">kernel1.py</a></td>
 <td>Bandwidth and marginal density estimates</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/kernel1.m"><code>Examples/stats/kernel1.m</code></a></td>
 </tr>
 <tr>
 <td><a href="stats/lasso1.py">lasso1.py</a></td>
 <td>A lasso coefficient path</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/lasso1.m"><code>Examples/stats/lasso1.m</code></a></td>
 </tr>
 <tr>
 <td><a href="stats/lasso2.py">lasso2.py</a></td>
 <td>Lasso versus unpenalized least squares</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/lasso2.m"><code>Examples/stats/lasso2.m</code></a></td>
 </tr>
 <tr>
 <td><a href="stats/pca1.py">pca1.py</a></td>
 <td>Explained variance with correlated variables</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/pca1.m"><code>Examples/stats/pca1.m</code></a></td>
 </tr>
 <tr>
 <td><a href="stats/qreg1.py">qreg1.py</a></td>
 <td>Conditional quantiles versus conditional means</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/qreg1.m"><code>Examples/stats/qreg1.m</code></a></td>
 </tr>
 <tr>
 <td><a href="stats/qreg2.py">qreg2.py</a></td>
 <td>Local polynomial quantile curves</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/qreg2.m"><code>Examples/stats/qreg2.m</code></a></td>
 </tr>
 <tr>
 <td><a href="stats/ridge2.py">ridge2.py</a></td>
 <td>Selecting ridge shrinkage by coefficient norm</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/ridge2.m"><code>Examples/stats/ridge2.m</code></a></td>
 </tr>
 </tbody>
 </table>
@@ -2107,38 +2199,46 @@ embed the same source files alongside the relevant functions.</p>
 <table>
 <thead>
 <tr>
-<th>Script</th>
+<th>Python file</th>
 <th>Learning goal</th>
+<th>MATLAB source file</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="svm/svm2.py">svm2.py</a></td>
 <td>The dual hard-margin classifier</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm2.m"><code>Examples/svm/svm2.m</code></a></td>
 </tr>
 <tr>
 <td><a href="svm/svm3.py">svm3.py</a></td>
 <td>Soft margins and hinge penalties</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm3.m"><code>Examples/svm/svm3.m</code></a></td>
 </tr>
 <tr>
 <td><a href="svm/svm4.py">svm4.py</a></td>
 <td>The dual soft-margin classifier</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm4.m"><code>Examples/svm/svm4.m</code></a></td>
 </tr>
 <tr>
 <td><a href="svm/svm5.py">svm5.py</a></td>
 <td>Hard and soft margin examples</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm5.m"><code>Examples/svm/svm5.m</code></a></td>
 </tr>
 <tr>
 <td><a href="svm/svm6.py">svm6.py</a></td>
 <td>Loss functions in SVM regression</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm6.m"><code>Examples/svm/svm6.m</code></a></td>
 </tr>
 <tr>
 <td><a href="svm/svm7.py">svm7.py</a></td>
 <td>Dual formulations of regression losses</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm7.m"><code>Examples/svm/svm7.m</code></a></td>
 </tr>
 <tr>
 <td><a href="svm/svm8.py">svm8.py</a></td>
 <td>A larger simulated regression comparison</td>
+<td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm8.m"><code>Examples/svm/svm8.m</code></a></td>
 </tr>
 </tbody>
 </table>

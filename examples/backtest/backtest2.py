@@ -5,23 +5,14 @@ Learning goal
 Compare a single initial allocation with scheduled rebalancing. Rows are dates and
 columns are assets; NaNs in the date-subset case indicate unavailable history.
 
+The simulated portfolio has three equally weighted assets. Compare an initial
+allocation, four fixed rebalance positions, and a schedule containing an actual
+date subset plus two dates outside the price history. One missing price tests
+how unavailable observations are handled. Random draws use a fixed seed.
+
 Try it
 ------
 Move one rebalance date and compare final wealth with buy-and-hold.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/backtest/backtest2.m -- generate_backtest at
-three rebalancing schedules (single rebalance at t0, four fixed
-positional rebalances, and a schedule mixing an actual date subset with
-two out-of-range placeholder dates) on a simulated 3-asset equal-weight
-portfolio, with one price set to NaN in the third test.
-
-The original draws R from MATLAB's unseeded `randn`; a fixed seed
-(`np.random.default_rng(0)`) is substituted here for reproducibility,
-same convention used elsewhere in this port. Plotting is dropped (see
-`docs/migration_map.md`'s example translation tracker Notes column
-convention).
 """
 
 import numpy as np

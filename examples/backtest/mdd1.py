@@ -5,19 +5,12 @@ Learning goal
 Read the peak, subsequent trough, and loss for each simulated asset. Peak-to-trough
 duration is not the time needed to recover the peak.
 
+Three simulated price indices share a fixed random seed. Each drawdown is
+measured from a previous peak to a subsequent trough.
+
 Try it
 ------
 Replace one price path with a steadily rising sequence and predict its drawdown.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/backtest/mdd1.m -- maximum_drawdown on 3
-simulated price indices (numeric core only; the original's plot marking
-the drawdown peak/trough on each series is dropped).
-
-The original explicitly seeds MATLAB's RNG (`rng(1234567)`); NumPy's
-generator is seeded the same way for a comparable (not bit-identical)
-run.
 """
 
 import numpy as np
@@ -27,8 +20,7 @@ from quanttoolbox.backtest.stats import maximum_drawdown
 from quanttoolbox.dates.convert import parse_date_serial
 from quanttoolbox.dates.rebalancing import generate_trading_dates
 
-# See backtest2.py's translation note: generate_trading_dates needs an
-# actual pd.Timestamp, not a bare YYYYMMDD int, hence parse_date_serial.
+# Convert compact YYYYMMDD dates to timestamps before generating the schedule.
 d1, d2 = parse_date_serial([20160101, 20161231])
 _, dates = generate_trading_dates(d1, d2, business_days_only=True)
 n_dates = len(dates)

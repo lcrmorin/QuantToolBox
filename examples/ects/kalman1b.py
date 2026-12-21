@@ -5,31 +5,19 @@ Learning goal
 Fit a local-level model using two initial-state conventions. Estimation initialization
 and the initialization used to display filtered states are separate choices.
 
+The data are the 71-observation Purse series from Harvey (1990),
+*Forecasting, Structural Time Series and the Kalman Filter*, pages 89–90.
+During estimation, compare `a0 = 0` with `a0 = y[0]`. Both subsequent filter
+runs use `a0 = y[0]` and `P0 = 0`.
+
+Noise standard deviations are made nonnegative with `np.abs`; this
+transformation is not differentiable at zero. The likelihood function returns
+one log-density per observation so covariance calculations retain the
+individual contributions.
+
 Try it
 ------
 Compare the first few filtered values with the last few.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/ects/kalman1b.m -- Harvey [1990],
-"Forecasting, Structural Time Series and the Kalman Filter", pages
-89-90: time-domain (exact) maximum-likelihood estimation of the
-local-level model's (sigma_epsilon, sigma_eta) on the same 71-
-observation Purse.asc series as panel1.py/whittle1.py, comparing two
-choices of the Kalman filter's initial state a0 used *during
-estimation* (0, vs. y[0]) -- then re-running the filter with each
-estimated theta (using a0 = y[0], P0 = 0 for both, matching the
-original's separate post-estimation filter block) to compare the
-resulting one-step-ahead predictions.
-
-The original's `theta = sqrt(theta.^2)` inside `LL_ml` (a roundabout way
-of enforcing sigma_epsilon, sigma_eta > 0 while keeping the objective
-smooth for the optimizer) is translated literally as `np.abs(theta)`.
-`ml_estimation`'s `logpdf_fn` here returns the Kalman filter's
-per-observation `log_l` array (the natural per-observation log-density
-for this model), rather than a single pre-summed scalar (which
-`ml_estimation` would also accept, but only as a degenerate 1-observation
-case).
 """
 
 import numpy as np

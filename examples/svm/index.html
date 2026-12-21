@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python port of the MATLAB QuantToolBox — econometrics, portfolio optimization, and risk analytics.">
+        <meta name="description" content="Python tools for econometrics, portfolio optimization, and risk analytics.">
       
       
       
@@ -1229,7 +1229,7 @@
   <span class="md-ellipsis">
     
   
-    Notes for translators
+    Sources and maintenance
   
 
     
@@ -1245,7 +1245,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Notes for translators
+    Sources and maintenance
   
 
           </label>
@@ -1265,7 +1265,7 @@
   <span class="md-ellipsis">
     
   
-    Migration map
+    Source catalogue
   
 
     
@@ -1411,11 +1411,12 @@
 
 
 <h1 id="svm-classification-hard-margin">SVM classification (hard margin)<a class="headerlink" href="#svm-classification-hard-margin" title="Permanent link">&para;</a></h1>
-<p><strong>Goal:</strong> connect decision scores, support vectors, and geometric distance.
+<p>Relate decision scores and support vectors to the distance from a decision
+boundary.
 The inputs are two raw features and labels -1/+1. This hard-margin example
 requires linear separability. Feature scaling changes the geometry.</p>
-<p>Translated from <code>Examples/svm/svm1.m</code>. 15 points in 2-D, two linearly
-separable classes.</p>
+<p>Start with 15 points in two dimensions, belonging to two linearly separable
+classes.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.svm.svm</span><span class="w"> </span><span class="kn">import</span> <span class="n">svm_classification_primal</span>
 

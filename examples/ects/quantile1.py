@@ -5,23 +5,13 @@ Learning goal
 Minimize pinball loss for a scalar location. A finite-sample minimizer need not equal an
 interpolated NumPy quantile; multiple minimizers can exist.
 
+A fixed-seed normal sample allows comparison of pinball-loss minimization,
+`np.quantile`, and the population normal quantile. The methods can differ in
+finite samples because of interpolation and nonunique loss minimizers.
+
 Try it
 ------
 Try a small even-sized sample and inspect the loss between its middle observations.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/ects/quantile1.m -- illustrates that
-minimizing the pinball (check) loss estimates a sample quantile, compared
-with NumPy's interpolated sample quantile and the true
-Normal quantile function (numeric core only; the original's comparison
-plot is dropped).
-
-The original draws y from MATLAB's unseeded `randn`; a fixed seed
-(`np.random.default_rng(0)`) is substituted here. `quantile`/`sort`-based
-quantile estimation uses plain `np.quantile` directly (not a ported
-quanttoolbox function -- there's nothing toolbox-specific to translate
-here, same as other examples that lean on bare NumPy/pandas idioms).
 """
 
 import numpy as np

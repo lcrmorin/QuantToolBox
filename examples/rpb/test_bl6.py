@@ -5,24 +5,17 @@ Learning goal
 Compare direct quadratic programming with the portfolio wrapper and target-based
 formulation. Agreement checks the formulation, not future investment performance.
 
+Use the four-asset setup from `test_bl5.py`. Compare a direct QP with
+`te_portfolio` at fixed gamma, then give `te_target_portfolio` the tracking
+error that solution achieves.
+
+The direct QP uses Hessian `covMatrix` and linear reward
+`gamma0 * mu + covMatrix @ x0`, matching the benchmark-relative objective
+inside `te_portfolio`.
+
 Try it
 ------
 Change the benchmark and compare achieved tracking error again.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/rpb/test_bl6.m -- same 4-asset setup as
-test_bl5.py, demonstrating that a raw QP call and `te_portfolio` at a fixed
-gamma agree, then cross-checking that fixed-gamma solution against
-`te_target_portfolio`'s sigma-problem mode targeting the tracking error that
-fixed-gamma solution actually achieves.
-
-The original's raw `quadprog(H, f, ..., A, B, lb, ub, x0, options)` call
-with `H=covMatrix`, `f=-gamma0*mu - covMatrix*x0` is exactly what
-`te_portfolio(x0, mu, covMatrix, gamma=gamma0, ...)` computes internally
-(see tracking_error.py's `r_lin = gamma*mu + cov_matrix @ x_benchmark`) --
-so it's translated directly as a `te_portfolio` call rather than a raw
-`solve_qp` call, and the two are verified to agree below.
 """
 
 import numpy as np
@@ -41,8 +34,7 @@ print("Sigma_hat =\n", np.round(100 * cov_matrix, 2))
 x0 = np.array([0.40, 0.40, 0.10, 0.10])
 gamma0 = 0.0422
 
-# Raw quadprog(H, f, [], [], A, B, lb, ub, x0, options) call from the
-# original, translated literally via solve_qp.
+# Solve the benchmark-relative quadratic objective directly.
 x_raw = solve_qp(
     cov_matrix,
     gamma0 * mu + cov_matrix @ x0,

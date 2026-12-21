@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python port of the MATLAB QuantToolBox — econometrics, portfolio optimization, and risk analytics.">
+        <meta name="description" content="Python tools for econometrics, portfolio optimization, and risk analytics.">
       
       
       
@@ -1229,7 +1229,7 @@
   <span class="md-ellipsis">
     
   
-    Notes for translators
+    Sources and maintenance
   
 
     
@@ -1245,7 +1245,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Notes for translators
+    Sources and maintenance
   
 
           </label>
@@ -1265,7 +1265,7 @@
   <span class="md-ellipsis">
     
   
-    Migration map
+    Source catalogue
   
 
     
@@ -1411,14 +1411,13 @@
 
 
 <h1 id="mean-variance-minimum-variance-and-tracking-error">Mean-variance, minimum-variance, and tracking error<a class="headerlink" href="#mean-variance-minimum-variance-and-tracking-error" title="Permanent link">&para;</a></h1>
-<p><strong>Goal:</strong> understand how the objective and allocation constraints change a portfolio.
+<p>Compare how the objective and allocation constraints change a portfolio.
 Read <a href="../building_blocks/">Building blocks</a> first if covariance matrices are new to you.</p>
 <p>All returns and volatilities below use the same annual horizon, in decimals.
 The objective minimizes <code>0.5 * w @ cov @ w - gamma * mu @ w</code>:
 <strong>larger gamma puts more weight on return</strong>. It is an inverse risk-aversion
 convention. The default budget is <code>sum(w)=1</code>; short positions are allowed.</p>
-<p>Translated from <code>Examples/rpb/test_mvo1.m</code>, <code>test_minvar1.m</code>, <code>test_te1.m</code>.
-Same four-asset dataset as the <a href="../black_litterman/">Black-Litterman example</a>.</p>
+<p>Use the same four-asset dataset as the <a href="../black_litterman/">Black-Litterman example</a>.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.linalg.special_matrices</span><span class="w"> </span><span class="kn">import</span> <span class="n">xpnd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.stats.moments</span><span class="w"> </span><span class="kn">import</span> <span class="n">corr_to_cov</span>
@@ -1455,10 +1454,8 @@ MinVar volatility: 0.11995
 Min-TE weights: [0.25 0.25 0.25 0.25]
 tracking error: 0.0
 </code></pre></div>
-<p>Note the minimum-tracking-error solution (with no return tilt, <code>gamma=0</code>)
-correctly returns exactly the benchmark weights — zero tracking error is
-achievable trivially by holding the benchmark itself, and the optimizer
-finds it.</p>
+<p>With no return tilt (<code>gamma=0</code>), the minimum-tracking-error solution holds
+the benchmark itself, giving zero tracking error.</p>
 <h2 id="check-the-constraints-then-change-one">Check the constraints, then change one<a class="headerlink" href="#check-the-constraints-then-change-one" title="Permanent link">&para;</a></h2>
 <p>Negative weights are short positions. A portfolio can sum to one while having
 gross exposure <code>sum(abs(w))</code> greater than one. Add bounds to make the comparison

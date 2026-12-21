@@ -5,18 +5,15 @@ Learning goal
 Vary C on a dataset that needs slack. Larger C penalizes margin violations more
 strongly; raw feature scale affects the geometric interpretation.
 
+The sample contains 17 observations, including two points that require
+slack. Compare four values of C in the primal hinge-loss formulation.
+
 Try it
 ------
 Count signed scores below one for each C.
 
 The result.margin field is 1 / (beta @ beta), the squared geometric
 half-margin. The geometric half-margin is 1 / np.linalg.norm(beta).
-
-Source and implementation notes
--------------------------------
-Translated from Examples/svm/svm3.m -- soft margin SVM classification
-(binary hinge loss), primal formulation, at 4 different C values. 17-point
-dataset (2 extra, harder-to-separate points added vs. svm1/svm2).
 """
 
 import numpy as np

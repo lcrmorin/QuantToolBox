@@ -6,30 +6,19 @@ Match each portfolio to benchmark volatility before comparing active returns. Th
 historical alpha/portfolio-volatility ratio is not the usual information ratio
 alpha/tracking-error.
 
+The five view scenarios follow Roncalli (2013), *Introduction to Risk Parity
+and Budgeting*, pages 24–26. Each portfolio targets the benchmark's
+volatility. The output reports weights, expected return, volatility, and
+active return.
+
+The column labelled `100*IR` is 100 times active return divided by the
+portfolio's own volatility. This historical convention matches the book's
+table; it is not the usual information ratio, whose denominator is tracking
+error.
+
 Try it
 ------
 Compute alpha divided by tracking error and compare it with the historical ratio.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/rpb/test_bl3.m -- Roncalli [2013], "Introduction
-to Risk Parity and Budgeting", page 24: five Black-Litterman view scenarios
-(varying the view itself, its confidence Omega, and the scaling tau), each
-turned into a portfolio matched to the *same* target volatility as the
-original x0 benchmark -- the sigma-problem branch of
-`compute_mvo_portfolio.m`, now covered by `mvo_target_portfolio`. For each
-scenario this reports the resulting weights, expected return, volatility
-(pinned to sigma0 by construction), active return (alpha) and information
-ratio relative to x0.
-
-Note on the displayed IR: the original computes
-`IR_x(i) = alpha_x(i)/sigma_x(i)` (active return over the portfolio's *own*
-volatility, not tracking error -- both are dimensionless ratios), and then
-the whole results matrix is multiplied by 100 for percent-style display
-before formatting. Since IR_x is already a ratio, that display convention
-ends up printing 100*IR rather than IR itself; this translation keeps that
-same convention (labelled `100*IR`) so the printed numbers match the
-original table (Roncalli page 26) directly.
 """
 
 import numpy as np

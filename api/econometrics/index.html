@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python port of the MATLAB QuantToolBox — econometrics, portfolio optimization, and risk analytics.">
+        <meta name="description" content="Python tools for econometrics, portfolio optimization, and risk analytics.">
       
       
       
@@ -1567,7 +1567,7 @@
   <span class="md-ellipsis">
     
   
-    Notes for translators
+    Sources and maintenance
   
 
     
@@ -1583,7 +1583,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Notes for translators
+    Sources and maintenance
   
 
           </label>
@@ -1603,7 +1603,7 @@
   <span class="md-ellipsis">
     
   
-    Migration map
+    Source catalogue
   
 
     
@@ -2106,38 +2106,15 @@
 
     <div class="doc doc-contents first">
 
-        <p>Constrained OLS, GMM, and Maximum Likelihood estimation with linear
-parameter restrictions.</p>
-<p>Ported from QuantToolBox/ects/{ols_estimation,ols_constrained_estimation,
-gmm_estimation,gmm_constrained_estimation,ml_estimation,
-ml_constrained_estimation}.m</p>
-<p>Translation notes:</p>
-<ul>
-<li>All three estimators share the same "linear restriction" pattern: the
-  full parameter vector theta = RR @ gamma + r for a free parameter gamma,
-  where RR/r default to the identity/zero (i.e. no restriction). This is
-  ported as-is via an optional <code>restriction=(RR, r)</code> argument.</li>
-<li>The unconstrained convenience wrappers (ols_estimation.m,
-  gmm_estimation.m, ml_estimation.m -- each just a nargin-dispatch stub
-  calling the "<em>constrained</em>" version with default arguments) are not
-  ported as separate functions; call the functions below with
-  <code>restriction=None</code> for the same effect.</li>
-<li>GMM/ML optimization: MATLAB's <code>fminunc</code>/<code>fmincon</code> (with a
-  trust-region-vs-quasi-Newton branch depending on whether analytical
-  gradients/Hessians were supplied) is replaced throughout by
-  <code>scipy.optimize.minimize</code> (BFGS by default, Newton-CG if an
-  analytical Hessian is supplied) -- both are standard local optimizers
-  for smooth objectives and the choice of exact algorithm doesn't change
-  what's being estimated.</li>
-<li>GMM's iteratively-updated efficient weighting matrix uses a
-  Bartlett-kernel (Newey-West-style) HAC covariance of the moments,
-  ported directly (<code>_bartlett_covariance</code>).</li>
-<li>ML's three covariance estimator options (Hessian-based, OPG, and
-  heteroskedasticity-consistent "sandwich") are all ported, selected via
-  <code>cov="hessian"|"opg"|"hc"</code>.</li>
-<li>MATLAB's <code>global Print_Results</code>/<code>GMM_*</code>/<code>ML_*</code> blocks are replaced
-  by <code>quanttoolbox.config.EstimationConfig</code>.</li>
-</ul>
+        <p>OLS, GMM, and maximum likelihood with linear parameter restrictions.</p>
+<p>All three estimators support <code>theta = RR @ gamma + r</code>, where <code>gamma</code> is
+the free parameter vector. Supply <code>restriction=(RR, r)</code> or leave it as
+<code>None</code> for an unrestricted fit.</p>
+<p>GMM and ML use SciPy optimization: BFGS by default, or Newton-CG when an
+analytical Hessian is supplied. GMM's efficient weighting matrix uses a
+Bartlett-kernel HAC covariance of the moments. ML offers Hessian, OPG, and
+heteroskedasticity-consistent sandwich covariance via <code>cov</code>.
+Use <code>EstimationConfig</code> to control estimation settings.</p>
 
 
 
@@ -2233,12 +2210,35 @@ the criterion. <code>jacobian_fn</code> differentiates the weighted average g.</
 <p>Rows containing NaN at the initial parameters are treated as fixed
 missing observations. Subsequent trials must keep all retained moments
 finite. Convergence also requires successful inner optimization.</p>
-<p>Original: ects/{gmm_estimation,gmm_constrained_estimation}.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/econometrics/estimation.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">248</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span>
+<span class="normal">233</span>
+<span class="normal">234</span>
+<span class="normal">235</span>
+<span class="normal">236</span>
+<span class="normal">237</span>
+<span class="normal">238</span>
+<span class="normal">239</span>
+<span class="normal">240</span>
+<span class="normal">241</span>
+<span class="normal">242</span>
+<span class="normal">243</span>
+<span class="normal">244</span>
+<span class="normal">245</span>
+<span class="normal">246</span>
+<span class="normal">247</span>
+<span class="normal">248</span>
 <span class="normal">249</span>
 <span class="normal">250</span>
 <span class="normal">251</span>
@@ -2375,33 +2375,7 @@ finite. Convergence also requires successful inner optimization.</p>
 <span class="normal">382</span>
 <span class="normal">383</span>
 <span class="normal">384</span>
-<span class="normal">385</span>
-<span class="normal">386</span>
-<span class="normal">387</span>
-<span class="normal">388</span>
-<span class="normal">389</span>
-<span class="normal">390</span>
-<span class="normal">391</span>
-<span class="normal">392</span>
-<span class="normal">393</span>
-<span class="normal">394</span>
-<span class="normal">395</span>
-<span class="normal">396</span>
-<span class="normal">397</span>
-<span class="normal">398</span>
-<span class="normal">399</span>
-<span class="normal">400</span>
-<span class="normal">401</span>
-<span class="normal">402</span>
-<span class="normal">403</span>
-<span class="normal">404</span>
-<span class="normal">405</span>
-<span class="normal">406</span>
-<span class="normal">407</span>
-<span class="normal">408</span>
-<span class="normal">409</span>
-<span class="normal">410</span>
-<span class="normal">411</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">gmm_estimation</span><span class="p">(</span>
+<span class="normal">385</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">gmm_estimation</span><span class="p">(</span>
     <span class="n">moments_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span>
     <span class="n">sv</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">restriction</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -2424,8 +2398,6 @@ finite. Convergence also requires successful inner optimization.</p>
 <span class="sd">    Rows containing NaN at the initial parameters are treated as fixed</span>
 <span class="sd">    missing observations. Subsequent trials must keep all retained moments</span>
 <span class="sd">    finite. Convergence also requires successful inner optimization.</span>
-
-<span class="sd">    Original: ects/{gmm_estimation,gmm_constrained_estimation}.m</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">config</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">config</span> <span class="o">=</span> <span class="n">EstimationConfig</span><span class="p">()</span>
@@ -2593,12 +2565,37 @@ have <code>converged=True</code> or usable covariance estimates.</p>
 <p><code>cov="hessian"</code> uses the numerical or supplied total log-likelihood
 Hessian; <code>"opg"</code> uses the outer product of scores; <code>"hc"</code> uses
 their sandwich combination. <code>sum_log_l</code> is the weighted objective.</p>
-<p>Original: ects/{ml_estimation,ml_constrained_estimation}.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/econometrics/estimation.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">459</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">433</span>
+<span class="normal">434</span>
+<span class="normal">435</span>
+<span class="normal">436</span>
+<span class="normal">437</span>
+<span class="normal">438</span>
+<span class="normal">439</span>
+<span class="normal">440</span>
+<span class="normal">441</span>
+<span class="normal">442</span>
+<span class="normal">443</span>
+<span class="normal">444</span>
+<span class="normal">445</span>
+<span class="normal">446</span>
+<span class="normal">447</span>
+<span class="normal">448</span>
+<span class="normal">449</span>
+<span class="normal">450</span>
+<span class="normal">451</span>
+<span class="normal">452</span>
+<span class="normal">453</span>
+<span class="normal">454</span>
+<span class="normal">455</span>
+<span class="normal">456</span>
+<span class="normal">457</span>
+<span class="normal">458</span>
+<span class="normal">459</span>
 <span class="normal">460</span>
 <span class="normal">461</span>
 <span class="normal">462</span>
@@ -2709,35 +2706,7 @@ their sandwich combination. <code>sum_log_l</code> is the weighted objective.</p
 <span class="normal">567</span>
 <span class="normal">568</span>
 <span class="normal">569</span>
-<span class="normal">570</span>
-<span class="normal">571</span>
-<span class="normal">572</span>
-<span class="normal">573</span>
-<span class="normal">574</span>
-<span class="normal">575</span>
-<span class="normal">576</span>
-<span class="normal">577</span>
-<span class="normal">578</span>
-<span class="normal">579</span>
-<span class="normal">580</span>
-<span class="normal">581</span>
-<span class="normal">582</span>
-<span class="normal">583</span>
-<span class="normal">584</span>
-<span class="normal">585</span>
-<span class="normal">586</span>
-<span class="normal">587</span>
-<span class="normal">588</span>
-<span class="normal">589</span>
-<span class="normal">590</span>
-<span class="normal">591</span>
-<span class="normal">592</span>
-<span class="normal">593</span>
-<span class="normal">594</span>
-<span class="normal">595</span>
-<span class="normal">596</span>
-<span class="normal">597</span>
-<span class="normal">598</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">ml_estimation</span><span class="p">(</span>
+<span class="normal">570</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">ml_estimation</span><span class="p">(</span>
     <span class="n">logpdf_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span>
     <span class="n">sv</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">restriction</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -2760,8 +2729,6 @@ their sandwich combination. <code>sum_log_l</code> is the weighted objective.</p
 <span class="sd">    ``cov="hessian"`` uses the numerical or supplied total log-likelihood</span>
 <span class="sd">    Hessian; ``"opg"`` uses the outer product of scores; ``"hc"`` uses</span>
 <span class="sd">    their sandwich combination. ``sum_log_l`` is the weighted objective.</span>
-
-<span class="sd">    Original: ects/{ml_estimation,ml_constrained_estimation}.m</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">config</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">config</span> <span class="o">=</span> <span class="n">EstimationConfig</span><span class="p">()</span>
@@ -2911,12 +2878,33 @@ design's column space, otherwise the zero-response baseline. Its model
 degrees of freedom are n_free minus that intercept indicator. Nonzero
 affine offsets, no model degrees of freedom, or zero baseline variation
 leave F and its p-value unavailable rather than assuming a comparison null.</p>
-<p>Original: ects/{ols_estimation,ols_constrained_estimation}.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/econometrics/estimation.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 83</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 61</span>
+<span class="normal"> 62</span>
+<span class="normal"> 63</span>
+<span class="normal"> 64</span>
+<span class="normal"> 65</span>
+<span class="normal"> 66</span>
+<span class="normal"> 67</span>
+<span class="normal"> 68</span>
+<span class="normal"> 69</span>
+<span class="normal"> 70</span>
+<span class="normal"> 71</span>
+<span class="normal"> 72</span>
+<span class="normal"> 73</span>
+<span class="normal"> 74</span>
+<span class="normal"> 75</span>
+<span class="normal"> 76</span>
+<span class="normal"> 77</span>
+<span class="normal"> 78</span>
+<span class="normal"> 79</span>
+<span class="normal"> 80</span>
+<span class="normal"> 81</span>
+<span class="normal"> 82</span>
+<span class="normal"> 83</span>
 <span class="normal"> 84</span>
 <span class="normal"> 85</span>
 <span class="normal"> 86</span>
@@ -3023,31 +3011,7 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 <span class="normal">187</span>
 <span class="normal">188</span>
 <span class="normal">189</span>
-<span class="normal">190</span>
-<span class="normal">191</span>
-<span class="normal">192</span>
-<span class="normal">193</span>
-<span class="normal">194</span>
-<span class="normal">195</span>
-<span class="normal">196</span>
-<span class="normal">197</span>
-<span class="normal">198</span>
-<span class="normal">199</span>
-<span class="normal">200</span>
-<span class="normal">201</span>
-<span class="normal">202</span>
-<span class="normal">203</span>
-<span class="normal">204</span>
-<span class="normal">205</span>
-<span class="normal">206</span>
-<span class="normal">207</span>
-<span class="normal">208</span>
-<span class="normal">209</span>
-<span class="normal">210</span>
-<span class="normal">211</span>
-<span class="normal">212</span>
-<span class="normal">213</span>
-<span class="normal">214</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">ols_estimation</span><span class="p">(</span>
+<span class="normal">190</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">ols_estimation</span><span class="p">(</span>
     <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">restriction</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -3072,8 +3036,6 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 <span class="sd">    degrees of freedom are n_free minus that intercept indicator. Nonzero</span>
 <span class="sd">    affine offsets, no model degrees of freedom, or zero baseline variation</span>
 <span class="sd">    leave F and its p-value unavailable rather than assuming a comparison null.</span>
-
-<span class="sd">    Original: ects/{ols_estimation,ols_constrained_estimation}.m</span>
 <span class="sd">    """</span>
     <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
     <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
@@ -3197,46 +3159,39 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
     <div class="doc doc-contents ">
 
         <p>Wald test of the (possibly nonlinear) hypothesis constraint_fn(theta) == 0.</p>
-<p>Original: ects/wald_test.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/econometrics/estimation.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">609</span>
-<span class="normal">610</span>
-<span class="normal">611</span>
-<span class="normal">612</span>
-<span class="normal">613</span>
-<span class="normal">614</span>
-<span class="normal">615</span>
-<span class="normal">616</span>
-<span class="normal">617</span>
-<span class="normal">618</span>
-<span class="normal">619</span>
-<span class="normal">620</span>
-<span class="normal">621</span>
-<span class="normal">622</span>
-<span class="normal">623</span>
-<span class="normal">624</span>
-<span class="normal">625</span>
-<span class="normal">626</span>
-<span class="normal">627</span>
-<span class="normal">628</span>
-<span class="normal">629</span>
-<span class="normal">630</span>
-<span class="normal">631</span>
-<span class="normal">632</span>
-<span class="normal">633</span>
-<span class="normal">634</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">wald_test</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">581</span>
+<span class="normal">582</span>
+<span class="normal">583</span>
+<span class="normal">584</span>
+<span class="normal">585</span>
+<span class="normal">586</span>
+<span class="normal">587</span>
+<span class="normal">588</span>
+<span class="normal">589</span>
+<span class="normal">590</span>
+<span class="normal">591</span>
+<span class="normal">592</span>
+<span class="normal">593</span>
+<span class="normal">594</span>
+<span class="normal">595</span>
+<span class="normal">596</span>
+<span class="normal">597</span>
+<span class="normal">598</span>
+<span class="normal">599</span>
+<span class="normal">600</span>
+<span class="normal">601</span>
+<span class="normal">602</span>
+<span class="normal">603</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">wald_test</span><span class="p">(</span>
     <span class="n">constraint_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span>
     <span class="n">theta</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">vcv</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">n_obs</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">WaldTestResult</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Wald test of the (possibly nonlinear) hypothesis constraint_fn(theta) == 0.</span>
-
-<span class="sd">    Original: ects/wald_test.m</span>
-<span class="sd">    """</span>
+<span class="w">    </span><span class="sd">"""Wald test of the (possibly nonlinear) hypothesis constraint_fn(theta) == 0."""</span>
     <span class="n">theta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
     <span class="n">vcv</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">vcv</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">c0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">constraint_fn</span><span class="p">(</span><span class="n">theta</span><span class="p">))</span>
@@ -3275,15 +3230,13 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 <span class="sd">Fit a beta distribution to loss-given-default observations between zero and one.</span>
 <span class="sd">Distribution shape parameters must stay positive.</span>
 
+<span class="sd">The sample contains 13 loss-given-default observations. Compare Hessian,</span>
+<span class="sd">score outer-product, and heteroskedasticity-consistent covariance estimates</span>
+<span class="sd">for the two beta-distribution shape parameters.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare the fitted mean with the sample mean and inspect behavior near the endpoints.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/ml3.m -- Beta-distribution MLE (LGD --</span>
-<span class="sd">Loss Given Default -- modeling), comparing the Hessian/OPG/HC covariance</span>
-<span class="sd">estimators, on 13 observed LGD values.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -3297,7 +3250,7 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">logpdf</span><span class="p">(</span><span class="n">theta</span><span class="p">):</span>
-    <span class="n">theta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">theta</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># force positivity, matches the original</span>
+    <span class="n">theta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">theta</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># Keep the shape parameters nonnegative.</span>
     <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">theta</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">theta</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">beta_dist</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="n">lgd</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>
 
@@ -3324,21 +3277,14 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 <span class="sd">Estimate trend-model noise scales with the Kalman likelihood. Compare the fitted path</span>
 <span class="sd">with kalman2b.py without expecting identical finite-sample estimates.</span>
 
+<span class="sd">The 61-observation GNP series and model follow Harvey (1990), pages 89–90.</span>
+<span class="sd">The likelihood evaluates the Kalman filter at each trial set of observation,</span>
+<span class="sd">level, and slope noise scales. `np.abs` makes these scales nonnegative but is</span>
+<span class="sd">not differentiable at zero.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Inspect convergence and the estimated slope-noise scale.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/kalman2c.m -- Harvey [1990], pages</span>
-<span class="sd">89-90: time-domain (exact) maximum-likelihood estimation of the Local</span>
-<span class="sd">Linear Trend model's (sigma_epsilon, sigma_eta, sigma_zeta) on the same</span>
-<span class="sd">61-observation Gnp.asc series as kalman2a.py/kalman2b.py, then runs the</span>
-<span class="sd">Kalman filter with the estimated parameters (numeric core only, plot</span>
-<span class="sd">dropped).</span>
-
-<span class="sd">As in kalman1b.py/kalman1c.py, the original's `theta = sqrt(theta.^2)`</span>
-<span class="sd">inside `LLT_ml` is translated as `np.abs(theta)`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -3464,26 +3410,20 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 <span class="sd">teaching fit fixes observation loadings and intercepts before estimating noise and</span>
 <span class="sd">dynamics.</span>
 
+<span class="sd">Fixing `Z = I` and `d = [10, 0]` identifies the latent scale and origin.</span>
+<span class="sd">The fit estimates eight noise and dynamic parameters, starting from their</span>
+<span class="sd">simulation values. Without identification restrictions, a singular Hessian</span>
+<span class="sd">can invalidate standard errors even when optimization completes.</span>
+
+<span class="sd">The observation and state noise variances are constrained to be nonnegative</span>
+<span class="sd">with an absolute-value transformation. The initial mean and covariance are</span>
+<span class="sd">recomputed from the model's stationary distribution at every trial parameter</span>
+<span class="sd">vector.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare fitted observation likelihoods rather than demanding exact recovery from 100</span>
 <span class="sd">observations.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/kalman3d.m -- maximum-likelihood</span>
-<span class="sd">estimation of the general state-space model used in kalman3a.py/</span>
-<span class="sd">kalman3b.py/kalman3c.py. Unlike the original unrestricted 11-parameter fit,</span>
-<span class="sd">this example fixes Z=I and d=[10, 0] to define the latent scale and origin.</span>
-<span class="sd">It estimates the remaining eight noise and dynamic parameters, starting</span>
-<span class="sd">from their simulation values. Without identification restrictions the</span>
-<span class="sd">Hessian can be singular and standard errors invalid even if the fit runs.</span>
-
-<span class="sd">`theta([4 5 11]) = sqrt(theta([4 5 11]).^2)` in the original enforces</span>
-<span class="sd">H[0,0], H[1,1], Q &gt; 0 (indices 4, 5, 11 in MATLAB's 1-based numbering);</span>
-<span class="sd">translated as `np.abs(theta[[3, 4, 10]])` here. `a0`/`P0` are</span>
-<span class="sd">recomputed from the model's own steady state at every trial `theta`,</span>
-<span class="sd">exactly as in `ssm_ml_fun`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -3659,17 +3599,13 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 <span class="sd">Supply a Gaussian regression score and Hessian, then compare with numerical derivatives.</span>
 <span class="sd">Keep track of whether the noise parameter represents variance or standard deviation.</span>
 
+<span class="sd">Both derivative methods fit the same ten-observation Gaussian regression.</span>
+<span class="sd">`theta[4]` represents the variance `sigma**2`, not the standard deviation;</span>
+<span class="sd">the analytical derivatives must use that parameterization.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Perturb the starting point and compare the final likelihood and convergence.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/ml4.m -- Gaussian-MLE with numerical vs.</span>
-<span class="sd">analytical Jacobian/Hessian, comparing all three covariance estimators</span>
-<span class="sd">under both, on a 10-observation dataset. Note theta[4] is parametrized as</span>
-<span class="sd">sigma^2 directly here (not sigma), matching the original's own warning</span>
-<span class="sd">comment.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -3760,17 +3696,14 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 <span class="sd">Compare regression estimates and three standard-error calculations. The Hessian, score</span>
 <span class="sd">outer product, and sandwich use different finite-sample information.</span>
 
+<span class="sd">The ten-observation sample supports a direct comparison of OLS and Gaussian</span>
+<span class="sd">maximum likelihood. For maximum likelihood, `cov="hessian"`, `"opg"`, and</span>
+<span class="sd">`"hc"` select the three covariance estimators.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare coefficients first, then standard errors; do not treat them as interchangeable</span>
 <span class="sd">outputs.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/ml2.m -- OLS covariance matrix vs.</span>
-<span class="sd">Gaussian-MLE covariance matrix under all three `ml_estimation` cov</span>
-<span class="sd">estimators (Hessian, OPG, heteroskedasticity-consistent sandwich), on a</span>
-<span class="sd">10-observation dataset.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -3830,26 +3763,13 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 <span class="sd">covariance estimates. Coefficient estimates and their standard errors answer different</span>
 <span class="sd">questions.</span>
 
+<span class="sd">`ml_estimation` selects Hessian, score outer-product, and sandwich covariance</span>
+<span class="sd">estimates with `cov="hessian"`, `"opg"`, and `"hc"`. The Gaussian</span>
+<span class="sd">log-density is defined below, and the simulation uses a fixed random seed.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Increase the sample size and compare the scale of the standard errors.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/stats/cov1.m -- OLS in closed form vs. maximum</span>
-<span class="sd">likelihood (Gaussian log-likelihood, same model), comparing standard</span>
-<span class="sd">errors from the Hessian, OPG, and "sandwich" (HC) covariance estimators.</span>
-
-<span class="sd">The original's `ml_robust_vcv` helper computing 5 partially-redundant</span>
-<span class="sd">covariance variants (2 Hessian-based, 1 pure-OPG, 1 sandwich, plus a</span>
-<span class="sd">duplicate) isn't ported as a standalone function; this package's</span>
-<span class="sd">`ml_estimation(..., cov=...)` covers the same three conceptual estimators</span>
-<span class="sd">directly (`cov="hessian"`, `"opg"`, `"hc"`), used here instead.</span>
-
-<span class="sd">The original draws x/u from MATLAB's unseeded `rand`/`randn`; a fixed seed</span>
-<span class="sd">(`np.random.default_rng(0)`) is substituted here. `ml_ols.m` (the</span>
-<span class="sd">per-observation log-density) is inlined below rather than kept as a</span>
-<span class="sd">separate file, matching its role as a helper, not a standalone example.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -3908,15 +3828,12 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 <span class="sd">Compare squared, absolute, quantile, and epsilon-insensitive losses. The SVM intercept</span>
 <span class="sd">is handled separately from the column of ones used by the regression routines.</span>
 
+<span class="sd">The ten-observation sample is fitted by OLS, LAD, least-squares SVM, and</span>
+<span class="sd">epsilon-insensitive SVM. Compare two C values in the primal formulations.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Set epsilon to zero and increase C to compare with least absolute deviations.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/svm/svm6.m -- comparison of OLS, LAD, and</span>
-<span class="sd">SVM-regression (LS-SVM and epsilon-SVM, at two different C values)</span>
-<span class="sd">estimates on the same 10-obs dataset used in ols1.m/robust1.m.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -3972,18 +3889,13 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 <span class="sd">Compare loss functions on the same simulated regression. Read the convergence flag:</span>
 <span class="sd">close coefficients do not establish successful iterative convergence.</span>
 
+<span class="sd">The fixed-seed simulation has three predictors. Median quantile regression</span>
+<span class="sd">and least absolute deviations minimize the same loss; Huber regression uses</span>
+<span class="sd">a quadratic loss near zero and a linear loss for larger residuals.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Add one response outlier and compare coefficient changes across estimators.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/robust2.m -- OLS vs. median (quantile,</span>
-<span class="sd">alpha=0.5) regression, LAD regression, and Huber regression, on a</span>
-<span class="sd">simulated 3-predictor dataset.</span>
-
-<span class="sd">The original draws x/u from MATLAB's unseeded `rand`/`randn`; a fixed</span>
-<span class="sd">seed (`np.random.default_rng(0)`) is substituted here.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -4040,24 +3952,14 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 <span class="sd">Fit the same regression through several estimators, then impose a coefficient</span>
 <span class="sd">restriction. Missing observations and moment weights affect what can be compared.</span>
 
+<span class="sd">The ten-observation sample has one missing response. Gaussian maximum</span>
+<span class="sd">likelihood and GMM use the OLS normal equations; GMM also includes a second-</span>
+<span class="sd">moment condition. Each estimator is fitted with and without `beta[3] = 1`,</span>
+<span class="sd">using its `restriction` parameter.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Check the imposed coefficient and compare the unrestricted fitted values.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/gmm1.m -- linear regression estimated</span>
-<span class="sd">three ways (OLS, Gaussian MLE, GMM with moment conditions matching OLS's</span>
-<span class="sd">normal equations plus a second-moment condition), each in an unconstrained</span>
-<span class="sd">and a beta[3]=1 restricted form, on a 10-observation dataset with one</span>
-<span class="sd">missing y value.</span>
-
-<span class="sd">The original's `theta7` (a *second*, independently-coded way of enforcing</span>
-<span class="sd">the same beta[3]=1 restriction, by hard-wiring it inside the moment</span>
-<span class="sd">function instead of using the RR/r restriction machinery) is not</span>
-<span class="sd">re-translated separately -- `theta6` below already demonstrates the</span>
-<span class="sd">restriction via `gmm_estimation`'s own `restriction=` parameter, the same</span>
-<span class="sd">mechanism `ols_estimation`/`ml_estimation` use for `theta2`/`theta4`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -4137,19 +4039,14 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 <span class="sd">Compare an IRLS approximation with a linear-programming quantile fit. Check convergence</span>
 <span class="sd">and asymmetric loss, not just rounded coefficients.</span>
 
+<span class="sd">The fixed-seed simulation compares OLS, LAD, and quantile regression at</span>
+<span class="sd">levels 0.5 and 0.90. `quantile_m_regression` uses an iterative approximation;</span>
+<span class="sd">`quantile_regression` solves the linear program. Compare their achieved loss</span>
+<span class="sd">as well as their coefficients.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Vary the target quantile and inspect the two objective values.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/robust3.m -- OLS vs. median regression,</span>
-<span class="sd">LAD regression, and quantile regression at alpha=0.90, both via the IRLS</span>
-<span class="sd">M-estimator (`quantile_m_regression`) and the exact LP formulation</span>
-<span class="sd">(`quantile_regression`), on a simulated 3-predictor dataset.</span>
-
-<span class="sd">The original draws x/u from MATLAB's unseeded `rand`/`randn`; a fixed</span>
-<span class="sd">seed (`np.random.default_rng(0)`) is substituted here.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -4204,20 +4101,13 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 <span class="sd">Compare regression losses on a seeded sample with known coefficients. All displayed</span>
 <span class="sd">results are in-sample; epsilon has the same units as the response.</span>
 
+<span class="sd">The 1,000-observation simulation uses a fixed seed. Compare OLS, LAD,</span>
+<span class="sd">quantile regression, and primal SVM regression with least-squares and</span>
+<span class="sd">epsilon-insensitive losses at two C values.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Generate an independent test sample and compare prediction errors there.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/svm/svm8.m -- OLS, LAD, quantile, and SVM</span>
-<span class="sd">regression (primal, at two very different C values, LS- and</span>
-<span class="sd">epsilon-insensitive) compared on a larger (n=1000) simulated dataset.</span>
-
-<span class="sd">The original draws x/beta/u from MATLAB's unseeded `rand`/`randn`; a fixed</span>
-<span class="sd">seed (`np.random.default_rng(0)`) is substituted here for reproducibility</span>
-<span class="sd">-- this is the fixed-seed substitution the tracker notes svm8.m as still</span>
-<span class="sd">needing.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -4280,31 +4170,19 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 <span class="sd">Fit a local-level model using two initial-state conventions. Estimation initialization</span>
 <span class="sd">and the initialization used to display filtered states are separate choices.</span>
 
+<span class="sd">The data are the 71-observation Purse series from Harvey (1990),</span>
+<span class="sd">*Forecasting, Structural Time Series and the Kalman Filter*, pages 89–90.</span>
+<span class="sd">During estimation, compare `a0 = 0` with `a0 = y[0]`. Both subsequent filter</span>
+<span class="sd">runs use `a0 = y[0]` and `P0 = 0`.</span>
+
+<span class="sd">Noise standard deviations are made nonnegative with `np.abs`; this</span>
+<span class="sd">transformation is not differentiable at zero. The likelihood function returns</span>
+<span class="sd">one log-density per observation so covariance calculations retain the</span>
+<span class="sd">individual contributions.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare the first few filtered values with the last few.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/kalman1b.m -- Harvey [1990],</span>
-<span class="sd">"Forecasting, Structural Time Series and the Kalman Filter", pages</span>
-<span class="sd">89-90: time-domain (exact) maximum-likelihood estimation of the</span>
-<span class="sd">local-level model's (sigma_epsilon, sigma_eta) on the same 71-</span>
-<span class="sd">observation Purse.asc series as panel1.py/whittle1.py, comparing two</span>
-<span class="sd">choices of the Kalman filter's initial state a0 used *during</span>
-<span class="sd">estimation* (0, vs. y[0]) -- then re-running the filter with each</span>
-<span class="sd">estimated theta (using a0 = y[0], P0 = 0 for both, matching the</span>
-<span class="sd">original's separate post-estimation filter block) to compare the</span>
-<span class="sd">resulting one-step-ahead predictions.</span>
-
-<span class="sd">The original's `theta = sqrt(theta.^2)` inside `LL_ml` (a roundabout way</span>
-<span class="sd">of enforcing sigma_epsilon, sigma_eta &gt; 0 while keeping the objective</span>
-<span class="sd">smooth for the optimizer) is translated literally as `np.abs(theta)`.</span>
-<span class="sd">`ml_estimation`'s `logpdf_fn` here returns the Kalman filter's</span>
-<span class="sd">per-observation `log_l` array (the natural per-observation log-density</span>
-<span class="sd">for this model), rather than a single pre-summed scalar (which</span>
-<span class="sd">`ml_estimation` would also accept, but only as a degenerate 1-observation</span>
-<span class="sd">case).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -4443,24 +4321,15 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 <span class="sd">Compare exact Kalman likelihood with Whittle approximation on the same short series.</span>
 <span class="sd">Finite-sample estimates need not coincide.</span>
 
+<span class="sd">The 71-observation Purse series comes from Harvey (1990), *Forecasting,</span>
+<span class="sd">Structural Time Series and the Kalman Filter*, pages 89–90. Time-domain</span>
+<span class="sd">estimation uses `a0 = 0` and `P0 = 0`; the final comparison of one-step</span>
+<span class="sd">predictions uses `a0 = y[0]` and `P0 = 0` for both sets of estimates. These</span>
+<span class="sd">initialization conventions differ and can affect short-sample results.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare fitted noise standard deviations and resulting filtered paths.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/kalman1c.m -- Harvey [1990],</span>
-<span class="sd">"Forecasting, Structural Time Series and the Kalman Filter", pages</span>
-<span class="sd">89-90: compares time-domain (exact) maximum likelihood against</span>
-<span class="sd">frequency-domain (Whittle) maximum likelihood estimation of the</span>
-<span class="sd">local-level model's (sigma_epsilon, sigma_eta), on the same Purse.asc</span>
-<span class="sd">series as kalman1b.py/panel1.py/whittle1.py.</span>
-
-<span class="sd">As in the original, the time-domain likelihood is evaluated with a0 = 0,</span>
-<span class="sd">P0 = 0 during estimation, but the final filter run used to compare the</span>
-<span class="sd">two estimates' one-step-ahead predictions uses a0 = y[0], P0 = 0 (the</span>
-<span class="sd">original's own, slightly inconsistent, choice -- preserved here rather</span>
-<span class="sd">than "fixed").</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -4600,21 +4469,14 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 <span class="sd">Estimate three noise scales before filtering the simulated regression. Known simulation</span>
 <span class="sd">parameters are a reference, not guaranteed finite-sample estimates.</span>
 
+<span class="sd">The simulated data match `kalman4a.py`. Maximum likelihood estimates the</span>
+<span class="sd">observation noise and two coefficient noise scales, starting from `[1, 1, 1]`.</span>
+<span class="sd">The filter then uses their squared values as variances. `np.abs` makes the</span>
+<span class="sd">scales nonnegative but is not differentiable at zero.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Repeat with another random seed and compare parameter recovery.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/kalman4b.m -- same simulated</span>
-<span class="sd">time-varying-coefficient regression as kalman4a.py, but instead of using</span>
-<span class="sd">the true (sigma_epsilon, sigma_beta1, sigma_beta2), estimates them by</span>
-<span class="sd">maximum likelihood (starting from sv = [1, 1, 1]) and re-runs the</span>
-<span class="sd">time-varying Kalman filter with the estimated variances, comparing the</span>
-<span class="sd">recovered beta_t path against the simulated true path.</span>
-
-<span class="sd">As in kalman1b.py/kalman2c.py/kalman3d.py, `theta = sqrt(theta.^2)` is</span>
-<span class="sd">translated as `np.abs(theta)`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -4690,17 +4552,13 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 <span class="sd">Use a tiny design to check that a VAR with no autoregressive lags reduces to regression.</span>
 <span class="sd">This is a useful starting point before the larger VARX examples.</span>
 
+<span class="sd">Five observations make the coefficient comparison easy to inspect. With</span>
+<span class="sd">`p=0`, VARX adds no autoregressive lags, so its coefficient estimates should</span>
+<span class="sd">match OLS on the same regressor matrix.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare fitted values and coefficient orientation with OLS.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx3.m -- a trivial 5-observation</span>
-<span class="sd">example comparing plain OLS against `varx_estimate(..., p=0)` on the</span>
-<span class="sd">same regressor matrix. With no autoregressive lags (p=0), VARX</span>
-<span class="sd">estimation collapses to OLS, so `theta`/`beta` from the second call</span>
-<span class="sd">should match `beta` from the first.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -4738,23 +4596,16 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 <span class="sd">Test a joint set of lag coefficients with a Wald statistic. Granger predictability is</span>
 <span class="sd">not evidence of a structural causal mechanism.</span>
 
+<span class="sd">Following Lütkepohl (1991), section 3.6, the Wald test asks whether lagged</span>
+<span class="sd">income and consumption help predict investment in the VAR(2) from</span>
+<span class="sd">`varx1a.py`. The null sets positions 4, 7, 13, and 16 of the stacked</span>
+<span class="sd">21-coefficient vector to zero, using one-based numbering. The constraint</span>
+<span class="sd">function selects these entries from the unrestricted fit; it does not</span>
+<span class="sd">restrict the estimation itself.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Inspect the restricted coefficient indices before interpreting the p-value.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx1b.m -- Lutkepohl [1991], section</span>
-<span class="sd">3.6: Wald test for no Granger-causality from income/consumption to</span>
-<span class="sd">investment in the VAR(2) model estimated in varx1a.py (same</span>
-<span class="sd">log-differenced Lutkepohl.asc data), i.e. H0: theta[4] = theta[7] =</span>
-<span class="sd">theta[13] = theta[16] = 0 (1-indexed positions in the 21-element stacked</span>
-<span class="sd">coefficient vector).</span>
-
-<span class="sd">`RR = [design([4;7;13;16]) zeros(4,5)]` is only used to build the</span>
-<span class="sd">constraint function `C(theta) = RR @ theta` -- it is not a restriction</span>
-<span class="sd">passed to `varx_estimate` here, so it's translated as a direct 4-element</span>
-<span class="sd">index/select into theta rather than via `design`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -4890,21 +4741,16 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 <span class="sd">Test restrictions on the residual covariance parameterization. Contemporaneous</span>
 <span class="sd">correlation alone does not identify a causal direction.</span>
 
+<span class="sd">Following Lütkepohl (1991), section 3.6, the Wald test concerns</span>
+<span class="sd">instantaneous causality from income and consumption to investment. With</span>
+<span class="sd">`method="ml"`, `theta` contains 21 regression coefficients followed by the</span>
+<span class="sd">six lower-triangular entries of the residual covariance's Cholesky factor.</span>
+<span class="sd">The tested positions 23 and 24, using one-based numbering, lie in that</span>
+<span class="sd">Cholesky block.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare the residual correlation matrix with the tested restriction.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx1c.m -- Lutkepohl [1991], section</span>
-<span class="sd">3.6: Wald test for no instantaneous causality from income/consumption to</span>
-<span class="sd">investment, on the ML estimate of the VAR(2) model from varx1a.py/</span>
-<span class="sd">varx1b.py's data. `varx_ls`/`varx_ml` map to `varx_estimate(...,</span>
-<span class="sd">method="ls"|"ml")`; with method="ml" the returned `theta` is the</span>
-<span class="sd">21-element stacked coefficient vector followed by the 6-element vech of</span>
-<span class="sd">the Cholesky factor of Sigma (`varx_estimate`'s documented ML</span>
-<span class="sd">convention), so theta[23]/theta[24] (1-indexed) fall within that</span>
-<span class="sd">appended Cholesky block -- exactly as in the original.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -5050,31 +4896,13 @@ leave F and its p-value unavailable rather than assuming a comparison null.</p>
 
     <div class="doc doc-contents first">
 
-        <p>VAR/VARX estimation (with exogenous regressors and linear parameter
-restrictions) and lag-order selection.</p>
-<p>Ported from QuantToolBox/ects/{varx_cls,varx_cml,varx_ls,varx_ml,
-varx_order,var_constrained_estimation_onestep,
-varx_constrained_estimation_onestep}.m</p>
-<p>Translation notes:</p>
-<ul>
-<li><code>var_constrained_estimation_onestep.m</code> and
-  <code>varx_constrained_estimation_onestep.m</code> are near-identical (the
-  latter just returns a few extra result fields); only the superset
-  (<code>varx_estimate</code> here) is ported, and <code>var_*</code> convenience wrappers
-  become calls to <code>varx_estimate</code> with no exogenous regressors.</li>
-<li><code>varx_ls</code>/<code>varx_ml</code> (thin dispatchers to the one-step estimator with
-  a fixed identity starting covariance) and <code>varx_cls</code> (one-step LS with
-  a user-supplied restriction) are not ported as separate functions --
-  call <code>varx_estimate(..., method="ls"|"ml")</code> directly.</li>
-<li><code>varx_cml</code> (concentrated/iterated ML: re-estimate Sigma from the
-  residuals and re-run one-step ML until Sigma stabilizes) is ported as
-  <code>varx_estimate_cml</code>.</li>
-<li>The estimator itself uses the standard vec/GLS formulation:
-  vec(theta) = (R'(Z Z' âŠ— SigmaÂ¹)R)Â¹ R'(Z âŠ— SigmaÂ¹) vec(Y), built on the
-  <code>vec</code>/<code>vech</code>/<code>duplication_matrix</code>/<code>elimination_matrix</code>/
-  <code>commutation_matrix</code> helpers from <code>quanttoolbox.linalg.special_matrices</code>
-  ported earlier.</li>
-</ul>
+        <p>VAR and VARX estimation with linear restrictions and lag-order selection.</p>
+<p><code>varx_estimate</code> supports least squares and one-step maximum likelihood,
+with optional exogenous regressors. <code>varx_estimate_cml</code> iterates between
+coefficient estimation and residual-covariance estimation until the
+covariance stabilizes.</p>
+<p>The estimators use vectorized generalized least squares with the matrix
+packing conventions in <code>linalg.special_matrices</code>.</p>
 
 
 
@@ -5114,14 +4942,29 @@ coefficient vector theta = RR @ gamma + r, via GLS using the given
 <p>method="ls" (default): residual covariance normalized by
 (n_usable - K*p - L) degrees of freedom. method="ml": normalized by
 n_usable (and the returned theta additionally includes the vech of
-the Cholesky factor of Sigma, matching the original's convention).</p>
-<p>Original: ects/{var_constrained_estimation_onestep,
-varx_constrained_estimation_onestep}.m</p>
+the Cholesky factor of Sigma).</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/econometrics/var.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 65</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 48</span>
+<span class="normal"> 49</span>
+<span class="normal"> 50</span>
+<span class="normal"> 51</span>
+<span class="normal"> 52</span>
+<span class="normal"> 53</span>
+<span class="normal"> 54</span>
+<span class="normal"> 55</span>
+<span class="normal"> 56</span>
+<span class="normal"> 57</span>
+<span class="normal"> 58</span>
+<span class="normal"> 59</span>
+<span class="normal"> 60</span>
+<span class="normal"> 61</span>
+<span class="normal"> 62</span>
+<span class="normal"> 63</span>
+<span class="normal"> 64</span>
+<span class="normal"> 65</span>
 <span class="normal"> 66</span>
 <span class="normal"> 67</span>
 <span class="normal"> 68</span>
@@ -5275,27 +5118,7 @@ varx_constrained_estimation_onestep}.m</p>
 <span class="normal">216</span>
 <span class="normal">217</span>
 <span class="normal">218</span>
-<span class="normal">219</span>
-<span class="normal">220</span>
-<span class="normal">221</span>
-<span class="normal">222</span>
-<span class="normal">223</span>
-<span class="normal">224</span>
-<span class="normal">225</span>
-<span class="normal">226</span>
-<span class="normal">227</span>
-<span class="normal">228</span>
-<span class="normal">229</span>
-<span class="normal">230</span>
-<span class="normal">231</span>
-<span class="normal">232</span>
-<span class="normal">233</span>
-<span class="normal">234</span>
-<span class="normal">235</span>
-<span class="normal">236</span>
-<span class="normal">237</span>
-<span class="normal">238</span>
-<span class="normal">239</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">varx_estimate</span><span class="p">(</span>
+<span class="normal">219</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">varx_estimate</span><span class="p">(</span>
     <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">p</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
@@ -5312,10 +5135,7 @@ varx_constrained_estimation_onestep}.m</p>
 <span class="sd">    method="ls" (default): residual covariance normalized by</span>
 <span class="sd">    (n_usable - K*p - L) degrees of freedom. method="ml": normalized by</span>
 <span class="sd">    n_usable (and the returned theta additionally includes the vech of</span>
-<span class="sd">    the Cholesky factor of Sigma, matching the original's convention).</span>
-
-<span class="sd">    Original: ects/{var_constrained_estimation_onestep,</span>
-<span class="sd">    varx_constrained_estimation_onestep}.m</span>
+<span class="sd">    the Cholesky factor of Sigma).</span>
 <span class="sd">    """</span>
     <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">n_obs</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">y</span><span class="o">.</span><span class="n">shape</span>
@@ -5490,38 +5310,35 @@ varx_constrained_estimation_onestep}.m</p>
         <p>Concentrated (iterated) maximum likelihood VARX estimation: alternate
 one-step ML estimation and re-estimating Sigma from the residuals
 until det(Sigma) stabilizes.</p>
-<p>Original: ects/varx_cml.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/econometrics/var.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">242</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">222</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span>
+<span class="normal">233</span>
+<span class="normal">234</span>
+<span class="normal">235</span>
+<span class="normal">236</span>
+<span class="normal">237</span>
+<span class="normal">238</span>
+<span class="normal">239</span>
+<span class="normal">240</span>
+<span class="normal">241</span>
+<span class="normal">242</span>
 <span class="normal">243</span>
 <span class="normal">244</span>
 <span class="normal">245</span>
-<span class="normal">246</span>
-<span class="normal">247</span>
-<span class="normal">248</span>
-<span class="normal">249</span>
-<span class="normal">250</span>
-<span class="normal">251</span>
-<span class="normal">252</span>
-<span class="normal">253</span>
-<span class="normal">254</span>
-<span class="normal">255</span>
-<span class="normal">256</span>
-<span class="normal">257</span>
-<span class="normal">258</span>
-<span class="normal">259</span>
-<span class="normal">260</span>
-<span class="normal">261</span>
-<span class="normal">262</span>
-<span class="normal">263</span>
-<span class="normal">264</span>
-<span class="normal">265</span>
-<span class="normal">266</span>
-<span class="normal">267</span>
-<span class="normal">268</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">varx_estimate_cml</span><span class="p">(</span>
+<span class="normal">246</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">varx_estimate_cml</span><span class="p">(</span>
     <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">p</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
@@ -5532,8 +5349,6 @@ until det(Sigma) stabilizes.</p>
 <span class="w">    </span><span class="sd">"""Concentrated (iterated) maximum likelihood VARX estimation: alternate</span>
 <span class="sd">    one-step ML estimation and re-estimating Sigma from the residuals</span>
 <span class="sd">    until det(Sigma) stabilizes.</span>
-
-<span class="sd">    Original: ects/varx_cml.m</span>
 <span class="sd">    """</span>
     <span class="n">y_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">k</span> <span class="o">=</span> <span class="n">y_arr</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
@@ -5568,48 +5383,43 @@ until det(Sigma) stabilizes.</p>
         <p>Select the VARX lag order by evaluating BIC, AICa (alpha=3), AICc,
 SIC, FPE, AIC, and HQ information criteria across p=0..p_max (or the
 explicit lag values in p_max, if given as an array).</p>
-<p>Original: ects/varx_order.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/econometrics/var.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">278</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span>
 <span class="normal">279</span>
 <span class="normal">280</span>
 <span class="normal">281</span>
 <span class="normal">282</span>
 <span class="normal">283</span>
 <span class="normal">284</span>
-<span class="normal">285</span>
-<span class="normal">286</span>
-<span class="normal">287</span>
-<span class="normal">288</span>
-<span class="normal">289</span>
-<span class="normal">290</span>
-<span class="normal">291</span>
-<span class="normal">292</span>
-<span class="normal">293</span>
-<span class="normal">294</span>
-<span class="normal">295</span>
-<span class="normal">296</span>
-<span class="normal">297</span>
-<span class="normal">298</span>
-<span class="normal">299</span>
-<span class="normal">300</span>
-<span class="normal">301</span>
-<span class="normal">302</span>
-<span class="normal">303</span>
-<span class="normal">304</span>
-<span class="normal">305</span>
-<span class="normal">306</span>
-<span class="normal">307</span>
-<span class="normal">308</span>
-<span class="normal">309</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">varx_order</span><span class="p">(</span><span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">p_max</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VARXOrderResult</span><span class="p">:</span>
+<span class="normal">285</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">varx_order</span><span class="p">(</span><span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">p_max</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VARXOrderResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Select the VARX lag order by evaluating BIC, AICa (alpha=3), AICc,</span>
 <span class="sd">    SIC, FPE, AIC, and HQ information criteria across p=0..p_max (or the</span>
 <span class="sd">    explicit lag values in p_max, if given as an array).</span>
-
-<span class="sd">    Original: ects/varx_order.m</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isscalar</span><span class="p">(</span><span class="n">p_max</span><span class="p">):</span>
         <span class="n">p_values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">p_max</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
@@ -5658,25 +5468,18 @@ explicit lag values in p_max, if given as an array).</p>
 <span class="sd">Compare two sets of cross-equation restrictions in a SUR model. Changing restrictions</span>
 <span class="sd">also changes the covariance used for weighting.</span>
 
+<span class="sd">This three-equation example follows Judge, Hill, Griffiths, Lütkepohl and</span>
+<span class="sd">Lee (1988), pages 460–462. The 30-observation sample relates log income to</span>
+<span class="sd">log prices and log quantity. Restrictions reduce 15 coefficients to either</span>
+<span class="sd">nine or seven free parameters.</span>
+
+<span class="sd">Estimate a residual covariance under each restriction, then use each</span>
+<span class="sd">covariance to weight the final restricted SUR fit. The seven-parameter</span>
+<span class="sd">model ties positions 8 and 12 to position 4 in the restriction index.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Count free coefficients in each model and verify the restricted equalities.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx4b.m -- Judge, Hill, Griffiths,</span>
-<span class="sd">Lutkepohl &amp; Lee [1988], pages 460-462: restricted SUR estimation of a</span>
-<span class="sd">3-equation system (log income on log prices + log quantity, 15 stacked</span>
-<span class="sd">coefficients restricted to 7/9 free parameters) on a 30-observation</span>
-<span class="sd">embedded dataset, comparing two different restricted-residual Sigma</span>
-<span class="sd">estimates used as the GLS weighting matrix for the final restricted SUR</span>
-<span class="sd">fit.</span>
-
-<span class="sd">Three steps, exactly as the original: (1) Sigma1 from a 9-free-parameter</span>
-<span class="sd">restriction (`w`), (2) Sigma2 from a more tightly restricted 7-free-</span>
-<span class="sd">parameter version of the same `w` (indices 8 and 12 tied to the same</span>
-<span class="sd">free parameter as index 4), (3) the final restricted SUR fit run once</span>
-<span class="sd">with each Sigma.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -5759,25 +5562,18 @@ explicit lag values in p_max, if given as an array).</p>
 <span class="sd">Fit log-level endogenous series with a lagged exogenous investment series and a</span>
 <span class="sd">constant. Including levels does not establish stationarity.</span>
 
+<span class="sd">Following Lütkepohl (1991), chapter 10, equation 10.2.4, fit income and</span>
+<span class="sd">consumption to their own lag and lagged investment. Use the same 76</span>
+<span class="sd">observations as `varx1a.py`, but in log levels.</span>
+
+<span class="sd">`varx_estimate` adds the endogenous lag automatically for `p=1`. The</span>
+<span class="sd">exogenous columns are a constant and lagged investment. Stacking `phi` and</span>
+<span class="sd">`beta` gives coefficients in the order lagged income, lagged consumption,</span>
+<span class="sd">constant, and lagged investment.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Identify each lag block in the design before changing the lag order.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx2a.m -- Lutkepohl [1991], chapter</span>
-<span class="sd">10: estimation of the reduced form (10.2.4) of a system of dynamic</span>
-<span class="sd">simultaneous equations relating West German Income and Consumption to</span>
-<span class="sd">their own lag and lagged Investment, on the same 76-row Lutkepohl.asc</span>
-<span class="sd">data as varx1a.py (log-levels here, not log-differences).</span>
-
-<span class="sd">`varx_ls(y, x, 1)` with `x = [ones(76,1) lag1(Investment)]` and p=1</span>
-<span class="sd">means the regressors are the endogenous lag y_{t-1} = [Income(t-1),</span>
-<span class="sd">Consumption(t-1)] (added automatically by `varx_estimate` for p=1) plus</span>
-<span class="sd">the exogenous [constant, Investment(t-1)] -- exactly the 4-column layout</span>
-<span class="sd">the original prints under the header "Inc(t-1)  Cons(t-1)  Constant</span>
-<span class="sd">Inv(t-1)". `results.B` (not a field on `VARXResult`) is reconstructed as</span>
-<span class="sd">`np.hstack([phi, beta])`, matching that same column order.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -5897,26 +5693,18 @@ explicit lag values in p_max, if given as an array).</p>
 <span class="sd">Fit two equations with restrictions, then use estimated cross-equation residual</span>
 <span class="sd">covariance for feasible GLS. This covariance describes errors, not regressors.</span>
 
+<span class="sd">This two-equation example follows Judge, Hill, Griffiths, Lütkepohl and Lee</span>
+<span class="sd">(1988), *Introduction to the Theory and Practice of Econometrics*, pages</span>
+<span class="sd">444–455. The embedded sample has 20 observations; restrictions reduce ten</span>
+<span class="sd">coefficients to five free parameters.</span>
+
+<span class="sd">First fit with an identity residual covariance, then use the estimated</span>
+<span class="sd">residual covariance for GLS. With `p=0`, there are no autoregressive lags</span>
+<span class="sd">and the coefficient matrix is `result.beta`.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare the initial and updated residual covariance estimates.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx4a.m -- Judge, Hill, Griffiths,</span>
-<span class="sd">Lutkepohl &amp; Lee [1988], "Introduction to the Theory and Practice of</span>
-<span class="sd">Econometrics", pages 444-455: restricted SUR (seemingly-unrelated-</span>
-<span class="sd">regressions) estimation of a 2-equation system with 10 stacked</span>
-<span class="sd">coefficients restricted down to 5 free parameters (via `design(w)`), on</span>
-<span class="sd">a small 20-observation embedded dataset.</span>
-
-<span class="sd">Two-step procedure, exactly as the original: first estimate with an</span>
-<span class="sd">identity residual covariance (`sigma=None`) to obtain a residual</span>
-<span class="sd">covariance estimate, then re-estimate using that Sigma as the GLS</span>
-<span class="sd">weighting matrix (`varx_cls` -&gt; `varx_estimate(..., method="ls")` in</span>
-<span class="sd">both steps; `p=0` means no autoregressive lags, i.e. this is a pure</span>
-<span class="sd">restricted SUR regression via the VARX machinery, `results.B` here is</span>
-<span class="sd">just `result.beta` since `p=0` makes `result.phi` empty).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -5978,15 +5766,13 @@ explicit lag values in p_max, if given as an array).</p>
 <span class="sd">Repeat the VARX restrictions with conditional maximum likelihood. Cross-equation</span>
 <span class="sd">residual covariance influences a restricted system fit.</span>
 
+<span class="sd">Use the same data and coefficient restrictions as `varx2b.py`, following</span>
+<span class="sd">Lütkepohl (1991), chapter 10. Here `varx_estimate_cml` fits the model by</span>
+<span class="sd">concentrated, iterated maximum likelihood.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare estimates and residual covariance with varx2b.py.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx2c.m -- identical setup to</span>
-<span class="sd">varx2b.py, but estimated via `varx_cml` -&gt; `varx_estimate_cml`</span>
-<span class="sd">(concentrated/iterated ML) instead of restricted LS.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -6110,25 +5896,17 @@ explicit lag values in p_max, if given as an array).</p>
 <span class="sd">Impose zero restrictions and compare least squares with conditional maximum likelihood.</span>
 <span class="sd">Selecting restrictions after inspecting significance changes inferential interpretation.</span>
 
+<span class="sd">Following Lütkepohl (1991), chapter 5, fourteen of the VAR(2)'s 21</span>
+<span class="sd">coefficients are fixed at zero. Compare restricted least squares with</span>
+<span class="sd">concentrated, iterated maximum likelihood for the seven remaining parameters.</span>
+
+<span class="sd">`design(w)` creates a 21-by-7 restriction matrix: zero marks a fixed</span>
+<span class="sd">coefficient, while a positive index selects a free parameter. Pass this</span>
+<span class="sd">matrix and the fixed offsets as `restriction=(RR, r)`.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Reconstruct the full coefficient array and verify every imposed zero.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx1d.m -- Lutkepohl [1991], chapter 5:</span>
-<span class="sd">re-estimates the VAR(2) model from varx1a.py with 14 of its 21</span>
-<span class="sd">coefficients restricted to exactly 0 (the ones that came out</span>
-<span class="sd">non-significant in the unrestricted fit), leaving only 7 free</span>
-<span class="sd">parameters, via both the LS (`varx_cls` -&gt; `varx_estimate(...,</span>
-<span class="sd">method="ls")`) and concentrated/iterated-ML (`varx_cml` -&gt;</span>
-<span class="sd">`varx_estimate_cml`) restricted estimators, and compares the two</span>
-<span class="sd">resulting B = [Phi, beta] matrices.</span>
-
-<span class="sd">`RR = design(w)` builds the (21, 7) restriction matrix directly from the</span>
-<span class="sd">free-parameter index vector `w` (0 = restricted to r=0, k = maps to free</span>
-<span class="sd">parameter k), exactly matching `quanttoolbox`'s `restriction=(RR, r)`</span>
-<span class="sd">convention.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -6263,19 +6041,15 @@ explicit lag values in p_max, if given as an array).</p>
 <span class="sd">Impose coefficient values, including a fixed one and fixed zeros. Restrictions reduce</span>
 <span class="sd">free coordinates rather than deleting observed variables.</span>
 
+<span class="sd">Following Lütkepohl (1991), chapter 10, impose four restrictions on the</span>
+<span class="sd">model in `varx2a.py`: the income autoregressive coefficient is one; lagged</span>
+<span class="sd">consumption and the constant are zero in the income equation; and lagged</span>
+<span class="sd">investment is zero in the consumption equation. Fit with restricted least</span>
+<span class="sd">squares.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Verify the imposed values directly in the fitted coefficient matrix.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx2b.m -- Lutkepohl [1991], chapter</span>
-<span class="sd">10: re-estimates the reduced-form dynamic simultaneous-equations model</span>
-<span class="sd">from varx2a.py with four coefficients restricted: the Inc(t-1)</span>
-<span class="sd">coefficient in the Inc(t) equation fixed at 1, and the Cons(t-1)/</span>
-<span class="sd">constant coefficients in the Inc(t) equation and the Inv(t-1)</span>
-<span class="sd">coefficient in the Cons(t) equation all fixed at 0 -- via `varx_cls` -&gt;</span>
-<span class="sd">`varx_estimate(..., method="ls")`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -6402,33 +6176,24 @@ explicit lag values in p_max, if given as an array).</p>
 <span class="sd">restrictions and instrument validity are substantive assumptions; iterative fits need</span>
 <span class="sd">convergence checks.</span>
 
+<span class="sd">This three-equation simultaneous model follows Judge, Hill, Griffiths,</span>
+<span class="sd">Lütkepohl and Lee (1988), pages 636–663, using 20 embedded observations.</span>
+<span class="sd">Compare OLS, two-stage and three-stage feasible GLS, and limited-information</span>
+<span class="sd">maximum likelihood. Each fit yields structural matrices `Gamma` and `B` and</span>
+<span class="sd">a reduced form `PI = -B @ inv(Gamma)`.</span>
+
+<span class="sd">Each GLS step uses the preceding residual covariance. The ML estimator</span>
+<span class="sd">starts its internal covariance iteration from the identity, so convergence</span>
+<span class="sd">to the same solution as a fit with another starting covariance is not</span>
+<span class="sd">guaranteed. Inspect the likelihood and convergence diagnostics; a tolerance</span>
+<span class="sd">of 1e-20 is below ordinary floating-point resolution.</span>
+
+<span class="sd">`reshaper` reconstructs `Gamma` and `B` in row-major order from their</span>
+<span class="sd">respective sections of the parameter vector.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare reduced-form predictions as well as structural coefficient tables.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx5a.m -- Judge, Hill, Griffiths,</span>
-<span class="sd">Lutkepohl &amp; Lee [1988], pages 636-663: a 3-equation simultaneous linear</span>
-<span class="sd">model estimated four ways -- OLS, GLS-2S, GLS-3S, LIML -- on a</span>
-<span class="sd">20-observation embedded dataset, recovering the structural Gamma/B</span>
-<span class="sd">matrices and the implied reduced form PI = -B @ inv(Gamma) at each step.</span>
-
-<span class="sd">The original manually iterates feasible GLS across steps 1-3 (each</span>
-<span class="sd">`varx_cls` call re-estimates Sigma, then feeds it into the next call as</span>
-<span class="sd">the GLS weight) before switching to `varx_cml` (-&gt; `varx_estimate_cml`,</span>
-<span class="sd">concentrated/iterated ML) for the LIML step, seeded from step 3's Sigma</span>
-<span class="sd">via `VARX_Tol = 1e-20`. `varx_estimate_cml` here always starts its own</span>
-<span class="sd">internal iteration from the identity matrix rather than accepting a</span>
-<span class="sd">seed Sigma. The translation therefore calls `varx_estimate_cml` directly.</span>
-<span class="sd">Convergence to the same solution from different starting covariances is</span>
-<span class="sd">not guaranteed; inspect the fitted likelihood and convergence diagnostics.</span>
-<span class="sd">The historical tolerance 1e-20 is below ordinary floating-point resolution.</span>
-
-<span class="sd">`theta(1:9)` reshaped (row-major, truncating/ignoring the rest) into</span>
-<span class="sd">Gamma, and `theta(10:24)` reshaped into B, are both translated via the</span>
-<span class="sd">ported `reshaper` (row-major reshape/recycle) exactly as in the</span>
-<span class="sd">original.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -6504,20 +6269,13 @@ explicit lag values in p_max, if given as an array).</p>
 <span class="sd">Compare information criteria across candidate lag lengths. Smaller scores balance fit</span>
 <span class="sd">and complexity; different criteria may choose different orders.</span>
 
+<span class="sd">Following Lütkepohl (1991), chapter 5, compare BIC, AICa, AICc, SIC, FPE,</span>
+<span class="sd">AIC, and HQ over lag orders one through five. The data are the same log</span>
+<span class="sd">changes as in `varx1a.py`, with a column of ones as the exogenous constant.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Record each criterion winner rather than choosing the best in-sample fit.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx1e.m -- Lutkepohl [1991], chapter 5:</span>
-<span class="sd">lag-order selection (BIC/AICa/AICc/SIC/FPE/AIC/HQ) for a VAR model on the</span>
-<span class="sd">same log-differenced West German investment/income/consumption data as</span>
-<span class="sd">varx1a.py, over p = 1..5.</span>
-
-<span class="sd">`varx_order(y, 1, seqa(1, 1, 5))` in the original again passes the scalar</span>
-<span class="sd">`1` for the exogenous regressor `x`, i.e. "just a constant"; `seqa(1,</span>
-<span class="sd">1, 5)` is the sequence 1, 2, 3, 4, 5 (`np.arange(1, 6)`).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -6644,17 +6402,13 @@ explicit lag values in p_max, if given as an array).</p>
 <span class="sd">Use a tiny design to check that a VAR with no autoregressive lags reduces to regression.</span>
 <span class="sd">This is a useful starting point before the larger VARX examples.</span>
 
+<span class="sd">Five observations make the coefficient comparison easy to inspect. With</span>
+<span class="sd">`p=0`, VARX adds no autoregressive lags, so its coefficient estimates should</span>
+<span class="sd">match OLS on the same regressor matrix.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare fitted values and coefficient orientation with OLS.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx3.m -- a trivial 5-observation</span>
-<span class="sd">example comparing plain OLS against `varx_estimate(..., p=0)` on the</span>
-<span class="sd">same regressor matrix. With no autoregressive lags (p=0), VARX</span>
-<span class="sd">estimation collapses to OLS, so `theta`/`beta` from the second call</span>
-<span class="sd">should match `beta` from the first.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -6692,31 +6446,19 @@ explicit lag values in p_max, if given as an array).</p>
 <span class="sd">Fit a VAR(2) to log differences of three economic series. Coefficient blocks correspond</span>
 <span class="sd">to lagged variables; the constant is a separate regressor.</span>
 
+<span class="sd">The example follows Lütkepohl (1991), *Introduction to Multiple Time Series</span>
+<span class="sd">Analysis*, section 3.2.3. It fits a VAR(2) to log changes in West German</span>
+<span class="sd">investment, income, and consumption from 1960Q1 to 1978Q4, using the first 76</span>
+<span class="sd">of the 92 embedded observations.</span>
+
+<span class="sd">`varx_estimate` stacks autoregressive coefficients before exogenous</span>
+<span class="sd">coefficients, so the constant is the last column of `B`; it appears first in</span>
+<span class="sd">the book. Pass `x = np.ones((n, 1))` for a constant. First differences begin</span>
+<span class="sd">with a NaN row, which the estimator drops.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Reduce the lag order and compare residual covariance.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx1a.m -- Lutkepohl [1991],</span>
-<span class="sd">"Introduction to Multiple Time Series Analysis", section 3.2.3:</span>
-<span class="sd">estimation of a VAR(2) process on log-differenced West German</span>
-<span class="sd">investment/income/consumption data (1960Q1-1978Q4, the first 76 of the</span>
-<span class="sd">92 rows in Lutkepohl.asc, embedded directly below per the project's</span>
-<span class="sd">convention).</span>
-
-<span class="sd">Note (preserved from the original): the constant is the FIRST column of</span>
-<span class="sd">B in Lutkepohl's book, but ends up the LAST column of B here, since</span>
-<span class="sd">`varx_estimate` places the autoregressive (Phi) columns before the</span>
-<span class="sd">exogenous (beta) columns in its stacked coefficient layout -- the same</span>
-<span class="sd">convention the original MATLAB program already followed.</span>
-
-<span class="sd">`varx_ls(y, 1, 2)` in the original passes the scalar `1` as the</span>
-<span class="sd">exogenous regressor `x`, which is the classic GAUSS/MATLAB-toolbox</span>
-<span class="sd">shorthand for "just a constant" (equivalent to `ones(n, 1)`); that is</span>
-<span class="sd">translated literally as `x = np.ones((n, 1))` below. `lag1` (first row</span>
-<span class="sd">undefined/NaN, replaced by `varx_estimate`'s own NaN-row-dropping logic)</span>
-<span class="sd">is translated as a plain first-difference with a leading NaN.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -6851,23 +6593,16 @@ explicit lag values in p_max, if given as an array).</p>
 <span class="sd">Test a joint set of lag coefficients with a Wald statistic. Granger predictability is</span>
 <span class="sd">not evidence of a structural causal mechanism.</span>
 
+<span class="sd">Following Lütkepohl (1991), section 3.6, the Wald test asks whether lagged</span>
+<span class="sd">income and consumption help predict investment in the VAR(2) from</span>
+<span class="sd">`varx1a.py`. The null sets positions 4, 7, 13, and 16 of the stacked</span>
+<span class="sd">21-coefficient vector to zero, using one-based numbering. The constraint</span>
+<span class="sd">function selects these entries from the unrestricted fit; it does not</span>
+<span class="sd">restrict the estimation itself.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Inspect the restricted coefficient indices before interpreting the p-value.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx1b.m -- Lutkepohl [1991], section</span>
-<span class="sd">3.6: Wald test for no Granger-causality from income/consumption to</span>
-<span class="sd">investment in the VAR(2) model estimated in varx1a.py (same</span>
-<span class="sd">log-differenced Lutkepohl.asc data), i.e. H0: theta[4] = theta[7] =</span>
-<span class="sd">theta[13] = theta[16] = 0 (1-indexed positions in the 21-element stacked</span>
-<span class="sd">coefficient vector).</span>
-
-<span class="sd">`RR = [design([4;7;13;16]) zeros(4,5)]` is only used to build the</span>
-<span class="sd">constraint function `C(theta) = RR @ theta` -- it is not a restriction</span>
-<span class="sd">passed to `varx_estimate` here, so it's translated as a direct 4-element</span>
-<span class="sd">index/select into theta rather than via `design`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -7003,21 +6738,16 @@ explicit lag values in p_max, if given as an array).</p>
 <span class="sd">Test restrictions on the residual covariance parameterization. Contemporaneous</span>
 <span class="sd">correlation alone does not identify a causal direction.</span>
 
+<span class="sd">Following Lütkepohl (1991), section 3.6, the Wald test concerns</span>
+<span class="sd">instantaneous causality from income and consumption to investment. With</span>
+<span class="sd">`method="ml"`, `theta` contains 21 regression coefficients followed by the</span>
+<span class="sd">six lower-triangular entries of the residual covariance's Cholesky factor.</span>
+<span class="sd">The tested positions 23 and 24, using one-based numbering, lie in that</span>
+<span class="sd">Cholesky block.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare the residual correlation matrix with the tested restriction.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/varx1c.m -- Lutkepohl [1991], section</span>
-<span class="sd">3.6: Wald test for no instantaneous causality from income/consumption to</span>
-<span class="sd">investment, on the ML estimate of the VAR(2) model from varx1a.py/</span>
-<span class="sd">varx1b.py's data. `varx_ls`/`varx_ml` map to `varx_estimate(...,</span>
-<span class="sd">method="ls"|"ml")`; with method="ml" the returned `theta` is the</span>
-<span class="sd">21-element stacked coefficient vector followed by the 6-element vech of</span>
-<span class="sd">the Cholesky factor of Sigma (`varx_estimate`'s documented ML</span>
-<span class="sd">convention), so theta[23]/theta[24] (1-indexed) fall within that</span>
-<span class="sd">appended Cholesky block -- exactly as in the original.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -7164,23 +6894,14 @@ explicit lag values in p_max, if given as an array).</p>
     <div class="doc doc-contents first">
 
         <p>Linear-Gaussian state-space models and the Kalman filter.</p>
-<p>Ported from QuantToolBox/ects/{state_space_model,ssm_set,ssm_steady_state,
-Kalman_filtering}.m</p>
-<p>Model convention (matching the original):</p>
-<div class="highlight"><pre><span></span><code>measurement:  y_t = Z_t @ a_t + d_t + eps_t,   eps_t ~ N(0, H_t)
-transition:   a_t = T_t @ a_{t-1} + c_t + R_t @ eta_t,   eta_t ~ N(0, Q_t)
+<p>The measurement and transition equations are:</p>
+<div class="highlight"><pre><span></span><code>y_t = Z_t @ a_t + d_t + eps_t,       eps_t ~ N(0, H_t)
+a_t = T_t @ a_{t-1} + c_t + R_t @ eta_t,   eta_t ~ N(0, Q_t)
 </code></pre></div>
-<p>Translation notes:</p>
-<ul>
-<li><code>state_space_model</code>/<code>ssm_set</code> (construct and validate a state-space
-  model, optionally time-varying via 3-D arrays) are consolidated into
-  the <code>StateSpaceModel</code> dataclass, whose <code>__post_init__</code> performs the
-  same dimension-consistency checks the original returned as a
-  <code>retcode</code> flag.</li>
-<li>Singular innovation covariances use their positive-eigenvalue subspace.
-  Likelihoods are evaluated on that support; impossible observations are
-  rejected instead of receiving an artificial determinant floor.</li>
-</ul>
+<p><code>StateSpaceModel</code> checks matrix dimensions, including time-varying
+three-dimensional arrays. Singular innovation covariances use their
+positive-eigenvalue subspace. Likelihoods are evaluated on that support;
+impossible observations are rejected.</p>
 
 
 
@@ -7222,9 +6943,6 @@ transition:   a_t = T_t @ a_{t-1} + c_t + R_t @ eta_t,   eta_t ~ N(0, Q_t)
         <p>Linear-Gaussian state-space model. Pass time-invariant matrices (2-D
 arrays) for a constant model, or time-varying matrices (3-D arrays,
 last axis = time) for a time-varying one.</p>
-<p>Original: ects/state_space_model.m (+ ects/ssm_set.m for allocating
-empty time-varying matrix blocks -- just use <code>np.zeros((n, m, nobs))</code>
-etc. directly in Python instead of a dedicated allocator function)</p>
 
 
 
@@ -7274,12 +6992,26 @@ support, with numerical rank and pseudo-determinant. A fully deterministic
 observation matching its prediction has log mass zero. An observation
 outside the support raises ValueError because its conditional state is
 undefined. Indefinite innovation covariances are also rejected.</p>
-<p>Original: ects/Kalman_filtering.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/econometrics/kalman.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">117</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span>
+<span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span>
+<span class="normal">113</span>
+<span class="normal">114</span>
+<span class="normal">115</span>
+<span class="normal">116</span>
+<span class="normal">117</span>
 <span class="normal">118</span>
 <span class="normal">119</span>
 <span class="normal">120</span>
@@ -7361,24 +7093,7 @@ undefined. Indefinite innovation covariances are also rejected.</p>
 <span class="normal">196</span>
 <span class="normal">197</span>
 <span class="normal">198</span>
-<span class="normal">199</span>
-<span class="normal">200</span>
-<span class="normal">201</span>
-<span class="normal">202</span>
-<span class="normal">203</span>
-<span class="normal">204</span>
-<span class="normal">205</span>
-<span class="normal">206</span>
-<span class="normal">207</span>
-<span class="normal">208</span>
-<span class="normal">209</span>
-<span class="normal">210</span>
-<span class="normal">211</span>
-<span class="normal">212</span>
-<span class="normal">213</span>
-<span class="normal">214</span>
-<span class="normal">215</span>
-<span class="normal">216</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">kalman_filter</span><span class="p">(</span>
+<span class="normal">199</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">kalman_filter</span><span class="p">(</span>
     <span class="n">ssm</span><span class="p">:</span> <span class="n">StateSpaceModel</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">a0</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">p0</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">KalmanFilterResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Run the Kalman filter for the given state-space model, observations</span>
@@ -7389,8 +7104,6 @@ undefined. Indefinite innovation covariances are also rejected.</p>
 <span class="sd">    observation matching its prediction has log mass zero. An observation</span>
 <span class="sd">    outside the support raises ValueError because its conditional state is</span>
 <span class="sd">    undefined. Indefinite innovation covariances are also rejected.</span>
-
-<span class="sd">    Original: ects/Kalman_filtering.m</span>
 <span class="sd">    """</span>
     <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">n</span><span class="p">,</span> <span class="n">m</span> <span class="o">=</span> <span class="n">ssm</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="n">ssm</span><span class="o">.</span><span class="n">m</span>
@@ -7498,33 +7211,28 @@ undefined. Indefinite innovation covariances are also rejected.</p>
         <p>Steady-state (unconditional) mean and covariance of the state, for a
 time-invariant, stable state-space model: a_bar = (I-T)^-1 c,
 vec(P_bar) = (I - T ⊗ T)^-1 vec(R Q R').</p>
-<p>Original: ects/ssm_steady_state.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/econometrics/kalman.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 86</span>
-<span class="normal"> 87</span>
-<span class="normal"> 88</span>
-<span class="normal"> 89</span>
-<span class="normal"> 90</span>
-<span class="normal"> 91</span>
-<span class="normal"> 92</span>
-<span class="normal"> 93</span>
-<span class="normal"> 94</span>
-<span class="normal"> 95</span>
-<span class="normal"> 96</span>
-<span class="normal"> 97</span>
-<span class="normal"> 98</span>
-<span class="normal"> 99</span>
-<span class="normal">100</span>
-<span class="normal">101</span>
-<span class="normal">102</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">steady_state</span><span class="p">(</span><span class="n">ssm</span><span class="p">:</span> <span class="n">StateSpaceModel</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">73</span>
+<span class="normal">74</span>
+<span class="normal">75</span>
+<span class="normal">76</span>
+<span class="normal">77</span>
+<span class="normal">78</span>
+<span class="normal">79</span>
+<span class="normal">80</span>
+<span class="normal">81</span>
+<span class="normal">82</span>
+<span class="normal">83</span>
+<span class="normal">84</span>
+<span class="normal">85</span>
+<span class="normal">86</span>
+<span class="normal">87</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">steady_state</span><span class="p">(</span><span class="n">ssm</span><span class="p">:</span> <span class="n">StateSpaceModel</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Steady-state (unconditional) mean and covariance of the state, for a</span>
 <span class="sd">    time-invariant, stable state-space model: a_bar = (I-T)^-1 c,</span>
 <span class="sd">    vec(P_bar) = (I - T ⊗ T)^-1 vec(R Q R').</span>
-
-<span class="sd">    Original: ects/ssm_steady_state.m</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">ssm</span><span class="o">.</span><span class="n">time_varying</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"steady_state: model is time-varying"</span><span class="p">)</span>
@@ -7558,16 +7266,12 @@ vec(P_bar) = (I - T ⊗ T)^-1 vec(R Q R').</p>
 <span class="sd">Build pointwise Gaussian bands from filtered-state covariance. These condition on known</span>
 <span class="sd">model parameters and are not prediction intervals for future observations.</span>
 
+<span class="sd">The data and model match `kalman3a.py`. For the first state component, the</span>
+<span class="sd">pointwise band is `a_filt[t, 0] ± 1.96 * sqrt(P_filt[t, 0, 0])`.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Increase observation noise and compare band widths.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/kalman3c.m -- same model and data as</span>
-<span class="sd">kalman3a.py; extracts the filtered first state component alpha(t) =</span>
-<span class="sd">a(t)[0] and its 95% confidence band alpha(t) +/- 1.96*sqrt(P(t)[0,0])</span>
-<span class="sd">(numeric core only, the original's plot is dropped).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -7716,18 +7420,14 @@ vec(P_bar) = (I - T ⊗ T)^-1 vec(R Q R').</p>
 <span class="sd">state-noise covariance. Stationary initialization supplies a prior before observing</span>
 <span class="sd">data.</span>
 
+<span class="sd">The embedded Kalman3 series has 100 observations and two observed variables.</span>
+<span class="sd">The model has two latent states and constant system matrices. The initial</span>
+<span class="sd">state mean and covariance come from the stationary distribution. The output</span>
+<span class="sd">shows the first ten filtered states and their covariance matrices.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Increase observation noise and inspect filtered-state uncertainty.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/kalman3a.m -- runs the Kalman filter for</span>
-<span class="sd">a general fixed, time-invariant 2-state / 2-observation state-space</span>
-<span class="sd">model on the 100-observation Kalman3.asc series (embedded directly</span>
-<span class="sd">below), starting from the steady-state mean/covariance of the state,</span>
-<span class="sd">and prints the filtered state a(t) and its covariance P(t) for the</span>
-<span class="sd">first 10 observations.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -7876,24 +7576,17 @@ vec(P_bar) = (I - T ⊗ T)^-1 vec(R Q R').</p>
 <span class="sd">Run a local-linear-trend model with fixed noise parameters. Separate the latent level,</span>
 <span class="sd">its slope, and observation noise.</span>
 
+<span class="sd">The data are 61 annual US GNP observations from 1909–1969, embedded below,</span>
+<span class="sd">from Harvey (1990), *Forecasting, Structural Time Series and the Kalman</span>
+<span class="sd">Filter*, pages 89–90. The state contains level and slope; the observation,</span>
+<span class="sd">level, and slope noise standard deviations are 1, 0.5, and 0.5.</span>
+
+<span class="sd">`a_pred` is the state before observing the current value; `a_filt` is the</span>
+<span class="sd">state after incorporating it.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Increase slope noise and observe how quickly the estimated slope can change.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/kalman2a.m -- Harvey [1990],</span>
-<span class="sd">"Forecasting, Structural Time Series and the Kalman Filter", pages</span>
-<span class="sd">89-90: runs the Kalman filter for a Local Linear Trend (LLT) model</span>
-<span class="sd">(state = [level, slope]) on 61 annual US GNP observations (1909-1969,</span>
-<span class="sd">Gnp.asc, embedded directly below), with fixed</span>
-<span class="sd">(sigma_epsilon, sigma_eta1, sigma_eta2) = (1, 0.5, 0.5) -- numeric core</span>
-<span class="sd">only, the original's dual-axes plot (level + slope) is dropped.</span>
-
-<span class="sd">`results.a_cond` (the filtered-ahead state a(t|t-1), used for the level</span>
-<span class="sd">sub-plot) maps to `result.a_pred`; `results.a` (the filtered state</span>
-<span class="sd">a(t|t), computed but only referenced for completeness in the original)</span>
-<span class="sd">maps to `result.a_filt`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -8002,21 +7695,14 @@ vec(P_bar) = (I - T ⊗ T)^-1 vec(R Q R').</p>
 <span class="sd">Estimate trend-model noise scales with the Kalman likelihood. Compare the fitted path</span>
 <span class="sd">with kalman2b.py without expecting identical finite-sample estimates.</span>
 
+<span class="sd">The 61-observation GNP series and model follow Harvey (1990), pages 89–90.</span>
+<span class="sd">The likelihood evaluates the Kalman filter at each trial set of observation,</span>
+<span class="sd">level, and slope noise scales. `np.abs` makes these scales nonnegative but is</span>
+<span class="sd">not differentiable at zero.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Inspect convergence and the estimated slope-noise scale.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/kalman2c.m -- Harvey [1990], pages</span>
-<span class="sd">89-90: time-domain (exact) maximum-likelihood estimation of the Local</span>
-<span class="sd">Linear Trend model's (sigma_epsilon, sigma_eta, sigma_zeta) on the same</span>
-<span class="sd">61-observation Gnp.asc series as kalman2a.py/kalman2b.py, then runs the</span>
-<span class="sd">Kalman filter with the estimated parameters (numeric core only, plot</span>
-<span class="sd">dropped).</span>
-
-<span class="sd">As in kalman1b.py/kalman1c.py, the original's `theta = sqrt(theta.^2)`</span>
-<span class="sd">inside `LLT_ml` is translated as `np.abs(theta)`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -8141,23 +7827,13 @@ vec(P_bar) = (I - T ⊗ T)^-1 vec(R Q R').</p>
 <span class="sd">Estimate local-linear-trend noise scales in the frequency domain, then filter in time.</span>
 <span class="sd">Standard deviations must be squared when constructing covariance matrices.</span>
 
+<span class="sd">The 61-observation GNP series and model follow Harvey (1990), pages 89–90.</span>
+<span class="sd">`whittle_local_linear_trend` fits the three noise scales with BFGS before the</span>
+<span class="sd">Kalman filter estimates the level and slope.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare with the fixed parameters in kalman2a.py.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/kalman2b.m -- Harvey [1990], pages</span>
-<span class="sd">89-90: frequency-domain (Whittle) maximum-likelihood estimation of the</span>
-<span class="sd">Local Linear Trend model's (sigma_epsilon, sigma_eta, sigma_zeta) on the</span>
-<span class="sd">same 61-observation Gnp.asc series as kalman2a.py, then runs the Kalman</span>
-<span class="sd">filter with the estimated parameters (numeric core only, plot dropped).</span>
-
-<span class="sd">The original calls `whittle_local_linear_trend` twice -- once with</span>
-<span class="sd">`WHITTLE_algorithm = 1` (BFGS) and once with `WHITTLE_algorithm = 3`</span>
-<span class="sd">("scoring method") -- keeping only the second result. As established in</span>
-<span class="sd">`whittle1.py`/`whittle.py`'s module docstring, the port only has a single</span>
-<span class="sd">optimizer path (BFGS), so there is just one call here.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -8270,25 +7946,14 @@ vec(P_bar) = (I - T ⊗ T)^-1 vec(R Q R').</p>
 <span class="sd">Despite its historical filename, this is one univariate series, not panel-data</span>
 <span class="sd">regression. Separate the observed series from its latent level.</span>
 
+<span class="sd">The local-level model uses the 71-observation Purse series from Harvey</span>
+<span class="sd">(1990), *Forecasting, Structural Time Series and the Kalman Filter*, pages</span>
+<span class="sd">89–90. Despite the filename, this is a single time series, not a panel model.</span>
+<span class="sd">The filter compares noisy observations with one-step predictions.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Increase observation-noise variance and predict how smoothing will change.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/panel1.m -- despite its filename and the</span>
-<span class="sd">tracker's earlier note ("panel-data example; no ported panel module</span>
-<span class="sd">yet"), this is actually a local-level (random-walk-plus-noise) Kalman</span>
-<span class="sd">filter example (Harvey 1990, pp.89-90) applied to a 71-observation</span>
-<span class="sd">"Purse" series -- it doesn't touch any panel-data functionality. Since</span>
-<span class="sd">`quanttoolbox.econometrics.kalman` *is* ported, this is translated</span>
-<span class="sd">properly rather than left as a gap; the tracker entry is corrected</span>
-<span class="sd">accordingly.</span>
-
-<span class="sd">The 71 observations from Purse.asc are embedded directly below, matching</span>
-<span class="sd">the project's convention of self-contained example scripts (numeric core</span>
-<span class="sd">only; the original's plot of y_t vs. the one-step-ahead prediction is</span>
-<span class="sd">dropped).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -8409,26 +8074,20 @@ vec(P_bar) = (I - T ⊗ T)^-1 vec(R Q R').</p>
 <span class="sd">teaching fit fixes observation loadings and intercepts before estimating noise and</span>
 <span class="sd">dynamics.</span>
 
+<span class="sd">Fixing `Z = I` and `d = [10, 0]` identifies the latent scale and origin.</span>
+<span class="sd">The fit estimates eight noise and dynamic parameters, starting from their</span>
+<span class="sd">simulation values. Without identification restrictions, a singular Hessian</span>
+<span class="sd">can invalidate standard errors even when optimization completes.</span>
+
+<span class="sd">The observation and state noise variances are constrained to be nonnegative</span>
+<span class="sd">with an absolute-value transformation. The initial mean and covariance are</span>
+<span class="sd">recomputed from the model's stationary distribution at every trial parameter</span>
+<span class="sd">vector.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare fitted observation likelihoods rather than demanding exact recovery from 100</span>
 <span class="sd">observations.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/kalman3d.m -- maximum-likelihood</span>
-<span class="sd">estimation of the general state-space model used in kalman3a.py/</span>
-<span class="sd">kalman3b.py/kalman3c.py. Unlike the original unrestricted 11-parameter fit,</span>
-<span class="sd">this example fixes Z=I and d=[10, 0] to define the latent scale and origin.</span>
-<span class="sd">It estimates the remaining eight noise and dynamic parameters, starting</span>
-<span class="sd">from their simulation values. Without identification restrictions the</span>
-<span class="sd">Hessian can be singular and standard errors invalid even if the fit runs.</span>
-
-<span class="sd">`theta([4 5 11]) = sqrt(theta([4 5 11]).^2)` in the original enforces</span>
-<span class="sd">H[0,0], H[1,1], Q &gt; 0 (indices 4, 5, 11 in MATLAB's 1-based numbering);</span>
-<span class="sd">translated as `np.abs(theta[[3, 4, 10]])` here. `a0`/`P0` are</span>
-<span class="sd">recomputed from the model's own steady state at every trial `theta`,</span>
-<span class="sd">exactly as in `ssm_ml_fun`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -8604,17 +8263,13 @@ vec(P_bar) = (I - T ⊗ T)^-1 vec(R Q R').</p>
 <span class="sd">Represent constant state-space matrices as repeated three-dimensional arrays. This</span>
 <span class="sd">changes the interface, not the underlying model.</span>
 
+<span class="sd">The data and model match `kalman3a.py`. Repeating each constant matrix along</span>
+<span class="sd">a time axis exercises the time-varying interface and should reproduce the</span>
+<span class="sd">constant-matrix results.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare state estimates and likelihood with kalman3a.py.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/kalman3b.m -- same model and data as</span>
-<span class="sd">kalman3a.py, but broadcasts the (constant) system matrices out to</span>
-<span class="sd">explicit per-period 3-D arrays and runs the Kalman filter through the</span>
-<span class="sd">time-varying code path, to confirm it reproduces the time-invariant</span>
-<span class="sd">path's results exactly (the whole point of the original's exercise).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -8773,31 +8428,19 @@ vec(P_bar) = (I - T ⊗ T)^-1 vec(R Q R').</p>
 <span class="sd">Fit a local-level model using two initial-state conventions. Estimation initialization</span>
 <span class="sd">and the initialization used to display filtered states are separate choices.</span>
 
+<span class="sd">The data are the 71-observation Purse series from Harvey (1990),</span>
+<span class="sd">*Forecasting, Structural Time Series and the Kalman Filter*, pages 89–90.</span>
+<span class="sd">During estimation, compare `a0 = 0` with `a0 = y[0]`. Both subsequent filter</span>
+<span class="sd">runs use `a0 = y[0]` and `P0 = 0`.</span>
+
+<span class="sd">Noise standard deviations are made nonnegative with `np.abs`; this</span>
+<span class="sd">transformation is not differentiable at zero. The likelihood function returns</span>
+<span class="sd">one log-density per observation so covariance calculations retain the</span>
+<span class="sd">individual contributions.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare the first few filtered values with the last few.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/kalman1b.m -- Harvey [1990],</span>
-<span class="sd">"Forecasting, Structural Time Series and the Kalman Filter", pages</span>
-<span class="sd">89-90: time-domain (exact) maximum-likelihood estimation of the</span>
-<span class="sd">local-level model's (sigma_epsilon, sigma_eta) on the same 71-</span>
-<span class="sd">observation Purse.asc series as panel1.py/whittle1.py, comparing two</span>
-<span class="sd">choices of the Kalman filter's initial state a0 used *during</span>
-<span class="sd">estimation* (0, vs. y[0]) -- then re-running the filter with each</span>
-<span class="sd">estimated theta (using a0 = y[0], P0 = 0 for both, matching the</span>
-<span class="sd">original's separate post-estimation filter block) to compare the</span>
-<span class="sd">resulting one-step-ahead predictions.</span>
-
-<span class="sd">The original's `theta = sqrt(theta.^2)` inside `LL_ml` (a roundabout way</span>
-<span class="sd">of enforcing sigma_epsilon, sigma_eta &gt; 0 while keeping the objective</span>
-<span class="sd">smooth for the optimizer) is translated literally as `np.abs(theta)`.</span>
-<span class="sd">`ml_estimation`'s `logpdf_fn` here returns the Kalman filter's</span>
-<span class="sd">per-observation `log_l` array (the natural per-observation log-density</span>
-<span class="sd">for this model), rather than a single pre-summed scalar (which</span>
-<span class="sd">`ml_estimation` would also accept, but only as a degenerate 1-observation</span>
-<span class="sd">case).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -8936,24 +8579,15 @@ vec(P_bar) = (I - T ⊗ T)^-1 vec(R Q R').</p>
 <span class="sd">Compare exact Kalman likelihood with Whittle approximation on the same short series.</span>
 <span class="sd">Finite-sample estimates need not coincide.</span>
 
+<span class="sd">The 71-observation Purse series comes from Harvey (1990), *Forecasting,</span>
+<span class="sd">Structural Time Series and the Kalman Filter*, pages 89–90. Time-domain</span>
+<span class="sd">estimation uses `a0 = 0` and `P0 = 0`; the final comparison of one-step</span>
+<span class="sd">predictions uses `a0 = y[0]` and `P0 = 0` for both sets of estimates. These</span>
+<span class="sd">initialization conventions differ and can affect short-sample results.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare fitted noise standard deviations and resulting filtered paths.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/kalman1c.m -- Harvey [1990],</span>
-<span class="sd">"Forecasting, Structural Time Series and the Kalman Filter", pages</span>
-<span class="sd">89-90: compares time-domain (exact) maximum likelihood against</span>
-<span class="sd">frequency-domain (Whittle) maximum likelihood estimation of the</span>
-<span class="sd">local-level model's (sigma_epsilon, sigma_eta), on the same Purse.asc</span>
-<span class="sd">series as kalman1b.py/panel1.py/whittle1.py.</span>
-
-<span class="sd">As in the original, the time-domain likelihood is evaluated with a0 = 0,</span>
-<span class="sd">P0 = 0 during estimation, but the final filter run used to compare the</span>
-<span class="sd">two estimates' one-step-ahead predictions uses a0 = y[0], P0 = 0 (the</span>
-<span class="sd">original's own, slightly inconsistent, choice -- preserved here rather</span>
-<span class="sd">than "fixed").</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -9095,24 +8729,14 @@ vec(P_bar) = (I - T ⊗ T)^-1 vec(R Q R').</p>
 <span class="sd">run observation noise approaches its lower bound. Convergence does not validate</span>
 <span class="sd">that initialization assumption.</span>
 
+<span class="sd">The simulated data match `kalman1.py`, but the initial state is fixed at</span>
+<span class="sd">`[-20, -20]`. L-BFGS-B fits only the three noise scales under the same box</span>
+<span class="sd">constraints. Keeping inactive initial-state coordinates out of the optimizer</span>
+<span class="sd">avoids an unidentified parameterization.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Change the fixed initial state and compare early predictions with later ones.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/stats/kalman2.m -- same simulated</span>
-<span class="sd">time-varying-coefficient regression as kalman1.py, but with the Kalman</span>
-<span class="sd">filter's initial state a0 fixed at [-20, -20] (deliberately far from the</span>
-<span class="sd">truth) rather than estimated, to illustrate how quickly the filter</span>
-<span class="sd">recovers from a poor starting guess. Bounded ML estimation, same</span>
-<span class="sd">optimizer substitution (`scipy.optimize.minimize` with</span>
-<span class="sd">`method="L-BFGS-B"`), and the same seeded-RNG substitution as kalman1.py</span>
-<span class="sd">all apply here too.</span>
-
-<span class="sd">The original optimizes five coordinates although its initial state is fixed,</span>
-<span class="sd">leaving two coordinates absent from the likelihood. This teaching version</span>
-<span class="sd">removes those inactive coordinates and fits only the three noise scales.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -9184,35 +8808,19 @@ vec(P_bar) = (I - T ⊗ T)^-1 vec(R Q R').</p>
 <span class="sd">Fit noise parameters, then inspect one-step predicted states. Predicted states precede</span>
 <span class="sd">the current observation; filtered states incorporate it.</span>
 
+<span class="sd">The 200-observation simulation has</span>
+<span class="sd">`y_t = b0_t + x1_t * b1_t + u_t`, with random-walk coefficients starting at</span>
+<span class="sd">10 and 4. A fixed seed makes the simulation reproducible.</span>
+
+<span class="sd">`scipy.optimize.minimize` with L-BFGS-B fits the initial state and noise</span>
+<span class="sd">scales under box constraints. The observation scale is bounded below by</span>
+<span class="sd">1e-5 and the two state scales by 1e-4; all have an upper bound of 100.</span>
+<span class="sd">Squaring the scales gives variances. The initial state covariance equals</span>
+<span class="sd">the per-period state innovation covariance, an explicit modeling assumption.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare a_pred with a_filt to see the effect of each observation.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/stats/kalman1.m -- simulates a 200-</span>
-<span class="sd">observation time-varying-coefficient regression y_t = b0_t + x1_t*b1_t +</span>
-<span class="sd">u_t, where b0_t and b1_t are independent random walks starting at 10 and</span>
-<span class="sd">4 respectively, then recovers (a0, sigma_epsilon, sigma_b0, sigma_b1) by</span>
-<span class="sd">*bounded* maximum likelihood (the original uses `fmincon` with explicit</span>
-<span class="sd">lower/upper bounds) and re-runs the time-varying Kalman filter with the</span>
-<span class="sd">estimated parameters.</span>
-
-<span class="sd">`quanttoolbox.econometrics.estimation.ml_estimation` doesn't support box</span>
-<span class="sd">constraints, so -- to preserve the original's bounded optimization</span>
-<span class="sd">faithfully rather than silently dropping it -- this calls</span>
-<span class="sd">`scipy.optimize.minimize(..., method="L-BFGS-B", bounds=...)` directly</span>
-<span class="sd">on the negative summed Kalman log-likelihood instead. As in the</span>
-<span class="sd">original, `theta[2:5]` (sigma_epsilon, sigma_b0, sigma_b1) are bounded</span>
-<span class="sd">to `[1e-5, 100]` (`[1e-4, 100]` for the two sigma_b's) and then *also*</span>
-<span class="sd">squared inside the likelihood -- `P0`'s diagonal is set from the same</span>
-<span class="sd">squared theta[3]/theta[4] that also become the (constant) process-noise</span>
-<span class="sd">covariance Q, i.e. the model assumes the state's initial uncertainty</span>
-<span class="sd">equals its per-period innovation variance, exactly as the original does.</span>
-
-<span class="sd">The original draws from MATLAB's unseeded `randn`; a fixed seed</span>
-<span class="sd">(`np.random.default_rng(0)`) is substituted here, in the same call order</span>
-<span class="sd">(b0 innovations, b1 innovations, x1, u) as the original.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -9286,21 +8894,14 @@ vec(P_bar) = (I - T ⊗ T)^-1 vec(R Q R').</p>
 <span class="sd">Estimate three noise scales before filtering the simulated regression. Known simulation</span>
 <span class="sd">parameters are a reference, not guaranteed finite-sample estimates.</span>
 
+<span class="sd">The simulated data match `kalman4a.py`. Maximum likelihood estimates the</span>
+<span class="sd">observation noise and two coefficient noise scales, starting from `[1, 1, 1]`.</span>
+<span class="sd">The filter then uses their squared values as variances. `np.abs` makes the</span>
+<span class="sd">scales nonnegative but is not differentiable at zero.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Repeat with another random seed and compare parameter recovery.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/kalman4b.m -- same simulated</span>
-<span class="sd">time-varying-coefficient regression as kalman4a.py, but instead of using</span>
-<span class="sd">the true (sigma_epsilon, sigma_beta1, sigma_beta2), estimates them by</span>
-<span class="sd">maximum likelihood (starting from sv = [1, 1, 1]) and re-runs the</span>
-<span class="sd">time-varying Kalman filter with the estimated variances, comparing the</span>
-<span class="sd">recovered beta_t path against the simulated true path.</span>
-
-<span class="sd">As in kalman1b.py/kalman2c.py/kalman3d.py, `theta = sqrt(theta.^2)` is</span>
-<span class="sd">translated as `np.abs(theta)`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -9376,23 +8977,14 @@ vec(P_bar) = (I - T ⊗ T)^-1 vec(R Q R').</p>
 <span class="sd">Use time-varying observation matrices to filter random-walk coefficients. Filtering only</span>
 <span class="sd">uses observations available up to the current date.</span>
 
+<span class="sd">The simulation has 200 observations with</span>
+<span class="sd">`y_t = x_t1 * beta1_t + x_t2 * beta2_t + eps_t`. The two coefficients follow</span>
+<span class="sd">independent random walks generated with `np.cumsum`. A fixed random seed makes</span>
+<span class="sd">the comparison reproducible. The Kalman model uses `Z_t = x_t` and `T = I`.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Increase coefficient process noise and inspect responsiveness to new observations.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/kalman4a.m -- simulates a</span>
-<span class="sd">200-observation time-varying-coefficient regression y_t = x_t1*beta1_t +</span>
-<span class="sd">x_t2*beta2_t + eps_t, where beta1_t and beta2_t follow independent</span>
-<span class="sd">random walks (`recserar(sigma*randn(nT,1), 0, 1.0)` with AR coefficient</span>
-<span class="sd">1.0 is exactly a cumulative sum starting at 0, translated as</span>
-<span class="sd">`np.cumsum`), then recovers the beta_t path with a time-varying-Z Kalman</span>
-<span class="sd">filter (Z_t = x_t, a random-walk state-space model with T=I) and</span>
-<span class="sd">compares the filtered estimate against the simulated true path.</span>
-
-<span class="sd">The original draws from MATLAB's unseeded `randn`/`rand`; a fixed seed</span>
-<span class="sd">(`np.random.default_rng(0)`) is substituted here.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -9457,29 +9049,13 @@ vec(P_bar) = (I - T ⊗ T)^-1 vec(R Q R').</p>
 
     <div class="doc doc-contents first">
 
-        <p>Whittle (frequency-domain) maximum likelihood estimation.</p>
-<p>Ported from QuantToolBox/ects/{whittle_estimation,
-whittle_constrained_estimation,whittle_local_level,
-whittle_local_linear_trend}.m and QuantToolBox/maths/{periodogram,pdgm}.m
-(identical duplicates, both covered by <code>periodogram</code> here rather than
-in <code>maths.py</code>).</p>
-<p>Translation notes:</p>
-<ul>
-<li>Whittle estimation fits a parametric spectral density function
-  sdf(lambda, theta) to the sample periodogram by maximizing the Whittle
-  approximate log-likelihood, via the same linearly-restricted
-  optimization pattern as <code>econometrics.estimation</code> (theta = RR @ gamma</li>
-<li>r).</li>
-<li>MATLAB's "method of scoring" custom Newton-Raphson-with-information-
-  matrix optimizer (used only when analytical gradients are supplied) is
-  not ported as a separate code path; <code>scipy.optimize.minimize</code> (BFGS,
-  using the analytical gradient if supplied) is used throughout instead.
-  Check <code>converged</code> before using a fit; convergence depends on the
-  spectral model, starting values and requested tolerance.</li>
-<li><code>whittle_estimation.m</code>'s nargin-dispatch wrapper is not ported
-  separately; call <code>whittle_estimation</code> directly with
-  <code>restriction=None</code> for the unconstrained case.</li>
-</ul>
+        <p>Whittle estimation of spectral models.</p>
+<p>Fit a parametric spectral density to the sample periodogram by maximizing
+an approximate log likelihood. Linear restrictions use
+<code>theta = RR @ gamma + r</code>; pass <code>restriction=None</code> for an unrestricted fit.</p>
+<p>Optimization uses SciPy's BFGS method with an analytical gradient when
+supplied. Check <code>converged</code> before using a fit: convergence depends on
+the model, starting values, and requested tolerance.</p>
 
 
 
@@ -9515,36 +9091,31 @@ in <code>maths.py</code>).</p>
         <p>Raw periodogram of y via FFT.</p>
 <p>scaling=False (default): I(lambda) = |FFT(y)|^2 / n.
 scaling=True: additionally divided by 2*pi (spectral-density scaling).</p>
-<p>Original: maths/{periodogram,pdgm}.m</p>
 <p>Returns (lambda, fft_coeffs, periodogram_values).</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/econometrics/whittle.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">40</span>
-<span class="normal">41</span>
-<span class="normal">42</span>
-<span class="normal">43</span>
-<span class="normal">44</span>
-<span class="normal">45</span>
-<span class="normal">46</span>
-<span class="normal">47</span>
-<span class="normal">48</span>
-<span class="normal">49</span>
-<span class="normal">50</span>
-<span class="normal">51</span>
-<span class="normal">52</span>
-<span class="normal">53</span>
-<span class="normal">54</span>
-<span class="normal">55</span>
-<span class="normal">56</span>
-<span class="normal">57</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">periodogram</span><span class="p">(</span><span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">scaling</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">periodogram</span><span class="p">(</span><span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">scaling</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Raw periodogram of y via FFT.</span>
 
 <span class="sd">    scaling=False (default): I(lambda) = |FFT(y)|^2 / n.</span>
 <span class="sd">    scaling=True: additionally divided by 2*pi (spectral-density scaling).</span>
-
-<span class="sd">    Original: maths/{periodogram,pdgm}.m</span>
 
 <span class="sd">    Returns (lambda, fft_coeffs, periodogram_values).</span>
 <span class="sd">    """</span>
@@ -9585,12 +9156,28 @@ tolerance, especially with numerical gradients, may result in
 <code>converged=False</code> even when the parameter estimate is close to an
 optimum. The local-level and local-linear-trend wrappers accept the
 same configuration through <code>config=...</code>.</p>
-<p>Original: ects/{whittle_estimation,whittle_constrained_estimation}.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/econometrics/whittle.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 74</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 57</span>
+<span class="normal"> 58</span>
+<span class="normal"> 59</span>
+<span class="normal"> 60</span>
+<span class="normal"> 61</span>
+<span class="normal"> 62</span>
+<span class="normal"> 63</span>
+<span class="normal"> 64</span>
+<span class="normal"> 65</span>
+<span class="normal"> 66</span>
+<span class="normal"> 67</span>
+<span class="normal"> 68</span>
+<span class="normal"> 69</span>
+<span class="normal"> 70</span>
+<span class="normal"> 71</span>
+<span class="normal"> 72</span>
+<span class="normal"> 73</span>
+<span class="normal"> 74</span>
 <span class="normal"> 75</span>
 <span class="normal"> 76</span>
 <span class="normal"> 77</span>
@@ -9716,26 +9303,7 @@ same configuration through <code>config=...</code>.</p>
 <span class="normal">197</span>
 <span class="normal">198</span>
 <span class="normal">199</span>
-<span class="normal">200</span>
-<span class="normal">201</span>
-<span class="normal">202</span>
-<span class="normal">203</span>
-<span class="normal">204</span>
-<span class="normal">205</span>
-<span class="normal">206</span>
-<span class="normal">207</span>
-<span class="normal">208</span>
-<span class="normal">209</span>
-<span class="normal">210</span>
-<span class="normal">211</span>
-<span class="normal">212</span>
-<span class="normal">213</span>
-<span class="normal">214</span>
-<span class="normal">215</span>
-<span class="normal">216</span>
-<span class="normal">217</span>
-<span class="normal">218</span>
-<span class="normal">219</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">whittle_estimation</span><span class="p">(</span>
+<span class="normal">200</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">whittle_estimation</span><span class="p">(</span>
     <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">sdf_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span>
     <span class="n">sv</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
@@ -9758,8 +9326,6 @@ same configuration through <code>config=...</code>.</p>
 <span class="sd">    ``converged=False`` even when the parameter estimate is close to an</span>
 <span class="sd">    optimum. The local-level and local-linear-trend wrappers accept the</span>
 <span class="sd">    same configuration through ``config=...``.</span>
-
-<span class="sd">    Original: ects/{whittle_estimation,whittle_constrained_estimation}.m</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">config</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">config</span> <span class="o">=</span> <span class="n">EstimationConfig</span><span class="p">()</span>
@@ -9901,34 +9467,29 @@ same configuration through <code>config=...</code>.</p>
         <p>Fit a local-level (random-walk-plus-noise) model
 y_t = mu_t + eps_t, mu_t = mu_{t-1} + eta_t via Whittle estimation of
 (sigma_epsilon, sigma_eta) on the first-differenced series.</p>
-<p>Original: ects/whittle_local_level.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/econometrics/whittle.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">241</span>
-<span class="normal">242</span>
-<span class="normal">243</span>
-<span class="normal">244</span>
-<span class="normal">245</span>
-<span class="normal">246</span>
-<span class="normal">247</span>
-<span class="normal">248</span>
-<span class="normal">249</span>
-<span class="normal">250</span>
-<span class="normal">251</span>
-<span class="normal">252</span>
-<span class="normal">253</span>
-<span class="normal">254</span>
-<span class="normal">255</span>
-<span class="normal">256</span>
-<span class="normal">257</span>
-<span class="normal">258</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">whittle_local_level</span><span class="p">(</span><span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">sv</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">WhittleEstimationResult</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">222</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span>
+<span class="normal">233</span>
+<span class="normal">234</span>
+<span class="normal">235</span>
+<span class="normal">236</span>
+<span class="normal">237</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">whittle_local_level</span><span class="p">(</span><span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">sv</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">WhittleEstimationResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Fit a local-level (random-walk-plus-noise) model</span>
 <span class="sd">    y_t = mu_t + eps_t, mu_t = mu_{t-1} + eta_t via Whittle estimation of</span>
 <span class="sd">    (sigma_epsilon, sigma_eta) on the first-differenced series.</span>
-
-<span class="sd">    Original: ects/whittle_local_level.m</span>
 <span class="sd">    """</span>
     <span class="n">sv</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">sv</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">sv</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
@@ -9960,33 +9521,28 @@ y_t = mu_t + eps_t, mu_t = mu_{t-1} + eta_t via Whittle estimation of
 
         <p>Fit a local-linear-trend model via Whittle estimation of
 (sigma_epsilon, sigma_eta, sigma_zeta) on the twice-differenced series.</p>
-<p>Original: ects/whittle_local_linear_trend.m</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/econometrics/whittle.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">278</span>
-<span class="normal">279</span>
-<span class="normal">280</span>
-<span class="normal">281</span>
-<span class="normal">282</span>
-<span class="normal">283</span>
-<span class="normal">284</span>
-<span class="normal">285</span>
-<span class="normal">286</span>
-<span class="normal">287</span>
-<span class="normal">288</span>
-<span class="normal">289</span>
-<span class="normal">290</span>
-<span class="normal">291</span>
-<span class="normal">292</span>
-<span class="normal">293</span>
-<span class="normal">294</span>
-<span class="normal">295</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">whittle_local_linear_trend</span><span class="p">(</span><span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">sv</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">WhittleEstimationResult</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">whittle_local_linear_trend</span><span class="p">(</span><span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">sv</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">WhittleEstimationResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Fit a local-linear-trend model via Whittle estimation of</span>
 <span class="sd">    (sigma_epsilon, sigma_eta, sigma_zeta) on the twice-differenced series.</span>
-
-<span class="sd">    Original: ects/whittle_local_linear_trend.m</span>
 <span class="sd">    """</span>
     <span class="n">sv</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">sv</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">sv</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">3</span><span class="p">:</span>
@@ -10022,23 +9578,13 @@ y_t = mu_t + eps_t, mu_t = mu_{t-1} + eta_t via Whittle estimation of
 <span class="sd">Estimate local-linear-trend noise scales in the frequency domain, then filter in time.</span>
 <span class="sd">Standard deviations must be squared when constructing covariance matrices.</span>
 
+<span class="sd">The 61-observation GNP series and model follow Harvey (1990), pages 89–90.</span>
+<span class="sd">`whittle_local_linear_trend` fits the three noise scales with BFGS before the</span>
+<span class="sd">Kalman filter estimates the level and slope.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare with the fixed parameters in kalman2a.py.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/kalman2b.m -- Harvey [1990], pages</span>
-<span class="sd">89-90: frequency-domain (Whittle) maximum-likelihood estimation of the</span>
-<span class="sd">Local Linear Trend model's (sigma_epsilon, sigma_eta, sigma_zeta) on the</span>
-<span class="sd">same 61-observation Gnp.asc series as kalman2a.py, then runs the Kalman</span>
-<span class="sd">filter with the estimated parameters (numeric core only, plot dropped).</span>
-
-<span class="sd">The original calls `whittle_local_linear_trend` twice -- once with</span>
-<span class="sd">`WHITTLE_algorithm = 1` (BFGS) and once with `WHITTLE_algorithm = 3`</span>
-<span class="sd">("scoring method") -- keeping only the second result. As established in</span>
-<span class="sd">`whittle1.py`/`whittle.py`'s module docstring, the port only has a single</span>
-<span class="sd">optimizer path (BFGS), so there is just one call here.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -10151,17 +9697,12 @@ y_t = mu_t + eps_t, mu_t = mu_{t-1} + eta_t via Whittle estimation of
 <span class="sd">Trace a four-observation series into its periodogram. The scaled and unscaled versions</span>
 <span class="sd">differ by a constant normalization, not by frequency content.</span>
 
+<span class="sd">For a four-observation series, `scaling=False` returns the raw periodogram;</span>
+<span class="sd">`scaling=True` divides it by `2*pi`.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Multiply the observations by two and check that spectral power grows fourfold.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/maths/pdgm1.m -- raw periodogram of a</span>
-<span class="sd">4-observation series, unscaled and scaled by 1/(2*pi). Despite the</span>
-<span class="sd">tracker's earlier note, this is a small numeric example, not a plot;</span>
-<span class="sd">`pdgm(y)`/`pdgm(y,1)` map directly to</span>
-<span class="sd">`periodogram(y, scaling=False)`/`periodogram(y, scaling=True)`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -10189,14 +9730,12 @@ y_t = mu_t + eps_t, mu_t = mu_{t-1} + eta_t via Whittle estimation of
 <span class="sd">Repeat the FFT calculation on eight observations. Read frequencies in radians per</span>
 <span class="sd">observation and distinguish the FFT coefficients from their squared magnitudes.</span>
 
+<span class="sd">Repeat the periodogram scaling comparison from `pdgm1.py` with eight</span>
+<span class="sd">observations.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare the frequency spacing with pdgm1.py before changing the observations.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/maths/pdgm2.m -- same as pdgm1.py, on an</span>
-<span class="sd">8-observation series.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -10224,24 +9763,15 @@ y_t = mu_t + eps_t, mu_t = mu_{t-1} + eta_t via Whittle estimation of
 <span class="sd">Compare exact Kalman likelihood with Whittle approximation on the same short series.</span>
 <span class="sd">Finite-sample estimates need not coincide.</span>
 
+<span class="sd">The 71-observation Purse series comes from Harvey (1990), *Forecasting,</span>
+<span class="sd">Structural Time Series and the Kalman Filter*, pages 89–90. Time-domain</span>
+<span class="sd">estimation uses `a0 = 0` and `P0 = 0`; the final comparison of one-step</span>
+<span class="sd">predictions uses `a0 = y[0]` and `P0 = 0` for both sets of estimates. These</span>
+<span class="sd">initialization conventions differ and can affect short-sample results.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare fitted noise standard deviations and resulting filtered paths.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/kalman1c.m -- Harvey [1990],</span>
-<span class="sd">"Forecasting, Structural Time Series and the Kalman Filter", pages</span>
-<span class="sd">89-90: compares time-domain (exact) maximum likelihood against</span>
-<span class="sd">frequency-domain (Whittle) maximum likelihood estimation of the</span>
-<span class="sd">local-level model's (sigma_epsilon, sigma_eta), on the same Purse.asc</span>
-<span class="sd">series as kalman1b.py/panel1.py/whittle1.py.</span>
-
-<span class="sd">As in the original, the time-domain likelihood is evaluated with a0 = 0,</span>
-<span class="sd">P0 = 0 during estimation, but the final filter run used to compare the</span>
-<span class="sd">two estimates' one-step-ahead predictions uses a0 = y[0], P0 = 0 (the</span>
-<span class="sd">original's own, slightly inconsistent, choice -- preserved here rather</span>
-<span class="sd">than "fixed").</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -10381,26 +9911,14 @@ y_t = mu_t + eps_t, mu_t = mu_{t-1} + eta_t via Whittle estimation of
 <span class="sd">Fit a fourth-order Bloomfield spectrum with an analytical Jacobian. Exponentiation</span>
 <span class="sd">ensures a positive spectrum; normalization must match the periodogram.</span>
 
+<span class="sd">Fit an order-four Bloomfield exponential spectral density to the 500</span>
+<span class="sd">embedded Whittle2 observations, following Dzhaparidze (1986), page 125.</span>
+<span class="sd">A custom `sdf_fn` supplies the spectral model to `whittle_estimation`, which</span>
+<span class="sd">uses BFGS with no parameter restriction and unit frequency weights.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Change the spectral order and compare fit with parameter count.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/whittle2.m -- fits a Bloomfield</span>
-<span class="sd">exponential spectral density (Dzhaparidze [1986], p.125) of order 4 to</span>
-<span class="sd">the 500-observation Whittle2.asc series (embedded directly below) via</span>
-<span class="sd">Whittle (frequency-domain) maximum likelihood, using a custom `sdf_fn`</span>
-<span class="sd">(not one of the two built-in models in `whittle.py`).</span>
-
-<span class="sd">The original loops `WHITTLE_algorithm` over 1 and 3 to compare two</span>
-<span class="sd">optimizer implementations of the same problem; as established in</span>
-<span class="sd">whittle1.py/whittle.py's module docstring, the port only has a single</span>
-<span class="sd">optimizer path (BFGS), so there is just one call here. The trailing `0,</span>
-<span class="sd">0` positional arguments in `whittle_estimation(y, sdf, sv, 0, 0)`</span>
-<span class="sd">(restriction, weights) are the GAUSS/MATLAB-toolbox "use the default"</span>
-<span class="sd">sentinel and map to `restriction=None, weights=1.0`, i.e. the keyword</span>
-<span class="sd">defaults -- so they're simply omitted below.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -10494,25 +10012,14 @@ y_t = mu_t + eps_t, mu_t = mu_{t-1} + eta_t via Whittle estimation of
 <span class="sd">Estimate observation and state noise from a short historical series. Whittle likelihood</span>
 <span class="sd">is a frequency-domain approximation; estimated scales are not exact truths.</span>
 
+<span class="sd">The 71-observation Purse series follows Harvey (1990), *Forecasting,</span>
+<span class="sd">Structural Time Series and the Kalman Filter*, pages 89–90.</span>
+<span class="sd">`whittle_local_level` uses BFGS to estimate the local-level model's noise</span>
+<span class="sd">parameters from its spectral density.</span>
+
 <span class="sd">Try it</span>
 <span class="sd">------</span>
 <span class="sd">Compare with the time-domain estimates in kalman1c.py.</span>
-
-<span class="sd">Source and implementation notes</span>
-<span class="sd">-------------------------------</span>
-<span class="sd">Translated from Examples/ects/whittle1.m -- Harvey [1990],</span>
-<span class="sd">"Forecasting, Structural Time Series and the Kalman Filter", pages</span>
-<span class="sd">89-90: estimate a local-level model's variance parameters in the</span>
-<span class="sd">frequency domain via Whittle maximum likelihood, on the same 71-</span>
-<span class="sd">observation "Purse" series used in panel1.py.</span>
-
-<span class="sd">The original loops `WHITTLE_algorithm` over 1, 2, and 3 to compare three</span>
-<span class="sd">different optimizer implementations of the same Whittle MLE problem;</span>
-<span class="sd">`whittle_local_level` (see `whittle.py`'s module docstring) ports only a</span>
-<span class="sd">single optimizer path (`scipy.optimize.minimize` with BFGS), since all</span>
-<span class="sd">three MATLAB variants solve the identical optimization problem and</span>
-<span class="sd">should converge to the same estimate -- so there is only one call here,</span>
-<span class="sd">not three.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -10624,29 +10131,12 @@ y_t = mu_t + eps_t, mu_t = mu_{t-1} + eta_t via Whittle estimation of
 
     <div class="doc doc-contents first">
 
-        <p>Unit-root testing (Augmented Dickey-Fuller).</p>
-<p>Ported from QuantToolBox/ects/adf_test.m</p>
-<p>Translation notes:</p>
-<ul>
-<li>The original hand-rolls the ADF regression and hardcodes ~15x50 tables
-  of MacKinnon critical values (interpolated for sample size and
-  significance level) across three model specifications (no constant, a
-  constant, and a constant + trend) -- several hundred numeric literals.
-  <code>statsmodels.tsa.stattools.adfuller</code> implements the same test using
-  the same underlying MacKinnon (1994/2010) critical-value approximation,
-  is the standard, actively-maintained Python implementation, and is
-  already a project dependency -- so this wraps it directly instead of
-  transcribing the original's tables.</li>
-<li>The original scans lag orders 0..pLags and all three specifications
-  ("n"/"c"/"ct") in one call, returning a (3, pLags+1) result grid;
-  <code>adf_test</code> here reproduces that scan structure, calling
-  <code>adfuller(..., autolag=None, maxlag=p)</code> for each (specification, lag)
-  combination to match the original's fixed-lag (not automatically
-  selected) behavior.</li>
-<li><code>wald_test</code> (originally also in ects/) lives in
-  <code>econometrics.estimation</code> instead, alongside the estimators it's most
-  often used with.</li>
-</ul>
+        <p>Augmented Dickey-Fuller unit-root tests.</p>
+<p><code>adf_test</code> calls <code>statsmodels.tsa.stattools.adfuller</code> at every lag from
+zero to <code>max_lags</code> for three specifications: no constant, a constant, and a
+constant with trend. The result is a grid of shape <code>(3, max_lags + 1)</code>.
+Each fit uses a fixed lag; no automatic lag selection is applied.
+For Wald tests, see <code>econometrics.estimation</code>.</p>
 
 
 
@@ -10682,13 +10172,29 @@ y_t = mu_t + eps_t, mu_t = mu_{t-1} + eta_t via Whittle estimation of
         <p>Augmented Dickey-Fuller unit-root test, scanned over lag orders
 0..max_lags and all three specifications (no constant, constant,
 constant + trend).</p>
-<p>Original: ects/adf_test.m</p>
 <p>Uses statsmodels.tsa.stattools.adfuller -- see module docstring.</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/econometrics/tests.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">46</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
 <span class="normal">47</span>
 <span class="normal">48</span>
 <span class="normal">49</span>
@@ -10707,31 +10213,10 @@ constant + trend).</p>
 <span class="normal">62</span>
 <span class="normal">63</span>
 <span class="normal">64</span>
-<span class="normal">65</span>
-<span class="normal">66</span>
-<span class="normal">67</span>
-<span class="normal">68</span>
-<span class="normal">69</span>
-<span class="normal">70</span>
-<span class="normal">71</span>
-<span class="normal">72</span>
-<span class="normal">73</span>
-<span class="normal">74</span>
-<span class="normal">75</span>
-<span class="normal">76</span>
-<span class="normal">77</span>
-<span class="normal">78</span>
-<span class="normal">79</span>
-<span class="normal">80</span>
-<span class="normal">81</span>
-<span class="normal">82</span>
-<span class="normal">83</span>
-<span class="normal">84</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">adf_test</span><span class="p">(</span><span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">max_lags</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ADFTestResult</span><span class="p">:</span>
+<span class="normal">65</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">adf_test</span><span class="p">(</span><span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">max_lags</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ADFTestResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Augmented Dickey-Fuller unit-root test, scanned over lag orders</span>
 <span class="sd">    0..max_lags and all three specifications (no constant, constant,</span>
 <span class="sd">    constant + trend).</span>
-
-<span class="sd">    Original: ects/adf_test.m</span>
 
 <span class="sd">    Uses statsmodels.tsa.stattools.adfuller -- see module docstring.</span>
 <span class="sd">    """</span>

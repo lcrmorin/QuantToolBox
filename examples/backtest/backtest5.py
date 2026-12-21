@@ -5,16 +5,11 @@ Learning goal
 Rebalance on every trading date and compare gross and net wealth. Turnover times the fee
 rate is an approximation to cumulative drag, not an exact compounded return.
 
+The fee rate is 0.01 and rebalancing occurs on every trading date.
+
 Try it
 ------
 Halve the fee rate and compare the change in final wealth.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/backtest/backtest5.m -- generate_backtest with
-a flat transaction cost (0.01) with rebalancing on every trading date.
-The original overwrites earlier schedules with `RB_Dates = ones(nDates,1)`;
-its comment calling this monthly rebalancing is misleading.
 """
 
 import numpy as np
@@ -24,8 +19,7 @@ from quanttoolbox.backtest.returns import return_to_price
 from quanttoolbox.dates.convert import parse_date_serial
 from quanttoolbox.dates.rebalancing import generate_trading_dates
 
-# See backtest2.py's translation note: generate_trading_dates needs an
-# actual pd.Timestamp, not a bare YYYYMMDD int, hence parse_date_serial.
+# Convert compact YYYYMMDD dates to timestamps before generating the schedule.
 d1, d2 = parse_date_serial([20160101, 20161231])
 _, dates = generate_trading_dates(d1, d2, business_days_only=True)
 n_dates = len(dates)

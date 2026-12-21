@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python port of the MATLAB QuantToolBox — econometrics, portfolio optimization, and risk analytics.">
+        <meta name="description" content="Python tools for econometrics, portfolio optimization, and risk analytics.">
       
       
       
@@ -1262,7 +1262,7 @@
   <span class="md-ellipsis">
     
   
-    Notes for translators
+    Sources and maintenance
   
 
     
@@ -1278,7 +1278,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Notes for translators
+    Sources and maintenance
   
 
           </label>
@@ -1298,7 +1298,7 @@
   <span class="md-ellipsis">
     
   
-    Migration map
+    Source catalogue
   
 
     
@@ -1477,14 +1477,13 @@
 
 
 <h1 id="ridge-lasso-and-robust-regression">Ridge, lasso and robust regression<a class="headerlink" href="#ridge-lasso-and-robust-regression" title="Permanent link">&para;</a></h1>
-<p><strong>Goal:</strong> distinguish regularization from robust loss functions.
-First fit standardized predictors with a ridge penalty; then change the loss
-used to handle response outliers. Familiarity with least squares is enough.</p>
+<p>Compare regularization with robust loss functions. First fit standardized
+predictors with a ridge penalty, then change the loss used to handle response
+outliers. Familiarity with least squares is enough.</p>
 <p>This is a training-data demonstration. For predictive evaluation, split the
 data first and learn centering/scaling from the training set only.</p>
-<p>Translated from <code>Examples/stats/ridge1.m</code>. A small standardized dataset
-(15 observations, 5 predictors); the example shows how the coefficient norm
-shrinks toward zero as the penalty <code>lambda</code> increases.</p>
+<p>Start with 15 observations and 5 standardized predictors. As the penalty
+<code>lambda</code> increases, the coefficient norm shrinks toward zero.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.stats.regression.ols</span><span class="w"> </span><span class="kn">import</span> <span class="n">standardize</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.stats.regression.ridge</span><span class="w"> </span><span class="kn">import</span> <span class="n">ridge</span>
@@ -1598,8 +1597,8 @@ fit raises an error rather than returning apparently valid coefficients.</p>
 their names and outputs. A coefficient's entry order is not a causal ranking;
 correlation and scaling affect which variables enter first.</p>
 <h2 id="ols-and-robust-regression">OLS and robust regression<a class="headerlink" href="#ols-and-robust-regression" title="Permanent link">&para;</a></h2>
-<p>Translated from <code>Examples/ects/ols1.m</code> and <code>Examples/ects/robust1.m</code>,
-which share the same small dataset.</p>
+<p>Fit OLS, Huber, and LAD regressions to the same small dataset, then compare
+how they respond to an outlier.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.econometrics.estimation</span><span class="w"> </span><span class="kn">import</span> <span class="n">ols_estimation</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.stats.regression.robust</span><span class="w"> </span><span class="kn">import</span> <span class="n">huber_regression</span><span class="p">,</span> <span class="n">lad_regression</span>
 
