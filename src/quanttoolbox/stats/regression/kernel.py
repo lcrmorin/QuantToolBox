@@ -1,24 +1,9 @@
-"""Nonparametric kernel density estimation and local-polynomial kernel regression.
+"""Gaussian-kernel density, mean, quantile, and payoff estimates.
 
-Ported from QuantToolBox/stats/{regKernelDensity,regKernelMean,
-regKernelQuantile,regKernelPayoff}.m
-
-Translation notes:
-
-- ``regKernelDensity`` is a manual Gaussian-kernel density/CDF estimator
-  using ``scipy.stats.norm`` as the kernel -- this is equivalent to
-  ``scipy.stats.gaussian_kde`` but the original's Silverman-type bandwidth
-  rule (``1.364 * std * n^-0.2``) differs slightly from scipy's default
-  bandwidth factor, so it's reproduced explicitly here rather than
-  delegating to ``gaussian_kde`` (which would silently change bandwidths).
-- ``regKernelMean``/``regKernelPayoff`` are local polynomial regression
-  (Nadaraya-Watson generalized to include local polynomial terms), solved
-  via a small per-evaluation-point weighted least squares -- there's no
-  single scipy/sklearn function that matches this directly, so it's
-  ported as a direct weighted-least-squares loop.
-- ``regKernelQuantile`` depends on ``quantile_regression``
-  (``scipy.optimize.linprog``-based); see
-  ``quanttoolbox.stats.regression.quantile``.
+Density estimation uses the bandwidth rule ``1.364 * std * n**(-0.2)``;
+this differs from the default bandwidth in ``scipy.stats.gaussian_kde``.
+Mean and payoff estimates use local polynomial weighted least squares.
+Kernel quantiles use the linear-programming quantile regression helper.
 """
 
 from __future__ import annotations
@@ -39,8 +24,6 @@ def kernel_density(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Gaussian-kernel density (and CDF) estimate of each column of `data`,
     evaluated at points `x`.
-
-    Original: stats/regKernelDensity.m
 
     Returns
     -------
@@ -88,8 +71,6 @@ def kernel_mean_regression(
 
     order=1 is standard local-linear (Nadaraya-Watson-generalized)
     regression; higher orders fit a local polynomial of that degree.
-
-    Original: stats/regKernelMean.m
     """
     x = np.asarray(x, dtype=float).flatten()
     y = np.asarray(y, dtype=float).flatten()
@@ -127,8 +108,6 @@ def kernel_quantile_regression(
 ) -> np.ndarray:
     """Local polynomial kernel quantile regression of y on x at quantile tau,
     evaluated at points z.
-
-    Original: stats/regKernelQuantile.m
     """
     x = np.asarray(x, dtype=float).flatten()
     y = np.asarray(y, dtype=float).flatten()
@@ -164,8 +143,6 @@ def kernel_payoff_regression(
     """Convenience wrapper around kernel_mean_regression: builds an
     evaluation grid `z` automatically (from data range, or from a
     (min, max) pair) if one isn't supplied directly.
-
-    Original: stats/regKernelPayoff.m
     """
     x = np.asarray(x, dtype=float).flatten()
     y = np.asarray(y, dtype=float).flatten()

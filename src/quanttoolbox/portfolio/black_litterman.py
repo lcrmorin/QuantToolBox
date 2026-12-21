@@ -1,8 +1,4 @@
-"""Black-Litterman implied returns and posterior (view-updated) moments.
-
-Ported from QuantToolBox/rpb/{implied_risk_premia,
-compute_Black_Litterman_moments}.m
-"""
+"""Black-Litterman implied returns and posterior (view-updated) moments."""
 
 from __future__ import annotations
 
@@ -25,8 +21,6 @@ def implied_risk_premia(
     parameters) consistent with a given market-cap-weighted portfolio x
     achieving Sharpe ratio sharpe_ratio -- the standard first step of the
     Black-Litterman framework's equilibrium prior.
-
-    Original: rpb/implied_risk_premia.m
     """
     x = np.asarray(x, dtype=float).flatten()
     cov_matrix = np.asarray(cov_matrix, dtype=float)
@@ -56,8 +50,6 @@ def black_litterman_moments(
     views (P @ mu = Q, view uncertainty Omega) into posterior expected
     returns and covariance, via the standard Black-Litterman conditional
     normal update.
-
-    Original: rpb/compute_Black_Litterman_moments.m
 
     Parameters
     ----------

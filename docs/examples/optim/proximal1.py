@@ -5,30 +5,14 @@ Learning goal
 Compare projections onto boxes, equalities, inequalities, and their intersection. Check
 feasibility and the convergence status of iterative projection.
 
+Project the same fixed-seed point onto boxes, equality sets, inequality
+sets, and combined linear constraints. Bounds and equality projections use
+their direct formulas; multiple inequalities and combined constraints use
+Dykstra's algorithm. Check feasibility separately from convergence.
+
 Try it
 ------
 Tighten a bound and inspect which constraints become active.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/optim/proximal1.m -- proximal projections onto
-boxes, single/multiple inequality constraints, single/multiple equality
-constraints, and combined linear-constraint sets, on a fixed random
-starting point.
-
-The original compares `Proximal_Algorithm = 1` (closed-form, where one
-exists) against `Proximal_Algorithm = 2` (an alternate/QP-based
-computation of the *same* projection) side by side. During porting, the
-redundant `Proximal_Algorithm == 2` branches for `proximal_bounds` and
-`proximal_equality` were dropped (see `proximal.py`'s module docstring --
-they solve the exact same problem the closed form already solves exactly,
-so keeping both added no information), and `proximal_inequality`/
-`proximal_linear_constraints` only ever had one (Dykstra) implementation.
-So there is no second variant left to compare here -- each constraint
-type is projected onto once below, rather than twice.
-
-The original draws x from MATLAB's unseeded `rand`; a fixed seed
-(`np.random.default_rng(0)`) is substituted here.
 """
 
 import numpy as np

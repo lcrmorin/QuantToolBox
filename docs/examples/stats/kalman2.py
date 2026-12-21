@@ -7,24 +7,14 @@ parameter. A poor fixed initial state can distort fitted noise scales: in this
 run observation noise approaches its lower bound. Convergence does not validate
 that initialization assumption.
 
+The simulated data match `kalman1.py`, but the initial state is fixed at
+`[-20, -20]`. L-BFGS-B fits only the three noise scales under the same box
+constraints. Keeping inactive initial-state coordinates out of the optimizer
+avoids an unidentified parameterization.
+
 Try it
 ------
 Change the fixed initial state and compare early predictions with later ones.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/stats/kalman2.m -- same simulated
-time-varying-coefficient regression as kalman1.py, but with the Kalman
-filter's initial state a0 fixed at [-20, -20] (deliberately far from the
-truth) rather than estimated, to illustrate how quickly the filter
-recovers from a poor starting guess. Bounded ML estimation, same
-optimizer substitution (`scipy.optimize.minimize` with
-`method="L-BFGS-B"`), and the same seeded-RNG substitution as kalman1.py
-all apply here too.
-
-The original optimizes five coordinates although its initial state is fixed,
-leaving two coordinates absent from the likelihood. This teaching version
-removes those inactive coordinates and fits only the three noise scales.
 """
 
 import numpy as np

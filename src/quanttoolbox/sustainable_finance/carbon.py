@@ -1,38 +1,11 @@
-"""Cumulative carbon-budget calculations: the total emissions ``integral of
-CE(s) ds`` over ``[t0, t]`` under various assumed emissions trajectories
-CE(s) (constant decline rates, GDP-adjusted compound decline, and
-piecewise-linear historical/target paths).
+"""Cumulative emissions under specified trajectories.
 
-Ported from HSF toolbox `hsf/{carbon_budget_linear,
-carbon_budget_linear_trend,carbon_budget_linear_reduction,
-carbon_budget_piecewise,carbon_budget_compound_reduction,
-carbon_budget_Reduction}.m`.
+Carbon budgets integrate emissions over ``[t0, t]`` for linear,
+compound-decline, GDP-adjusted, and piecewise-linear paths. Functions return
+closed-form values; tests check them against numerical quadrature.
 
-Translation notes:
-
-- `carbon_budget_linear.m` and `carbon_budget_linear_trend.m` are the exact
-  same computation (``beta0 * (t - t0) + 0.5 * beta1 * (t^2 - t0^2)``,
-  the closed-form integral of ``beta0 + beta1 * s``) -- the original files
-  differ only in which of their two outputs (closed form vs. a
-  `scipy.integrate.quad`-equivalent numerical cross-check) comes first.
-  Merged into one function, `carbon_budget_linear`.
-- `carbon_budget_linear_reduction.m` is a strict special case of
-  `carbon_budget_Reduction.m`'s default ("linear rate") method, under the
-  substitution ``r = reduction * ce_t0`` (verified algebraically and in
-  tests) -- not ported as a separate function; use ``carbon_budget(t0, t,
-  ce_t0, r=reduction * ce_t0, method=1)`` instead.
-- Every original file returns both a closed-form value and a
-  `integral()`-computed numerical cross-check of the same quantity (a
-  self-verification pattern, not two different pieces of information).
-  Only the closed-form value is exposed here; the numerical
-  cross-check is instead used in this module's own test suite (via
-  `scipy.integrate.quad`), which is a strictly better place for a
-  redundant-by-construction correctness check than a return value every
-  caller pays for.
-- MATLAB's ``integral`` maps to `scipy.integrate.quad` where a numerical
-  integral genuinely differs from a closed form (`carbon_budget_piecewise`'s
-  piecewise-linear-interpolated integral, verified in tests against the
-  closed-form sum).
+For a linear reduction proportional to initial emissions, use
+``carbon_budget(t0, t, ce_t0, r=reduction * ce_t0, method=1)``.
 """
 
 from __future__ import annotations
@@ -43,9 +16,6 @@ import numpy as np
 def carbon_budget_linear(t0: float, t: float, beta0: float, beta1: float) -> float:
     """Cumulative emissions over [t0, t] under a linear emissions trend
     CE(s) = beta0 + beta1 * s.
-
-    Original: hsf/carbon_budget_linear.m (identical to
-    hsf/carbon_budget_linear_trend.m -- see module docstring)
     """
     return beta0 * (t - t0) + 0.5 * beta1 * (t**2 - t0**2)
 
@@ -57,8 +27,6 @@ def carbon_budget(t0: float, t: float, ce_t0: float, r: float, method: int = 1) 
     - method=1 (default, "linear rate"): CE(s) = CE(t0) - r * (s - t0)
     - method=2 ("compound rate"): CE(s) = CE(t0) * (1 - r)^(s - t0)
     - method=3 ("growth rate"): CE(s) = CE(t0) * exp(-r * (s - t0))
-
-    Original: hsf/carbon_budget_Reduction.m
     """
     dt = t - t0
     if method == 3:
@@ -71,10 +39,6 @@ def carbon_budget(t0: float, t: float, ce_t0: float, r: float, method: int = 1) 
 def carbon_budget_piecewise(t0: float, t: float, t_k: np.ndarray, ce_k: np.ndarray) -> float:
     """Cumulative emissions over [t0, t], for a piecewise-linear-interpolated
     emissions trajectory given at knots (`t_k`, `ce_k`).
-
-    Original: hsf/carbon_budget_piecewise.m (this is `CB1`/`CB3`, the two
-    closed-form sums the original computes -- verified algebraically
-    identical, see this module's tests)
     """
     t_k = np.asarray(t_k, dtype=float)
     ce_k = np.asarray(ce_k, dtype=float)
@@ -118,7 +82,7 @@ def carbon_budget_compound_reduction(
     optionally compounded against a GDP growth rate `g_y` (CE(s) then
     grows/shrinks at the net rate of decarbonization vs. growth).
 
-    `discrete=False` (default, matches the original) treats `CE(s)` as
+    `discrete=False` (default) treats `CE(s)` as
     continuous and integrates the closed-form geometric series over
     ``[t0, t]``. `discrete=True` instead sums `CE(s)` at each integer year
     ``s = t0, t0+1, ..., t`` (``t0`` and `t` must be integers) -- added for
@@ -126,9 +90,6 @@ def carbon_budget_compound_reduction(
     HSF-Notebooks chapter 11g); the two conventions can differ by several
     percent on the same inputs, so this is a real modeling choice, not a
     numerical-precision detail.
-
-    Original: hsf/carbon_budget_compound_reduction.m (`discrete=True` is
-    not part of the original, which is continuous-only)
     """
     if discrete:
         years = np.arange(t0, t + 1)

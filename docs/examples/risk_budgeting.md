@@ -1,15 +1,14 @@
 # Risk budgeting: ERC, VaR, and ES contributions
 
-**Goal:** distinguish an asset's capital weight from its share of portfolio risk.
+Compare an asset's capital weight with its share of portfolio risk.
 Read [Mean-variance](mean_variance.md) first for covariance construction.
 
 Returns and covariance use one consistent horizon. VaR and ES below assume
 Gaussian returns with zero mean; they are parametric loss measures, not an
 empirical tail backtest. Multiplying by 100 changes decimals to percent.
 
-Translated from `Examples/rpb/test_erc1.m`, which reproduces Tables 2.2,
-2.3, and 2.4 (pages 81–82) of Roncalli, T. (2013), *Introduction to Risk
-Parity and Budgeting*.
+The numerical example follows Tables 2.2–2.4 (pages 81–82) of Roncalli, T.
+(2013), *Introduction to Risk Parity and Budgeting*.
 
 Three assets with given volatilities and correlations; a fixed
 (non-equal-risk) weight vector `x = [0.50, 0.20, 0.30]`. The example
@@ -63,9 +62,8 @@ risk contribution split match the published Table 2.2 values at the displayed pr
 
 ## Equal Risk Contribution portfolio
 
-The same covariance matrix, but solving *for* the weights that make each
-asset's risk contribution equal (rather than decomposing a given,
-unequal weight vector):
+Now use the same covariance matrix to find weights that give every asset
+an equal share of portfolio risk:
 
 ```python
 from quanttoolbox.portfolio.risk_budgeting import erc_portfolio

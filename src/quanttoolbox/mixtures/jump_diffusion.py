@@ -1,27 +1,12 @@
-"""Jump-diffusion risk measures: thin parameter-transform wrappers around
-the Gaussian mixture machinery in ``mixtures.gaussian_mixture``, plus
-lognormal moment/skewness formulas.
+"""Jump-diffusion risk measures and lognormal moment formulas.
 
-Ported from QuantToolBox/mixture/{jump_compute_var,jump_compute_es,
-jump_compute_rc_var,jump_compute_rc_es,jump_compute_rb_var,
-jump_compute_rb_es,jump_pdf_assets,jump_pdf_portfolio,jump_simulate,
-jump_skewness,jump_skewness_portfolio,jump_univariate_thresholding,
-jump_probability_filtering,lognormal_moments,lognormal_skewness,
-bivariate_lognormal_skewness}.m
+Over a short time step ``dt``, the two-component approximation uses:
 
-Model: over a short time step dt, returns follow a diffusion (mean
-mu_bar, covariance Sigma_bar) with a Poisson-arrival jump component
-(intensity lambda, jump mean mu_tilde, jump covariance Sigma_tilde). This
-is exactly a 2-component Gaussian mixture with
+    pi1 = 1 - lambda*dt, mu1 = mu_bar*dt, Sigma1 = Sigma_bar*dt
+    pi2 = lambda*dt, mu2 = mu_bar*dt + mu_tilde, Sigma2 = Sigma_bar*dt + Sigma_tilde
 
-    pi1 = 1 - lambda*dt,  mu1 = mu_bar*dt,           Sigma1 = Sigma_bar*dt
-    pi2 = lambda*dt,      mu2 = mu_bar*dt + mu_tilde, Sigma2 = Sigma_bar*dt + Sigma_tilde
-
-so every ``jump_*.m`` function in the original is just this parameter
-transform followed by a call into the corresponding ``mixture_*.m``
-function -- ported here as ``jump_to_mixture_params`` plus one-line
-wrappers around ``gaussian_mixture``'s functions, rather than
-independently re-implementing the same math.
+``jump_to_mixture_params`` performs this transformation. The risk measures
+then use the corresponding functions in ``mixtures.gaussian_mixture``.
 """
 
 from __future__ import annotations
@@ -64,9 +49,6 @@ def jump_to_mixture_params(
     multivariate case) or as scalar standard deviations (for the
     univariate skewness/thresholding helpers, which take sigma1/sigma2
     directly rather than full covariance matrices).
-
-    Original: the parameter-transform preamble shared by every
-    jump_*.m function (see module docstring)
     """
     mu_bar = np.asarray(mu_bar, dtype=float) if not np.isscalar(mu_bar) else mu_bar
     sigma_bar = np.asarray(sigma_bar, dtype=float) if not np.isscalar(sigma_bar) else sigma_bar
@@ -112,7 +94,7 @@ def jump_compute_var(
     dt: float,
     alpha: float,
 ) -> tuple[float, float]:
-    """Value-at-Risk under the jump-diffusion model. Original: jump_compute_var.m"""
+    """Value-at-Risk under the jump-diffusion model."""
     params = jump_to_mixture_params(mu_bar, sigma_bar, mu_tilde, sigma_tilde, lambda_, dt)
     return mixture_compute_var(x, params, alpha)
 
@@ -127,7 +109,7 @@ def jump_compute_es(
     dt: float,
     alpha: float,
 ) -> tuple[float, float, float, float]:
-    """Expected Shortfall under the jump-diffusion model. Original: jump_compute_es.m"""
+    """Expected Shortfall under the jump-diffusion model."""
     params = jump_to_mixture_params(mu_bar, sigma_bar, mu_tilde, sigma_tilde, lambda_, dt)
     return mixture_compute_es(x, params, alpha)
 
@@ -142,7 +124,7 @@ def jump_compute_rc_var(
     dt: float,
     alpha: float,
 ) -> RiskContributionResult:
-    """VaR risk contribution under the jump-diffusion model. Original: jump_compute_rc_var.m"""
+    """VaR risk contribution under the jump-diffusion model."""
     params = jump_to_mixture_params(mu_bar, sigma_bar, mu_tilde, sigma_tilde, lambda_, dt)
     return mixture_compute_rc_var(x, params, alpha)
 
@@ -157,7 +139,7 @@ def jump_compute_rc_es(
     dt: float,
     alpha: float,
 ) -> RiskContributionResult:
-    """ES risk contribution under the jump-diffusion model. Original: jump_compute_rc_es.m"""
+    """ES risk contribution under the jump-diffusion model."""
     params = jump_to_mixture_params(mu_bar, sigma_bar, mu_tilde, sigma_tilde, lambda_, dt)
     return mixture_compute_rc_es(x, params, alpha)
 
@@ -175,7 +157,7 @@ def jump_compute_rb_var(
     x_minus: float = 0.0,
     x_plus: float = 1.0,
 ) -> RiskBudgetingResult:
-    """VaR risk budgeting under the jump-diffusion model. Original: jump_compute_rb_var.m"""
+    """VaR risk budgeting under the jump-diffusion model."""
     params = jump_to_mixture_params(mu_bar, sigma_bar, mu_tilde, sigma_tilde, lambda_, dt)
     return mixture_compute_rb_var(params, alpha, b=b, x0=x0, x_minus=x_minus, x_plus=x_plus)
 
@@ -193,7 +175,7 @@ def jump_compute_rb_es(
     x_minus: float = 0.0,
     x_plus: float = 1.0,
 ) -> RiskBudgetingResult:
-    """ES risk budgeting under the jump-diffusion model. Original: jump_compute_rb_es.m"""
+    """ES risk budgeting under the jump-diffusion model."""
     params = jump_to_mixture_params(mu_bar, sigma_bar, mu_tilde, sigma_tilde, lambda_, dt)
     return mixture_compute_rb_es(params, alpha, b=b, x0=x0, x_minus=x_minus, x_plus=x_plus)
 
@@ -207,7 +189,7 @@ def jump_pdf_assets(
     lambda_: float,
     dt: float,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Marginal asset PDFs under the jump-diffusion model. Original: jump_pdf_assets.m"""
+    """Marginal asset PDFs under the jump-diffusion model."""
     params = jump_to_mixture_params(mu_bar, sigma_bar, mu_tilde, sigma_tilde, lambda_, dt)
     return mixture_pdf_assets(y, params)
 
@@ -222,7 +204,7 @@ def jump_pdf_portfolio(
     lambda_: float,
     dt: float,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Portfolio return PDF under the jump-diffusion model. Original: jump_pdf_portfolio.m"""
+    """Portfolio return PDF under the jump-diffusion model."""
     params = jump_to_mixture_params(mu_bar, sigma_bar, mu_tilde, sigma_tilde, lambda_, dt)
     return mixture_pdf_portfolio(y, x, params)
 
@@ -237,7 +219,7 @@ def jump_simulate(
     n_samples: int,
     rng: np.random.Generator | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Simulate returns under the jump-diffusion model. Original: jump_simulate.m"""
+    """Simulate returns under the jump-diffusion model."""
     params = jump_to_mixture_params(mu_bar, sigma_bar, mu_tilde, sigma_tilde, lambda_, dt)
     return mixture_simulate(params, n_samples, rng=rng)
 
@@ -251,7 +233,7 @@ def jump_probability_filtering(
     lambda_: float,
     dt: float,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Posterior jump-regime probability given an observation. Original: jump_probability_filtering.m"""
+    """Posterior jump-regime probability given an observation."""
     params = jump_to_mixture_params(mu_bar, sigma_bar, mu_tilde, sigma_tilde, lambda_, dt)
     return mixture_probability_filtering(r_t, params)
 
@@ -259,10 +241,7 @@ def jump_probability_filtering(
 def jump_skewness(
     mu_bar: float, sigma_bar: float, mu_tilde: float, sigma_tilde: float, lambda_: float, dt: float
 ) -> tuple[float, float, float]:
-    """Mean/std/skewness of univariate returns under the jump-diffusion model.
-
-    Original: jump_skewness.m
-    """
+    """Mean/std/skewness of univariate returns under the jump-diffusion model."""
     pi1, mu1, sigma1, pi2, mu2, sigma2 = _jump_univariate_params(
         mu_bar, sigma_bar, mu_tilde, sigma_tilde, lambda_, dt
     )
@@ -278,10 +257,7 @@ def jump_skewness_portfolio(
     lambda_: float,
     dt: float,
 ) -> tuple[float, float, float]:
-    """Mean/std/skewness of a portfolio's return under the jump-diffusion model.
-
-    Original: jump_skewness_portfolio.m
-    """
+    """Mean/std/skewness of a portfolio's return under the jump-diffusion model."""
     params = jump_to_mixture_params(mu_bar, sigma_bar, mu_tilde, sigma_tilde, lambda_, dt)
     return mixture_skewness_portfolio(x, params)
 
@@ -295,7 +271,7 @@ def jump_univariate_thresholding(
     dt: float,
     pi2_star: float,
 ) -> tuple[float, float]:
-    """Univariate jump-regime classification thresholds. Original: jump_univariate_thresholding.m"""
+    """Univariate jump-regime classification thresholds."""
     pi1, mu1, sigma1, pi2, mu2, sigma2 = _jump_univariate_params(
         mu_bar, sigma_bar, mu_tilde, sigma_tilde, lambda_, dt
     )
@@ -307,8 +283,6 @@ def lognormal_moments(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Mean, std dev, skewness, and excess kurtosis of exp(N(mu, sigma^2))
     (a lognormal random variable), via its raw (uncentered) moments.
-
-    Original: mixture/lognormal_moments.m
     """
     mu = np.asarray(mu, dtype=float)
     sigma = np.asarray(sigma, dtype=float)
@@ -328,8 +302,6 @@ def lognormal_moments(
 def lognormal_skewness(mu: np.ndarray, sigma: np.ndarray) -> np.ndarray:
     """Skewness of a lognormal random variable (closed form, in terms of
     sigma only).
-
-    Original: mixture/lognormal_skewness.m
     """
     sigma2 = np.asarray(sigma, dtype=float) ** 2
     return (np.exp(3 * sigma2) - 3 * np.exp(sigma2) + 2) / (np.exp(sigma2) - 1) ** 1.5
@@ -341,8 +313,6 @@ def bivariate_lognormal_skewness(
     """Skewness of the sum of two correlated lognormal random variables
     X=exp(N(mu_x,sigma_x^2)), Y=exp(N(mu_y,sigma_y^2)) with correlation
     rho between the underlying normals.
-
-    Original: mixture/bivariate_lognormal_skewness.m
     """
     sigma2_x, sigma2_y = sigma_x**2, sigma_y**2
     mu1_x = np.exp(mu_x + 0.5 * sigma2_x)

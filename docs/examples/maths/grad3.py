@@ -5,22 +5,14 @@ Learning goal
 Each output depends on one coordinate, so differentiating their sum gives the coordinate
 derivatives. This shortcut does not construct a general vector-valued Jacobian.
 
+For `f(x_i) = x_i**2 * exp(x_i**2 / 3)`, sum the independent terms before
+calling `numerical_gradient`, which requires a scalar objective. Each
+component of the sum's gradient equals the derivative of its corresponding
+term. Use `numerical_jacobian` for a general vector-valued function.
+
 Try it
 ------
 Increase the coordinates and observe how curvature affects finite-difference error.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/maths/grad3.m -- numerical vs. analytical
-gradient of the separable, elementwise function f(x) = x^2 * exp(x^2/3).
-
-The original MATLAB `numerical_gradient` accepts an elementwise-vectorized
-function and returns an elementwise gradient. This package's
-`numerical_gradient` is scalar-valued only (see `numerical_jacobian` for
-the general vector case), so the elementwise function is summed first --
-since each term depends on a single x_i, the gradient of the sum w.r.t.
-x_i equals the elementwise derivative at x_i (see also grad1.m's
-translation in building_blocks.md, which uses the same trick).
 """
 
 import numpy as np

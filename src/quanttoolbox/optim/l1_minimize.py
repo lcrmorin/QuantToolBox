@@ -51,11 +51,6 @@ def minimize_l1_objective(
     subject to linear equality/inequality constraints and box bounds, via
     direct nonsmooth SLSQP minimization.
 
-    Original: HSF/11. Portfolio Optimization/chap11_net_zero5.m's
-    `fmincon(R_Mix, ...)` branch; promoted from HSF-Notebooks chapter 11h's
-    `solve_bond_l1_duration_neutral_smooth` (generalized -- see module
-    docstring).
-
     Solves::
 
         minimize_x   sum_k weights[k] * ||operators[k] @ (x - x0)||_1

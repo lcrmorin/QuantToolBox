@@ -1,47 +1,17 @@
-"""Structural (asset-value) credit models: Black-Scholes option pricing, the
-classic Merton (1974) firm-value default model (calibrated from observed
-equity value/volatility), Blasberg (2024)'s extended Merton model with a
-stochastic growth-adjustment factor, the Black-Cox (1976) first-passage
-model, Merton (1976) jump-diffusion option/credit pricing, and the Reinders
-et al. credit-transition-loss model.
+"""Structural credit models and option pricing.
 
-Ported from HSF toolbox `credit/{Black_Scholes_Model,PD_Merton_Model,
-B0_Extended_Merton_Model,E0_Extended_Merton_Model,
-PD_Extended_Merton_Model,PD_Black_Cox_Model,Merton_Jump_Model,
-Merton_Jump_Climate_Model,Reinders_Credit_Model}.m`.
+Includes Black-Scholes pricing, Merton's firm-value and jump-diffusion models,
+Blasberg's extended Merton model, Black-Cox first passage, and the Reinders
+credit-transition-loss model.
 
-Translation notes:
+``pd_merton_model`` calibrates asset value and volatility from equity value
+and volatility. It uses debt-normalized values, relative equation residuals,
+and positive log parameters, then checks convergence and repricing residuals.
+Broadcast scenarios are fitted independently.
 
-- `B0_Extended_Merton_Model.m`/`E0_Extended_Merton_Model.m` accept `mu_a`
-  but never use it in the formula body -- kept in the Python signature
-  anyway, matching the original's own documented reason ("not used here,
-  kept for consistent signature with merton_PD"): all three
-  `*_extended_merton_model` functions share one 10-argument call
-  signature, and `pd_extended_merton_model` *does* use `mu_a`.
-- `Reinders_Credit_Model.m` accepts `mu_A` but never uses it anywhere in
-  the function body, with no such cross-function-consistency rationale
-  documented (unlike the extended-Merton trio above) -- dropped from
-  `reinders_credit_model`'s signature as genuinely vestigial, the same
-  treatment given to `dice_temperature_simulation`'s unused `parameters`
-  argument in `sustainable_finance/climate.py`.
-- `Merton_Jump_Model.m` sums `n_max = max(50, ceil(...))` Poisson-weighted
-  Black-Scholes terms with no early exit for `lambda=0`, while its sibling
-  `Merton_Jump_Climate_Model.m` does `break` once `lambda=0` is detected.
-  Both are mathematically equivalent either way -- once `lambda=0`, the
-  Poisson weight `p_n` is exactly `0.0` for every `n >= 1` (verified: `p_n`
-  recurses as ``p_n *= lambda*T/(n+1)``, which multiplies by `0.0` once
-  `lambda=0`), so the terms for `n >= 1` contribute nothing regardless of
-  whether the loop keeps running. The same early exit is added to both
-  functions here as a pure performance improvement (skips the redundant
-  `n_max` remaining iterations), not a behavior change.
-- `pd_merton_model` (`PD_Merton_Model.m`) calibrates the unobserved asset
-  value/volatility `(A0, sigma_A)` from observed equity value/volatility
-  `(E0, sigma_E)` with two least-squares equations. Unlike the original
-  unscaled unconstrained fit, the Python solve uses debt-normalized values,
-  relative equation residuals and positive log parameters. It checks solver
-  convergence and repricing residuals before returning a calibration.
-  `numpy.broadcast_arrays` replaces the original scalar/array replication;
-  each scenario remains an independent 2-parameter solve.
+The extended-Merton value functions accept ``mu_a`` for a consistent
+interface with the default-probability function; only the latter uses it.
+Jump-pricing sums stop after the zero-jump term when jump intensity is zero.
 """
 
 from __future__ import annotations
@@ -78,8 +48,6 @@ def black_scholes(
     """Generalized Black-Scholes European call/put prices with
     cost-of-carry `b` (spot `s0`, strike `k`, volatility `sigma`, maturity
     `t`, risk-free rate `r`).
-
-    Original: credit/Black_Scholes_Model.m
     """
     d1 = (np.log(s0 / k) + (b + 0.5 * sigma**2) * t) / (sigma * np.sqrt(t))
     d2 = d1 - sigma * np.sqrt(t)
@@ -140,8 +108,6 @@ def pd_merton_model(
     the fitted volatility or default probability. A failed solve, or one
     whose maximum relative residual exceeds ``max(10 * config.tol, 1e-8)``,
     raises ``RuntimeError`` instead of returning an unverified fit.
-
-    Original: credit/PD_Merton_Model.m
     """
     if config is None:
         config = EstimationConfig()
@@ -260,8 +226,6 @@ def b0_extended_merton_model(
     `mu_a` is accepted but unused -- see module docstring.
 
     Balance-sheet check: ``e0 + b0 == a0 * exp(-delta0_prime * t)``.
-
-    Original: credit/B0_Extended_Merton_Model.m
     """
     sigma_a_prime, delta0_prime = _extended_merton_reparametrize(
         sigma_a, sigma_delta, rho, delta0, mu_delta, t
@@ -288,8 +252,6 @@ def e0_extended_merton_model(
 ) -> np.ndarray:
     """Equity value at t=0 in Blasberg (2024)'s extended Merton model --
     see `b0_extended_merton_model` for the model description.
-
-    Original: credit/E0_Extended_Merton_Model.m
     """
     sigma_a_prime, delta0_prime = _extended_merton_reparametrize(
         sigma_a, sigma_delta, rho, delta0, mu_delta, t
@@ -318,8 +280,6 @@ def pd_extended_merton_model(
     horizon `t` in Blasberg (2024)'s extended Merton model. `r` is
     accepted but unused (kept for signature consistency with
     `b0_extended_merton_model`/`e0_extended_merton_model`).
-
-    Original: credit/PD_Extended_Merton_Model.m
     """
     sigma_a_prime, _ = _extended_merton_reparametrize(
         sigma_a, sigma_delta, rho, delta0, mu_delta, t
@@ -361,8 +321,6 @@ def pd_black_cox_model(
     are NaN for these boundary cases and for a zero horizon. Assets,
     volatility and horizon must be nonnegative, the barrier positive,
     and all inputs finite.
-
-    Original: credit/PD_Black_Cox_Model.m
     """
     a0, mu_a, sigma_a, b, tau = np.broadcast_arrays(
         *[np.asarray(value, dtype=float) for value in (a0, mu_a, sigma_a, b, tau)]
@@ -426,8 +384,6 @@ def merton_jump_model(
     """Merton (1976) jump-diffusion European option prices: a Poisson
     (rate `lambda_`) mixture of Black-Scholes prices, one per possible
     jump count `n`, with lognormal jump sizes (`mu_z`, `sigma_z`).
-
-    Original: credit/Merton_Jump_Model.m
     """
     jump_k = np.exp(mu_z + 0.5 * sigma_z**2) - 1.0
     call = np.zeros_like(np.broadcast_arrays(s0, k, sigma, t, b, r)[0], dtype=float)
@@ -477,8 +433,6 @@ def merton_jump_climate_model(
     lognormal jump sizes `mu_z`/`sigma_z`) rather than plain geometric
     Brownian motion, otherwise the classic Merton (1974) structural
     setup (debt face value `d`, maturity `t`, risk-free rate `r`).
-
-    Original: credit/Merton_Jump_Climate_Model.m
     """
     jump_k = np.exp(mu_z + 0.5 * sigma_z**2) - 1.0
     e0 = np.zeros_like(np.broadcast_arrays(a0, d, sigma_a, t, r)[0], dtype=float)
@@ -539,10 +493,6 @@ def reinders_credit_model(
     the firm's asset value (`A(t) = A0 * (1 - xi)`), weighted by
     `omega_e`/`omega_d` (e.g. the investor's equity/debt holdings), plus
     the loss's first/second derivatives with respect to `xi`.
-
-    Original: credit/Reinders_Credit_Model.m (the `mu_A` parameter is
-    accepted but never used in the original's formula body, with no
-    documented reason -- dropped here, see module docstring)
     """
     d1 = (np.log(a0 / d) + r * t) / (sigma_a * np.sqrt(t)) + 0.5 * sigma_a * np.sqrt(t)
     d2 = d1 - sigma_a * np.sqrt(t)

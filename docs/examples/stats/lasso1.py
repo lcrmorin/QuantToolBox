@@ -5,18 +5,12 @@ Learning goal
 Follow coefficients and their L1 norm as the penalty rises. Training mean squared error
 measures fit; the number of nonzero coefficients is only a complexity proxy.
 
+Five penalty values use the same sample as `lasso2.py`. The output adds
+training fit and coefficient-count summaries to the coefficient path.
+
 Try it
 ------
 Count nonzero coefficients with a small tolerance instead of exact equality.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/stats/lasso1.m -- penalized-form lasso path at
-5 lambda values (numeric core only; the original's 501-point tau-sweep and
-its multi-line coefficient-path plot are dropped -- the same lambda
-values and dataset are already used by lasso2.py, which this extends with
-R^2/degrees-of-freedom/complexity reporting to match lasso1.m's own
-output table).
 """
 
 import numpy as np

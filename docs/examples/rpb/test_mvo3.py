@@ -5,38 +5,18 @@ Learning goal
 Compare broad signed bounds, long-only weights, and a 40 percent cap. Constraints alter
 the feasible risk-return set and may make targets unattainable.
 
+The constrained-frontier comparison follows Roncalli (2013), *Introduction
+to Risk Parity and Budgeting*, Example 1, page 10. Compare broad signed
+bounds, long-only weights, and long-only weights capped at 40 percent.
+
+Always check the achieved volatility against the requested target. The
+source audit in `docs/matlab_bugs_found.md` documents how an unset stopping
+tolerance can silently prevent target matching; the solver here receives
+an explicit tolerance.
+
 Try it
 ------
 Check achieved volatility and weight bounds for each target.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/rpb/test_mvo3.m -- Roncalli [2013], "Introduction
-to Risk Parity and Budgeting", Example 1 (page 10): the same sigma-problem
-target-matching as test_mvo2.py's section 3, now under three different
-weight-bound configurations (unconstrained-ish, long-only, long-only capped
-at 40% per asset), showing how the achievable target range narrows as
-constraints tighten.
-
-**A genuine bug in the original**, found while cross-checking this example
-against Octave: `test_mvo3.m` (unlike `test_mvo2.m` and every other example
-in this cluster) never calls `init_global`, which is what sets the global
-`BISECTION_Tol` that `bisection.m`'s convergence loop depends on. With
-`BISECTION_Tol` undefined, `while max(abs(a-b)) > BISECTION_Tol` compares
-against an empty value, which both MATLAB and Octave treat as false --
-so the loop runs zero iterations and `bisection` silently returns the raw
-bracket midpoint `(0+10)/2 = 5.0` for every target, regardless of what the
-target actually is. `compute_mvo_portfolio` then reports this as a
-successful solve (retcode=1) even though the resulting portfolio doesn't
-come close to the requested volatility target. Running `test_mvo3.m`
-standalone in a fresh MATLAB/Octave session reproduces this; running it
-right after `test_mvo2.m` in the same session "accidentally" works, because
-`clear` (unlike `clear all`) doesn't clear globals, so `test_mvo2.m`'s
-earlier `init_global` call leaves `BISECTION_Tol` set. See
-`docs/matlab_bugs_found.md` for the full writeup. This translation produces
-the *correct* target-matching numbers (as `test_mvo3.m` would if it called
-`init_global` like its neighbors do), since `mvo_target_portfolio`'s Python
-`bisection` always has a well-defined tolerance.
 """
 
 import numpy as np

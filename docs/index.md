@@ -1,7 +1,6 @@
 # QuantToolBox
 
-A Python port of the MATLAB QuantToolBox: econometrics, portfolio
-optimization, and risk analytics.
+Python tools for econometrics, portfolio optimization, and risk analytics.
 
 ## Installation
 
@@ -25,18 +24,16 @@ pip install quanttoolbox
 
 ## What's here
 
-- **[Examples](examples/index.md)** — worked examples with real numeric
-  output, translated from the original MATLAB toolbox's own example
-  scripts (many referencing Roncalli's *Introduction to Risk Parity and
-  Budgeting*).
-- **[API Reference](api/index.md)** — auto-generated from the docstrings
-  throughout the package.
-- **[Notes for translators](migration_map.md)** — the file-by-file
-  mapping back to the original MATLAB source (including a per-example
-  translation tracker), genuine bugs found in that source during
-  porting, and an assessment of which modules should be replaced with
-  mature Python libraries versus which justify staying custom — and, for
-  those, whether the gap is worth contributing back upstream.
+- **[Examples](examples/index.md)** — worked examples with plots and numerical results.
+- **[API reference](api/index.md)** — functions, parameters, and return values.
+- **[Source catalogue](migration_map.md)** — source files, Python implementations,
+  coverage notes, and maintenance plans.
+- **[Library alternatives](library_alternatives.md)** — when to use the toolbox
+  and when an established Python library is a better fit.
+
+The package builds on Thierry Roncalli's QuantToolBox and *Handbook of
+Sustainable Finance* materials. Several portfolio lessons use examples from his
+*Introduction to Risk Parity and Budgeting*. The catalogue records their sources.
 
 ## Quick example
 

@@ -1,29 +1,12 @@
-"""VAR/VARX estimation (with exogenous regressors and linear parameter
-restrictions) and lag-order selection.
+"""VAR and VARX estimation with linear restrictions and lag-order selection.
 
-Ported from QuantToolBox/ects/{varx_cls,varx_cml,varx_ls,varx_ml,
-varx_order,var_constrained_estimation_onestep,
-varx_constrained_estimation_onestep}.m
+``varx_estimate`` supports least squares and one-step maximum likelihood,
+with optional exogenous regressors. ``varx_estimate_cml`` iterates between
+coefficient estimation and residual-covariance estimation until the
+covariance stabilizes.
 
-Translation notes:
-
-- ``var_constrained_estimation_onestep.m`` and
-  ``varx_constrained_estimation_onestep.m`` are near-identical (the
-  latter just returns a few extra result fields); only the superset
-  (``varx_estimate`` here) is ported, and ``var_*`` convenience wrappers
-  become calls to ``varx_estimate`` with no exogenous regressors.
-- ``varx_ls``/``varx_ml`` (thin dispatchers to the one-step estimator with
-  a fixed identity starting covariance) and ``varx_cls`` (one-step LS with
-  a user-supplied restriction) are not ported as separate functions --
-  call ``varx_estimate(..., method="ls"|"ml")`` directly.
-- ``varx_cml`` (concentrated/iterated ML: re-estimate Sigma from the
-  residuals and re-run one-step ML until Sigma stabilizes) is ported as
-  ``varx_estimate_cml``.
-- The estimator itself uses the standard vec/GLS formulation:
-  vec(theta) = (R'(Z Z' âŠ— SigmaÂ¹)R)Â¹ R'(Z âŠ— SigmaÂ¹) vec(Y), built on the
-  ``vec``/``vech``/``duplication_matrix``/``elimination_matrix``/
-  ``commutation_matrix`` helpers from ``quanttoolbox.linalg.special_matrices``
-  ported earlier.
+The estimators use vectorized generalized least squares with the matrix
+packing conventions in ``linalg.special_matrices``.
 """
 
 from __future__ import annotations
@@ -79,10 +62,7 @@ def varx_estimate(
     method="ls" (default): residual covariance normalized by
     (n_usable - K*p - L) degrees of freedom. method="ml": normalized by
     n_usable (and the returned theta additionally includes the vech of
-    the Cholesky factor of Sigma, matching the original's convention).
-
-    Original: ects/{var_constrained_estimation_onestep,
-    varx_constrained_estimation_onestep}.m
+    the Cholesky factor of Sigma).
     """
     y = np.asarray(y, dtype=float)
     n_obs, k = y.shape
@@ -250,8 +230,6 @@ def varx_estimate_cml(
     """Concentrated (iterated) maximum likelihood VARX estimation: alternate
     one-step ML estimation and re-estimating Sigma from the residuals
     until det(Sigma) stabilizes.
-
-    Original: ects/varx_cml.m
     """
     y_arr = np.asarray(y, dtype=float)
     k = y_arr.shape[1]
@@ -279,8 +257,6 @@ def varx_order(y: np.ndarray, x: np.ndarray | None, p_max: int | np.ndarray) -> 
     """Select the VARX lag order by evaluating BIC, AICa (alpha=3), AICc,
     SIC, FPE, AIC, and HQ information criteria across p=0..p_max (or the
     explicit lag values in p_max, if given as an array).
-
-    Original: ects/varx_order.m
     """
     if np.isscalar(p_max):
         p_values = np.arange(0, int(p_max) + 1)

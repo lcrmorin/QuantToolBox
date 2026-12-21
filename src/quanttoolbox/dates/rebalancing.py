@@ -1,11 +1,7 @@
 """Daily trading calendars and rebalancing-date selection.
 
-Ported from QuantToolBox/dates/{generic_rebalancing,annual_rebalancing,
-monthly_rebalancing,quarterly_rebalancing,semi_annual_rebalancing,
-weekly_rebalancing,generate_trading_dates}.m
-
 Without a calendar, business days remain Monday-Friday and month-end
-weekends roll back to Friday, as in the original toolbox. Pass a named
+weekends roll back to Friday. Pass a named
 ``calendar`` (requires the optional ``calendars`` extra), or an explicit
 ``sessions`` DatetimeIndex, to restrict selection to exchange sessions.
 Targets always snap to the latest eligible available date on or before
@@ -121,7 +117,7 @@ def generic_rebalancing(
 
     ``frequency`` is a positive divisor of 12: 1=monthly, 3=quarterly,
     6=semi-annual, 12=annual (2 and 4 are also accepted). The last partial
-    period retains the original behavior: its target snaps to the final
+    period snaps to the final
     eligible observation even if that precedes the actual period end.
 
     ``calendar`` is a pandas_market_calendars name such as ``"NYSE"``;
@@ -133,11 +129,9 @@ def generic_rebalancing(
 
     With either option, closed-day observations are excluded before the
     nearest-on-or-before lookup. No date absent from ``dates`` is returned.
-    Without either option, original weekday month-end rollback is retained.
+    Without either option, month ends roll back to the last weekday.
     Date labels must be at midnight. Timezones are preserved as labels,
     not converted to another market's local time.
-
-    Original: dates/generic_rebalancing.m
 
     Returns
     -------
@@ -182,10 +176,7 @@ def monthly_rebalancing(
     calendar: str | None = None,
     sessions: pd.DatetimeIndex | None = None,
 ) -> tuple[np.ndarray, pd.DatetimeIndex]:
-    """Monthly selection; see :func:`generic_rebalancing` for calendar options.
-
-    Original: dates/monthly_rebalancing.m
-    """
+    """Monthly selection; see :func:`generic_rebalancing` for calendar options."""
     return generic_rebalancing(dates, 1, calendar=calendar, sessions=sessions)
 
 
@@ -195,10 +186,7 @@ def quarterly_rebalancing(
     calendar: str | None = None,
     sessions: pd.DatetimeIndex | None = None,
 ) -> tuple[np.ndarray, pd.DatetimeIndex]:
-    """Quarterly selection; see :func:`generic_rebalancing` for calendar options.
-
-    Original: dates/quarterly_rebalancing.m
-    """
+    """Quarterly selection; see :func:`generic_rebalancing` for calendar options."""
     return generic_rebalancing(dates, 3, calendar=calendar, sessions=sessions)
 
 
@@ -208,10 +196,7 @@ def semi_annual_rebalancing(
     calendar: str | None = None,
     sessions: pd.DatetimeIndex | None = None,
 ) -> tuple[np.ndarray, pd.DatetimeIndex]:
-    """Semi-annual selection; see :func:`generic_rebalancing` for calendar options.
-
-    Original: dates/semi_annual_rebalancing.m
-    """
+    """Semi-annual selection; see :func:`generic_rebalancing` for calendar options."""
     return generic_rebalancing(dates, 6, calendar=calendar, sessions=sessions)
 
 
@@ -221,10 +206,7 @@ def annual_rebalancing(
     calendar: str | None = None,
     sessions: pd.DatetimeIndex | None = None,
 ) -> tuple[np.ndarray, pd.DatetimeIndex]:
-    """Annual selection; see :func:`generic_rebalancing` for calendar options.
-
-    Original: dates/annual_rebalancing.m
-    """
+    """Annual selection; see :func:`generic_rebalancing` for calendar options."""
     return generic_rebalancing(dates, 12, calendar=calendar, sessions=sessions)
 
 
@@ -237,13 +219,11 @@ def weekly_rebalancing(
 ) -> tuple[np.ndarray, pd.DatetimeIndex]:
     """Select weekly dates and snap to eligible observations on or before them.
 
-    ``day_of_week`` uses MATLAB's weekday convention: 1=Sunday,
+    ``day_of_week`` uses 1=Sunday,
     2=Monday, ..., 7=Saturday. Calendar options, daily-label semantics,
     mask ordering and missing-observation behavior match
     :func:`generic_rebalancing`. A holiday target rolls back to an earlier
     eligible observation, including the preceding week if necessary.
-
-    Original: dates/weekly_rebalancing.m
     """
     if isinstance(day_of_week, bool) or not isinstance(day_of_week, Integral):
         raise ValueError("day_of_week must be an integer from 1 (Sunday) to 7 (Saturday)")
@@ -281,8 +261,6 @@ def generate_trading_dates(
     midnight labels with the same timezone (or both timezone-naive).
     Returned dates retain that timezone; reversed bounds return an empty
     interval. Early closes are included as sessions, not timed separately.
-
-    Original: dates/generate_trading_dates.m
 
     Returns
     -------

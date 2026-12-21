@@ -1,12 +1,7 @@
-"""CAPM-style beta/priced-risk/alpha attribution of every asset against a
-given portfolio used as the pricing benchmark (Pastor & Pedersen (2022)-
-style decomposition, as used for ESG-tilted-portfolio pricing).
+"""CAPM-style beta, priced-risk, and alpha attribution against a portfolio.
 
-Not ported from the MATLAB HSF toolbox -- no `.m` file in `hfs-archive`
-implements this. It's the standard CAPM beta/priced-risk/residual
-decomposition against an arbitrary reference portfolio (rather than the
-market portfolio specifically), matching the Python formula already used
-in this book's own notebooks (HSF-Notebooks chapter 3b).
+The reference can be any pricing portfolio. The decomposition follows the
+Pastor and Pedersen (2022) approach used for ESG-tilted portfolio pricing.
 """
 
 from __future__ import annotations

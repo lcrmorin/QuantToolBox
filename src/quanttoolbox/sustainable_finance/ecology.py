@@ -1,40 +1,12 @@
-"""Species-area/endemics-area relationships, species-abundance
-distributions, Hurlbert's rarefaction estimator, and a colonization-
-extinction equilibrium model's net species-richness growth rate --
-classic biodiversity measures from ecology, used in this toolbox's
-biodiversity-risk chapters.
+"""Species-area relationships, abundance, rarefaction, and extinction dynamics.
 
-Ported from HSF toolbox `hsf/{species_area_relationship,
-endemics_area_relationship,species_abundance_distribution,hurlbert}.m`.
-`fn_delta_t` has no standalone `.m` source in `hfs-archive` -- see its own
-docstring -- and is instead promoted from HSF-Notebooks chapter 16c.
+Area relationships accept individual species counts or an abundance histogram.
+``species_abundance_distribution`` supports unique counts, Preston octave
+classes, and custom breakpoints. Bins follow NumPy's half-open convention;
+octave indices use ``floor(log2(n))``.
 
-Translation notes:
-
-- `species_area_relationship`/`endemics_area_relationship` accept `a` as a
-  scalar or array of target sub-areas, and can work either directly from
-  per-species individual counts `n_i`, or from a pre-binned
-  species-abundance histogram (`s_j` = number of species with exactly `j`
-  individuals) -- typically the output of `species_abundance_distribution`.
-  Pass `s_j=None` for the first mode.
-- `species_abundance_distribution.m`'s three-way branch on its second
-  argument (`brk`) is preserved as three explicit modes rather than
-  MATLAB's type-based dispatch: `breaks=None` (unique-count histogram),
-  `breaks="octave"` (Preston's log2 "octave" abundance classes), or
-  `breaks=<array>` (custom breakpoints). The `"octave"` and `<array>`
-  modes' bucket-assignment rule was corrected to match numpy's own
-  `np.histogram` half-open-bin convention exactly (`floor(log2(n))` for
-  octaves; `np.histogram(n_i, bins=[0, *breaks])` for custom breakpoints)
-  -- the original bucket-assignment rule here used a different,
-  non-numpy-native inclusive convention, which HSF-Notebooks chapter 05c's
-  independent reimplementation of this same function was found to
-  disagree with on real (Whittaker/BCI) survey data before this fix; see
-  `species_abundance_distribution`'s own docstring.
-- `hurlbert.m`'s `method=2` (log-gamma) branch is numerically more stable
-  than `method=1`'s direct `scipy.special.comb` ratio for large sample
-  sizes (avoids overflow in the individual binomial coefficients); both
-  compute the same quantity and are verified to agree in this module's
-  tests.
+Hurlbert rarefaction offers a direct binomial-coefficient calculation and a
+log-gamma calculation. The latter avoids coefficient overflow for large samples.
 """
 
 from __future__ import annotations
@@ -50,8 +22,6 @@ def species_area_relationship(
     surveyed area `area_total`, given either per-species individual counts
     `n_i` (`s_j=None`), or a species-abundance histogram `s_j` (number of
     species with exactly `j` = 1, 2, ... individuals).
-
-    Original: hsf/species_area_relationship.m
     """
     area = np.asarray(area, dtype=float)
     ratio = 1.0 - area / area_total
@@ -76,8 +46,6 @@ def endemics_area_relationship(
     `area` out of a total surveyed area `area_total` ("endemics"), given
     either per-species individual counts `n_i` (`s_j=None`), or a
     species-abundance histogram `s_j`.
-
-    Original: hsf/endemics_area_relationship.m
     """
     area = np.asarray(area, dtype=float)
     ratio = area / area_total
@@ -108,8 +76,6 @@ def species_abundance_distribution(
       ends); `j[k]` is the midpoint of class `k`'s range.
 
     Returns `(j, s, breaks)` -- `breaks` is `None` for the default mode.
-
-    Original: hsf/species_abundance_distribution.m
 
     Note: the `"octave"` and `<array>` modes' bucket-assignment rule below
     was corrected to this numpy-native `np.histogram`/`floor(log2(n))`
@@ -159,8 +125,6 @@ def hurlbert(n_i: np.ndarray, m: int, method: int = 1) -> float:
     `method=2` uses a log-gamma formulation (via `scipy.special.gammaln`)
     for numerical stability at large sample sizes; `method=1` (default)
     computes the binomial-coefficient ratio directly.
-
-    Original: hsf/hurlbert.m
     """
     n_i = np.asarray(n_i, dtype=float)
     n = np.sum(n_i)
@@ -263,13 +227,6 @@ def fn_delta_t(
     equilibrium root-finding (`delta_t == 0`), ODE trajectory integration
     (`dS/dt = delta_t`), and comparative-statics sweeps over the model
     parameters.
-
-    Not ported from a standalone MATLAB HSF toolbox library function -- no
-    `hsf/fn_delta_t.m` file exists in `hfs-archive`. The identical model
-    (`fn_lambda_t`, `fn_mu_long_t`, `fn_mu_short_t`, `fn_delta_t`) does
-    appear as local (embedded) functions inside `HSF/16. Exercise
-    Solution/chap16_chap5_exercise2.m`, of which HSF-Notebooks chapter 16c
-    is itself a direct Python port; promoted here from that notebook.
     """
     S_t = np.maximum(0.0, np.asarray(S_t, dtype=float))
     lambda_t = _fn_lambda_t(S_t, lambda_0, beta1, S_s)

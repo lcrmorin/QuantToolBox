@@ -24,7 +24,7 @@
 ## `stats.multivariate`
 
 !!! info "Python alternatives"
-    **Switch**: `bvn_cdf`/`bvt_cdf` are thin `scipy.stats.multivariate_normal`/`multivariate_t`-backed wrappers with the original's bivariate `(x, y, rho[, nu])` call signature — kept for that call-site convenience, not because `scipy` lacks the capability. The 8 low-level Genz quasi-Monte-Carlo integrators in `genz/` (`qsimvn`, `qsimvt`, `qsilatmvnv`, `qsimvnauto`, ...) are not hand-ported at all: they solve exactly the arbitrary-dimension MVN/MVT probability problem `scipy.stats.multivariate_normal.cdf`/`multivariate_t.cdf` already solve, via the same Genz algorithm family (same author). See the module docstring and [Library alternatives](../library_alternatives.md) for the full reasoning.
+    `bvn_cdf` and `bvt_cdf` wrap SciPy probabilities with explicit bivariate arguments `(x, y, rho[, nu])`. Use SciPy directly for its general multivariate interfaces. The toolbox delegates integration to SciPy rather than maintaining a separate Genz integrator.
 
 ::: quanttoolbox.stats.multivariate
 
@@ -151,7 +151,6 @@ separate econometrics API, which requires an identified free design.
     for compatibility. `lasso_ccd`, `lasso_admm` and `elastic_net_ccd` retain
     their explicit algorithms and iteration histories for teaching;
     `lasso_tau_constrained` retains the separate L1-budget contract.
-    These names have not been silently redirected to a different algorithm.
 
 ::: quanttoolbox.stats.regression.lasso
 
@@ -175,7 +174,7 @@ separate econometrics API, which requires an identified free design.
 ## `stats.regression.kernel`
 
 !!! info "Python alternatives"
-    **Hybrid**: `statsmodels.nonparametric.KernelReg` supports automatic bandwidth selection via cross-validation and both local-constant/local-linear estimators. Switch for general use; keep ours where the exact original bandwidth formula must match existing MATLAB-based results.
+    **Hybrid**: `statsmodels.nonparametric.KernelReg` supports automatic bandwidth selection via cross-validation and both local-constant/local-linear estimators. Switch for general use; use this module when its specific bandwidth formula is required.
 
 ::: quanttoolbox.stats.regression.kernel
 
@@ -194,7 +193,7 @@ separate econometrics API, which requires an identified free design.
 ## `stats.regression.quantile`
 
 !!! info "Python alternatives"
-    **Switch** to `statsmodels.regression.quantile_regression.QuantReg` or `sklearn.linear_model.QuantileRegressor` — both more battle-tested than this module's `scipy.optimize.linprog`-based implementation. Keep ours only if the LP slack-variable (`u`, `v`) outputs are needed downstream.
+    **Switch** to `statsmodels.regression.quantile_regression.QuantReg` or `sklearn.linear_model.QuantileRegressor` for general fitting. This module uses `scipy.optimize.linprog`. Use the toolbox implementation when the LP slack-variable outputs (`u`, `v`) are needed.
 
 ::: quanttoolbox.stats.regression.quantile
 

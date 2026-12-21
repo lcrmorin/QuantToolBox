@@ -1,30 +1,11 @@
-"""Two-component Gaussian mixture models: moments, PDF, simulation, EM
-estimation, VaR/ES risk measures, and risk budgeting.
+"""Two-component Gaussian mixtures: fitting, simulation, and portfolio risk.
 
-Ported from QuantToolBox/mixture/{mixture_moments,mixture_pdf_assets,
-mixture_pdf_portfolio,mixture_simulate,mixture_skewness,
-mixture_skewness_portfolio,mixture_univariate_thresholding,
-mixture_probability_filtering,mixture_compute_var,mixture_compute_es,
-mixture_compute_rc_var,mixture_compute_rc_es,mixture_compute_rb_var,
-mixture_compute_rb_es,estimate_em_mixture,logl_em_mixture}.m
+Returns come from ``N(mu1, Sigma1)`` with probability ``pi1`` and from
+``N(mu2, Sigma2)`` with probability ``1 - pi1``. The components can represent
+normal and stressed market regimes.
 
-Model: a random vector R is pi1-probability drawn from N(mu1, Sigma1) and
-pi2=1-pi1-probability drawn from N(mu2, Sigma2) -- e.g. a "normal regime"
-and a "stress regime" for asset returns.
-
-Translation notes:
-
-- ``mixture_compute_rb_var``/``mixture_compute_rb_es`` originally support
-  two solver algorithms: (1) ``fmincon`` minimizing the sum of squared
-  deviations between (risk contribution / budget) ratios across assets,
-  and (2) an ``fminunc`` log-barrier variant referencing a
-  ``RB_lagrangian`` global that's never actually set anywhere in the
-  original codebase (a global exists but nothing ever assigns to it before
-  use -- effectively dead/broken code). Only algorithm (1) is ported here,
-  via ``scipy.optimize.minimize`` (SLSQP, budget-constrained).
-- MATLAB's ``global MIXTURE_*``/``RB_*`` state-passing to nested
-  objective/constraint functions is replaced by closures capturing the
-  mixture parameters directly.
+VaR and ES risk-budgeting solvers use SLSQP under a budget constraint. Their
+objective penalizes differences in risk-contribution-to-budget ratios.
 """
 
 from __future__ import annotations
@@ -49,10 +30,7 @@ class MixtureParams:
 
 
 def mixture_moments(params: MixtureParams) -> tuple[np.ndarray, np.ndarray]:
-    """Mean vector and covariance matrix of the mixture distribution.
-
-    Original: mixture/mixture_moments.m
-    """
+    """Mean vector and covariance matrix of the mixture distribution."""
     p = params
     mu_bar = p.pi1 * p.mu1 + p.pi2 * p.mu2
     d_mu = p.mu1 - p.mu2
@@ -65,8 +43,6 @@ def mixture_skewness(
 ) -> tuple[float, float, float]:
     """Mean, standard deviation, and skewness of a scalar 2-component
     Gaussian mixture.
-
-    Original: mixture/mixture_skewness.m
     """
     var1, var2 = sigma1**2, sigma2**2
     d_mu = mu1 - mu2
@@ -82,8 +58,6 @@ def mixture_skewness(
 def mixture_skewness_portfolio(x: np.ndarray, params: MixtureParams) -> tuple[float, float, float]:
     """Mean, standard deviation, and skewness of a portfolio x's return
     under the mixture distribution.
-
-    Original: mixture/mixture_skewness_portfolio.m
     """
     x = np.asarray(x, dtype=float).flatten()
     p = params
@@ -99,8 +73,6 @@ def mixture_pdf_assets(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Marginal PDF of each asset under the mixture distribution, evaluated
     at y (one column per asset, matching mu1/mu2's dimension).
-
-    Original: mixture/mixture_pdf_assets.m
     """
     y = np.atleast_2d(np.asarray(y, dtype=float))
     p = params
@@ -118,8 +90,6 @@ def mixture_pdf_portfolio(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """PDF of a portfolio x's return under the mixture distribution,
     evaluated at y.
-
-    Original: mixture/mixture_pdf_portfolio.m
     """
     y = np.asarray(y, dtype=float)
     x = np.asarray(x, dtype=float).flatten()
@@ -140,8 +110,6 @@ def mixture_simulate(
     params: MixtureParams, n_samples: int, rng: np.random.Generator | None = None
 ) -> tuple[np.ndarray, np.ndarray]:
     """Simulate n_samples draws from the mixture distribution.
-
-    Original: mixture/mixture_simulate.m
 
     Returns (samples, regime) where regime[i]=1 if sample i was drawn from
     component 1, else 2.
@@ -170,8 +138,6 @@ def mixture_probability_filtering(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Posterior regime probabilities given an observation r_t (Bayes'
     rule applied to the mixture likelihood).
-
-    Original: mixture/mixture_probability_filtering.m
     """
     p = params
     pdf1 = multivariate_normal.pdf(r_t, mean=p.mu1, cov=p.sigma1)
@@ -190,8 +156,6 @@ def mixture_univariate_thresholding(
     """Find the threshold values [y_minus, y_plus] outside of which the
     posterior probability of being in regime 2 exceeds pi2_star (a
     univariate regime-classification boundary).
-
-    Original: mixture/mixture_univariate_thresholding.m
     """
     a = (pi2 * (1 - pi2_star) * sigma1) / (pi1 * pi2_star * sigma2)
 
@@ -209,8 +173,6 @@ def mixture_compute_var(x: np.ndarray, params: MixtureParams, alpha: float) -> t
     """Value-at-Risk of a portfolio x's return under the mixture
     distribution, at confidence level alpha (found via bisection on the
     mixture CDF).
-
-    Original: mixture/mixture_compute_var.m
 
     Returns (VaR_mixture, VaR_Gaussian) -- the latter using only the
     first (normal-regime) component, for comparison.
@@ -247,8 +209,6 @@ def mixture_compute_es(
     """Expected Shortfall of a portfolio x's return under the mixture
     distribution, at confidence level alpha.
 
-    Original: mixture/mixture_compute_es.m
-
     Returns (ES_mixture, VaR_mixture, ES_Gaussian, VaR_Gaussian).
     """
     x = np.asarray(x, dtype=float).flatten()
@@ -279,10 +239,7 @@ class RiskContributionResult:
 def mixture_compute_rc_var(
     x: np.ndarray, params: MixtureParams, alpha: float
 ) -> RiskContributionResult:
-    """VaR risk contribution decomposition under the mixture distribution.
-
-    Original: mixture/mixture_compute_rc_var.m
-    """
+    """VaR risk contribution decomposition under the mixture distribution."""
     x = np.asarray(x, dtype=float).flatten()
     p = params
     var_mixture, _ = mixture_compute_var(x, params, alpha)
@@ -313,10 +270,7 @@ def mixture_compute_rc_var(
 def mixture_compute_rc_es(
     x: np.ndarray, params: MixtureParams, alpha: float
 ) -> RiskContributionResult:
-    """ES risk contribution decomposition under the mixture distribution.
-
-    Original: mixture/mixture_compute_rc_es.m
-    """
+    """ES risk contribution decomposition under the mixture distribution."""
     x = np.asarray(x, dtype=float).flatten()
     p = params
     var_result = mixture_compute_rc_var(x, params, alpha)
@@ -419,9 +373,6 @@ def mixture_compute_rb_var(
     """VaR risk budgeting portfolio under the mixture distribution: find
     weights x (in [x_minus, x_plus], summing to 1) whose VaR risk
     contributions best match the target budgets b.
-
-    Original: mixture/mixture_compute_rb_var.m (algorithm 1 -- see module
-    docstring for the unported algorithm 2 branch)
     """
     return _solve_mixture_rb(mixture_compute_rc_var, params, alpha, b, x0, x_minus, x_plus)
 
@@ -434,11 +385,7 @@ def mixture_compute_rb_es(
     x_minus: float = 0.0,
     x_plus: float = 1.0,
 ) -> RiskBudgetingResult:
-    """ES risk budgeting portfolio under the mixture distribution.
-
-    Original: mixture/mixture_compute_rb_es.m (algorithm 1 -- see module
-    docstring for the unported algorithm 2 branch)
-    """
+    """ES risk budgeting portfolio under the mixture distribution."""
     return _solve_mixture_rb(mixture_compute_rc_es, params, alpha, b, x0, x_minus, x_plus)
 
 
@@ -465,8 +412,6 @@ def estimate_em_mixture(
     iteration (standard EM). False: hold pi1/pi2 fixed at their initial
     values (e.g. when they're set exogenously, as in the jump-diffusion
     parameterization).
-
-    Original: mixture/{estimate_em_mixture,logl_em_mixture}.m
     """
     data_arr = np.asarray(data, dtype=float)
     if data_arr.ndim == 1:

@@ -5,23 +5,16 @@ Learning goal
 Test a joint set of lag coefficients with a Wald statistic. Granger predictability is
 not evidence of a structural causal mechanism.
 
+Following Lütkepohl (1991), section 3.6, the Wald test asks whether lagged
+income and consumption help predict investment in the VAR(2) from
+`varx1a.py`. The null sets positions 4, 7, 13, and 16 of the stacked
+21-coefficient vector to zero, using one-based numbering. The constraint
+function selects these entries from the unrestricted fit; it does not
+restrict the estimation itself.
+
 Try it
 ------
 Inspect the restricted coefficient indices before interpreting the p-value.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/ects/varx1b.m -- Lutkepohl [1991], section
-3.6: Wald test for no Granger-causality from income/consumption to
-investment in the VAR(2) model estimated in varx1a.py (same
-log-differenced Lutkepohl.asc data), i.e. H0: theta[4] = theta[7] =
-theta[13] = theta[16] = 0 (1-indexed positions in the 21-element stacked
-coefficient vector).
-
-`RR = [design([4;7;13;16]) zeros(4,5)]` is only used to build the
-constraint function `C(theta) = RR @ theta` -- it is not a restriction
-passed to `varx_estimate` here, so it's translated as a direct 4-element
-index/select into theta rather than via `design`.
 """
 
 import io

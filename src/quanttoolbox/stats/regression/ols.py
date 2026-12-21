@@ -1,22 +1,11 @@
-"""Ordinary least squares, centering/standardization, conditional-normal
-regression, and principal component analysis.
+"""Least squares, centering, standardization, conditional regression, and PCA.
 
-Ported from QuantToolBox/stats/{regOLS,regCenter,regStandardize,regCND,
-regPCA}.m
+OLS uses ``numpy.linalg.lstsq`` for a stable minimum-norm fit. Full-rank
+coefficient covariance uses singular vectors and residual degrees of freedom;
+unidentified coefficients have no reported inference.
 
-Translation notes:
-
-- ``regOLS`` uses ``numpy.linalg.lstsq`` for a stable minimum-norm fit,
-  rather than explicitly inverting the normal equations. Full-rank
-  coefficient covariance uses singular vectors and the residual
-  degrees of freedom; unidentified coefficients have unavailable inference.
-- ``regPCA`` decomposes a *correlation* matrix (following the original),
-  using ``numpy.linalg.eigh`` (the matrix is symmetric by construction)
-  instead of MATLAB's ``eig``; eigenvalues/vectors are then sorted
-  descending to match the original's convention.
-- The MATLAB ``global Print_Results`` diagnostic-printing branch in
-  ``regPCA`` is dropped -- callers should print/inspect the returned
-  ``PCAResult`` fields themselves.
+PCA decomposes a correlation matrix with ``numpy.linalg.eigh`` and sorts
+eigenvalues in descending order. Results are returned in ``PCAResult``.
 """
 
 from __future__ import annotations
@@ -66,8 +55,6 @@ def ols(y: np.ndarray, x: np.ndarray) -> OLSResult:
     This residual-degrees-of-freedom convention replaces the former sample
     standard deviation of residuals (which used n_valid - 1 and centered them
     even when the design had no intercept).
-
-    Original: stats/regOLS.m
     """
     y = np.asarray(y, dtype=float).flatten()
     x = np.asarray(x, dtype=float)
@@ -115,10 +102,7 @@ def ols(y: np.ndarray, x: np.ndarray) -> OLSResult:
 
 
 def center(x: np.ndarray) -> np.ndarray:
-    """Center each column of x by its (NaN-dropped) mean.
-
-    Original: stats/regCenter.m
-    """
+    """Center each column of x by its (NaN-dropped) mean."""
     x = np.asarray(x, dtype=float)
     valid = x[~np.isnan(x).any(axis=1)] if x.ndim > 1 else x[~np.isnan(x)]
     return x - valid.mean(axis=0)
@@ -127,8 +111,6 @@ def center(x: np.ndarray) -> np.ndarray:
 def standardize(x: np.ndarray) -> np.ndarray:
     """Center and scale each column of x to unit variance (using the
     NaN-dropped mean/std).
-
-    Original: stats/regStandardize.m
     """
     x = np.asarray(x, dtype=float)
     valid = x[~np.isnan(x).any(axis=1)] if x.ndim > 1 else x[~np.isnan(x)]
@@ -158,14 +140,12 @@ def conditional_normal_regression(
     """Linear regression coefficients implied by a joint normal distribution's
     moments (rather than estimated from a data sample).
 
-    Two calling conventions, matching the two MATLAB entry points:
+    Two calling conventions are available:
 
     - ``conditional_normal_regression(mu_y, mu_x, sigma_yy, sigma_yx, sigma_xx)``:
       regress a single y on x given the joint (y, x) moments.
     - ``conditional_normal_regression(mu=mu, sigma=sigma)``: leave-one-out
       regression of each variable in ``mu``/``sigma`` on all the others.
-
-    Original: stats/regCND.m
     """
     if mu is not None and sigma is not None:
         return _conditional_normal_leave_one_out(mu, sigma)
@@ -229,8 +209,6 @@ class PCAResult:
 def pca(x: np.ndarray, num_factors: int | None = None, normalize: bool = False) -> PCAResult:
     """Principal component analysis on a data matrix (standardized first) or
     directly on a pre-computed correlation matrix.
-
-    Original: stats/regPCA.m
     """
     x = np.asarray(x, dtype=float)
     if x.shape[0] == x.shape[1]:

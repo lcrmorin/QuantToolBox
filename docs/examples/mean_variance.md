@@ -1,6 +1,6 @@
 # Mean-variance, minimum-variance, and tracking error
 
-**Goal:** understand how the objective and allocation constraints change a portfolio.
+Compare how the objective and allocation constraints change a portfolio.
 Read [Building blocks](building_blocks.md) first if covariance matrices are new to you.
 
 All returns and volatilities below use the same annual horizon, in decimals.
@@ -8,8 +8,7 @@ The objective minimizes `0.5 * w @ cov @ w - gamma * mu @ w`:
 **larger gamma puts more weight on return**. It is an inverse risk-aversion
 convention. The default budget is `sum(w)=1`; short positions are allowed.
 
-Translated from `Examples/rpb/test_mvo1.m`, `test_minvar1.m`, `test_te1.m`.
-Same four-asset dataset as the [Black-Litterman example](black_litterman.md).
+Use the same four-asset dataset as the [Black-Litterman example](black_litterman.md).
 
 ```python
 import numpy as np
@@ -52,10 +51,8 @@ Min-TE weights: [0.25 0.25 0.25 0.25]
 tracking error: 0.0
 ```
 
-Note the minimum-tracking-error solution (with no return tilt, `gamma=0`)
-correctly returns exactly the benchmark weights — zero tracking error is
-achievable trivially by holding the benchmark itself, and the optimizer
-finds it.
+With no return tilt (`gamma=0`), the minimum-tracking-error solution holds
+the benchmark itself, giving zero tracking error.
 
 
 ## Check the constraints, then change one

@@ -3,7 +3,7 @@
 ## `maths.numerical_diff`
 
 !!! info "Python alternatives"
-    **Hybrid**: [`numdifftools`](https://github.com/pbrod/numdifftools) uses adaptive step sizing and Richardson extrapolation — meaningfully more accurate than this module's fixed-step approach. Worth using where precision matters; keep this module for the magnitude-scaled step convention already wired into `econometrics.estimation`/`whittle`.
+    [`numdifftools`](https://github.com/pbrod/numdifftools) offers adaptive steps and Richardson extrapolation. This module uses magnitude-scaled finite differences and supplies the derivatives used by the package's estimators. Compare accuracy for the function and scale at hand before changing methods.
 
 ::: quanttoolbox.maths.numerical_diff
 
@@ -37,6 +37,6 @@
 ## `maths.simulation`
 
 !!! info "Python alternatives"
-    `compute_ewma`: **hybrid** — `pandas.DataFrame.ewm()` is highly optimized but uses a different parameterization (`alpha`/`span`/`halflife` vs. this module's mean-reversion-rate `lambda_` + explicit `dt`); a small translation layer would be needed to switch. GBM simulation and the Riccati/Lyapunov solvers: **keep** — the latter already route through `scipy.linalg.solve_continuous_are`/`solve_lyapunov` (that *is* the switch), and GBM simulation has no equally-simple standard-library equivalent (QuantLib-Python is a much heavier dependency).
+    `pandas.DataFrame.ewm()` provides a broader EWMA interface, but its `alpha`, `span`, and `halflife` parameters differ from `compute_ewma`'s rate `lambda_` and time step `dt`. Matching the conventions requires an explicit conversion. The Riccati and Lyapunov functions already call SciPy; GBM simulation remains a small NumPy implementation.
 
 ::: quanttoolbox.maths.simulation

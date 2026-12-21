@@ -1,7 +1,6 @@
 """Robust M-estimation with iteratively reweighted least squares.
 
-The named losses follow the MATLAB toolbox's public API, with corrected
-Huber loss and inference. Huber's cutoff is in response units: residuals
+Huber's cutoff is in response units: residuals
 are not automatically standardized and no scale parameter is fitted.
 
 Smooth-score fits use an empirical HC1 sandwich covariance, conditional
@@ -17,10 +16,6 @@ scores require additional density estimation for inference, which this module
 does not supply: covariance, standard errors, and p-values are NaN, with
 ``inference_available=False``. For exact quantile fitting, use the separate
 ``quantile.quantile_regression`` linear-programming implementation.
-
-Original: ects/{robust_regression,robust_huber_regression,
-robust_lad_regression,robust_quantile_regression,
-robust_inverse_quantile_regression}.m
 """
 
 from __future__ import annotations
@@ -284,8 +279,6 @@ def lad_regression(
     an approximation to nonsmooth LAD. Check convergence and compare absolute
     loss with the exact median-regression LP when precision matters.
     Inference is unavailable without an additional residual-density estimator.
-
-    Original: ects/robust_lad_regression.m
     """
     if config is None:
         config = RobustRegressionConfig()
@@ -309,8 +302,6 @@ def quantile_m_regression(
     docstring for how this differs from the exact LP-based
     ``quantile.quantile_regression``). Covariance and p-values are unavailable
     because no residual-density estimator is supplied for this nonsmooth score.
-
-    Original: ects/robust_quantile_regression.m
     """
     if not np.isfinite(alpha) or not 0 < alpha < 1:
         raise ValueError("alpha must lie strictly between zero and one")
@@ -337,8 +328,6 @@ def inverse_quantile_m_regression(
     Weight the loss by the residual's sign, complementary to
     ``quantile_m_regression``. Covariance and p-values are unavailable for
     this nonsmooth score.
-
-    Original: ects/robust_inverse_quantile_regression.m
     """
     if not np.isfinite(alpha) or not 0 < alpha < 1:
         raise ValueError("alpha must lie strictly between zero and one")

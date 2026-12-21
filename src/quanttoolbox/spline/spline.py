@@ -1,25 +1,8 @@
-"""Cubic smoothing splines: fit, evaluate (value/derivative/integral), and
-invert.
+"""Cubic smoothing splines: fit, evaluate, integrate, and invert.
 
-Ported from QuantToolBox/spline/{csspline,dspline,fspline,intspline,
-invspline}.m (+ band.m/bandrv.m/bandsolpd.m/rotater.m -- see note below).
-
-Consolidation notes:
-
-- The original implements its own banded Cholesky solver
-  (band.m/bandrv.m/bandsolpd.m, ported from a GAUSS procedure) purely as
-  an efficiency trick for solving the smoothing-spline system, which has
-  half-bandwidth 2 by construction. This is replaced here with
-  ``scipy.linalg.cho_factor``/``cho_solve`` on the (small, dense) system
-  matrix directly -- standard, well-tested LAPACK-backed routines, with
-  no need to hand-roll banded storage/factorization. ``rotater.m`` (a
-  GAUSS row-rotation idiom used only to build the banded matrices from
-  column vectors) is likewise not ported; the same tridiagonal/banded
-  matrices are built directly with ``numpy.diag`` instead.
-- ``fspline.m`` (evaluate spline value only) is redundant with
-  ``dspline.m``'s k=0 case; only ``evaluate_spline`` (covering all of
-  value/derivative/integral via a ``order=`` argument, i.e. ``dspline``)
-  is ported.
+Fitting uses SciPy Cholesky routines on the dense smoothing system.
+``evaluate_spline`` selects values or derivatives through its ``order``
+argument; integration and inversion have dedicated functions.
 """
 
 from __future__ import annotations
@@ -52,8 +35,6 @@ def fit_smoothing_spline(
     p=1: pure interpolating spline (no smoothing). p=0: linear least-squares
     fit (maximum smoothing). Weights are divided by their mean before the
     fit, so the objective uses mean-one weights. x must be strictly increasing.
-
-    Original: spline/csspline.m
     """
     x = np.asarray(x, dtype=float).flatten()
     y = np.asarray(y, dtype=float).flatten()
@@ -116,8 +97,6 @@ def evaluate_spline(spline: SplineCoefficients, x: np.ndarray, order: int = 0) -
 
     order=-1: integral (from the spline's first knot). order=0 (default):
     value. order=1/2/3: first/second/third derivative.
-
-    Original: spline/dspline.m (also covers spline/fspline.m's order=0 case)
     """
     x = np.atleast_1d(np.asarray(x, dtype=float))
     c = spline
@@ -147,8 +126,6 @@ def integrate_spline(spline: SplineCoefficients, limits: np.ndarray) -> np.ndarr
     """Definite integral of the spline between pairs of limits.
 
     limits: (2, n) array, limits[0] = upper bounds, limits[1] = lower bounds.
-
-    Original: spline/intspline.m
     """
     limits = np.asarray(limits, dtype=float)
     if limits.shape[0] != 2:
@@ -180,8 +157,6 @@ def integrate_spline(spline: SplineCoefficients, limits: np.ndarray) -> np.ndarr
 def invert_spline(spline: SplineCoefficients, y: np.ndarray, tol: float = 1e-6) -> np.ndarray:
     """Invert a (monotonic) spline: find x such that spline(x) = y, via
     Newton's method starting from the bracketing knot.
-
-    Original: spline/invspline.m
     """
     y = np.atleast_1d(np.asarray(y, dtype=float))
     c = spline

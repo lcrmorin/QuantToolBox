@@ -1,20 +1,9 @@
-"""Generic quadratic-form risk building blocks used across sector-based
-portfolio risk models -- e.g. bond-portfolio modified-duration/DTS risk in
-`quanttoolbox.bond.pricing`, which these functions were factored out of.
+"""Quadratic-form measures of sector-level portfolio risk.
 
-Ported from HSF toolbox `hsf/{quadratic_form,quadratic_form_risk,
-bond_portfolio_metrics}.m`.
-
-Translation notes:
-
-- `quadratic_form_risk.m` builds a quadratic-form penalty for deviating a
-  sector-level risk measure (e.g. modified duration) from per-sector
-  targets: for each sector j it contributes an outer-product term
-  ``Q_j = (s_j * risk)(s_j * risk)'`` (``s_j`` the sector-j 0/1 indicator),
-  summed across sectors into a single (Q, R, c) triple. Kept as a
-  general-purpose helper rather than folded into `bond/pricing.py`, since
-  the original file lives in `hsf/` (sustainable-finance-general), not
-  `bond/`, and nothing here is bond-specific.
+``quadratic_form_risk`` penalizes deviations from sector targets. Each sector
+contributes an outer product of its indicator-weighted risk vector to a
+combined ``(Q, R, c)`` quadratic form. ``bond_portfolio_metrics`` aggregates
+modified duration and duration-times-spread measures.
 """
 
 from __future__ import annotations
@@ -25,10 +14,7 @@ import numpy as np
 
 
 def quadratic_form(x: np.ndarray, q: np.ndarray, r: np.ndarray, c: float) -> float:
-    """Evaluate the quadratic form qf(x) = 0.5 x'Qx - x'R + c.
-
-    Original: hsf/quadratic_form.m
-    """
+    """Evaluate the quadratic form qf(x) = 0.5 x'Qx - x'R + c."""
     x = np.asarray(x, dtype=float)
     q = np.asarray(q, dtype=float)
     r = np.asarray(r, dtype=float)
@@ -63,8 +49,6 @@ def quadratic_form_risk(
     """Build a quadratic-form penalty for a sector-level risk measure (e.g.
     modified duration or DTS) deviating from per-sector targets
     `risk_star`, and (if `w` is given) evaluate it at portfolio weights w.
-
-    Original: hsf/quadratic_form_risk.m
     """
     sector = np.asarray(sector)
     risk = np.asarray(risk, dtype=float).flatten()
@@ -130,8 +114,6 @@ def bond_portfolio_metrics(
 ) -> BondPortfolioMetrics:
     """Portfolio- and sector-level modified duration and DTS, weighted by
     portfolio weights w.
-
-    Original: hsf/bond_portfolio_metrics.m
     """
     sector = np.asarray(sector)
     md = np.asarray(md, dtype=float).flatten()

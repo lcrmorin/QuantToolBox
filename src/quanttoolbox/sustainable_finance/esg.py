@@ -1,31 +1,10 @@
-"""ESG-tilted portfolio construction: the "implied ESG beta" a
-minimum-variance investor effectively targets (Roncalli's ESG beta-star
-model), the resulting minimum-variance-plus-ESG-tilt portfolio,
-Pedersen, Fitzgibbons & Pomorski (2021)'s ESG-efficient-frontier
-portfolio, ESG score-bucket transition/turnover matrices, and a Monte
-Carlo power-law-weighted-portfolio-score simulation.
+"""ESG portfolio construction, score transitions, and score simulation.
 
-Ported from HSF toolbox `hsf/{compute_esg_beta_star,
-compute_esg_minimum_variance,compute_pedersen_portfolio}.m`.
-`esg_transition_matrix` and `mc_weighted_score` have no standalone `.m`
-source in `hfs-archive` -- see their own docstrings -- and are instead
-promoted from HSF-Notebooks chapter 16a.
-
-Translation notes:
-
-- `hsf/cdp_filter.m` (CDP -- Carbon Disclosure Project -- data loading and
-  regional/sectoral filtering, plus trend estimation) is **not** ported: it
-  loads a specific `data/chap9_cdp3.mat` dataset this package does not
-  ship, and its region/sector categories are hardcoded to that one
-  textbook chapter's data -- a data-loading script tied to one dataset,
-  not a general-purpose library function (same category as the untranslated
-  `tools/` display helpers noted in docs/migration_map.md).
-- `compute_esg_beta_star.m`'s local `e = ones(n,1)` is unrelated to
-  `compute_esg_minimum_variance.m`'s `e` parameter (a universe-selection
-  mask) despite the shared MATLAB variable name -- kept as an internal
-  local (`ones_n`) here to avoid the naming collision.
-- MATLAB's ``logical(e)`` (boolean-mask submatrix selection) is
-  ``Sigma[mask][:, mask]`` in numpy, where `mask = e.astype(bool)`.
+Includes Roncalli's implied-ESG-beta minimum-variance tilt and the
+Pedersen, Fitzgibbons and Pomorski (2021) ESG-efficient portfolio model.
+Score utilities calculate bucket transitions and simulate power-law-weighted
+portfolio scores. CDP data loading and dataset-specific filtering are outside
+this module's scope.
 """
 
 from __future__ import annotations
@@ -48,8 +27,6 @@ def esg_beta_star(
     is fully diversified, given per-asset market/ESG factor loadings
     (`beta`, `beta_esg`), factor volatilities (`sigma_m`, `sigma_esg`), and
     idiosyncratic volatilities (`sigma_tilde`).
-
-    Original: hsf/compute_esg_beta_star.m
     """
     beta = np.asarray(beta, dtype=float)
     beta_esg = np.asarray(beta_esg, dtype=float)
@@ -113,8 +90,6 @@ def esg_minimum_variance(
     """The minimum-variance portfolio tilted toward the ESG beta-star of
     `esg_beta_star`, restricted to an optional universe-selection mask `e`
     (default: the full universe).
-
-    Original: hsf/compute_esg_minimum_variance.m
     """
     beta = np.asarray(beta, dtype=float)
     beta_esg = np.asarray(beta_esg, dtype=float)
@@ -193,8 +168,6 @@ def pedersen_portfolio(
     `sigma_bar` and a target portfolio ESG score `s_bar`, swept over one
     portfolio per (`sigma_bar`, `s_bar`) pair (broadcast to a common
     length).
-
-    Original: hsf/compute_pedersen_portfolio.m
     """
     mu = np.asarray(mu, dtype=float)
     s = np.asarray(s, dtype=float)
@@ -329,13 +302,6 @@ def esg_transition_matrix(s: np.ndarray, sigma: float) -> EsgTransitionMatrixRes
     `to = 1 - diag(p)` is the per-bucket turnover (probability of *not*
     staying in the same bucket); `to_system = sum(cdf * to)` is the
     overall, probability-weighted turnover.
-
-    Not ported from a standalone MATLAB HSF toolbox library function --
-    no `hsf/esg_transition_matrix.m` file exists in `hfs-archive`. The
-    identical algorithm does appear as a local (embedded) function inside
-    `HSF/16. Exercise Solution/chap16_chap2_exercise4.m`, of which
-    HSF-Notebooks chapter 16a is itself a direct Python port; promoted
-    here from that notebook.
     """
     s = np.asarray(s, dtype=float)
     k = 1 + s.shape[0]
@@ -383,14 +349,6 @@ def mc_weighted_score(
       standard-normal factor `g1`) and `s = g2` -- letting `g1`/`g2` be
       correlated standard normals induces a correlation between the
       weights and the scores.
-
-    Not ported from a standalone MATLAB HSF toolbox library function --
-    no `.m` file in `hfs-archive` implements this as a reusable function.
-    `HSF/16. Exercise Solution/chap16_chap2_exercise4.m` performs the same
-    Monte Carlo computation inline, in per-scenario loops (Questions
-    2.e/2.g/2.h); HSF-Notebooks chapter 16a factored that inline
-    computation into this function, and it is promoted here from that
-    notebook.
     """
     if g1 is None:
         u1 = rng.random((n, nS))

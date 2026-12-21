@@ -1,24 +1,7 @@
-"""Price/return series conversion: simple returns, cumulative price indices,
-funded/unfunded conversions, and capitalized LIBOR indices.
+"""Price and return conversion, funded and unfunded indices, and LIBOR indices.
 
-Ported from QuantToolBox/backtest/{price2return,return2price,
-price2unfunded,unfunded2price,capitalized_libor,capitalized_libor_plus}.m
-
-Translation notes:
-
-- ``price2return2.m`` in the original is dead/incomplete code (it
-  references undefined variables ``Dates``/``day_of_week`` and shares its
-  function name with ``price2return.m``, so it could never have been
-  called under normal MATLAB name resolution) -- it is NOT ported here.
-- ``lagn``/``lag1`` (n-period lag) are replaced by array slicing
-  (``arr[:-n]``) or ``pandas.Series.shift(n)`` where a NaN-padded result is
-  wanted.
-- ``findnomiss``/``fillmiss(..., 4)`` (MATLAB: find first/last non-missing
-  row per column, forward/back-fill gaps) map to pandas' ``.ffill()`` /
-  ``.bfill()`` plus ``first_valid_index()`` / ``last_valid_index()``.
-- All functions accept and return 2-D arrays (rows = dates, columns =
-  assets) to match the original's column-oriented convention, even for a
-  single series -- pass a (n, 1) array or reshape as needed.
+Functions accept and return two-dimensional arrays: rows are dates and
+columns are assets. Pass a single series as an ``(n, 1)`` array.
 """
 
 from __future__ import annotations
@@ -28,10 +11,7 @@ import pandas as pd
 
 
 def price_to_return(x: np.ndarray, n_lags: int = 1) -> np.ndarray:
-    """Simple (arithmetic) returns over n_lags periods: x[t]/x[t-n] - 1.
-
-    Original: backtest/price2return.m
-    """
+    """Simple (arithmetic) returns over n_lags periods: x[t]/x[t-n] - 1."""
     x = np.asarray(x, dtype=float)
     if x.ndim == 1:
         x = x[:, None]
@@ -43,8 +23,6 @@ def price_to_return(x: np.ndarray, n_lags: int = 1) -> np.ndarray:
 def return_to_price(x: np.ndarray, keep_interior_nan: bool = False) -> np.ndarray:
     """Convert a return series back into a cumulative price index starting
     at 100, handling leading/trailing NaN gaps per column.
-
-    Original: backtest/return2price.m
 
     Parameters
     ----------
@@ -94,13 +72,13 @@ def return_to_price(x: np.ndarray, keep_interior_nan: bool = False) -> np.ndarra
 
 
 def _fill_missing_ffill_bfill(x: np.ndarray) -> np.ndarray:
-    """Forward-fill then back-fill NaN gaps (MATLAB fillmiss(x, 4))."""
+    """Forward-fill then back-fill NaN gaps."""
     df = pd.DataFrame(x)
     return df.ffill().bfill().to_numpy()
 
 
 def _first_last_valid(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Per-column index of first/last non-NaN row (MATLAB findnomiss)."""
+    """Per-column indices of the first and last non-NaN rows."""
     r, c = x.shape
     fnm = np.zeros(c, dtype=int)
     lnm = np.zeros(c, dtype=int)
@@ -157,11 +135,8 @@ def price_to_unfunded(
     Each column starts at 100 at its first jointly available asset/funding
     observation. An entirely missing funding series produces NaNs. Funding
     gaps are not filled: an unknown funding return makes that and subsequent
-    cumulative values unavailable. Asset-price gaps retain the original
-    forward-fill convention; method=1 masks outside the asset's valid range,
+    cumulative values unavailable. Asset-price gaps are forward-filled; method=1 masks outside the asset's valid range,
     while method=2 also masks its interior missing observations.
-
-    Original: backtest/price2unfunded.m
     """
     return _convert_funding(funded_prices, libor_index, -1, method)
 
@@ -173,8 +148,6 @@ def unfunded_to_price(
 
     Uses the same availability and missing-funding policy as
     ``price_to_unfunded``; unavailable financing never becomes a zero return.
-
-    Original: backtest/unfunded2price.m
     """
     return _convert_funding(unfunded_prices, libor_index, 1, method)
 
@@ -184,8 +157,6 @@ def capitalized_libor(
 ) -> np.ndarray:
     """Build a capitalized (compounding) index from a LIBOR-style annualized
     rate series, using actual/365.25 day-count compounding.
-
-    Original: backtest/capitalized_libor.m
     """
     dates = pd.DatetimeIndex(dates)
     libor_rates = np.asarray(libor_rates, dtype=float)
@@ -230,8 +201,6 @@ def capitalized_libor_plus(
     Starts at the first available funding observation. Entirely unavailable
     funding produces NaNs; a subsequent funding gap makes cumulative values
     unavailable from that point onward instead of assuming a zero return.
-
-    Original: backtest/capitalized_libor_plus.m
     """
     dates = pd.DatetimeIndex(dates)
     day_nums = (dates - dates[0]).days.to_numpy()

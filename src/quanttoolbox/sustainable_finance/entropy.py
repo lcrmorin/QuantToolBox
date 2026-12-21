@@ -1,8 +1,5 @@
 """Shannon entropy measures and Markov generator repair.
 
-Ported from HSF toolbox
-``hsf/{shannon_entropy,shannon_entropy_markov_chain,estimate_markov_generator}.m``.
-
 Entropy calculations use ``scipy.special.xlogy`` to handle ``0 * log(0)``
 without warnings. Markov-chain entropy retains the source's long-horizon
 stationary-distribution approximation, ``expm(Lambda * 1000)``.
@@ -30,8 +27,6 @@ def shannon_entropy(p_xy: np.ndarray) -> tuple[float, float, float, float]:
     Returns ``(I_X, I_Y, I_XY, I_X_Y)``: the marginal entropy of X, the
     marginal entropy of Y, the mutual information between X and Y, and the
     joint entropy of (X, Y).
-
-    Original: hsf/shannon_entropy.m
     """
     p_xy = np.asarray(p_xy, dtype=float)
 
@@ -61,8 +56,6 @@ def shannon_entropy_markov_chain(
 
     `t` may be an array of horizons; returns one value per horizon for
     each of ``(I_X, I_Y, I_XY, I_X_Y)``.
-
-    Original: hsf/shannon_entropy_markov_chain.m
     """
     lambda_ = np.asarray(lambda_, dtype=float)
     t_arr = np.atleast_1d(np.asarray(t, dtype=float))
@@ -99,8 +92,6 @@ def estimate_markov_generator(lam: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
     Returns ``(Lambda1, Lambda2)`` -- see the module docstring for the
     method descriptions.
-
-    Original: hsf/estimate_markov_generator.m
     """
     lam = np.asarray(lam, dtype=float)
     k = lam.shape[0]

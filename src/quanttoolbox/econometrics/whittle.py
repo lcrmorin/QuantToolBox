@@ -1,27 +1,12 @@
-"""Whittle (frequency-domain) maximum likelihood estimation.
+"""Whittle estimation of spectral models.
 
-Ported from QuantToolBox/ects/{whittle_estimation,
-whittle_constrained_estimation,whittle_local_level,
-whittle_local_linear_trend}.m and QuantToolBox/maths/{periodogram,pdgm}.m
-(identical duplicates, both covered by ``periodogram`` here rather than
-in ``maths.py``).
+Fit a parametric spectral density to the sample periodogram by maximizing
+an approximate log likelihood. Linear restrictions use
+``theta = RR @ gamma + r``; pass ``restriction=None`` for an unrestricted fit.
 
-Translation notes:
-
-- Whittle estimation fits a parametric spectral density function
-  sdf(lambda, theta) to the sample periodogram by maximizing the Whittle
-  approximate log-likelihood, via the same linearly-restricted
-  optimization pattern as ``econometrics.estimation`` (theta = RR @ gamma
-  + r).
-- MATLAB's "method of scoring" custom Newton-Raphson-with-information-
-  matrix optimizer (used only when analytical gradients are supplied) is
-  not ported as a separate code path; ``scipy.optimize.minimize`` (BFGS,
-  using the analytical gradient if supplied) is used throughout instead.
-  Check ``converged`` before using a fit; convergence depends on the
-  spectral model, starting values and requested tolerance.
-- ``whittle_estimation.m``'s nargin-dispatch wrapper is not ported
-  separately; call ``whittle_estimation`` directly with
-  ``restriction=None`` for the unconstrained case.
+Optimization uses SciPy's BFGS method with an analytical gradient when
+supplied. Check ``converged`` before using a fit: convergence depends on
+the model, starting values, and requested tolerance.
 """
 
 from __future__ import annotations
@@ -42,8 +27,6 @@ def periodogram(y: np.ndarray, scaling: bool = False) -> tuple[np.ndarray, np.nd
 
     scaling=False (default): I(lambda) = |FFT(y)|^2 / n.
     scaling=True: additionally divided by 2*pi (spectral-density scaling).
-
-    Original: maths/{periodogram,pdgm}.m
 
     Returns (lambda, fft_coeffs, periodogram_values).
     """
@@ -94,8 +77,6 @@ def whittle_estimation(
     ``converged=False`` even when the parameter estimate is close to an
     optimum. The local-level and local-linear-trend wrappers accept the
     same configuration through ``config=...``.
-
-    Original: ects/{whittle_estimation,whittle_constrained_estimation}.m
     """
     if config is None:
         config = EstimationConfig()
@@ -242,8 +223,6 @@ def whittle_local_level(y: np.ndarray, sv: np.ndarray, **kwargs) -> WhittleEstim
     """Fit a local-level (random-walk-plus-noise) model
     y_t = mu_t + eps_t, mu_t = mu_{t-1} + eta_t via Whittle estimation of
     (sigma_epsilon, sigma_eta) on the first-differenced series.
-
-    Original: ects/whittle_local_level.m
     """
     sv = np.asarray(sv, dtype=float).flatten()
     if sv.shape[0] != 2:
@@ -278,8 +257,6 @@ def _local_linear_trend_sdf_jacobian(lam: np.ndarray, theta: np.ndarray) -> np.n
 def whittle_local_linear_trend(y: np.ndarray, sv: np.ndarray, **kwargs) -> WhittleEstimationResult:
     """Fit a local-linear-trend model via Whittle estimation of
     (sigma_epsilon, sigma_eta, sigma_zeta) on the twice-differenced series.
-
-    Original: ects/whittle_local_linear_trend.m
     """
     sv = np.asarray(sv, dtype=float).flatten()
     if sv.shape[0] != 3:

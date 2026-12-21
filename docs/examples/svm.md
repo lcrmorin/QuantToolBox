@@ -1,11 +1,12 @@
 # SVM classification (hard margin)
 
-**Goal:** connect decision scores, support vectors, and geometric distance.
+Relate decision scores and support vectors to the distance from a decision
+boundary.
 The inputs are two raw features and labels -1/+1. This hard-margin example
 requires linear separability. Feature scaling changes the geometry.
 
-Translated from `Examples/svm/svm1.m`. 15 points in 2-D, two linearly
-separable classes.
+Start with 15 points in two dimensions, belonging to two linearly separable
+classes.
 
 ```python
 import numpy as np

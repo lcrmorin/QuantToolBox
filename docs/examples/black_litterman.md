@@ -1,15 +1,14 @@
 # Black-Litterman
 
-**Goal:** translate two beliefs into matrix rows and inspect how uncertainty
-controls the update. Read [Mean-variance](mean_variance.md) first.
+Express two investor views as matrix rows and see how their uncertainty
+affects the estimated returns. Read [Mean-variance](mean_variance.md) first.
 
 Use one return horizon throughout. `pi` is an excess return; `mu_tilde` and the
 absolute view in `Q` are total returns. `Omega` stores view-error **variances**,
 not standard deviations. Larger entries represent less confidence.
 
-Translated from `Examples/rpb/test_bl1.m`, which reproduces the example
-on page 24 of Roncalli, T. (2013), *Introduction to Risk Parity and
-Budgeting*.
+The example follows page 24 of Roncalli, T. (2013), *Introduction to Risk
+Parity and Budgeting*.
 
 Four assets, a market-cap-weighted reference portfolio `x`, and two
 investor views: (1) asset 1's absolute return, (2) the *spread* between
@@ -63,8 +62,8 @@ posterior mu_bar: [4.39 6.64 7.68 7.61]
 
 Notice how the posterior expected returns move toward the views: asset
 1's posterior return (`4.39%`) shifts down from its equilibrium value
-(`5.47%`) toward the view target (`4%`), and the asset‑2‑minus‑asset‑3
-spread narrows from its equilibrium value toward the `-1%` view target,
+(`5.47%`) toward the view target (`4%`), and the spread between assets 2 and 3
+narrows from its equilibrium value toward the `-1%` view target,
 with the joint update determined by the prior covariance and view uncertainty.
 Correlations allow a view on one asset to change other assets too.
 

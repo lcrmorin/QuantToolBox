@@ -1,10 +1,8 @@
-"""Configuration dataclasses.
+"""Configuration dataclasses for solvers and estimators.
 
-Replaces the MATLAB `global` variable blocks used throughout the original
-QuantToolBox (e.g. RB_ADMM_*, RB_CCD_*, MVO_*, Proximal_Algorithm,
-SVM_macheps, GMM_*, ML_*, WHITTLE_*). Each solver/estimator takes an
-explicit config object (with sensible defaults) instead of relying on
-module-level state, so calls are thread-safe and results are reproducible.
+Pass an explicit configuration object to control an individual calculation.
+Defaults apply when no configuration is supplied; settings do not depend on
+mutable module-level state.
 """
 
 from dataclasses import dataclass
@@ -47,7 +45,7 @@ class NewtonConfig:
 
 @dataclass(frozen=True)
 class ProximalConfig:
-    """Projection settings replacing the MATLAB proximal globals.
+    """Projection settings and iteration limits.
 
     ``tol`` controls scaled feasibility, correction-state and projection
     residuals, plus the relative primal-dual objective gap.

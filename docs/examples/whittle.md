@@ -1,7 +1,6 @@
 # Whittle (frequency-domain) estimation
 
-**Goal:** estimate two noise scales from a simulated time series with known
-parameters. Read the periodogram examples in the [catalog](index.md#numerical-mathematics)
+Estimate two noise scales from a simulated time series with known parameters. Read the periodogram examples in the [catalog](index.md#numerical-mathematics)
 first if frequency-domain representations are unfamiliar.
 
 Whittle estimation fits a parametric spectral density to a periodogram using
@@ -137,13 +136,12 @@ reference](../api/econometrics.md) has a full worked example fitting a
 4th-order Bloomfield exponential spectral density (Dzhaparidze, 1986) to
 a real 500-observation series, with an analytical Jacobian passed
 through for faster convergence — see the `whittle2.py` example there for
-the complete, live-synced source.
+the complete source.
 
-## Where this comes from
+## A real time series
 
-Both examples above are simplified/simulated versions of the same
-model the original toolbox's `Examples/ects/whittle1.m` fits to a real
-71-observation "Purse" series (Harvey, 1990, *Forecasting, Structural
-Time Series and the Kalman Filter*, pages 89-90) — see the
-`econometrics.md` API page for that exact translated example, which
-reproduces the textbook numbers directly.
+For a real-data application, see `whittle1.py` in the
+[econometrics examples](../api/econometrics.md). It fits the same model to
+the 71-observation "Purse" series from Harvey (1990), *Forecasting,
+Structural Time Series and the Kalman Filter*, pages 89–90, and reproduces
+the textbook results.

@@ -1,24 +1,9 @@
-"""Numerical gradient, Jacobian, and Hessian, with an adaptive
-magnitude-scaled step size.
+"""Numerical gradients, Jacobians, and Hessians with magnitude-scaled steps.
 
-Ported from QuantToolBox/maths/{numerical_gradient,numerical_hessian,
-numerical_jacobian,sign_operator}.m
-
-Translation notes:
-
-- ``numerical_gradient.m`` handles three cases based on output shape
-  (scalar-output gradient, vector-output-matching-input gradient, and
-  general Jacobian) via a single dispatch; here this is split into
-  ``numerical_gradient`` (scalar-valued fun) and ``numerical_jacobian``
-  (vector-valued fun) for clarity, matching how they're actually called
-  elsewhere in this package.
-- The step size dh is scaled per-parameter by
-  ``max(|x0_i|, 0.01) * sign(x0_i)`` (falling back to a fixed direction
-  when x0_i == 0), exactly as in the original, so the step is
-  proportional to each parameter's magnitude rather than a fixed absolute
-  value.
-- method="forward" (default) or "central" difference, matching the
-  original's method=1/2.
+Use ``numerical_gradient`` for a scalar-valued function and
+``numerical_jacobian`` for a vector-valued function. Step sizes scale with
+``max(abs(x0_i), 0.01) * sign(x0_i)``, with a fixed direction at zero.
+Forward differences are the default; central differences are also available.
 """
 
 from __future__ import annotations
@@ -40,8 +25,6 @@ def numerical_gradient(
 ) -> np.ndarray:
     """Numerical gradient of a scalar-valued function fun at x0 (each
     parameter perturbed one at a time, holding the others fixed).
-
-    Original: maths/numerical_gradient.m (scalar-output case)
     """
     x0 = np.asarray(x0, dtype=float).flatten()
     p = x0.shape[0]
@@ -76,8 +59,6 @@ def numerical_jacobian(
 ) -> np.ndarray:
     """Numerical Jacobian of a vector-valued function fun at x0: fun(x0) has
     shape (n,), x0 has shape (p,), result has shape (n, p).
-
-    Original: maths/{numerical_gradient,numerical_jacobian}.m (Jacobian case)
     """
     x0 = np.asarray(x0, dtype=float).flatten()
     p = x0.shape[0]
@@ -110,8 +91,6 @@ def numerical_hessian(
 ) -> np.ndarray:
     """Numerical Hessian of a scalar-valued function fun at x0, via
     second-order finite differences.
-
-    Original: maths/numerical_hessian.m
     """
     x0 = np.asarray(x0, dtype=float).flatten()
     p = x0.shape[0]
@@ -135,11 +114,9 @@ def numerical_hessian(
 
 
 def sign_operator(x: np.ndarray) -> np.ndarray:
-    """Sign function: 1 if x>0, -1 if x<0, 0 if x==0 (equivalent to
-    numpy.sign, provided here for direct call-site compatibility with the
-    original).
+    """Sign function: 1 if x > 0, -1 if x < 0, and 0 if x == 0.
 
-    Original: maths/sign_operator.m
+    Equivalent to ``numpy.sign``.
     """
     x = np.asarray(x)
     return (x > 0).astype(float) - (x < 0).astype(float)

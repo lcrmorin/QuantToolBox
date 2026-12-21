@@ -1,8 +1,5 @@
 """Reducing a linear system to full row rank by dropping redundant rows.
 
-Not ported from the MATLAB HSF toolbox -- no `.m` file in `hfs-archive`
-implements this. Promoted from HSF-Notebooks chapter 11h.
-
 Motivation: `scipy.optimize.minimize(..., method="SLSQP")` builds and
 factorizes the Jacobian of the active equality constraints at each step. If
 the equality-constraint matrix `A_eq` is rank-deficient (e.g. a duplicated
@@ -40,12 +37,6 @@ def reduce_to_full_row_rank(a: np.ndarray, b: np.ndarray, tol: float = 1e-10) ->
     np.linalg.matrix_rank(a)`, and the returned system is equivalent to the
     original wherever the original was consistent (dropped rows are exactly
     those linearly dependent on rows already kept).
-
-    Not ported from the MATLAB HSF toolbox -- no `.m` file in `hfs-archive`
-    implements this. Promoted from HSF-Notebooks chapter 11h, where it
-    guards `scipy.optimize.minimize(..., method="SLSQP")` against a
-    rank-deficient equality-constraint Jacobian (which SLSQP otherwise fails
-    on silently, returning the initial guess unchanged instead of raising).
 
     Parameters
     ----------

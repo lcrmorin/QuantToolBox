@@ -1,36 +1,14 @@
-"""Constrained OLS, GMM, and Maximum Likelihood estimation with linear
-parameter restrictions.
+"""OLS, GMM, and maximum likelihood with linear parameter restrictions.
 
-Ported from QuantToolBox/ects/{ols_estimation,ols_constrained_estimation,
-gmm_estimation,gmm_constrained_estimation,ml_estimation,
-ml_constrained_estimation}.m
+All three estimators support ``theta = RR @ gamma + r``, where ``gamma`` is
+the free parameter vector. Supply ``restriction=(RR, r)`` or leave it as
+``None`` for an unrestricted fit.
 
-Translation notes:
-
-- All three estimators share the same "linear restriction" pattern: the
-  full parameter vector theta = RR @ gamma + r for a free parameter gamma,
-  where RR/r default to the identity/zero (i.e. no restriction). This is
-  ported as-is via an optional ``restriction=(RR, r)`` argument.
-- The unconstrained convenience wrappers (ols_estimation.m,
-  gmm_estimation.m, ml_estimation.m -- each just a nargin-dispatch stub
-  calling the "_constrained_" version with default arguments) are not
-  ported as separate functions; call the functions below with
-  ``restriction=None`` for the same effect.
-- GMM/ML optimization: MATLAB's ``fminunc``/``fmincon`` (with a
-  trust-region-vs-quasi-Newton branch depending on whether analytical
-  gradients/Hessians were supplied) is replaced throughout by
-  ``scipy.optimize.minimize`` (BFGS by default, Newton-CG if an
-  analytical Hessian is supplied) -- both are standard local optimizers
-  for smooth objectives and the choice of exact algorithm doesn't change
-  what's being estimated.
-- GMM's iteratively-updated efficient weighting matrix uses a
-  Bartlett-kernel (Newey-West-style) HAC covariance of the moments,
-  ported directly (``_bartlett_covariance``).
-- ML's three covariance estimator options (Hessian-based, OPG, and
-  heteroskedasticity-consistent "sandwich") are all ported, selected via
-  ``cov="hessian"|"opg"|"hc"``.
-- MATLAB's ``global Print_Results``/``GMM_*``/``ML_*`` blocks are replaced
-  by ``quanttoolbox.config.EstimationConfig``.
+GMM and ML use SciPy optimization: BFGS by default, or Newton-CG when an
+analytical Hessian is supplied. GMM's efficient weighting matrix uses a
+Bartlett-kernel HAC covariance of the moments. ML offers Hessian, OPG, and
+heteroskedasticity-consistent sandwich covariance via ``cov``.
+Use ``EstimationConfig`` to control estimation settings.
 """
 
 from __future__ import annotations
@@ -105,8 +83,6 @@ def ols_estimation(
     degrees of freedom are n_free minus that intercept indicator. Nonzero
     affine offsets, no model degrees of freedom, or zero baseline variation
     leave F and its p-value unavailable rather than assuming a comparison null.
-
-    Original: ects/{ols_estimation,ols_constrained_estimation}.m
     """
     y = np.asarray(y, dtype=float).flatten()
     x = np.asarray(x, dtype=float)
@@ -268,8 +244,6 @@ def gmm_estimation(
     Rows containing NaN at the initial parameters are treated as fixed
     missing observations. Subsequent trials must keep all retained moments
     finite. Convergence also requires successful inner optimization.
-
-    Original: ects/{gmm_estimation,gmm_constrained_estimation}.m
     """
     if config is None:
         config = EstimationConfig()
@@ -479,8 +453,6 @@ def ml_estimation(
     ``cov="hessian"`` uses the numerical or supplied total log-likelihood
     Hessian; ``"opg"`` uses the outer product of scores; ``"hc"`` uses
     their sandwich combination. ``sum_log_l`` is the weighted objective.
-
-    Original: ects/{ml_estimation,ml_constrained_estimation}.m
     """
     if config is None:
         config = EstimationConfig()
@@ -612,10 +584,7 @@ def wald_test(
     vcv: np.ndarray,
     n_obs: int,
 ) -> WaldTestResult:
-    """Wald test of the (possibly nonlinear) hypothesis constraint_fn(theta) == 0.
-
-    Original: ects/wald_test.m
-    """
+    """Wald test of the (possibly nonlinear) hypothesis constraint_fn(theta) == 0."""
     theta = np.asarray(theta, dtype=float).flatten()
     vcv = np.asarray(vcv, dtype=float)
     c0 = np.atleast_1d(constraint_fn(theta))

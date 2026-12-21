@@ -5,17 +5,14 @@ Learning goal
 Use dual multipliers to identify support vectors in a separable two-class dataset.
 Indices are zero-based and geometric distance uses the norm of beta.
 
+The dual hard-margin problem uses a separable sample of 15 observations.
+
 Try it
 ------
 Compare the decision scores with the primal solution in the guided SVM page.
 
 The result.margin field is 1 / (beta @ beta), the squared geometric
 half-margin. The geometric half-margin is 1 / np.linalg.norm(beta).
-
-Source and implementation notes
--------------------------------
-Translated from Examples/svm/svm2.m -- hard margin SVM classification,
-dual formulation (same 15-point dataset as svm1.m).
 """
 
 import numpy as np

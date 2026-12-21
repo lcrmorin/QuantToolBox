@@ -1,26 +1,13 @@
-"""Tracking-error-optimized portfolio construction relative to a benchmark.
+"""Portfolio construction relative to a benchmark.
 
-Ported from QuantToolBox/rpb/{compute_te_portfolio,
-compute_minimum_te_portfolio,compute_te_portfolio_mixed_norm}.m.
+``te_portfolio`` minimizes active variance minus a return tilt, using
+``solve_qp`` with optional ridge and lasso penalties. Setting ``gamma=0``
+gives the minimum-tracking-error portfolio.
 
-Consolidation notes:
-
-- All three original functions solve the same underlying QP (minimize
-  active variance minus a return-tilt term) via ``quadprog``; here they
-  route through ``quanttoolbox.optim.quadprog.solve_qp``.
-  ``te_portfolio_mixed_norm`` folds naturally into ``te_portfolio`` as
-  optional ``ridge_penalty``/``lasso_penalty`` arguments (already
-  supported directly by ``solve_qp``) rather than being a separate
-  function.
-- ``minimum_te_portfolio`` is ``te_portfolio`` with gamma=0 (pure
-  tracking-error minimization, no return tilt).
-- ``te_frontier`` covers the "gamma-problem" mode (evaluate at a list of
-  gamma values, ``problem=0``). ``te_target_portfolio`` covers the
-  "mu-problem"/"sigma-problem" target-matching modes (``problem=1``/
-  ``problem=2``). As in ``mean_variance.mvo_target_portfolio``, default
-  boundary checks and bisection now share the interval ``[0, gamma_max]``.
-  See that function's docstring for boundary handling and explicit
-  search-bracket overrides.
+``te_frontier`` evaluates a grid of gamma values. ``te_target_portfolio``
+searches for a return or volatility target. By default, its boundary checks
+and bisection share the interval ``[0, gamma_max]``; an explicit
+``gamma_bracket`` can override that search interval.
 """
 
 from __future__ import annotations
@@ -178,9 +165,6 @@ def te_portfolio(
     gamma*mu'x, i.e. trade off tracking error against active return.
 
     gamma=0 gives pure tracking-error minimization (no return tilt).
-
-    Original: rpb/compute_te_portfolio.m (gamma-problem branch), also
-    covers compute_te_portfolio_mixed_norm.m via ridge_penalty/lasso_penalty.
     """
     x_benchmark = np.asarray(x_benchmark, dtype=float).flatten()
     mu = np.asarray(mu, dtype=float).flatten()
@@ -264,11 +248,6 @@ def te_target_portfolio(
     solution achieves that target active return (``problem="mu"``) or
     that target tracking error (``problem="sigma"``), via bisection on
     gamma.
-
-    Original: rpb/compute_te_portfolio.m (mu-problem/problem=1 and
-    sigma-problem/problem=2 branches), via
-    compute_te_portfolio_return.m/compute_te_portfolio_volatility.m as the
-    bisection objective.
 
     Same boundary-case and bisection-bracket structure as
     ``mean_variance.mvo_target_portfolio`` -- see that function's
@@ -397,9 +376,6 @@ def solve_mixed_norm_te_portfolio(
     diagonal, these L1 terms are not expressible via ``solve_qp``'s
     elementwise ``lasso_penalty`` and need this dedicated two-path
     implementation instead.
-
-    Not ported from the MATLAB HSF toolbox -- no .m file in hfs-archive
-    implements this. Promoted from HSF-Notebooks chapter 11b/16f.
     """
     x_benchmark = np.asarray(x_benchmark, dtype=float).flatten()
     carbon_intensity = np.asarray(carbon_intensity, dtype=float).flatten()
@@ -577,8 +553,6 @@ def minimum_te_portfolio(
 ) -> TrackingErrorResult:
     """Minimum-tracking-error portfolio (te_portfolio with gamma=0, no
     return tilt).
-
-    Original: rpb/compute_minimum_te_portfolio.m
 
     on_infeasible : {"raise", "return", "nearest"}
         By default, infeasible or failed solves raise ``RuntimeError``.

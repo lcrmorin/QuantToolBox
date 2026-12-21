@@ -1,30 +1,9 @@
-"""Support Vector Machines: general classification and teaching formulations.
+"""Support vector machines for classification and regression.
 
-``svm_classification`` delegates ordinary linear soft-margin hinge-loss
-classification to scikit-learn. The explicitly named primal/dual functions
-retain the QP constructions for teaching, hard margins and the other losses.
-
-Ported from QuantToolBox/svm/{svm_classification_dual,
-svm_classification_primal,svm_regression_dual,svm_regression_primal}.m
-(QuantToolBox/theo/svm_*.m are byte-identical duplicates, not ported
-separately).
-
-Consolidation notes:
-
-Every one of the original four functions builds a hand-constructed QP
-(block matrices for slack variables, box bounds, one equality constraint)
-and calls MATLAB's ``quadprog`` directly. Since
-``quanttoolbox.optim.quadprog.solve_qp`` already accepts arbitrary
-Q/R/equality/inequality/box arguments, each branch below is a direct,
-literal translation of the original's Q/R/constraint construction into a
-single ``solve_qp`` call -- no additional QP machinery is needed. Sign
-convention: MATLAB's ``quadprog(Q, f, ...)`` minimizes
-``0.5*x'Qx + f'x``; ``solve_qp(Q, R, ...)`` minimizes ``0.5*x'Qx - R'x``,
-so every ``R`` passed to ``solve_qp`` below is the *negation* of the
-original's ``f``.
-
-MATLAB's ``global SVM_macheps`` is replaced by
-``quanttoolbox.config.SVMConfig``.
+``svm_classification`` delegates linear soft-margin hinge-loss classification
+to scikit-learn. The explicit primal and dual functions retain QP formulations
+for teaching, hard margins, and other losses. These use ``solve_qp`` with the
+objective convention ``0.5 * x'Qx - R'x``. Numerical settings use ``SVMConfig``.
 """
 
 from __future__ import annotations
@@ -147,8 +126,6 @@ def svm_classification_dual(
     soft-margin hinge loss (box-constrained dual, alpha in [0, c]).
     loss="squared_hinge": squared hinge loss (ridge-regularized dual,
     alpha in [0, inf)).
-
-    Original: svm/svm_classification_dual.m
     """
     if config is None:
         config = SVMConfig()
@@ -202,8 +179,6 @@ def svm_classification_primal(
     """SVM classification, primal formulation.
 
     Same c/loss semantics as ``svm_classification_dual``.
-
-    Original: svm/svm_classification_primal.m
     """
     y = np.asarray(y, dtype=float).flatten()
     x = np.asarray(x, dtype=float)
@@ -273,8 +248,6 @@ def svm_regression_dual(
     (ridge-regularized). epsilon=0: epsilon-SVM with epsilon-tube width 0
     (box-constrained dual). epsilon>0: standard epsilon-insensitive SVM
     regression.
-
-    Original: svm/svm_regression_dual.m
     """
     if config is None:
         config = SVMConfig()
@@ -382,11 +355,9 @@ def svm_regression_primal(
 ) -> SVMRegressionResult:
     """SVM regression, primal formulation.
 
-    Same c/epsilon semantics as ``svm_regression_dual`` except epsilon=0
-    is not a distinct primal branch in the original (only the LS-SVM
-    epsilon<0 case and the epsilon>0 case are formulated directly).
-
-    Original: svm/svm_regression_primal.m
+    Uses the same c/epsilon convention as ``svm_regression_dual``.
+    Only epsilon < 0 (LS-SVM) and epsilon > 0 are formulated directly;
+    epsilon = 0 has no separate primal branch.
     """
     y = np.asarray(y, dtype=float).flatten()
     x = np.asarray(x, dtype=float)

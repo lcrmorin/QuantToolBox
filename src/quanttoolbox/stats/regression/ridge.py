@@ -1,16 +1,8 @@
-"""Ridge regression: fixed-lambda and tau-targeted (L2-budget) variants.
+"""Ridge regression with a fixed penalty or a target L2 budget.
 
-Ported from QuantToolBox/stats/{regRidge,regRidge2}.m
-
-Translation notes:
-
-- Ridge regression's closed-form solution is a simple 3-line NumPy
-  expression, so no external library (not even scikit-learn) is needed
-  here -- ``numpy.linalg`` is sufficient and keeps this dependency-free.
-- ``ridge_tau_targeted`` (the original ``regRidge2.m``) reproduces the
-  original's grid-search approach (scan a dense lambda grid, pick the
-  closest match for the desired L2-norm budget tau) rather than solving
-  for lambda analytically, to preserve exact behavioral parity.
+Fixed-penalty ridge uses a NumPy closed-form calculation.
+``ridge_tau_targeted`` scans a penalty grid and selects the closest match
+to the requested L2-norm budget.
 """
 
 from __future__ import annotations
@@ -22,8 +14,6 @@ def ridge(
     y: np.ndarray, x: np.ndarray, lambda_: np.ndarray | float
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Ridge regression at one or more penalty values lambda.
-
-    Original: stats/regRidge.m
 
     Returns
     -------
@@ -63,8 +53,6 @@ def ridge_tau_targeted(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Ridge regression targeting a desired sum-of-squared-coefficients
     budget tau, found by grid search over a candidate lambda range.
-
-    Original: stats/regRidge2.m
 
     Returns
     -------

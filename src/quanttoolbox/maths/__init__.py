@@ -1,4 +1,1 @@
-"""Numerical differentiation and stochastic-process simulation.
-
-Maps from: QuantToolBox/maths/*.m
-"""
+"""Numerical differentiation and stochastic-process simulation."""

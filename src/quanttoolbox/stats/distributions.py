@@ -1,91 +1,23 @@
-"""Probability distribution functions: CDF/PDF/quantile wrappers and the
-GQF (generalized quadratic form) distribution family.
+"""Probability distributions: CDFs, densities, quantiles, moments, and simulation.
 
-Ported from QuantToolBox/stats/{cdfn,cdfni,cdft,cdfti,cdftc,cdfchi2,
-cdfchi2c,cdff,cdffc,cdfmvn,pdfmvn,pdfn,rndmvn,gqf1_*,gqf2_*}.m, extended
-with HSF toolbox `stats/{cdfSN,cdfSNi,pdfSN,momSN,rndSN,cdfST,cdfSTi,pdfST,
-momST,rndST,cdfBates,pdfBates,cdfbeta,pdfbeta,cdfig,pdfig,cdfln,pdfln,
-cdfNormalRatio,pdfNormalRatio,pdfPoissonBinomial,cdfchi2i,pdft,
-compute_cdf_order_statistics,compute_inv_cdf_order_statistics,
-constant_correlation_matrix}.m` (HSF toolbox port -- see
-docs/migration_map.md).
+Normal, Student-t, chi-square, F, beta, multivariate-normal, and skew-normal
+functions delegate to SciPy. Lognormal and inverse-Gaussian functions use
+closed forms with explicit location, scale, and shape conventions.
 
-Translation notes:
+Generalized quadratic-form distributions use cumulant approximations:
+a Laguerre-type series for GQF1 and three-cumulant noncentral-chi-square
+matching for GQF2. See Solomon and Stephens (1978) and Buckley and Eagleson
+(1988). Eigenvalue ordering does not affect the resulting distribution.
 
-- The simple distribution wrappers (normal/Student-t/chi-square/F/MVN) are
-  thin passthroughs to ``scipy.stats`` -- MATLAB's Statistics Toolbox
-  functions (``tcdf``, ``chi2cdf``, ``mvncdf``, ...) map directly onto
-  ``scipy.stats.{t,chi2,f,multivariate_normal}``, so there's no need to
-  hand-roll any of this. ``student_t_pdf``/``chi2_ppf`` (from the HSF
-  toolbox's ``pdft.m``/``cdfchi2i.m``) fill out this same family.
-- GQF #1 is the distribution of ``sum(a_i * (Z_i + b_i)^2)`` for
-  independent standard normals Z_i (a "weighted noncentral chi-square
-  mixture"); GQF #2 is the distribution of the general quadratic form
-  ``(X - mu)' Q (X - mu)`` (or similar) for ``X ~ N(mu, Sigma)``. Both use
-  cumulant-based approximations (a Laguerre-type series for GQF1, a
-  three-cumulant noncentral-chi-square matching for GQF2 -- see Solomon &
-  Stephens (1978) / Buckley & Eagleson (1988) for the underlying theory).
-  These have no scipy equivalent and are ported algorithm-for-algorithm.
-- Beta/lognormal/inverse-Gaussian (``cdfbeta``/``pdfbeta``, ``cdfln``/
-  ``pdfln``, ``cdfig``/``pdfig``): thin wrappers with the original's call
-  signature, same "call-site compatibility" reasoning as the simple
-  wrappers above -- ``beta_cdf``/``beta_pdf`` go straight to
-  ``scipy.stats.beta``; ``lognormal_cdf``/``lognormal_pdf`` and
-  ``inverse_gaussian_cdf``/``inverse_gaussian_pdf`` are evaluated directly
-  from the closed-form formulas the originals use (verified algebraically
-  equivalent to ``scipy.stats.lognorm``/``invgauss`` under those
-  distributions' own shape/scale reparameterization, but ported directly
-  rather than requiring callers to compute that reparameterization
-  themselves).
-- Bates distribution (``bates_cdf``/``bates_pdf``): no scipy equivalent
-  (scipy has no named Bates distribution) -- ported algorithm-for-algorithm
-  (``scipy.special.comb`` replaces MATLAB's ``nchoosek``).
-- Poisson-binomial PMF (``poisson_binomial_pmf``): matches
-  ``scipy.stats.poisson_binom`` exactly (verified numerically against both
-  the original's FFT and direct-recursion branches) -- switched to the
-  scipy-backed distribution rather than hand-rolling either branch.
-- Order statistics (``order_statistic_cdf``/``order_statistic_ppf``): the
-  order-statistic CDF formula ``F_{i:n}(x) = P(Binom(n, F_x) >= i)`` is
-  evaluated via ``scipy.stats.binom.sf`` rather than hand-computing
-  binomial coefficients in a loop -- same formula, more numerically stable
-  for large n. The quantile version is a grid search (given sample points
-  `x` and their CDF values `F_x`, find the first point where the
-  order-statistic CDF crosses `alpha`) with no scipy equivalent -- ported
-  directly.
-- Normal-ratio distribution (``normal_ratio_cdf``/``normal_ratio_pdf``,
-  Hinkley's distribution for the ratio of two independent normals): no
-  scipy equivalent -- ported directly, using this module's own
-  ``quanttoolbox.stats.multivariate.bvn_cdf`` in place of the original's
-  ``cdfbvn`` calls, matching the original's ``(p, a_z, b_z, c, rho_z)``
-  multi-output signature.
-- Skew-normal (``skew_normal_{cdf,ppf,pdf,moments,rvs}``): switched
-  entirely to ``scipy.stats.skewnorm`` -- verified numerically that
-  ``pdfSN.m``'s formula, ``momSN.m``'s moment formulas, and
-  ``scipy.stats.skewnorm``'s pdf/cdf/``stats(moments="mvsk")`` all agree
-  exactly under the direct parameter mapping (``eta`` -> ``a``, ``xi`` ->
-  ``loc``, ``omega`` -> ``scale``). The original's two alternate numerical
-  CDF branches (``mtd`` 0 vs 1, both bivariate-normal-orthant identities
-  for the same value) and its hand-rolled Newton-iteration quantile
-  function (``cdfSNi.m``) are therefore unnecessary -- ``scipy`` computes
-  the exact analytic answer directly via ``.cdf``/``.ppf``.
-- Skew-t (``skew_t_{cdf,ppf,pdf,moments,rvs}``): **not** the same family as
-  ``scipy.stats.jf_skew_t`` (Jones & Faddy's skew-t, a different two-shape-
-  parameter family) -- this is Azzalini's skew-t (one skewness parameter
-  `eta` plus degrees of freedom `nu`), which has no scipy equivalent.
-  Ported algorithm-for-algorithm, including the original's Newton-iteration
-  quantile function (``cdfSTi.m``, via ``quanttoolbox.config.NewtonConfig``)
-  and its bivariate-Student-t-based CDF (via
-  ``quanttoolbox.stats.multivariate.bvt_cdf``).
-- ``max_size.m`` (a MATLAB shape-broadcasting helper) is not ported as a
-  function -- superseded entirely by numpy's native broadcasting
-  (``np.broadcast_arrays``), used throughout this module and
-  ``stats.multivariate`` instead.
-- MATLAB's ``missex(cdf, cond)`` (replace-with-missing where cond is true)
-  is inlined as ``np.where(cond, np.nan, cdf)``.
-- MATLAB's ``eig`` is replaced with ``numpy.linalg.eigh`` in
-  ``gqf2_to_gqf1`` since the matrix involved is symmetric by construction;
-  the eigenvalue *order* may differ from MATLAB's, but the resulting
-  (a, b) pairs describe the same distribution regardless of order.
+``poisson_binomial_pmf`` uses ``scipy.stats.poisson_binom``. Independent DP,
+DFT, and brute-force implementations are available for numerical comparisons.
+The order-statistic CDF uses a binomial survival function; its quantile helper
+searches a supplied grid.
+
+The module also provides the Bates and normal-ratio distributions. Skew-t
+functions use Azzalini's family with skewness ``eta`` and degrees of freedom
+``nu``; this differs from SciPy's Jones-Faddy skew-t. Its quantile uses Newton
+iteration and its CDF uses a bivariate Student-t probability.
 """
 
 from __future__ import annotations
@@ -106,80 +38,77 @@ from quanttoolbox.stats.multivariate import bvn_cdf, bvt_cdf
 
 
 def normal_cdf(x: float | np.ndarray, mu: float = 0.0, sigma: float = 1.0) -> float | np.ndarray:
-    """Original: stats/cdfn.m"""
+    """CDF of the standard normal distribution."""
     return norm.cdf(x, loc=mu, scale=sigma)
 
 
 def normal_ppf(p: float | np.ndarray) -> float | np.ndarray:
-    """Quantile function of N(0,1). Original: stats/cdfni.m"""
+    """Quantile function of N(0,1)."""
     return norm.ppf(p)
 
 
 def normal_pdf(x: np.ndarray, mu: float = 0.0, sigma: float = 1.0) -> np.ndarray:
-    """Original: stats/pdfn.m"""
+    """Density of the standard normal distribution."""
     return norm.pdf(x, loc=mu, scale=sigma)
 
 
 def student_t_cdf(x: float | np.ndarray, nu: float) -> float | np.ndarray:
-    """Original: stats/cdft.m"""
+    """CDF of Student's t distribution."""
     return t.cdf(x, df=nu)
 
 
 def student_t_ppf(p: float | np.ndarray, nu: float) -> float | np.ndarray:
-    """Original: stats/cdfti.m"""
+    """Quantile function of Student's t distribution."""
     return t.ppf(p, df=nu)
 
 
 def student_t_sf(x: np.ndarray, nu: float) -> np.ndarray:
-    """Upper-tail (survival) Student's t. Original: stats/cdftc.m"""
+    """Upper-tail (survival) Student's t."""
     return t.sf(x, df=nu)
 
 
 def student_t_pdf(x: np.ndarray, nu: float) -> np.ndarray:
-    """Original: stats/pdft.m (HSF toolbox)"""
+    """Density of Student's t distribution."""
     return t.pdf(x, df=nu)
 
 
 def chi2_cdf(x: np.ndarray, nu: float) -> np.ndarray:
-    """Original: stats/cdfchi2.m"""
+    """CDF of the chi-square distribution."""
     return chi2.cdf(x, df=nu)
 
 
 def chi2_ppf(p: np.ndarray, nu: float) -> np.ndarray:
-    """Original: stats/cdfchi2i.m (HSF toolbox)"""
+    """Quantile function of the chi-square distribution."""
     return chi2.ppf(p, df=nu)
 
 
 def chi2_sf(x: np.ndarray, nu: float) -> np.ndarray:
-    """Upper-tail (survival) chi-square. Original: stats/cdfchi2c.m"""
+    """Upper-tail (survival) chi-square."""
     return chi2.sf(x, df=nu)
 
 
 def f_cdf(x: np.ndarray, nu1: float, nu2: float) -> np.ndarray:
-    """Original: stats/cdff.m"""
+    """CDF of the F distribution."""
     return f.cdf(x, dfn=nu1, dfd=nu2)
 
 
 def f_sf(x: np.ndarray, nu1: float, nu2: float) -> np.ndarray:
-    """Upper-tail (survival) F distribution. Original: stats/cdffc.m"""
+    """Upper-tail (survival) F distribution."""
     return f.sf(x, dfn=nu1, dfd=nu2)
 
 
 def mvn_cdf(x: np.ndarray, mu: np.ndarray, sigma: np.ndarray) -> np.ndarray:
-    """CDF of the multivariate normal N(mu, Sigma). Original: stats/cdfmvn.m"""
+    """CDF of the multivariate normal N(mu, Sigma)."""
     return multivariate_normal.cdf(x, mean=np.asarray(mu).flatten(), cov=sigma)
 
 
 def mvn_pdf(x: np.ndarray, mu: np.ndarray, sigma: np.ndarray) -> np.ndarray:
-    """PDF of the multivariate normal N(mu, Sigma). Original: stats/pdfmvn.m"""
+    """PDF of the multivariate normal N(mu, Sigma)."""
     return multivariate_normal.pdf(x, mean=np.asarray(mu).flatten(), cov=sigma)
 
 
 def mvn_rvs(mu: np.ndarray, sigma: np.ndarray, n_samples: int, random_state=None) -> np.ndarray:
-    """Draw samples from the multivariate normal N(mu, Sigma).
-
-    Original: stats/rndmvn.m
-    """
+    """Draw samples from the multivariate normal N(mu, Sigma)."""
     return multivariate_normal.rvs(
         mean=np.asarray(mu).flatten(), cov=sigma, size=n_samples, random_state=random_state
     )
@@ -189,10 +118,7 @@ def mvn_rvs(mu: np.ndarray, sigma: np.ndarray, n_samples: int, random_state=None
 
 
 def gqf1_moments(a: np.ndarray, b: np.ndarray) -> tuple[float, float, float, float]:
-    """Mean, std dev, skewness, and excess kurtosis of the GQF #1 distribution.
-
-    Original: stats/gqf1_moments.m
-    """
+    """Mean, std dev, skewness, and excess kurtosis of the GQF #1 distribution."""
     a = np.asarray(a, dtype=float)
     b = np.asarray(b, dtype=float)
     b2, a2, a3, a4 = b**2, a**2, a**3, a**4
@@ -206,10 +132,7 @@ def gqf1_moments(a: np.ndarray, b: np.ndarray) -> tuple[float, float, float, flo
 
 
 def gqf1_coeffs(a: np.ndarray, b: np.ndarray, beta: float, order: int) -> np.ndarray:
-    """Laguerre-series mixing coefficients for the GQF #1 CDF/PDF.
-
-    Original: stats/gqf1_coeffs.m
-    """
+    """Laguerre-series mixing coefficients for the GQF #1 CDF/PDF."""
     a = np.asarray(a, dtype=float)
     b = np.asarray(b, dtype=float)
     n = max(a.shape[0], b.shape[0])
@@ -236,7 +159,7 @@ def gqf1_coeffs(a: np.ndarray, b: np.ndarray, beta: float, order: int) -> np.nda
 def gqf1_cdf(
     x: np.ndarray, a: np.ndarray, b: np.ndarray, beta: float | None = None, order: int = 200
 ) -> np.ndarray:
-    """CDF of the GQF #1 distribution. Original: stats/gqf1_cdf.m"""
+    """CDF of the GQF #1 distribution."""
     a = np.asarray(a, dtype=float)
     n = a.shape[0]
     if beta is None or beta == 0:
@@ -255,7 +178,7 @@ def gqf1_cdf(
 def gqf1_pdf(
     x: np.ndarray, a: np.ndarray, b: np.ndarray, beta: float | None = None, order: int = 100
 ) -> np.ndarray:
-    """PDF of the GQF #1 distribution. Original: stats/gqf1_pdf.m"""
+    """PDF of the GQF #1 distribution."""
     a = np.asarray(a, dtype=float)
     n = a.shape[0]
     if beta is None or beta == 0:
@@ -272,10 +195,7 @@ def gqf1_pdf(
 
 
 def gqf1_to_gqf2(a: np.ndarray, b: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Convert GQF #1 parameters (a, b) to GQF #2 parameters (mu, Sigma, Q).
-
-    Original: stats/gqf1_to_gqf2.m
-    """
+    """Convert GQF #1 parameters (a, b) to GQF #2 parameters (mu, Sigma, Q)."""
     a = np.asarray(a, dtype=float)
     b = np.asarray(b, dtype=float)
     n = max(a.shape[0], b.shape[0])
@@ -296,8 +216,6 @@ def gqf2_moments(
 ) -> tuple[float, float, float, float, float, float]:
     """Mean, std dev, skewness, excess kurtosis, and the two Pearson-type
     shape statistics (s1, s2) used by gqf2_cdf/gqf2_pdf.
-
-    Original: stats/gqf2_moments.m
     """
     mu = np.asarray(mu, dtype=float).flatten()
     sigma = np.asarray(sigma, dtype=float)
@@ -338,10 +256,7 @@ def _gqf2_noncentral_chi2_params(s1: float, s2: float) -> tuple[float, float]:
 
 
 def gqf2_cdf(x: np.ndarray, mu: np.ndarray, sigma: np.ndarray, q: np.ndarray) -> np.ndarray:
-    """CDF of the GQF #2 distribution, via noncentral-chi-square matching.
-
-    Original: stats/gqf2_cdf.m
-    """
+    """CDF of the GQF #2 distribution, via noncentral-chi-square matching."""
     m, sig, _, _, s1, s2 = gqf2_moments(mu, sigma, q)
     nu, zeta = _gqf2_noncentral_chi2_params(s1, s2)
 
@@ -354,10 +269,7 @@ def gqf2_cdf(x: np.ndarray, mu: np.ndarray, sigma: np.ndarray, q: np.ndarray) ->
 
 
 def gqf2_pdf(x: np.ndarray, mu: np.ndarray, sigma: np.ndarray, q: np.ndarray) -> np.ndarray:
-    """PDF of the GQF #2 distribution, via noncentral-chi-square matching.
-
-    Original: stats/gqf2_pdf.m
-    """
+    """PDF of the GQF #2 distribution, via noncentral-chi-square matching."""
     m, sig, _, _, s1, s2 = gqf2_moments(mu, sigma, q)
     nu, zeta = _gqf2_noncentral_chi2_params(s1, s2)
 
@@ -372,11 +284,8 @@ def gqf2_pdf(x: np.ndarray, mu: np.ndarray, sigma: np.ndarray, q: np.ndarray) ->
 def gqf2_to_gqf1(mu: np.ndarray, sigma: np.ndarray, q: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Convert GQF #2 parameters (mu, Sigma, Q) to GQF #1 parameters (a, b).
 
-    Original: stats/gqf2_to_gqf1.m
-
-    Note: eigenvalue ordering may differ from MATLAB's ``eig`` (which does
-    not sort), but the resulting (a, b) pairs describe the same
-    distribution regardless of order.
+    The resulting (a, b) pairs describe the same distribution regardless
+    of eigenvalue ordering.
     """
     mu = np.asarray(mu, dtype=float).flatten()
     sigma = np.asarray(sigma, dtype=float)
@@ -397,29 +306,23 @@ def gqf2_to_gqf1(mu: np.ndarray, sigma: np.ndarray, q: np.ndarray) -> tuple[np.n
 
 
 def beta_cdf(x: np.ndarray, a: float, b: float) -> np.ndarray:
-    """Original: stats/cdfbeta.m (HSF toolbox)"""
+    """CDF of the beta distribution."""
     return beta_dist.cdf(x, a, b)
 
 
 def beta_pdf(x: np.ndarray, a: float, b: float) -> np.ndarray:
-    """Original: stats/pdfbeta.m (HSF toolbox)"""
+    """Density of the beta distribution."""
     return beta_dist.pdf(x, a, b)
 
 
 def lognormal_cdf(x: np.ndarray, mu: float, sigma: float) -> np.ndarray:
-    """CDF of a lognormal variable, i.e. log(X) ~ N(mu, sigma^2).
-
-    Original: stats/cdfln.m (HSF toolbox)
-    """
+    """CDF of a lognormal variable, i.e. log(X) ~ N(mu, sigma^2)."""
     x = np.asarray(x, dtype=float)
     return np.asarray(normal_cdf((np.log(x) - mu) / sigma))
 
 
 def lognormal_pdf(x: np.ndarray, mu: float, sigma: float) -> np.ndarray:
-    """PDF of a lognormal variable, i.e. log(X) ~ N(mu, sigma^2).
-
-    Original: stats/pdfln.m (HSF toolbox)
-    """
+    """PDF of a lognormal variable, i.e. log(X) ~ N(mu, sigma^2)."""
     x = np.asarray(x, dtype=float)
     y = (np.log(x) - mu) / sigma
     return 1.0 / (x * np.sqrt(2 * np.pi) * sigma) * np.exp(-0.5 * y**2)
@@ -429,9 +332,7 @@ def inverse_gaussian_cdf(x: np.ndarray, mu: float, lam: float) -> np.ndarray:
     """CDF of the inverse Gaussian (Wald) distribution, mean `mu`, shape
     `lam`.
 
-    Original: stats/cdfig.m (HSF toolbox; algebraically equivalent to
-    ``scipy.stats.invgauss.cdf(x, mu / lam, scale=lam)``, ported directly
-    to keep the original's ``(mu, lam)`` call signature)
+    Equivalent to ``scipy.stats.invgauss.cdf(x, mu / lam, scale=lam)``.
     """
     x = np.asarray(x, dtype=float)
     alpha = (x - mu) / mu * np.sqrt(lam / x)
@@ -442,8 +343,6 @@ def inverse_gaussian_cdf(x: np.ndarray, mu: float, lam: float) -> np.ndarray:
 def inverse_gaussian_pdf(x: np.ndarray, mu: float, lam: float) -> np.ndarray:
     """PDF of the inverse Gaussian (Wald) distribution, mean `mu`, shape
     `lam`.
-
-    Original: stats/pdfig.m (HSF toolbox)
     """
     x = np.asarray(x, dtype=float)
     return np.sqrt(lam / (2 * np.pi * x**3)) * np.exp(-0.5 * lam / mu**2 * (x - mu) ** 2 / x)
@@ -452,8 +351,6 @@ def inverse_gaussian_pdf(x: np.ndarray, mu: float, lam: float) -> np.ndarray:
 def bates_cdf(x: np.ndarray, n: int) -> np.ndarray:
     """CDF of the Bates distribution: the mean of `n` iid Uniform(0, 1)
     variables. No scipy equivalent.
-
-    Original: stats/cdfBates.m (HSF toolbox)
     """
     x = np.asarray(x, dtype=float)
     cdf = np.zeros_like(x)
@@ -469,8 +366,6 @@ def bates_cdf(x: np.ndarray, n: int) -> np.ndarray:
 def bates_pdf(x: np.ndarray, n: int) -> np.ndarray:
     """PDF of the Bates distribution: the mean of `n` iid Uniform(0, 1)
     variables. No scipy equivalent.
-
-    Original: stats/pdfBates.m (HSF toolbox)
     """
     x = np.asarray(x, dtype=float)
     pdf = np.zeros_like(x)
@@ -490,12 +385,9 @@ def bates_pdf(x: np.ndarray, n: int) -> np.ndarray:
 
 
 def poisson_binomial_pmf(p: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """PMF of the sum of `n` independent Bernoulli(p_i) variables, for
-    support k = 0..n. Matches ``scipy.stats.poisson_binom`` exactly
-    (verified numerically against the original's own FFT and
-    direct-recursion branches) -- neither branch is hand-rolled here.
+    """PMF of the sum of `n` independent Bernoulli(p_i) variables.
 
-    Original: stats/pdfPoissonBinomial.m (HSF toolbox)
+    Evaluated on k = 0..n using ``scipy.stats.poisson_binom``.
     """
     p = np.asarray(p, dtype=float).flatten()
     n = p.shape[0]
@@ -509,11 +401,8 @@ def poisson_binomial_pmf_dp(p: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     shifts the running PMF by one and scales by `p_i`, or leaves it in
     place scaled by `1 - p_i`).
 
-    Not ported from the MATLAB HSF toolbox -- no `.m` file in `hfs-archive`
-    implements this. Promoted from HSF-Notebooks chapter 16d as an
-    independent reference implementation, kept deliberately separate from
-    `poisson_binomial_pmf` -- see that notebook's three-way cross-check of
-    DP/DFT/brute-force methods against the packaged function.
+    This is an independent reference implementation for checking
+    ``poisson_binomial_pmf``.
     """
     p = np.asarray(p, dtype=float)
     pmf = np.array([1.0])
@@ -528,11 +417,8 @@ def poisson_binomial_pmf_dft(p: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     DFT of the characteristic function (Fernandez & Williams (2010) /
     the `poibin` package's "DFT-CF" method).
 
-    Not ported from the MATLAB HSF toolbox -- no `.m` file in `hfs-archive`
-    implements this. Promoted from HSF-Notebooks chapter 16d as an
-    independent reference implementation, kept deliberately separate from
-    `poisson_binomial_pmf` -- see that notebook's three-way cross-check of
-    DP/DFT/brute-force methods against the packaged function.
+    This is an independent reference implementation for checking
+    ``poisson_binomial_pmf``.
     """
     p = np.asarray(p, dtype=float)
     n = len(p)
@@ -557,11 +443,8 @@ def poisson_binomial_pmf_brute_force(p: np.ndarray) -> tuple[np.ndarray, np.ndar
     `poisson_binomial_pmf_dp`/`poisson_binomial_pmf_dft`, not for general
     use.
 
-    Not ported from the MATLAB HSF toolbox -- no `.m` file in `hfs-archive`
-    implements this. Promoted from HSF-Notebooks chapter 16d as an
-    independent reference implementation, kept deliberately separate from
-    `poisson_binomial_pmf` -- see that notebook's three-way cross-check of
-    DP/DFT/brute-force methods against the packaged function.
+    This is an independent reference implementation for checking
+    ``poisson_binomial_pmf``.
     """
     from itertools import product
 
@@ -588,8 +471,6 @@ def order_statistic_cdf(f_x: np.ndarray, n: int, i_select: np.ndarray | None = N
     `f_x` may be an array (one row per evaluation point); returns an array
     of shape (len(f_x), len(i_select)) with one column per selected order
     statistic i (default: all of 1..n).
-
-    Original: stats/compute_cdf_order_statistics.m (HSF toolbox)
     """
     f_x = np.atleast_1d(np.asarray(f_x, dtype=float))
     if i_select is None:
@@ -611,10 +492,7 @@ def order_statistic_ppf(
     """Quantile of the i-th order statistic, found by grid search: given
     sample points `x` with CDF values `f_x`, returns (for each `alpha` and
     each selected order statistic i) the first `x` value where
-    `order_statistic_cdf` crosses `alpha`. No scipy equivalent -- ported
-    directly.
-
-    Original: stats/compute_inv_cdf_order_statistics.m (HSF toolbox)
+    `order_statistic_cdf` crosses `alpha`.
     """
     alpha = np.atleast_1d(np.asarray(alpha, dtype=float))
     x = np.asarray(x, dtype=float)
@@ -636,8 +514,6 @@ def order_statistic_ppf(
 def constant_correlation_matrix(n: int, rho: float) -> np.ndarray:
     """An n x n correlation matrix with constant off-diagonal correlation
     `rho` and unit diagonal.
-
-    Original: stats/constant_correlation_matrix.m (HSF toolbox)
     """
     c = np.full((n, n), rho, dtype=float)
     np.fill_diagonal(c, 1.0)
@@ -650,8 +526,7 @@ def constant_correlation_matrix(n: int, rho: float) -> np.ndarray:
 @dataclass
 class NormalRatioResult:
     """CDF or PDF of Z = X / Y (X, Y independent normals), plus the
-    intermediate quantities (``a_z``, ``b_z``, ``c``, ``rho_z``) the
-    original returns alongside the probability.
+    intermediate quantities ``a_z``, ``b_z``, ``c``, and ``rho_z``.
     """
 
     p: np.ndarray
@@ -682,8 +557,6 @@ def normal_ratio_cdf(
     """CDF of Z = X / Y, for independent X ~ N(mu_x, sigma_x^2) and
     Y ~ N(mu_y, sigma_y^2) (Hinkley's ratio distribution). No scipy
     equivalent.
-
-    Original: stats/cdfNormalRatio.m (HSF toolbox)
     """
     z, a_z, b_z, c, rho_z = _normal_ratio_terms(z, mu_x, sigma_x, mu_y, sigma_y)
 
@@ -701,8 +574,6 @@ def normal_ratio_pdf(
     """PDF of Z = X / Y, for independent X ~ N(mu_x, sigma_x^2) and
     Y ~ N(mu_y, sigma_y^2) (Hinkley's ratio distribution). No scipy
     equivalent.
-
-    Original: stats/pdfNormalRatio.m (HSF toolbox)
     """
     z, a_z, b_z, c, rho_z = _normal_ratio_terms(z, mu_x, sigma_x, mu_y, sigma_y)
     a2_z, a3_z, b2_z = a_z**2, a_z**3, b_z**2
@@ -722,39 +593,23 @@ def normal_ratio_pdf(
 def skew_normal_cdf(x: np.ndarray, xi: float, omega: float, eta: float) -> np.ndarray:
     """CDF of Azzalini's skew-normal distribution (location `xi`, scale
     `omega`, shape `eta`).
-
-    Original: stats/cdfSN.m (HSF toolbox; both of the original's numerical
-    branches are exact identities for this same value -- ``scipy`` computes
-    it directly, see module docstring)
     """
     return skewnorm.cdf(x, eta, loc=xi, scale=omega)
 
 
 def skew_normal_ppf(p: np.ndarray, xi: float, omega: float, eta: float) -> np.ndarray:
-    """Quantile function of Azzalini's skew-normal distribution.
-
-    Original: stats/cdfSNi.m (HSF toolbox; the original's Newton iteration
-    is unnecessary -- ``scipy.stats.skewnorm.ppf`` is exact, see module
-    docstring)
-    """
+    """Quantile function of Azzalini's skew-normal distribution."""
     return skewnorm.ppf(p, eta, loc=xi, scale=omega)
 
 
 def skew_normal_pdf(x: np.ndarray, xi: float, omega: float, eta: float) -> np.ndarray:
-    """PDF of Azzalini's skew-normal distribution.
-
-    Original: stats/pdfSN.m (HSF toolbox)
-    """
+    """PDF of Azzalini's skew-normal distribution."""
     return skewnorm.pdf(x, eta, loc=xi, scale=omega)
 
 
 def skew_normal_moments(xi: float, omega: float, eta: float) -> tuple[float, float, float, float]:
     """Mean, std dev, skewness, and excess kurtosis of Azzalini's
     skew-normal distribution.
-
-    Original: stats/momSN.m (HSF toolbox; matches
-    ``scipy.stats.skewnorm.stats(eta, loc=xi, scale=omega,
-    moments="mvsk")`` exactly, see module docstring)
     """
     mean, var, skew, kurt = skewnorm.stats(eta, loc=xi, scale=omega, moments="mvsk")
     return float(mean), float(np.sqrt(var)), float(skew), float(kurt)
@@ -763,10 +618,7 @@ def skew_normal_moments(xi: float, omega: float, eta: float) -> tuple[float, flo
 def skew_normal_rvs(
     xi: float, omega: float, eta: float, size: int = 1, random_state=None
 ) -> np.ndarray:
-    """Draw samples from Azzalini's skew-normal distribution.
-
-    Original: stats/rndSN.m (HSF toolbox)
-    """
+    """Draw samples from Azzalini's skew-normal distribution."""
     return skewnorm.rvs(eta, loc=xi, scale=omega, size=size, random_state=random_state)
 
 
@@ -779,8 +631,6 @@ def skew_t_cdf(
 ) -> np.ndarray:
     """CDF of Azzalini's skew-t distribution (location `xi`, scale `omega`,
     shape `eta`, degrees of freedom `nu`).
-
-    Original: stats/cdfST.m (HSF toolbox)
     """
     xc = (np.asarray(x, dtype=float) - xi) / omega
     if method == 1:
@@ -795,10 +645,7 @@ def skew_t_cdf(
 
 
 def skew_t_pdf(x: np.ndarray, xi: float, omega: float, eta: float, nu: float) -> np.ndarray:
-    """PDF of Azzalini's skew-t distribution.
-
-    Original: stats/pdfST.m (HSF toolbox)
-    """
+    """PDF of Azzalini's skew-t distribution."""
     xc = (np.asarray(x, dtype=float) - xi) / omega
     cdf = student_t_cdf(eta * xc * np.sqrt((nu + 1) / (xc**2 + nu)), nu + 1)
     pdf = student_t_pdf(xc, nu) / omega
@@ -828,8 +675,6 @@ def skew_t_ppf(
     accuracy gain, confirmed by direct timing. `1e-4` lets the loop exit
     as soon as it reaches that floor, matching the precision the
     underlying CDF can actually deliver.
-
-    Original: stats/cdfSTi.m (HSF toolbox)
     """
     if config is None:
         config = NewtonConfig(tol=1e-4, max_iters=50)
@@ -861,8 +706,6 @@ def skew_t_moments(
 ) -> tuple[float, float, float, float]:
     """Mean, std dev, skewness, and excess kurtosis of Azzalini's skew-t
     distribution (requires nu > 4 for the kurtosis to be finite).
-
-    Original: stats/momST.m (HSF toolbox)
     """
     delta = eta / np.sqrt(1 + eta**2)
     m0 = delta * np.sqrt(nu / np.pi) * np.exp(gammaln(0.5 * (nu - 1)) - gammaln(0.5 * nu))
@@ -889,8 +732,6 @@ def skew_t_rvs(
 ) -> np.ndarray:
     """Draw samples from Azzalini's skew-t distribution: a skew-normal
     variate divided by sqrt(chi-square(nu) / nu).
-
-    Original: stats/rndST.m (HSF toolbox)
     """
     rng = np.random.default_rng(random_state)
     n = skew_normal_rvs(0.0, omega, eta, size=size, random_state=rng)

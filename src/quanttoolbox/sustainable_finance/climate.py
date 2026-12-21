@@ -1,25 +1,9 @@
-"""The DICE (Dynamic Integrated Climate-Economy) model's carbon-cycle and
-temperature submodules: the state-transition matrices linking industrial
-emissions to atmospheric carbon concentration and global temperature, and a
-full forward simulation of both given exogenous GDP and mitigation-rate
-paths.
+"""Carbon-cycle and temperature dynamics from DICE-2016.
 
-Ported from HSF toolbox `hsf/{dice_temperature_matrix,
-dice_temperature_simulation}.m`.
-
-Translation notes:
-
-- All physical constants (carbon-cycle transfer coefficients, radiative
-  forcing parameters, initial 2015 conditions) are Nordhaus's DICE-2016
-  calibration, hardcoded in the original -- kept as-is (not exposed as
-  parameters), matching the original's scope.
-- `dice_temperature_simulation.m` accepts a `parameters` argument that is
-  never read anywhere in the function body (a vestigial/dead parameter in
-  the original) -- dropped here rather than carried forward as a
-  do-nothing kwarg.
-- `Y_fn`/`mu_fn` (GDP and mitigation-rate paths, as functions of time) are
-  plain Python callables, matching the original's function-handle
-  arguments exactly.
+State-transition matrices link industrial emissions to atmospheric carbon
+and global temperature. Forward simulation accepts GDP and mitigation paths
+as Python callables. Physical constants and initial 2015 conditions use
+Nordhaus's DICE-2016 calibration and are fixed in this implementation.
 """
 
 from __future__ import annotations
@@ -66,8 +50,6 @@ def dice_temperature_matrix(
     from the standard 5-year-step calibration matrix via a matrix power
     (``xi_t_5 ** (delta_t_years / 5)``) rather than reconstructing it from
     the underlying continuous-time physical constants.
-
-    Original: hsf/dice_temperature_matrix.m
     """
     if scale is None:
         scale = 365.25 * 24 * 3600
@@ -142,9 +124,6 @@ def dice_temperature_simulation(
     Returns an array of shape ``(n_iters + 1, 10)`` with columns
     ``[t, CE_t, sigma_t, CC_AT_t, CC_UP_t, CC_LO_t, F_EX_t, F_RAD_t,
     T_AT_t, T_LO_t]``.
-
-    Original: hsf/dice_temperature_simulation.m (the unused `parameters`
-    argument is dropped -- see module docstring)
     """
     n_iters = int(round((t_end - t0) / delta_t))
 

@@ -1,0 +1,831 @@
+{
+  "changed_python_files": 165,
+  "guided_python_blocks_unchanged": true,
+  "files": [
+    {
+      "file": "docs/examples/backtest/backtest2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "2301f3a2b79940cc0d92dc7283c6b40226bce902dee4243ffe8bf29c574b5fd3"
+    },
+    {
+      "file": "docs/examples/backtest/backtest3.py",
+      "executable_ast_unchanged": true,
+      "sha256": "3051d6a9c32790809b9b1a3764f8304ecd7cebe147b1ac65524d13d1e0f9d404"
+    },
+    {
+      "file": "docs/examples/backtest/backtest4.py",
+      "executable_ast_unchanged": true,
+      "sha256": "bbd8dc2eb6eedc869a83cb04346a66e1cccfd5547d4dd75e3b36ea5e9705a875"
+    },
+    {
+      "file": "docs/examples/backtest/backtest5.py",
+      "executable_ast_unchanged": true,
+      "sha256": "cc3213d9b0e5ac3f4d6a44e2a6b4f95f60e8ceea71beb8a0d3a7d000b7d45877"
+    },
+    {
+      "file": "docs/examples/backtest/mdd1.py",
+      "executable_ast_unchanged": true,
+      "sha256": "40d4fb4e7479ffd81ef8d229725b1f9389b691435a0f508877f18eea8f96d5f0"
+    },
+    {
+      "file": "docs/examples/backtest/unfunded1.py",
+      "executable_ast_unchanged": true,
+      "sha256": "f79387dd741d2113b2a431e72982d6ec3d84f8eb0b5d167daada100a34f53cb7"
+    },
+    {
+      "file": "docs/examples/backtest/unfunded2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "91aa24c4d655f48fda154975dd186774eb2dd959b963ddf5f07aeeb3f4237861"
+    },
+    {
+      "file": "docs/examples/ects/gmm1.py",
+      "executable_ast_unchanged": true,
+      "sha256": "186a520a485dcbbf214aef6a9c7dc8ff368948e2970b744b88041aa44cbd70cb"
+    },
+    {
+      "file": "docs/examples/ects/kalman1b.py",
+      "executable_ast_unchanged": true,
+      "sha256": "b7c2fb49b3c9ef84ef28b3dd3ebe409bb37221dbfffbff5af4d21b8af6526b2e"
+    },
+    {
+      "file": "docs/examples/ects/kalman1c.py",
+      "executable_ast_unchanged": true,
+      "sha256": "4092f59d9c42cade971278d2862b2f883f08fc0ab189e2ce2246bbed02abe3f6"
+    },
+    {
+      "file": "docs/examples/ects/kalman2a.py",
+      "executable_ast_unchanged": true,
+      "sha256": "abb45d536299f7fa38f1f10ef632594bae46928a8f1e088204ebfa19088fdf3c"
+    },
+    {
+      "file": "docs/examples/ects/kalman2b.py",
+      "executable_ast_unchanged": true,
+      "sha256": "7d9e7d5253f47f2bdb2e0da40ebddc07b2c108aa803e42876b8825fe522dadc1"
+    },
+    {
+      "file": "docs/examples/ects/kalman2c.py",
+      "executable_ast_unchanged": true,
+      "sha256": "bd54c4a436a7f4121194d9c983a77522885155e67904a160e0079bd23fe71a6c"
+    },
+    {
+      "file": "docs/examples/ects/kalman3a.py",
+      "executable_ast_unchanged": true,
+      "sha256": "0ffbca6bde9b3a902503d5090a973c88c6d4ca5b729fd7c531ab1bfc87d507e8"
+    },
+    {
+      "file": "docs/examples/ects/kalman3b.py",
+      "executable_ast_unchanged": true,
+      "sha256": "c65e9eff55005f190ead45bc38523a2d9f41a6ee30d1c5f2ca1cf1273991ac20"
+    },
+    {
+      "file": "docs/examples/ects/kalman3c.py",
+      "executable_ast_unchanged": true,
+      "sha256": "6dd372da55b01c64f2597174da15fe18caed4d6363a88049c63382c37f4437a9"
+    },
+    {
+      "file": "docs/examples/ects/kalman3d.py",
+      "executable_ast_unchanged": true,
+      "sha256": "2cae43784fa8a8d729e6587971b066a298e572e0aa4b623aa6a2826c90dc16d0"
+    },
+    {
+      "file": "docs/examples/ects/kalman4a.py",
+      "executable_ast_unchanged": true,
+      "sha256": "cd20198debb85553257f592ffb6b15a33f36af91fa8a4f32a99f92e18db57122"
+    },
+    {
+      "file": "docs/examples/ects/kalman4b.py",
+      "executable_ast_unchanged": true,
+      "sha256": "9395511f36d43f622dcda40c400fd6f6c7cea46dd40c7ba4217974b662bd5e3e"
+    },
+    {
+      "file": "docs/examples/ects/ml2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "87d37ff7d75c004c54759ceba2e5c1adba662c4ce265e68a0a4b0487742aba39"
+    },
+    {
+      "file": "docs/examples/ects/ml3.py",
+      "executable_ast_unchanged": true,
+      "sha256": "21b32bf52206c7994945f73710450c3bb904148840456cffaac4afe4bde8426b"
+    },
+    {
+      "file": "docs/examples/ects/ml4.py",
+      "executable_ast_unchanged": true,
+      "sha256": "6547910b464929069cc50970a2d50fa048c1416a0131e231cc1d6bb773acbf90"
+    },
+    {
+      "file": "docs/examples/ects/panel1.py",
+      "executable_ast_unchanged": true,
+      "sha256": "fe421429362ec76f1650e51ca0359e5b88c8142e2e57e8283d058196fff347a9"
+    },
+    {
+      "file": "docs/examples/ects/quantile1.py",
+      "executable_ast_unchanged": true,
+      "sha256": "e8f826c6e8492de5a030a72d1d8a1439700f32831f0b0b3ac57ba78b4927e5ef"
+    },
+    {
+      "file": "docs/examples/ects/quantile2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "a22c98a3c0b367e199d9e2a32d016139346a3991e7f861c150e5a3bec5b4fe7f"
+    },
+    {
+      "file": "docs/examples/ects/robust2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "cc34f2867593c8471cd946a399783c5735d6048b36a68a15e5bdc5474d3ab262"
+    },
+    {
+      "file": "docs/examples/ects/robust3.py",
+      "executable_ast_unchanged": true,
+      "sha256": "70a6236aa90b980eceb2e682df1f0efd3d34c0c2b1c26dc23f359ae91c72a25b"
+    },
+    {
+      "file": "docs/examples/ects/varx1a.py",
+      "executable_ast_unchanged": true,
+      "sha256": "f006b1d5380cb5a5a2df6ae64366f2ac5301222c4cf988b5accc2ea07a3b2ff8"
+    },
+    {
+      "file": "docs/examples/ects/varx1b.py",
+      "executable_ast_unchanged": true,
+      "sha256": "0608e84fd2ba62cdccd80d246d11315be3ddefa9ec210544ae587a58b5ff3361"
+    },
+    {
+      "file": "docs/examples/ects/varx1c.py",
+      "executable_ast_unchanged": true,
+      "sha256": "160b896b28bbbd04a052c69db9604b74d55f7103a3574397f96c0c1b2d19540f"
+    },
+    {
+      "file": "docs/examples/ects/varx1d.py",
+      "executable_ast_unchanged": true,
+      "sha256": "8e2e59311aab00d902e5bdc2d7d1cd17ac345a264e18fb1330628b58aa3bba46"
+    },
+    {
+      "file": "docs/examples/ects/varx1e.py",
+      "executable_ast_unchanged": true,
+      "sha256": "66dcc1534a2a49c55aef583a3e5e914b1beee07bba32ec0725c7afd9664fa4bd"
+    },
+    {
+      "file": "docs/examples/ects/varx2a.py",
+      "executable_ast_unchanged": true,
+      "sha256": "339f21e9faad0ff1deb6ee8646c300cf777adb9a081d03540cd6c262e0f74cfe"
+    },
+    {
+      "file": "docs/examples/ects/varx2b.py",
+      "executable_ast_unchanged": true,
+      "sha256": "4fe14be7244d4fbbd60847d74b7b1494c3d213d6c26669c36434ccf90b462319"
+    },
+    {
+      "file": "docs/examples/ects/varx2c.py",
+      "executable_ast_unchanged": true,
+      "sha256": "e53722d7c36d7e97bf3e2d83ee803658214cb03393f155552325c8b1e9a11c69"
+    },
+    {
+      "file": "docs/examples/ects/varx3.py",
+      "executable_ast_unchanged": true,
+      "sha256": "51ba96f49373ee758adedeccb523da98aee7b4afb3170d54946deb504a00d2f5"
+    },
+    {
+      "file": "docs/examples/ects/varx4a.py",
+      "executable_ast_unchanged": true,
+      "sha256": "8152efcb9a26910468f38a70e224264e26639ed8c8b00828c61988fdff8613a4"
+    },
+    {
+      "file": "docs/examples/ects/varx4b.py",
+      "executable_ast_unchanged": true,
+      "sha256": "9d794517961fec5c40f96f15472fe8a7014161777d7e17bb96ff2023629e3dc6"
+    },
+    {
+      "file": "docs/examples/ects/varx5a.py",
+      "executable_ast_unchanged": true,
+      "sha256": "4ebc1832c4279f8d0fb51ebdc4a3e981bc1f74206b4ed87f3878e950767347a2"
+    },
+    {
+      "file": "docs/examples/ects/whittle1.py",
+      "executable_ast_unchanged": true,
+      "sha256": "2ad417fc16e30791c6e6e6cdc72202319174584246fe63cf82ba74420bd323e4"
+    },
+    {
+      "file": "docs/examples/ects/whittle2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "8aad2d30985417cac04afa72ab50d1c81545dc17c2d8bb911982acf60021ca5a"
+    },
+    {
+      "file": "docs/examples/maths/grad2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "9405c1518cab0931be3ba893371791a81e9dd4753322f54efee1c915f92f669d"
+    },
+    {
+      "file": "docs/examples/maths/grad3.py",
+      "executable_ast_unchanged": true,
+      "sha256": "988d242790731d25782cd7525ee4e56966e06ab4cd814c1e37b047a058597286"
+    },
+    {
+      "file": "docs/examples/maths/grad4.py",
+      "executable_ast_unchanged": true,
+      "sha256": "f0f98cfd253ff6d7b32e240911565b66509887d57a2eb2f241e26319f450765f"
+    },
+    {
+      "file": "docs/examples/maths/grad5.py",
+      "executable_ast_unchanged": true,
+      "sha256": "93609c5aeb2742c50cb37649a5ab6572f003312af87723caf1a4e31bc91c2aab"
+    },
+    {
+      "file": "docs/examples/maths/hess2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "7575c8fd6076b6eb7c8f06a057ee0cf5d42e0dfffdc3b29651a1d4bfd316dc81"
+    },
+    {
+      "file": "docs/examples/maths/pdgm1.py",
+      "executable_ast_unchanged": true,
+      "sha256": "d7f9166fc0715289b5863b1ab34f449ba42c8ff913635fc5629ced9d9c6eda3e"
+    },
+    {
+      "file": "docs/examples/maths/pdgm2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "5096229c83cb4e095d2437faa6da02522959dc6e00cd0b26777442da94600873"
+    },
+    {
+      "file": "docs/examples/matrix/matrix2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "68d67ae2fedc9f56d967a6589aec75159a2e053c0c5482bc4fda1e2e9c39acb9"
+    },
+    {
+      "file": "docs/examples/matrix/reshape1.py",
+      "executable_ast_unchanged": true,
+      "sha256": "eff21c1faa1e235da9e48cced10a66949db60c8c0bacbc25822ac0d8eaee528a"
+    },
+    {
+      "file": "docs/examples/optim/explicit2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "93ae641a5a31bf1f3cb2843c2435211807abde32c2ae41acdd5c4fb797130ea9"
+    },
+    {
+      "file": "docs/examples/optim/explicit3.py",
+      "executable_ast_unchanged": true,
+      "sha256": "eaa2b5a199d78faa08b7e3e6f89029bb18a4cdf96091ddb814a6072b2e5aba33"
+    },
+    {
+      "file": "docs/examples/optim/prox_turnover1.py",
+      "executable_ast_unchanged": true,
+      "sha256": "8806a7c57f69c940130fb76691f08e166ace8a7e6fd9cfc1ff17803b590ac58a"
+    },
+    {
+      "file": "docs/examples/optim/proximal1.py",
+      "executable_ast_unchanged": true,
+      "sha256": "7b2e1c0290e267d6620fae1631041a61ac39c2ef61f7cd681e9be852bad2f9e3"
+    },
+    {
+      "file": "docs/examples/rpb/test_bl2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "dbdfb9e1533df87c333e6dd2af9cb55b6848e09503130beb738fdae4376cfe83"
+    },
+    {
+      "file": "docs/examples/rpb/test_bl3.py",
+      "executable_ast_unchanged": true,
+      "sha256": "b8f004e6220e193199257f6abb29a84eba659aa5c259c6d0dedda488b4eb352e"
+    },
+    {
+      "file": "docs/examples/rpb/test_bl4.py",
+      "executable_ast_unchanged": true,
+      "sha256": "14d7f2805952eaf16cf37a88c99f133a5480229653fbedd68dd48e5c3ffd81c4"
+    },
+    {
+      "file": "docs/examples/rpb/test_bl5.py",
+      "executable_ast_unchanged": true,
+      "sha256": "79f74d6f849561fcc7d7315886af4a3119948a0aff6fa854f3da5172b4ac999e"
+    },
+    {
+      "file": "docs/examples/rpb/test_bl6.py",
+      "executable_ast_unchanged": true,
+      "sha256": "221094f88a4fb1e9dbe133f310c07db4b0af083c19643902c7f6e1732851b8a0"
+    },
+    {
+      "file": "docs/examples/rpb/test_box1.py",
+      "executable_ast_unchanged": true,
+      "sha256": "a9b773ae0d0956b2ed227fb1499de1d50a0d06660e4adf5b8fb64977f464eb8f"
+    },
+    {
+      "file": "docs/examples/rpb/test_erc2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "742b3958e267c64267af59e660d0c14466e8e2676f15c397529c64bdc6c53be3"
+    },
+    {
+      "file": "docs/examples/rpb/test_erc3.py",
+      "executable_ast_unchanged": true,
+      "sha256": "0288103f25f9e3cf86bc3f7450c1815cb9afb4e5a0954cf4eb6a80452a58cb7c"
+    },
+    {
+      "file": "docs/examples/rpb/test_lasso1.py",
+      "executable_ast_unchanged": true,
+      "sha256": "95053ca50de3baca972db5338a2b529ca06a16c1d7092ac1d52d806f32d0b81e"
+    },
+    {
+      "file": "docs/examples/rpb/test_lasso2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "35ca8d085389b3602fa0c182dac43ec8bf112ea2d6fe7be751518d6a0ab5940c"
+    },
+    {
+      "file": "docs/examples/rpb/test_lasso3.py",
+      "executable_ast_unchanged": true,
+      "sha256": "47bcb1716082a97828f232c82083a214f4c6d8c6a2ec5724402a5d2ba4477486"
+    },
+    {
+      "file": "docs/examples/rpb/test_lasso5.py",
+      "executable_ast_unchanged": true,
+      "sha256": "cbcf6590b817bff3e13110706f343536d617fe205c323491056a5a054629b117"
+    },
+    {
+      "file": "docs/examples/rpb/test_minvar2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "ec46f8556f55510c014b9dc5b684ca2dbb273607ada98c5ccfab43a4af25ac89"
+    },
+    {
+      "file": "docs/examples/rpb/test_mvo2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "fc70a61587b2365eece5782ea4813e68d744350bb7093fd9a3c03d16ed8d5604"
+    },
+    {
+      "file": "docs/examples/rpb/test_mvo3.py",
+      "executable_ast_unchanged": true,
+      "sha256": "6f7e78132677a6521550ebdd77d737336b6ded49ebdd4d806606be11fb442889"
+    },
+    {
+      "file": "docs/examples/stats/cov1.py",
+      "executable_ast_unchanged": true,
+      "sha256": "a2548e017d193bb30e99dfcac1d01e0e539673bb11e81b21f4e8d8348bcf222d"
+    },
+    {
+      "file": "docs/examples/stats/elasticnet1.py",
+      "executable_ast_unchanged": true,
+      "sha256": "64237ec9dda91bb13b4742098907a5f961cd58ad1611e930405b7d27d70ff874"
+    },
+    {
+      "file": "docs/examples/stats/kalman1.py",
+      "executable_ast_unchanged": true,
+      "sha256": "fb204875dc34ba42513e69eb42f041b01433e1cb9ce8eb10290e788a1b5aedc3"
+    },
+    {
+      "file": "docs/examples/stats/kalman2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "da85630a137981135d168a556bdbbbed755d382f41b86a1efb7d692ff96dae19"
+    },
+    {
+      "file": "docs/examples/stats/kernel1.py",
+      "executable_ast_unchanged": true,
+      "sha256": "59ee559c7957c809c3f42f6f627297d207c42de6542046d15aea5d60713d0b86"
+    },
+    {
+      "file": "docs/examples/stats/lasso1.py",
+      "executable_ast_unchanged": true,
+      "sha256": "28d8b2dcbfdf9037befeaa771e6de378afb73fdc645a958df6571c3014afbb36"
+    },
+    {
+      "file": "docs/examples/stats/lasso2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "80c5482aca629ce237a548e7edd2407476aaebe90da11bc01e9d48b9fb14bb7b"
+    },
+    {
+      "file": "docs/examples/stats/pca1.py",
+      "executable_ast_unchanged": true,
+      "sha256": "34c687f0b93ee25ed11202b57c674c390c42465b5d20ee955643d09cf5348961"
+    },
+    {
+      "file": "docs/examples/stats/qreg1.py",
+      "executable_ast_unchanged": true,
+      "sha256": "5e793bbc0373df83c0c06a3ec256d21d45612b6299e91f8f74895a6bbb60072b"
+    },
+    {
+      "file": "docs/examples/stats/qreg2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "b518d330f10f90ffecbd5a827549b517efbffe05806a246847d98dfc75dd93db"
+    },
+    {
+      "file": "docs/examples/stats/ridge2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "83483dfb1c179e7d55039cc872702fa4cacd91154bd0cffe6bc290d8f912420a"
+    },
+    {
+      "file": "docs/examples/svm/svm2.py",
+      "executable_ast_unchanged": true,
+      "sha256": "4ac35516c5db9a836d2349f74e46baac29a0f672924bcb2402d7183a615fc974"
+    },
+    {
+      "file": "docs/examples/svm/svm3.py",
+      "executable_ast_unchanged": true,
+      "sha256": "aed641c25d3ee403d33c99d80df3bf081c8b8c6bbccf15cc9a7f0f558cfd5b41"
+    },
+    {
+      "file": "docs/examples/svm/svm4.py",
+      "executable_ast_unchanged": true,
+      "sha256": "9c85021de76337f040b7cd057e45f4a928decefb7c4944c0fa60fc4acb4dc042"
+    },
+    {
+      "file": "docs/examples/svm/svm5.py",
+      "executable_ast_unchanged": true,
+      "sha256": "bd8aae23aec724004e07ca8811b4d9d5e39a4762766a5c50e66559f7bcb9c0c2"
+    },
+    {
+      "file": "docs/examples/svm/svm6.py",
+      "executable_ast_unchanged": true,
+      "sha256": "cd5024ca4ec55913beab9c3732610688bdc052aebf047c86a7d5305b6b82bd05"
+    },
+    {
+      "file": "docs/examples/svm/svm7.py",
+      "executable_ast_unchanged": true,
+      "sha256": "ba18a0ef3077c34036d68fcd33b85e8cca313ca6a3cb528565e2fa1e8ee93055"
+    },
+    {
+      "file": "docs/examples/svm/svm8.py",
+      "executable_ast_unchanged": true,
+      "sha256": "f196540ca03f145fa21fae897236b845055ae00790180ea285d3f218c208c284"
+    },
+    {
+      "file": "src/quanttoolbox/__init__.py",
+      "executable_ast_unchanged": true,
+      "sha256": "7107861c9e4812ba983e62e59e2de54080423e95676e9e426378c234aefd1c4e"
+    },
+    {
+      "file": "src/quanttoolbox/backtest/__init__.py",
+      "executable_ast_unchanged": true,
+      "sha256": "f291a7bcdf5adf40c8b413f6060fce00f2b618742498e50b15b8cbc5c67cb41d"
+    },
+    {
+      "file": "src/quanttoolbox/backtest/reporting.py",
+      "executable_ast_unchanged": true,
+      "sha256": "82c32b94ee98a3e0fde67354ac0090d3640e25119e4ebe648445e1c36ae88c19"
+    },
+    {
+      "file": "src/quanttoolbox/backtest/returns.py",
+      "executable_ast_unchanged": true,
+      "sha256": "3583006dfeea0724f3b2cf4a5a364b25d89c239eaad84f542422ce682c77b9c8"
+    },
+    {
+      "file": "src/quanttoolbox/backtest/stats.py",
+      "executable_ast_unchanged": true,
+      "sha256": "21bf783021dd2a5615fa8976a0724316a1f4c70ea0e428c4b12e07cfbed934d7"
+    },
+    {
+      "file": "src/quanttoolbox/bond/__init__.py",
+      "executable_ast_unchanged": true,
+      "sha256": "cb66038588162cd9101157f32cac1e31bf2d91b8bcdd6eb434b64d27da8749bd"
+    },
+    {
+      "file": "src/quanttoolbox/bond/pricing.py",
+      "executable_ast_unchanged": true,
+      "sha256": "f4125656fd53468934893bdb147949a6d77af3fb42f6d0eb7ec08f82f8998b5e"
+    },
+    {
+      "file": "src/quanttoolbox/config.py",
+      "executable_ast_unchanged": true,
+      "sha256": "91becdb2f730804d6d9b3448b4a8f5e62cb1ea135d44d3e04fa998bf703a188f"
+    },
+    {
+      "file": "src/quanttoolbox/copula/__init__.py",
+      "executable_ast_unchanged": true,
+      "sha256": "c4552a72b30f324f02d73de967fd468312210bad8f0f0dec22e5784baf7a3b09"
+    },
+    {
+      "file": "src/quanttoolbox/copula/dependence.py",
+      "executable_ast_unchanged": true,
+      "sha256": "fbe749cfc4e0e8da34c1cba95de80f7efda07a7f70d4cb270a821e8cbe475356"
+    },
+    {
+      "file": "src/quanttoolbox/copula/families.py",
+      "executable_ast_unchanged": true,
+      "sha256": "afeffac6ac1e6703f93d6bfaa43c867990b1f6a49a2fde4deebc3b804eb52b8b"
+    },
+    {
+      "file": "src/quanttoolbox/copula/simulate.py",
+      "executable_ast_unchanged": true,
+      "sha256": "b054e65220d47ee4bb2d59e35dd33cee8c9682af29f4ba076a459afb1a7f63dd"
+    },
+    {
+      "file": "src/quanttoolbox/credit/__init__.py",
+      "executable_ast_unchanged": true,
+      "sha256": "90e167eecc8cfaf79b26cbf6fd47b3f529a59cacfe54790cc8be561cb7065ad8"
+    },
+    {
+      "file": "src/quanttoolbox/credit/markov_chain.py",
+      "executable_ast_unchanged": true,
+      "sha256": "cd0523eabf17d221762578ea9d4b0a9f36d1e6437ca2a92c706d78dfb99a44e3"
+    },
+    {
+      "file": "src/quanttoolbox/credit/reduced_form.py",
+      "executable_ast_unchanged": true,
+      "sha256": "fa823c2e8f6d0ece93e41550719e8a7d0c2ff35c59b7c357a67b1cf29645b82d"
+    },
+    {
+      "file": "src/quanttoolbox/credit/structural.py",
+      "executable_ast_unchanged": true,
+      "sha256": "da737dc41efcc72647f1b7e84d5ed9c54a4c17ad6b406ff88ad14671ac2242a3"
+    },
+    {
+      "file": "src/quanttoolbox/credit/vasicek.py",
+      "executable_ast_unchanged": true,
+      "sha256": "62ec60495a58c130aea534e90feb8adbccb7ef432e4883832de887ea1ff4c4a0"
+    },
+    {
+      "file": "src/quanttoolbox/dates/__init__.py",
+      "executable_ast_unchanged": true,
+      "sha256": "9d3a2edb5afd7363eb11cdde93a466f342645b04b6d1bca1c3486be5ab4962ee"
+    },
+    {
+      "file": "src/quanttoolbox/dates/convert.py",
+      "executable_ast_unchanged": true,
+      "sha256": "662a64284fc9b5f64169755cb4093db6e641b234d0a2f136efd22f160059d659"
+    },
+    {
+      "file": "src/quanttoolbox/dates/rebalancing.py",
+      "executable_ast_unchanged": true,
+      "sha256": "cdf39dab2467c37f1b58db63b036cdfa7b98bd6bb499f50111aa375df820f50a"
+    },
+    {
+      "file": "src/quanttoolbox/econometrics/__init__.py",
+      "executable_ast_unchanged": true,
+      "sha256": "7263cf1b346c7bd2eb647680071a7c8a5d63f180c902cef804334d5296eee334"
+    },
+    {
+      "file": "src/quanttoolbox/econometrics/estimation.py",
+      "executable_ast_unchanged": true,
+      "sha256": "e385b09a4227af908d39eef16ba04ce8a93d0ad03d5bfdd21c10ea2a0b1fd7b3"
+    },
+    {
+      "file": "src/quanttoolbox/econometrics/kalman.py",
+      "executable_ast_unchanged": true,
+      "sha256": "ac38dbb5268bab754dbff753cca52c770923e16087d047e9073d2571934208f3"
+    },
+    {
+      "file": "src/quanttoolbox/econometrics/tests.py",
+      "executable_ast_unchanged": true,
+      "sha256": "ef1334969d00f03511bc42dae91ba781cb988763f8c1cecad7b0c0d453fce5f3"
+    },
+    {
+      "file": "src/quanttoolbox/econometrics/var.py",
+      "executable_ast_unchanged": true,
+      "sha256": "54d5ac6133ee2631dc543f5310fa3ba0a7f4d26952e4616bbe519dc4162b4bc5"
+    },
+    {
+      "file": "src/quanttoolbox/econometrics/whittle.py",
+      "executable_ast_unchanged": true,
+      "sha256": "a5ba97fcae693f50c3bff7674a7d58def2f549f89675ba99b7c219157bccf8f8"
+    },
+    {
+      "file": "src/quanttoolbox/linalg/__init__.py",
+      "executable_ast_unchanged": true,
+      "sha256": "e3687e1c6c83526d6716f1d14304f859f66b94dd552e3b1ac8b285e3071b7afc"
+    },
+    {
+      "file": "src/quanttoolbox/linalg/rank_reduction.py",
+      "executable_ast_unchanged": true,
+      "sha256": "549b56cf658b7672ebe9d41783205e1fb917ee22e3d7b0d71ae44c97023589e4"
+    },
+    {
+      "file": "src/quanttoolbox/linalg/special_matrices.py",
+      "executable_ast_unchanged": true,
+      "sha256": "8eb2f45f9a8888c15183dda8f10eaec2a40677e6d2d9f4b853823a06e947586d"
+    },
+    {
+      "file": "src/quanttoolbox/maths/__init__.py",
+      "executable_ast_unchanged": true,
+      "sha256": "7f8a338249ba57c0d371b5cd3a483c0d16cb7b5312bf9164a25615dfc987bbbd"
+    },
+    {
+      "file": "src/quanttoolbox/maths/numerical_diff.py",
+      "executable_ast_unchanged": true,
+      "sha256": "89c76c511e2bcad70a669db74f2cd18b8827bd5172e9125511e707d56a1634fc"
+    },
+    {
+      "file": "src/quanttoolbox/maths/simulation.py",
+      "executable_ast_unchanged": true,
+      "sha256": "e1297703b874d1d3eaf3335fadc625dc35e9b570f2d4e62e014389ed281af016"
+    },
+    {
+      "file": "src/quanttoolbox/mixtures/__init__.py",
+      "executable_ast_unchanged": true,
+      "sha256": "d168f3897934ab18fa96532b68957f5d66f692b2acaeb9f2cfcc8fdc5d6d27fc"
+    },
+    {
+      "file": "src/quanttoolbox/mixtures/gaussian_mixture.py",
+      "executable_ast_unchanged": true,
+      "sha256": "e02d0277be74d630cc9666f0eb48ab5af489d8a560eccf1d8013037035986304"
+    },
+    {
+      "file": "src/quanttoolbox/mixtures/jump_diffusion.py",
+      "executable_ast_unchanged": true,
+      "sha256": "f6c118fb4a96ffb6ec3472d46bec6d1a6dd379b6961b5958606c62b92691dd54"
+    },
+    {
+      "file": "src/quanttoolbox/optim/__init__.py",
+      "executable_ast_unchanged": true,
+      "sha256": "ba2b426fcfdb0c3f99dfb5c6e72588aa1f41570b0d72b873041dd0c053032cb8"
+    },
+    {
+      "file": "src/quanttoolbox/optim/bisection.py",
+      "executable_ast_unchanged": true,
+      "sha256": "9b03f3d61de9a7b815ede47e395ed4b7a72e80086ec068c117e580b16a1d7812"
+    },
+    {
+      "file": "src/quanttoolbox/optim/l1_minimize.py",
+      "executable_ast_unchanged": true,
+      "sha256": "474f265e4dacc2c72148cae6c47d7e4bd2b6e2c51c29efe29966c2f7db9e78be"
+    },
+    {
+      "file": "src/quanttoolbox/optim/projection.py",
+      "executable_ast_unchanged": true,
+      "sha256": "db82b28f9cdce92432967cfd2f957f16933a5d28eaf0dbbe625734dbc7c0d91f"
+    },
+    {
+      "file": "src/quanttoolbox/optim/proximal.py",
+      "executable_ast_unchanged": true,
+      "sha256": "d39f2b8155e688a94f1183939942348a4c5ef226b70a0f8021f38e77bb96f3a5"
+    },
+    {
+      "file": "src/quanttoolbox/optim/quadprog.py",
+      "executable_ast_unchanged": true,
+      "sha256": "df10dfea7ec331cc39e2982fa7848f2ca79b2723ea3793266eeb39312ce6dffa"
+    },
+    {
+      "file": "src/quanttoolbox/portfolio/__init__.py",
+      "executable_ast_unchanged": true,
+      "sha256": "2e2ad8ecb3b4bb814b6b8c5926e860979ea50743a263a2b8b526a994d346052e"
+    },
+    {
+      "file": "src/quanttoolbox/portfolio/attribution.py",
+      "executable_ast_unchanged": true,
+      "sha256": "35e66f755253fe6f4c1a6ef0bce8863c7d9452a19df4b0bb81ed5e12853e6566"
+    },
+    {
+      "file": "src/quanttoolbox/portfolio/black_litterman.py",
+      "executable_ast_unchanged": true,
+      "sha256": "330c07c0915de225c47eb5001a9e58c224a65ad5204b7e7aff615f136dfe62a1"
+    },
+    {
+      "file": "src/quanttoolbox/portfolio/erc_mdp.py",
+      "executable_ast_unchanged": true,
+      "sha256": "41300069624335a576a3199653e65ce8daff3889d9a95f7590e71be362f834ad"
+    },
+    {
+      "file": "src/quanttoolbox/portfolio/mean_variance.py",
+      "executable_ast_unchanged": true,
+      "sha256": "472d333861ee48e105ebc48981c188056562dfb9eb28fcb29631aab01cb1c90e"
+    },
+    {
+      "file": "src/quanttoolbox/portfolio/risk_budgeting.py",
+      "executable_ast_unchanged": true,
+      "sha256": "30d5106be89418d86c638729c68f9891e634a5e00707d42a7524cc0973965579"
+    },
+    {
+      "file": "src/quanttoolbox/portfolio/tracking_error.py",
+      "executable_ast_unchanged": true,
+      "sha256": "b7235e781b89912f013e75d0490adec06ad1690c437d05a02b7403cdca23ea84"
+    },
+    {
+      "file": "src/quanttoolbox/spline/__init__.py",
+      "executable_ast_unchanged": true,
+      "sha256": "4e7a8df4d8cb18af4e3f3a0f57f43340fd8f641a051fe21cb25b99d3e5b97c49"
+    },
+    {
+      "file": "src/quanttoolbox/spline/spline.py",
+      "executable_ast_unchanged": true,
+      "sha256": "c7f0b8877ea9d6c8eb4ce6491c97339b75767fe2514e4152e3e84e0ddffc0bd5"
+    },
+    {
+      "file": "src/quanttoolbox/stats/__init__.py",
+      "executable_ast_unchanged": true,
+      "sha256": "b47a716362e7bbe60fa9359ee9a7206aad87850eb9fd79cc066b7d91226727eb"
+    },
+    {
+      "file": "src/quanttoolbox/stats/distributions.py",
+      "executable_ast_unchanged": true,
+      "sha256": "25cbc00b608b19b8f143fb379562016071fd3cebd3bf1409580ba5434a083513"
+    },
+    {
+      "file": "src/quanttoolbox/stats/dose_response.py",
+      "executable_ast_unchanged": true,
+      "sha256": "a61cd1c7ee89eb9e1f0a2cd5eec90efc63fc9328260b945001cb6f2ebae77287"
+    },
+    {
+      "file": "src/quanttoolbox/stats/moments.py",
+      "executable_ast_unchanged": true,
+      "sha256": "50348f9a0897b277cfcd586e4174f0da2de23c7cfacf9d96eae51a8fc867250e"
+    },
+    {
+      "file": "src/quanttoolbox/stats/multivariate.py",
+      "executable_ast_unchanged": true,
+      "sha256": "dbc8277d5c6a9e4aab288b9b681ca12d35510aed56d4aec7592fc9d74769accd"
+    },
+    {
+      "file": "src/quanttoolbox/stats/regression/__init__.py",
+      "executable_ast_unchanged": true,
+      "sha256": "b5be9803f56f0eaa8f2133cbb483ada08d91c1ed056a4f5fa5e1fbc87d148a8e"
+    },
+    {
+      "file": "src/quanttoolbox/stats/regression/kernel.py",
+      "executable_ast_unchanged": true,
+      "sha256": "def116127ded8445faf45cedee9e14d0b0bc665275e57388d9a1cd12df53326e"
+    },
+    {
+      "file": "src/quanttoolbox/stats/regression/lasso.py",
+      "executable_ast_unchanged": true,
+      "sha256": "96b0313acc336343c127d12547e5c5aed8eebde52b1da872753100a50219eaf5"
+    },
+    {
+      "file": "src/quanttoolbox/stats/regression/ols.py",
+      "executable_ast_unchanged": true,
+      "sha256": "3348581eececc116516901daaa9219f395e0dc41dd4d40309d41aa3eabe96ce6"
+    },
+    {
+      "file": "src/quanttoolbox/stats/regression/quantile.py",
+      "executable_ast_unchanged": true,
+      "sha256": "b00d7b43e743f82e61097b24ae90f68b45cc829b4b2edd5e2a4d870b2b345ae2"
+    },
+    {
+      "file": "src/quanttoolbox/stats/regression/ridge.py",
+      "executable_ast_unchanged": true,
+      "sha256": "125b1c7d0b9b8e3185320683a9536644f81aa1efdc905a2b046b7a02b783c906"
+    },
+    {
+      "file": "src/quanttoolbox/stats/regression/robust.py",
+      "executable_ast_unchanged": true,
+      "sha256": "4e5372b0958424c68c6b1be9db3add028409561e5e502aced280b908ed463f20"
+    },
+    {
+      "file": "src/quanttoolbox/stats/scoring.py",
+      "executable_ast_unchanged": true,
+      "sha256": "78bc179dad37366067198bc02b743e8d90727c39d5a2934a80436147122e4fb3"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/__init__.py",
+      "executable_ast_unchanged": true,
+      "sha256": "8821dee6840048df0f558d5d4f63dc6fbad2d9fe0c563e1d19e7c57fc408b185"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/carbon.py",
+      "executable_ast_unchanged": true,
+      "sha256": "d1508a518fa9eab58bda01166c9aa55ca248460f674c7c92bc371b93994bd0b9"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/climate.py",
+      "executable_ast_unchanged": true,
+      "sha256": "eebd84ea7adf970ba5bf3600964181141e6f7065a1ea49eb73a4a5bc70aeee7e"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/ecology.py",
+      "executable_ast_unchanged": true,
+      "sha256": "844288e2525a29995e40e7959d3c82ddae517fbfc84639d3c0355e9a3a3ea80a"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/entropy.py",
+      "executable_ast_unchanged": true,
+      "sha256": "1e86ac74c95a90b7551da424e56068ac0bda6720da313d28548146bd92d56eb5"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/esg.py",
+      "executable_ast_unchanged": true,
+      "sha256": "fac7d9a1e7c79ef66a35caae8e6bf9e1347a9f4c81bea70d11b9ec7c877e482a"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/impact.py",
+      "executable_ast_unchanged": true,
+      "sha256": "2289e3b9b97147b05de71a8417b4c5dcc5c2e0da001ce7abfe2d1eab30c11539"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/physical_risk.py",
+      "executable_ast_unchanged": true,
+      "sha256": "88462d45c0a63bc7bc49afe62bbd8995d90fdd18aa9c9cc9a5b3580a6bf99660"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/policy.py",
+      "executable_ast_unchanged": true,
+      "sha256": "f664213e5e02706ee5ba64888917ba8ec2f04ecbd408fdfaa80147d7f853f30b"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/risk.py",
+      "executable_ast_unchanged": true,
+      "sha256": "67b5a3610bc7c4a959fdfda6e3581f6d9d5b72c40702eeaecf0a3dea0e4937d8"
+    },
+    {
+      "file": "src/quanttoolbox/sustainable_finance/welfare.py",
+      "executable_ast_unchanged": true,
+      "sha256": "1b1400b20dddf9872a067203d6b23ebe5411a1dad093aca5c876e010867d8aba"
+    },
+    {
+      "file": "src/quanttoolbox/svm/__init__.py",
+      "executable_ast_unchanged": true,
+      "sha256": "82cc9000b1f74ce9b4e9952c0768a2a8819e99d67d98b2d41f12cd5ea1876b71"
+    },
+    {
+      "file": "src/quanttoolbox/svm/svm.py",
+      "executable_ast_unchanged": true,
+      "sha256": "a18e5f06fa62146d46a9bae09a51e0b670a51a1f7abe0e25b9d3451e7f984d9c"
+    },
+    {
+      "file": "src/quanttoolbox/viz/__init__.py",
+      "executable_ast_unchanged": true,
+      "sha256": "c26aedd73f53d224d48757d258b675b884ad8ea3f98031e09831aaddc46742d4"
+    },
+    {
+      "file": "src/quanttoolbox/viz/export.py",
+      "executable_ast_unchanged": true,
+      "sha256": "82087b5ad470d0602490b62b7cd46647adb433e53a58c8e6dd7875575c6ace94"
+    }
+  ]
+}

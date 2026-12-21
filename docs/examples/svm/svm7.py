@@ -5,15 +5,12 @@ Learning goal
 Repeat the regression comparison through dual SVM solvers. Compare predictions and
 objectives, since equivalent losses can have nonunique coefficients.
 
+Use the same regression sample as `svm6.py` and compare the dual SVM
+formulations with OLS, LAD, and quantile regression.
+
 Try it
 ------
 Compare the same C and epsilon settings with svm6.py.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/svm/svm7.m -- same comparison as svm6.m
-(OLS/LAD/quantile vs SVM regression), but using the dual formulation
-(svm_regression_dual) instead of primal.
 """
 
 import numpy as np

@@ -1,15 +1,12 @@
 """Allocate blended-finance losses and coupons to junior and senior tranches.
 
-Original: ``HSF/5. Impact Investing/blended_finance_simulation.m``,
-adapted via HSF-Notebooks chapter 05a.
-
 While cumulative defaults satisfy ``nt_default <= D_junior / Ni``, the
 senior tranche receives its minimum coupon and the junior tranche receives
 the residual. Once the junior loss buffer is exhausted, all coupon income
 goes to the senior tranche.
 
-Only the primary cash-flow series are returned. The original's redundant
-indicator-based check series are covered by the tests.
+The function returns the primary cash-flow series; tests check the equivalent
+indicator-based calculation.
 """
 
 from __future__ import annotations
@@ -65,8 +62,6 @@ def blended_finance_simulation(
     junior tranche up to its size, with any excess passed to the senior
     tranche; coupon income is split between the two tranches as described
     in the module docstring.
-
-    Original: HSF/5. Impact Investing/blended_finance_simulation.m
     """
     nt_default = np.asarray(nt_default, dtype=float)
     t = np.arange(1, nt_default.shape[0] + 1)

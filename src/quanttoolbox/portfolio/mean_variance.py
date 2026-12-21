@@ -1,10 +1,5 @@
 """Mean-variance, minimum-variance, and most-diversified portfolios.
 
-Original: QuantToolBox/rpb/{compute_mvo_portfolio,compute_minvar_portfolio,
-compute_mdp_portfolio,compute_mdp_objective_function}.m. The alternative
-solvers in mloapa/{compute_MDP_ADMM,compute_MinVar_ADMM1,compute_MinVar_ADMM2}.m
-are consolidated into the same portfolio interfaces.
-
 Mean-variance optimization uses ``optim.quadprog.solve_qp``. Its ``gamma``
 parameter weights expected return relative to variance: zero gives the
 minimum-variance portfolio; larger values give return more weight.
@@ -63,8 +58,6 @@ def mvo_portfolio(
 
     gamma=0 gives the minimum-variance portfolio; larger gamma weights
     expected return more heavily relative to risk.
-
-    Original: rpb/compute_mvo_portfolio.m (gamma-problem branch)
     """
     mu = np.asarray(mu, dtype=float).flatten()
     cov_matrix = np.asarray(cov_matrix, dtype=float)
@@ -124,11 +117,6 @@ def mvo_target_portfolio(
     For each value in ``targets``, find the return-weight parameter whose
     ``mvo_portfolio`` solution achieves the expected return (``problem="mu"``)
     or volatility (``problem="sigma"``).
-
-    Original: rpb/compute_mvo_portfolio.m (mu-problem/problem=1 and
-    sigma-problem/problem=2 branches), via
-    compute_mvo_portfolio_return.m/compute_mvo_portfolio_volatility.m as
-    the bisection objective.
 
     For each target, first the gamma=0 and gamma=``gamma_max`` solutions
     are used to bracket what's achievable:
@@ -241,10 +229,7 @@ def minvar_portfolio(
     lb: np.ndarray | float | None = None,
     ub: np.ndarray | float | None = None,
 ) -> PortfolioResult:
-    """Minimum-variance portfolio (mean-variance optimal with gamma=0).
-
-    Original: rpb/compute_minvar_portfolio.m
-    """
+    """Minimum-variance portfolio (mean-variance optimal with gamma=0)."""
     cov_matrix = np.asarray(cov_matrix, dtype=float)
     n = cov_matrix.shape[0]
     return mvo_portfolio(
@@ -281,8 +266,6 @@ def mdp_portfolio(
     """Most Diversified Portfolio: maximize the diversification ratio
     (weighted-average individual volatility / portfolio volatility), i.e.
     minimize log(portfolio vol) - log(weighted-average individual vol).
-
-    Original: rpb/{compute_mdp_portfolio,compute_mdp_objective_function}.m
     """
     cov_matrix = np.asarray(cov_matrix, dtype=float)
     n = cov_matrix.shape[0]

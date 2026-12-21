@@ -1,31 +1,9 @@
-"""Proximal operators for L1/L2/Linf norms, box/equality/inequality
-constraints, and combined ("Dykstra alternating projection") constraint sets.
+"""Proximal operators for norms and linear, box, and turnover constraints.
 
-Ported from QuantToolBox/optim/{proximal_L1,proximal_L2,proximal_Linfinity,
-proximal_max,proximal_bounds,proximal_equality,proximal_inequality,
-proximal_linear_constraints,proximal_turnover,soft_thresholding}.m
-
-Translation notes:
-
-- ``proximal_L1`` and ``soft_thresholding`` (2-argument form) are
-  algebraically identical in the original; only ``soft_thresholding`` is
-  kept here (as the more common name), with ``proximal_l1`` as an alias.
-- ``proximal_bounds``' original had two branches: a trivial closed-form
-  clip (``Proximal_Algorithm == 1``) and a redundant ``quadprog`` call for
-  the same box projection (``Proximal_Algorithm == 2``, which solves the
-  *exact same problem* -- projecting onto a box has a closed-form
-  solution, so a QP solver is never actually needed). Only the closed-form
-  clip is ported.
-- ``proximal_equality``'s Dykstra-loop branch was commented out in the
-  original in favor of the closed-form ``pinv`` solution (which is exact
-  for a single equality-constraint projection); that closed form is what's
-  ported here.
-- ``proximal_inequality``/``proximal_linear_constraints``/
-  ``proximal_turnover``'s Dykstra alternating-projection loops (combining
-  multiple constraint sets) are preserved, since combined constraint
-  projection generally has no closed form.
-- MATLAB's ``global Proximal_MaxIters`` is replaced by
-  ``quanttoolbox.config.ProximalConfig``.
+``proximal_l1`` is an alias for soft thresholding. Box projection uses
+clipping, and equality projection uses a pseudoinverse. Combined constraints
+use Dykstra's alternating projections. Configure iteration limits and
+tolerances with ``ProximalConfig``.
 """
 
 from __future__ import annotations
@@ -44,8 +22,6 @@ def soft_thresholding(
 
     One-argument-lambda form: symmetric soft threshold, sign(v) * max(|v|-lambda, 0).
     Two-argument form: asymmetric threshold with separate positive/negative shrinkage.
-
-    Original: optim/soft_thresholding.m (also optim/proximal_L1.m, identical)
     """
     v = np.asarray(v, dtype=float)
     if lambda_plus is None:
@@ -62,8 +38,6 @@ proximal_l1 = soft_thresholding  # alias, matches optim/proximal_L1.m
 def proximal_l2(v: np.ndarray, lambda_: float) -> np.ndarray:
     """Proximal operator of the (scaled) L2 norm: shrinks v toward the
     origin by at most lambda_ in Euclidean length.
-
-    Original: optim/proximal_L2.m
     """
     v = np.asarray(v, dtype=float)
     norm_v = float(np.linalg.norm(v))
@@ -74,8 +48,6 @@ def proximal_max(v: np.ndarray, lambda_: float) -> np.ndarray:
     """Proximal operator of lambda * max(v): caps the largest entries of v
     so that the total amount "shaved off" sums to lambda_ (used inside
     proximal_Linfinity / projection_L1's simplex-style water-filling step).
-
-    Original: optim/proximal_max.m
     """
     v = np.asarray(v, dtype=float)
     n = v.shape[0]
@@ -88,19 +60,13 @@ def proximal_max(v: np.ndarray, lambda_: float) -> np.ndarray:
 
 
 def proximal_linfinity(v: np.ndarray, lambda_: float) -> np.ndarray:
-    """Proximal operator of lambda * ||v||_infinity.
-
-    Original: optim/proximal_Linfinity.m
-    """
+    """Proximal operator of lambda * ||v||_infinity."""
     v = np.asarray(v, dtype=float)
     return np.sign(v) * proximal_max(np.abs(v), lambda_)
 
 
 def proximal_bounds(v: np.ndarray, lb: np.ndarray | float, ub: np.ndarray | float) -> np.ndarray:
-    """Projection onto a box [lb, ub] (closed-form clip).
-
-    Original: optim/proximal_bounds.m
-    """
+    """Projection onto a box [lb, ub] (closed-form clip)."""
     v = np.asarray(v, dtype=float)
     return np.clip(v, lb, ub)
 
@@ -261,8 +227,6 @@ def proximal_equality(v: np.ndarray, a_eq: np.ndarray, b_eq: np.ndarray) -> tupl
 
     Returns (x, 0) on success and (v, -1) for inconsistent equalities.
     Invalid shapes or nonfinite inputs raise ValueError.
-
-    Original: optim/proximal_equality.m
     """
     v = _projection_vector(v)
     projectors, possible = _linear_projectors(v, ProximalConfig(), a_eq=a_eq, b_eq=b_eq)
@@ -280,8 +244,6 @@ def proximal_inequality(
     checks converge. Returns the last iterate with retcode -1 on exhaustion
     or an infeasible intersection; that candidate is not a successful projection.
     Zero rows are harmless when their bounds permit zero, otherwise infeasible.
-
-    Original: optim/proximal_inequality.m
     """
     return proximal_linear_constraints(v, c_ineq=c_ineq, d_ineq=d_ineq, config=config)
 
@@ -307,8 +269,6 @@ def proximal_linear_constraints(
     are inconsistent or max_iters is exhausted. A failed iterate is not a
     usable projection. Invalid input shapes, bounds or config raise ValueError.
     ``config.tol`` scales residuals by max(1, ||x||_infinity).
-
-    Original: optim/proximal_linear_constraints.m
     """
     v = _projection_vector(v)
     config = _projection_config(config)
@@ -334,8 +294,6 @@ def proximal_turnover(
     proximal_linear_constraints. Returns (x, 0) on convergence and
     (last_iterate, -1) on infeasibility or exhausted iterations.
     A zero turnover budget fixes x to x0; None omits the turnover set.
-
-    Original: optim/proximal_turnover.m
     """
     from quanttoolbox.optim.projection import projection_l1
 

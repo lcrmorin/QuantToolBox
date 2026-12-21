@@ -1,21 +1,12 @@
-"""Backtest simulation engines and comprehensive performance reporting.
+"""Backtest simulation and performance reporting.
 
-Ported from QuantToolBox/backtest/{generate_backtest,generate_backtest2,
-backtest_reporting}.m
+``generate_backtest`` tracks shares between rebalances and funds trades and
+proportional costs from the same pre-trade wealth. Missing future prices do
+not change earlier allocations or valuations. ``backtest_reporting`` returns
+numerical results in a ``BacktestReport`` dataclass.
 
-Translation notes:
-
-- ``generate_backtest`` tracks actual shares between rebalances and funds
-  trades and proportional costs from the same pre-trade wealth. Missing
-  future prices do not change earlier allocations or valuations.
-- ``backtest_reporting`` is entirely numeric in the original (it builds up
-  a results struct); the MATLAB `disp`/printing that would normally
-  accompany a report script isn't part of this function, so nothing was
-  dropped here -- the returned ``BacktestReport`` dataclass holds every
-  field the original struct held.
-- Frequency auto-detection (daily/weekly/monthly, from the average gap
-  between dates) is preserved exactly, including the original's
-  hard failure (empty result) for irregular calendars.
+Frequency detection uses the average gap between dates. Irregular calendars
+that do not match a supported frequency return an empty result.
 """
 
 from __future__ import annotations
@@ -68,12 +59,10 @@ def generate_backtest(
     Actual shares are held between rebalances. With `tc_bid_ask`, the target
     allocation is funded from wealth after transaction costs: selling uses
     the bid rate and buying uses the ask rate. Initial allocation has no
-    costs, matching the original convention. Signed weights are supported;
+    costs. Signed weights are supported;
     if the cost equation has multiple feasible allocations, the one retaining
     the most wealth is used. Cost rates must lie in [0, 1). The final row is a terminal
     valuation marker and does not trigger a further rebalance.
-
-    Original: backtest/generate_backtest.m
 
     Parameters
     ----------
@@ -218,9 +207,7 @@ def generate_backtest_funded_unfunded(
     "unfunded" (excess-return, i.e. financed) leg, rebalanced together.
 
     Pass ``weights_funded=0`` (or ``weights_unfunded=0``) to disable that
-    leg entirely, matching the original's scalar-zero sentinel convention.
-
-    Original: backtest/generate_backtest2.m
+    leg entirely.
     """
     dates = pd.DatetimeIndex(dates)
     n_dates = dates.shape[0]
@@ -326,10 +313,8 @@ def backtest_reporting(
     information ratios, beta/correlation to a benchmark, maximum drawdown,
     and monthly/yearly breakdowns.
 
-    Original: backtest/backtest_reporting.m
-
     Returns None if the input calendar's frequency can't be classified as
-    daily/weekly/monthly (matching the original's early-return behavior).
+    daily, weekly, or monthly.
     """
     dates = pd.DatetimeIndex(dates)
     backtest = np.asarray(backtest, dtype=float)

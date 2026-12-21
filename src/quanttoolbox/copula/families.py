@@ -1,66 +1,21 @@
-"""CDFs and PDFs for the HSF toolbox's copula families: the Fréchet-Hoeffding
-bounds and independence copula, the Gaussian and Student-t (elliptical)
-copulas, five one-parameter Archimedean copulas (Clayton, Frank, Gumbel,
-AMH, Gumbel-Barnett), two extreme-value copulas (Galambos, Husler-Reiss),
-and five other named families (Plackett, FGM, Cubic, logistic-Gumbel,
-Marshall-Olkin, Sloane, nested/hierarchical Gumbel).
+"""Copula CDFs, PDFs, conditional CDFs, and dependence bounds.
 
-Ported from HSF toolbox `copula/{cdfCopula*,pdfCopula*,
-cdfConditionalCopula*,cdfmvn,cdfSloaneCopula,contourCopula*,
-singularCopula*}.m` (23 families across ~50 files).
+The named families include Gaussian and Student-t copulas, Archimedean and
+extreme-value copulas, and several other bivariate constructions. Parameters
+such as ``theta`` can vary by observation where the function supports it.
 
-Architecture -- avoiding the original's per-family boilerplate:
+``comonotonicity_cdf`` and ``independence_cdf`` accept arrays of shape
+``(n_obs, n_dim)``. ``countermonotonicity_cdf`` is bivariate: the general
+Fréchet lower bound is not a copula in higher dimensions.
 
-- The four Fréchet-Hoeffding-bound / independence functions each existed
-  twice in the original (`cdfCopulaUpper.m` for n dimensions vs.
-  `cdfCopulaUpper2.m` for 2; same for `Lower`/`Product`) purely because
-  MATLAB has no convenient "2-column array or two scalars" polymorphism.
-  `comonotonicity_cdf`/`independence_cdf` here take a single ``u`` array
-  of shape ``(n_obs, n_dim)`` and work for any `n_dim` including 2,
-  collapsing each pair of `.m` files into one function.
-  `countermonotonicity_cdf` stays bivariate-only (it's the only one of
-  the four that is a genuine copula, i.e. has uniform margins, exactly
-  when `n_dim = 2`; `frechet_lower_bound` is the general-`n` non-copula
-  bound `cdfCopulaLower.m` computes).
-- `gaussian_copula_cdf`/`_pdf` and `student_copula_cdf`/`_pdf` likewise
-  collapse the n-dimensional (`cdfCopulaNormal.m`/`cdfCopulaStudent.m`)
-  and bivariate (`cdfCopulaNormal2.m`/`cdfCopulaStudent2.m`) originals
-  into one function each, special-casing `n_dim = 2` to call
-  `quanttoolbox.stats.multivariate.bvn_cdf`/`bvt_cdf` -- already a
-  tested, `scipy`-backed, near-singular-correlation-robust
-  implementation -- rather than rederiving bivariate-normal/Student CDF
-  logic a second time inside this module. The general-`n` path calls
-  `quanttoolbox.stats.distributions.mvn_cdf` (Gaussian) or
-  `scipy.stats.multivariate_t.cdf` (Student, no existing n-dimensional
-  wrapper to reuse).
-- Archimedean/extreme-value/other named families (Clayton, Frank, Gumbel,
-  AMH, Gumbel-Barnett, Galambos, Husler-Reiss, Plackett, FGM, Cubic,
-  logistic-Gumbel, Marshall-Olkin, Sloane) are each only a few lines of
-  closed-form `numpy`, so are transliterated directly rather than forced
-  through a generic Archimedean-generator abstraction that would save
-  little code while obscuring each family's actual (and structurally
-  quite different) closed form. Clayton/Frank/Gumbel's CDF, PDF, and
-  Kendall's tau were verified to match `statsmodels.distributions.copula`
-  exactly (`statsmodels` is already a dependency of this package); they
-  are kept as plain vectorized `numpy` functions here rather than thin
-  wrappers around the `statsmodels` class-based API because the original
-  (and the rest of this port) vectorizes `theta` itself per observation,
-  which `statsmodels`' one-`theta`-per-instance design does not support.
-- Every family the original ported a CDF for but never ported a PDF for
-  (AMH, Husler-Reiss, Marshall-Olkin, FGM, Sloane) stays that way here --
-  no PDF is fabricated for families the original author evidently chose
-  not to derive one for.
-- `cdfCopulaGumbel3.m` (a 3-variable nested/hierarchical Gumbel copula)
-  is ported as `nested_gumbel_cdf`, but its companion `pdfCopulaGumbel3.m`
-  is **not** ported: independently re-deriving ``d^3 C / du1 du2 du3``
-  both symbolically (via `sympy`) and via a 3-D central finite difference
-  disagreed with the original formula (verified at `theta1=1.5,
-  theta2=3.0, u=(0.3, 0.5, 0.7)`: symbolic/numeric both give ~1.2096,
-  the original formula gives ~1.0064) -- the original's PDF has a
-  genuine bug. Given how easy it would be to introduce a *different*
-  subtle error in a hand-derived replacement for this rarely-used
-  trivariate extension, the safer choice is to ship the (verified-correct)
-  CDF only.
+Gaussian and Student-t CDFs reuse the bivariate distribution helpers or
+SciPy's multivariate distributions. The remaining functions evaluate their
+closed forms with NumPy.
+
+No PDF is provided for AMH, Husler-Reiss, Marshall-Olkin, FGM, Sloane, or
+nested Gumbel. The nested Gumbel CDF is available, but its source PDF formula
+failed independent symbolic and finite-difference checks; see the source
+catalogue and the documented source errors for details.
 """
 
 from __future__ import annotations
@@ -79,9 +34,6 @@ from quanttoolbox.stats.multivariate import bvn_cdf, bvn_pdf, bvt_cdf
 def comonotonicity_cdf(u: np.ndarray) -> np.ndarray:
     """The comonotonicity (Fréchet-Hoeffding upper-bound, "M") copula:
     ``C(u) = min(u_1, ..., u_n)``. `u` has shape ``(n_obs, n_dim)``.
-
-    Original: copula/cdfCopulaUpper.m (n-dim) and cdfCopulaUpper2.m
-    (bivariate) -- merged, see module docstring.
     """
     u = np.asarray(u, dtype=float)
     return np.min(u, axis=1)
@@ -92,8 +44,6 @@ def countermonotonicity_cdf(u1: np.ndarray | float, u2: np.ndarray | float) -> n
     ``C(u1, u2) = max(u1 + u2 - 1, 0)``. Only a genuine copula (uniform
     margins) in 2 dimensions -- see `frechet_lower_bound` for the general
     -`n` bound.
-
-    Original: copula/cdfCopulaLower2.m
     """
     u1 = np.asarray(u1, dtype=float)
     u2 = np.asarray(u2, dtype=float)
@@ -105,8 +55,6 @@ def frechet_lower_bound(u: np.ndarray) -> np.ndarray:
     ``max(u_1 + ... + u_n - n_dim + 1, 0)``. Not itself a copula for
     `n_dim > 2` (no distribution attains it as its copula), but every
     copula is bounded below by it. `u` has shape ``(n_obs, n_dim)``.
-
-    Original: copula/cdfCopulaLower.m
     """
     u = np.asarray(u, dtype=float)
     n_dim = u.shape[1]
@@ -116,27 +64,18 @@ def frechet_lower_bound(u: np.ndarray) -> np.ndarray:
 def independence_cdf(u: np.ndarray) -> np.ndarray:
     """The independence (product) copula: ``C(u) = u_1 * u_2 * ... *
     u_n``. `u` has shape ``(n_obs, n_dim)``.
-
-    Original: copula/cdfCopulaProduct.m (n-dim) and cdfCopulaProduct2.m
-    (bivariate) -- merged, see module docstring.
     """
     u = np.asarray(u, dtype=float)
     return np.prod(u, axis=1)
 
 
 def comonotonicity_support(u1: np.ndarray | float) -> np.ndarray:
-    """The comonotonicity copula's singular support: ``u2 = u1``.
-
-    Original: copula/singularCopulaUpper2.m
-    """
+    """The comonotonicity copula's singular support: ``u2 = u1``."""
     return np.asarray(u1, dtype=float)
 
 
 def countermonotonicity_support(u1: np.ndarray | float) -> np.ndarray:
-    """The countermonotonicity copula's singular support: ``u2 = 1 - u1``.
-
-    Original: copula/singularCopulaLower2.m
-    """
+    """The countermonotonicity copula's singular support: ``u2 = 1 - u1``."""
     return 1.0 - np.asarray(u1, dtype=float)
 
 
@@ -148,9 +87,6 @@ def gaussian_copula_cdf(u: np.ndarray, corr: np.ndarray) -> np.ndarray:
     Phi^-1(u_n))``, `Phi_corr` the correlation-`corr` multivariate normal
     CDF. `u` has shape ``(n_obs, n_dim)``; for `n_dim = 2`, delegates to
     `quanttoolbox.stats.multivariate.bvn_cdf` (see module docstring).
-
-    Original: copula/cdfCopulaNormal.m (n-dim) and cdfCopulaNormal2.m
-    (bivariate) -- merged.
     """
     u = np.asarray(u, dtype=float)
     corr = np.asarray(corr, dtype=float)
@@ -161,11 +97,7 @@ def gaussian_copula_cdf(u: np.ndarray, corr: np.ndarray) -> np.ndarray:
 
 
 def gaussian_copula_pdf(u: np.ndarray, corr: np.ndarray) -> np.ndarray:
-    """The Gaussian copula density.
-
-    Original: copula/pdfCopulaNormal.m (n-dim) and pdfCopulaNormal2.m
-    (bivariate) -- merged.
-    """
+    """The Gaussian copula density."""
     u = np.asarray(u, dtype=float)
     corr = np.asarray(corr, dtype=float)
     x = normdist.ppf(u)
@@ -186,14 +118,6 @@ def gaussian_copula_pdf_grid(u1: np.ndarray, u2: np.ndarray, rho: float) -> np.n
     so this builds the grid explicitly with `numpy.meshgrid`, flattens
     it into pairs for `gaussian_copula_pdf`, and reshapes the result
     back to the grid's shape.
-
-    Not ported from the MATLAB HSF toolbox -- no `.m` file in
-    `hfs-archive` implements this as a function (the toolbox instead
-    relies on MATLAB's implicit column/row broadcasting, e.g.
-    `chap15_copula1.m`'s ``pdfCopulaNormal2(u1, u2, rho)`` with `u1` a
-    column and `u2` a row, which `numpy` does not do for
-    `gaussian_copula_pdf`'s paired-columns API). Promoted from
-    HSF-Notebooks chapter 15a.
     """
     u1 = np.asarray(u1, dtype=float)
     u2 = np.asarray(u2, dtype=float)
@@ -209,8 +133,6 @@ def gaussian_copula_conditional_cdf(
 ) -> np.ndarray:
     """The bivariate Gaussian copula's conditional CDF ``Pr(U1 <= u1 |
     U2 = u2)``, used for conditional simulation.
-
-    Original: copula/cdfConditionalCopulaNormal2.m
     """
     u1 = np.asarray(u1, dtype=float)
     u2 = np.asarray(u2, dtype=float)
@@ -223,10 +145,8 @@ def student_copula_cdf(u: np.ndarray, corr: np.ndarray, nu: float) -> np.ndarray
     shape ``(n_obs, n_dim)``; for `n_dim = 2`, delegates to
     `quanttoolbox.stats.multivariate.bvt_cdf`.
 
-    Original: copula/cdfCopulaStudent.m (n-dim) and cdfCopulaStudent2.m
-    (bivariate, looping over a scenario grid of `rho`/`nu` pairs) --
-    merged: sweep scenarios with a plain Python loop over `corr`/`nu` at
-    the call site instead of baking scenario-looping into the function.
+    To evaluate a grid of correlation and degrees-of-freedom scenarios,
+    loop over ``corr`` and ``nu`` at the call site.
     """
     u = np.asarray(u, dtype=float)
     corr = np.asarray(corr, dtype=float)
@@ -239,11 +159,7 @@ def student_copula_cdf(u: np.ndarray, corr: np.ndarray, nu: float) -> np.ndarray
 
 
 def student_copula_pdf(u: np.ndarray, corr: np.ndarray, nu: float) -> np.ndarray:
-    """The Student-t copula density with `nu` degrees of freedom.
-
-    Original: copula/pdfCopulaStudent.m (n-dim) and pdfCopulaStudent2.m
-    (bivariate) -- merged.
-    """
+    """The Student-t copula density with `nu` degrees of freedom."""
     from scipy.special import gammaln
     from scipy.stats import t as tdist
 
@@ -349,8 +265,6 @@ def clayton_cdf(
     ``theta=0`` is independence and ``theta=-1`` is countermonotonicity.
     Probabilities and parameters broadcast elementwise. Negative parameters
     have a restricted support, outside which the CDF is zero.
-
-    Original: copula/cdfCopulaClayton.m
     """
     u1, u2, theta = _bivariate_inputs(u1, u2, theta)
     if np.any(theta < -1):
@@ -377,8 +291,6 @@ def clayton_pdf(
     ordinary density and is rejected. Density is zero outside the support;
     values on its boundary and the lower unit-square edges are assigned zero
     (these measure-zero values do not specify a continuous boundary limit).
-
-    Original: copula/pdfCopulaClayton.m
     """
     u1, u2, theta = _bivariate_inputs(u1, u2, theta)
     if np.any(theta <= -1):
@@ -410,8 +322,6 @@ def frank_cdf(
 
     A factored logarithmic denominator avoids cancellation at strong positive
     dependence. Negative dependence uses the reflected positive copula.
-
-    Original: copula/cdfCopulaFrank.m
     """
     u1, u2, theta = _bivariate_inputs(u1, u2, theta)
     result = np.array(np.minimum(u1, u2), copy=True)
@@ -431,10 +341,7 @@ def frank_cdf(
 def frank_pdf(
     u1: np.ndarray | float, u2: np.ndarray | float, theta: np.ndarray | float
 ) -> np.ndarray:
-    """Bivariate Frank density for any finite theta; zero gives one.
-
-    Original: copula/pdfCopulaFrank.m
-    """
+    """Bivariate Frank density for any finite theta; zero gives one."""
     u1, u2, theta = _bivariate_inputs(u1, u2, theta)
     result = np.ones_like(u1, dtype=float)
     near_zero = np.abs(theta) < 1e-8
@@ -458,10 +365,7 @@ def frank_pdf(
 def gumbel_cdf(
     u1: np.ndarray | float, u2: np.ndarray | float, theta: np.ndarray | float
 ) -> np.ndarray:
-    """The Gumbel copula CDF (verified to match `statsmodels`).
-
-    Original: copula/cdfCopulaGumbel.m
-    """
+    """The Gumbel copula CDF (verified to match `statsmodels`)."""
     u1 = np.asarray(u1, dtype=float)
     u2 = np.asarray(u2, dtype=float)
     theta = np.asarray(theta, dtype=float)
@@ -471,10 +375,7 @@ def gumbel_cdf(
 def gumbel_pdf(
     u1: np.ndarray | float, u2: np.ndarray | float, theta: np.ndarray | float
 ) -> np.ndarray:
-    """The Gumbel copula density (verified to match `statsmodels`).
-
-    Original: copula/pdfCopulaGumbel.m
-    """
+    """The Gumbel copula density (verified to match `statsmodels`)."""
     u1 = np.asarray(u1, dtype=float)
     u2 = np.asarray(u2, dtype=float)
     theta = np.asarray(theta, dtype=float)
@@ -501,8 +402,6 @@ def nested_gumbel_cdf(
     coupled at strength `theta2` first, then combined with `u3` at
     strength `theta1` (requires ``theta2 >= theta1 >= 1`` for a valid
     copula). No PDF is provided -- see module docstring.
-
-    Original: copula/cdfCopulaGumbel3.m
     """
     u1t = -np.log(np.asarray(u1, dtype=float))
     u2t = -np.log(np.asarray(u2, dtype=float))
@@ -517,11 +416,9 @@ def nested_gumbel_cdf(
 def amh_cdf(
     u1: np.ndarray | float, u2: np.ndarray | float, theta: np.ndarray | float
 ) -> np.ndarray:
-    """The Ali-Mikhail-Haq (AMH) copula CDF. No PDF is provided in the
-    original -- see module docstring; `amh_conditional_cdf` (the partial
-    derivative w.r.t. `u1`) is available for simulation.
-
-    Original: copula/cdfCopulaAMH.m
+    """The Ali-Mikhail-Haq (AMH) copula CDF. No PDF is provided.
+    `amh_conditional_cdf`, the partial derivative with respect to `u1`,
+    is available for simulation.
     """
     u1 = np.asarray(u1, dtype=float)
     u2 = np.asarray(u2, dtype=float)
@@ -534,8 +431,6 @@ def amh_conditional_cdf(
 ) -> np.ndarray:
     """The AMH copula's conditional CDF ``Pr(U2 <= u2 | U1 = u1)``
     (``dC/du1``), used for conditional simulation.
-
-    Original: copula/cdfConditionalCopulaAMH.m
     """
     u1 = np.asarray(u1, dtype=float)
     u2 = np.asarray(u2, dtype=float)
@@ -548,10 +443,7 @@ def amh_conditional_cdf(
 def gumbel_barnett_cdf(
     u1: np.ndarray | float, u2: np.ndarray | float, theta: np.ndarray | float
 ) -> np.ndarray:
-    """Gumbel-Barnett CDF for ``0 <= theta <= 1``; zero is independence.
-
-    Original: copula/cdfCopulaGumbelBarnett.m
-    """
+    """Gumbel-Barnett CDF for ``0 <= theta <= 1``; zero is independence."""
     u1, u2, theta = _bivariate_inputs(u1, u2, theta)
     if np.any((theta < 0) | (theta > 1)):
         raise ValueError("Gumbel-Barnett theta must be in [0, 1]")
@@ -565,10 +457,7 @@ def gumbel_barnett_cdf(
 def gumbel_barnett_pdf(
     u1: np.ndarray | float, u2: np.ndarray | float, theta: np.ndarray | float
 ) -> np.ndarray:
-    """The Gumbel-Barnett copula density.
-
-    Original: copula/pdfCopulaGumbelBarnett.m
-    """
+    """The Gumbel-Barnett copula density."""
     u1 = np.asarray(u1, dtype=float)
     u2 = np.asarray(u2, dtype=float)
     theta = np.asarray(theta, dtype=float)
@@ -585,10 +474,7 @@ def gumbel_barnett_pdf(
 def galambos_cdf(
     u1: np.ndarray | float, u2: np.ndarray | float, theta: np.ndarray | float
 ) -> np.ndarray:
-    """The Galambos copula CDF.
-
-    Original: copula/cdfCopulaGalambos.m
-    """
+    """The Galambos copula CDF."""
     u1, u2, theta = np.broadcast_arrays(
         np.asarray(u1, dtype=float), np.asarray(u2, dtype=float), np.asarray(theta, dtype=float)
     )
@@ -605,10 +491,7 @@ def galambos_cdf(
 def galambos_pdf(
     u1: np.ndarray | float, u2: np.ndarray | float, theta: np.ndarray | float
 ) -> np.ndarray:
-    """The Galambos copula density.
-
-    Original: copula/pdfCopulaGalambos.m
-    """
+    """The Galambos copula density."""
     u1 = np.asarray(u1, dtype=float)
     u2 = np.asarray(u2, dtype=float)
     theta = np.asarray(theta, dtype=float)
@@ -629,11 +512,7 @@ def galambos_pdf(
 def husler_reiss_cdf(
     u1: np.ndarray | float, u2: np.ndarray | float, theta: np.ndarray | float
 ) -> np.ndarray:
-    """The Husler-Reiss copula CDF. No PDF is provided in the original --
-    see module docstring.
-
-    Original: copula/cdfCopulaHuslerReiss.m
-    """
+    """The Husler-Reiss copula CDF. No PDF is provided."""
     u1, u2, theta = np.broadcast_arrays(
         np.asarray(u1, dtype=float), np.asarray(u2, dtype=float), np.asarray(theta, dtype=float)
     )
@@ -660,8 +539,6 @@ def plackett_cdf(
 
     Zero gives the countermonotonic limit. Rationalizing the quadratic root
     avoids division by theta-1 and cancellation near independence.
-
-    Original: copula/cdfCopulaPlackett.m
     """
     u1, u2, theta = _bivariate_inputs(u1, u2, theta)
     if np.any(theta < 0):
@@ -700,8 +577,6 @@ def plackett_pdf(
     """Plackett density for finite ``theta > 0``; one gives one.
 
     The singular countermonotonic limit at zero has no ordinary density.
-
-    Original: copula/pdfCopulaPlackett.m
     """
     u1, u2, theta = _bivariate_inputs(u1, u2, theta)
     if np.any(theta <= 0):
@@ -728,11 +603,7 @@ def plackett_pdf(
 def fgm_cdf(
     u1: np.ndarray | float, u2: np.ndarray | float, theta: np.ndarray | float
 ) -> np.ndarray:
-    """The Farlie-Gumbel-Morgenstern (FGM) copula CDF. No PDF is provided
-    in the original -- see module docstring.
-
-    Original: copula/cdfCopulaFGM.m
-    """
+    """The Farlie-Gumbel-Morgenstern (FGM) copula CDF. No PDF is provided."""
     u1 = np.asarray(u1, dtype=float)
     u2 = np.asarray(u2, dtype=float)
     theta = np.asarray(theta, dtype=float)
@@ -742,10 +613,7 @@ def fgm_cdf(
 def cubic_cdf(
     u1: np.ndarray | float, u2: np.ndarray | float, theta: np.ndarray | float
 ) -> np.ndarray:
-    """The cubic copula CDF.
-
-    Original: copula/cdfCopulaCubic.m
-    """
+    """The cubic copula CDF."""
     u1 = np.asarray(u1, dtype=float)
     u2 = np.asarray(u2, dtype=float)
     theta = np.asarray(theta, dtype=float)
@@ -755,10 +623,7 @@ def cubic_cdf(
 def cubic_pdf(
     u1: np.ndarray | float, u2: np.ndarray | float, theta: np.ndarray | float
 ) -> np.ndarray:
-    """The cubic copula density.
-
-    Original: copula/pdfCopulaCubic.m
-    """
+    """The cubic copula density."""
     u1 = np.asarray(u1, dtype=float)
     u2 = np.asarray(u2, dtype=float)
     theta = np.asarray(theta, dtype=float)
@@ -766,10 +631,7 @@ def cubic_pdf(
 
 
 def logistic_gumbel_cdf(u1: np.ndarray | float, u2: np.ndarray | float) -> np.ndarray:
-    """The parameter-free logistic-Gumbel copula CDF, including its margins.
-
-    Original: copula/cdfCopulaLogisticGumbel.m
-    """
+    """The parameter-free logistic-Gumbel copula CDF, including its margins."""
     u1, u2 = _bivariate_inputs(u1, u2)
     result = np.array(np.minimum(u1, u2), copy=True)
     interior = (u1 > 0) & (u2 > 0) & (u1 < 1) & (u2 < 1)
@@ -781,10 +643,7 @@ def logistic_gumbel_cdf(u1: np.ndarray | float, u2: np.ndarray | float) -> np.nd
 
 
 def logistic_gumbel_pdf(u1: np.ndarray | float, u2: np.ndarray | float) -> np.ndarray:
-    """The (parameter-free) logistic-Gumbel copula density.
-
-    Original: copula/pdfCopulaLogisticGumbel.m
-    """
+    """The (parameter-free) logistic-Gumbel copula density."""
     u1 = np.asarray(u1, dtype=float)
     u2 = np.asarray(u2, dtype=float)
     return 2.0 * u1 * u2 / (u1 + u2 - u1 * u2) ** 3
@@ -795,8 +654,6 @@ def logistic_gumbel_contour(u1: np.ndarray | float, alpha: np.ndarray | float) -
     along the curve through `u1`, i.e. a level-set/contour curve used for
     plotting: values of `u1 < alpha` fall outside the valid contour and
     return `nan`.
-
-    Original: copula/contourCopulaLogisticGumbel.m
     """
     u1 = np.asarray(u1, dtype=float)
     alpha = np.asarray(alpha, dtype=float)
@@ -812,9 +669,7 @@ def marshall_olkin_cdf(
 ) -> np.ndarray:
     """The Marshall-Olkin copula CDF. Has a singular component along
     ``u1**theta1 == u2**theta2`` (see `marshall_olkin_singular_support`);
-    no PDF is provided in the original.
-
-    Original: copula/cdfCopulaMarshallOlkin.m
+    no PDF is provided.
     """
     u1 = np.asarray(u1, dtype=float)
     u2 = np.asarray(u2, dtype=float)
@@ -833,8 +688,6 @@ def marshall_olkin_singular_support(
 ) -> np.ndarray:
     """The Marshall-Olkin copula's singular support: ``u2 = u1 **
     (theta1 / theta2)``.
-
-    Original: copula/singularCopulaMarshallOlkin.m
     """
     u1 = np.asarray(u1, dtype=float)
     return u1 ** (theta1 / theta2)
@@ -843,10 +696,7 @@ def marshall_olkin_singular_support(
 def sloane_cdf(
     u1: np.ndarray | float, u2: np.ndarray | float, rho: np.ndarray | float
 ) -> np.ndarray:
-    """The Sloane copula CDF. No PDF is provided in the original.
-
-    Original: copula/cdfSloaneCopula.m
-    """
+    """The Sloane copula CDF. No PDF is provided."""
     u1 = np.asarray(u1, dtype=float)
     u2 = np.asarray(u2, dtype=float)
     rho = np.asarray(rho, dtype=float)
@@ -873,8 +723,6 @@ def frank_contour(
     curve through `u1` -- a level-set/contour curve used for plotting.
     Returns `nan` where the contour has no (real-valued, in-``[0,1]``)
     solution.
-
-    Original: copula/contourCopulaFrank.m
     """
     u1 = np.asarray(u1, dtype=float)
     alpha = np.asarray(alpha, dtype=float)

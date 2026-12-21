@@ -5,23 +5,14 @@ Learning goal
 Check elimination, duplication, and commutation identities for increasing matrix sizes.
 Dimensions connect M-by-M matrices with full and half vectorizations.
 
+Check seven identities involving elimination, duplication, and commutation
+matrices for dimensions one through ten. Selection matrices have exact zero
+and one entries, but inverse-based expressions can incur rounding error.
+Use `np.isclose` and `np.allclose` for the comparisons.
+
 Try it
 ------
 Work through the M=2 case by hand, then inspect the corresponding matrices.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/matrix/matrix2.m -- checks seven algebraic
-identities relating the elimination, duplication, and commutation
-matrices, for M = 1..10.
-
-The original compares matrix products against identity/zero matrices with
-exact `==`; since these matrices are built from exact 0/1 selections the
-products are exact in floating point for the equality- and sum-based
-checks, but `inv(D'*D)` (a genuine matrix inversion) is not bit-exact, so
-`np.isclose`/`np.allclose` are used throughout instead of `==` to make the
-comparison robust the way an equivalent MATLAB run using a tolerance
-would be.
 """
 
 import numpy as np

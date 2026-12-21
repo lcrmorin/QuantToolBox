@@ -1,21 +1,10 @@
 """Ice-albedo dynamics, climate-grid resolution, and the Wiechel projection.
 
-Sources:
-
-- ``ice_albedo`` and ``ice_albedo_tau``: local functions in
-  ``HSF/8. Economic Modeling/chap8_physic4{d,e,h,i,j}.m``, adapted via
-  HSF-Notebooks chapter 08c.
-- ``compute_horizontal_resolution``:
-  ``HSF/12. Physical Risk/compute_horizontal_resolution.m``, via chapter 12c.
-- ``resolution_to_angular`` and ``wiechel_forward``: notebook implementations
-  from chapters 12d and 12b; no corresponding formula is implemented in the
-  MATLAB archive.
-
 The albedo model clips the mixed-phase temperature base to non-negative
 values before exponentiation. For two-dimensional temperatures,
-``ice_albedo_tau`` broadcasts scalar and one-dimensional parameters as
-columns. Horizontal resolution uses 111.2 km per degree, as in the source.
-Unknown resolution labels return ``(nan, nan)``.
+``ice_albedo_tau`` broadcasts scalar and one-dimensional parameters as columns.
+Horizontal resolution uses 111.2 km per degree. Unknown resolution labels
+return ``(nan, nan)``.
 """
 
 from __future__ import annotations
@@ -83,13 +72,6 @@ def ice_albedo(
     e.g. via `quanttoolbox.optim.bisection.bisection`) is an equilibrium
     surface temperature; the model is bistable for `eta` past a critical
     threshold (three roots -- two stable, one unstable -- rather than one).
-
-    Not ported from a standalone MATLAB toolbox file -- promoted from
-    HSF-Notebooks chapter 08c. A byte-identical inline local function
-    (MATLAB argument order `T_s, alpha_cold, T_cold, alpha_warm, T_warm,
-    eta, S0, epsilon, sigma, c, dE`) appears in `HSF/8. Economic Modeling/
-    chap8_physic4{d,e,h,i,j}.m` in `hfs-archive`, but not as a standalone
-    `hsf/` toolbox file.
     """
     t_s = np.asarray(t_s, dtype=float)
     alpha = np.where(
@@ -144,12 +126,6 @@ def ice_albedo_tau(
     broadcast as column vectors if given as a 1-D array of the same
     length as `t_s`'s first axis -- matching the notebook's own
     `_col`/broadcasting convention.
-
-    Not ported from a standalone MATLAB toolbox file -- promoted from
-    HSF-Notebooks chapter 08c. A matching inline local function (MATLAB
-    argument order `T_s, alpha_cold, T_cold, alpha_warm, T_warm, eta, S0,
-    epsilon, sigma, c, dE`, returning `[tau, lambda]`) appears in `HSF/8.
-    Economic Modeling/chap8_physic4j.m` in `hfs-archive`.
     """
     t_s = np.asarray(t_s, dtype=float)
     n = t_s.shape[0]
@@ -192,12 +168,6 @@ def compute_horizontal_resolution(
     the equator (`r_0`, `phi = 0`) and at 45 degrees latitude (`r_45`,
     `phi = pi / 4`), plus the latitude-averaged shortcut `r_avg = 0.7628 *
     r_0`.
-
-    Original: `HSF/12. Physical Risk/compute_horizontal_resolution.m` in
-    `hfs-archive` (not part of the `hsf/` toolbox library folder tracked
-    by `docs/migration_map.md`, but a real MATLAB source file
-    nonetheless). Promoted here from HSF-Notebooks chapter 12c, which
-    reproduces the same formula.
     """
     length_phi = 111.2
     r_0 = length_phi * np.sqrt(delta_phi * delta_lambda * np.cos(0.0))
@@ -223,10 +193,6 @@ def resolution_to_angular(res: str) -> AngularResolution:
     truncation (`"T21"` ... `"T319"`), or a plain angular-degree string
     (`"4°x5°"`, `"2.5°x3.75°"`, with `delta_phi` first). Returns
     `(nan, nan)` for an unrecognized label.
-
-    Not ported from the MATLAB HSF toolbox -- no `.m` file in
-    `hfs-archive` implements this. Promoted from HSF-Notebooks chapter
-    12d.
     """
     res = str(res)
     if res in RHOMBOIDAL_RESOLUTIONS:
@@ -267,12 +233,6 @@ def wiechel_forward(
     `lat_deg`/`lon_deg` in degrees) and `R` the sphere radius. Satisfies
     `x**2 + y**2 == 2 * R**2 * (1 - sin(phi))`, the same radial equal-area
     function as the polar Lambert azimuthal projection.
-
-    Not ported from the MATLAB HSF toolbox -- no `.m` file in
-    `hfs-archive` implements this (the one MATLAB reference,
-    `HSF/12. Physical Risk/chap12_coordinate6.m`, only calls MATLAB
-    Mapping Toolbox's built-in `axesm('wiechel', ...)`; no formula is
-    given). Promoted from HSF-Notebooks chapter 12b.
     """
     lam = np.radians(lon_deg)
     phi = np.radians(lat_deg)

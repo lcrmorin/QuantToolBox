@@ -1,13 +1,11 @@
 """Single-factor Gaussian credit thresholds and Vasicek default-rate measures.
 
-Adapted from HSF-Notebooks chapters 13g, 13i, and 13j using the Vasicek
-(2002) large-homogeneous-portfolio formulas, rather than a MATLAB port.
-``invcdf_default_rate`` and ``vasicek_density`` provide the quantile and
-density of the limiting portfolio default-rate distribution.
+``invcdf_default_rate`` and ``vasicek_density`` use the Vasicek (2002)
+large-homogeneous-portfolio formulas for the limiting default-rate distribution.
 
-``thresholds_from_matrix`` uses finite outer thresholds of +/-10 by
-default. Smaller ``inf_limit`` values truncate more probability mass, so
-threshold-implied probabilities can differ from the normalized input.
+``thresholds_from_matrix`` uses finite outer thresholds of +/-10 by default.
+Smaller ``inf_limit`` values truncate more probability mass, so implied
+probabilities can differ from the normalized input.
 """
 
 from __future__ import annotations

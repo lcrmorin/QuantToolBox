@@ -1,7 +1,7 @@
 # `quanttoolbox.backtest`
 
 !!! info "Python alternatives"
-    Full backtesting frameworks like [`vectorbt`](https://github.com/polakowo/vectorbt), `bt`, `backtrader`, and `zipline` exist, but are a different paradigm (event-driven or much heavier) than this module's lightweight, transparent, vectorized style. `vectorbt` specifically is Numba-accelerated and worth knowing about if performance on very large universes becomes a bottleneck — but it's not a drop-in replacement. **Keep** this module for its scope.
+    This module provides vectorized backtests with explicit holdings and cost accounting. Frameworks such as [`vectorbt`](https://github.com/polakowo/vectorbt), `bt`, `backtrader`, and `zipline` provide broader workflows. Their data and execution models differ, so adopting one requires more than replacing a function call.
 
 ## `backtest.returns`
 

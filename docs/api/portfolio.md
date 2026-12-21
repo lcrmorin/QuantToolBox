@@ -3,7 +3,7 @@
 ## `portfolio.risk_budgeting`
 
 !!! info "Python alternatives"
-    **Keep** — the single largest and most-tested piece of custom work in the whole port (75+ original MATLAB files consolidated). [`riskparityportfolio`](https://github.com/mirca/riskparityportfolio) covers basic risk parity but not the box-constrained/general-linear-constrained/VaR-ES/target-matching breadth here. Genuinely the strongest "keep" case in the whole library.
+    [`riskparityportfolio`](https://github.com/mirca/riskparityportfolio) covers basic risk parity. This module also supports box and general linear constraints, Gaussian VaR and ES risk budgets, and return or volatility targets. Choose the interface that covers the constraints and risk measure needed.
 
 ::: quanttoolbox.portfolio.risk_budgeting
 
@@ -27,7 +27,7 @@
 ## `portfolio.mean_variance`, `portfolio.black_litterman`, `portfolio.tracking_error`
 
 !!! info "Python alternatives"
-    **Hybrid**: [`PyPortfolioOpt`](https://github.com/robertmartin8/PyPortfolioOpt) is mature and actively maintained, covering mean-variance, Black-Litterman, CVaR, and discrete allocation — genuinely worth using directly for standard portfolio construction. Keep these modules for tighter integration with the rest of this codebase (shared `solve_qp`, direct ridge/lasso penalty composability).
+    [`PyPortfolioOpt`](https://github.com/robertmartin8/PyPortfolioOpt) covers mean-variance, Black-Litterman, CVaR, and discrete allocation. The toolbox uses a shared QP interface and supports ridge and lasso penalties alongside its other portfolio functions. See [Library alternatives](../library_alternatives.md) for the comparison.
 
 ::: quanttoolbox.portfolio.mean_variance
 

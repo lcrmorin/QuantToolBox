@@ -1,10 +1,5 @@
 """Sample moments, dispersion, covariance, and portfolio-overlap measures.
 
-Ported from QuantToolBox/stats/{skewness_coefficient,kurtosis_coefficient,
-herfindahl_index,mean_absolute_difference,cov2cor,cor2cov,corrx,
-pearson_correlation,active_share,active_share_upper_bound,asynchronous_cov,
-weekly_cov,rolling_correlation,rolling_volatility}.m.
-
 Columns represent variables. Missing-value handling is function-specific:
 column-wise moments omit NaNs separately, while ``corrx`` drops any row
 containing a NaN. ``kurtosis`` returns the raw fourth standardized moment
@@ -17,10 +12,7 @@ import numpy as np
 
 
 def skewness(x: np.ndarray) -> np.ndarray:
-    """Compute each column's skewness, omitting NaNs without bias correction.
-
-    Original: stats/skewness_coefficient.m
-    """
+    """Compute each column's skewness, omitting NaNs without bias correction."""
     x = np.asarray(x, dtype=float)
     if x.ndim == 1:
         x = x[:, None]
@@ -39,8 +31,6 @@ def kurtosis(x: np.ndarray) -> np.ndarray:
     """Sample kurtosis (raw, not excess) of each column of x.
 
     NaNs are omitted separately for each column; no bias correction is applied.
-
-    Original: stats/kurtosis_coefficient.m
     """
     x = np.asarray(x, dtype=float)
     if x.ndim == 1:
@@ -64,8 +54,6 @@ def herfindahl_index(
     Returns ``(H, N, ratio)``, where ``H = sum(x**2, axis=0)`` and
     ``N = 1 / H``. If ``b`` is provided, ``ratio = sum(b**2, axis=0) / H``;
     otherwise, ``ratio`` is ``None``. Weights are used without normalization.
-
-    Original: stats/herfindahl_index.m
     """
     x = np.asarray(x, dtype=float)
     h = np.sum(x**2, axis=0)
@@ -79,10 +67,7 @@ def herfindahl_index(
 
 
 def mean_absolute_difference(x: np.ndarray) -> np.ndarray:
-    """Gini-style mean absolute pairwise difference of each column of x.
-
-    Original: stats/mean_absolute_difference.m
-    """
+    """Gini-style mean absolute pairwise difference of each column of x."""
     x = np.asarray(x, dtype=float)
     if x.ndim == 1:
         x = x[:, None]
@@ -97,10 +82,7 @@ def mean_absolute_difference(x: np.ndarray) -> np.ndarray:
 
 
 def cov_to_corr(cov_matrix: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Decompose a covariance matrix into (std devs, correlation matrix).
-
-    Original: stats/cov2cor.m
-    """
+    """Decompose a covariance matrix into (std devs, correlation matrix)."""
     cov_matrix = np.asarray(cov_matrix, dtype=float)
     sigma = np.sqrt(np.diag(cov_matrix))
     rho = cov_matrix / sigma[:, None] / sigma[None, :]
@@ -108,10 +90,7 @@ def cov_to_corr(cov_matrix: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 def corr_to_cov(sigma: np.ndarray, rho: np.ndarray) -> np.ndarray:
-    """Recombine standard deviations and a correlation matrix into a covariance matrix.
-
-    Original: stats/cor2cov.m
-    """
+    """Recombine standard deviations and a correlation matrix into a covariance matrix."""
     sigma = np.asarray(sigma, dtype=float).flatten()
     rho = np.asarray(rho, dtype=float)
     n = sigma.shape[0]
@@ -123,8 +102,6 @@ def corr_to_cov(sigma: np.ndarray, rho: np.ndarray) -> np.ndarray:
 def corrx(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Sample correlation matrix and covariance matrix of x (columns = variables,
     rows dropped if they contain NaN).
-
-    Original: stats/corrx.m
     """
     x = np.asarray(x, dtype=float)
     x = x[~np.isnan(x).any(axis=1)]
@@ -142,8 +119,6 @@ def pearson_correlation(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     If x and y have the same number of columns, returns the correlation of
     each matching pair of columns. Otherwise returns the full nX x nY
     cross-correlation matrix.
-
-    Original: stats/pearson_correlation.m
     """
     x = np.atleast_2d(np.asarray(x, dtype=float))
     y = np.atleast_2d(np.asarray(y, dtype=float))
@@ -171,10 +146,7 @@ def pearson_correlation(x: np.ndarray, y: np.ndarray) -> np.ndarray:
 
 
 def active_share(x: np.ndarray, b: np.ndarray) -> float:
-    """Portfolio active share: 0.5 * sum(|weight - benchmark weight|).
-
-    Original: stats/active_share.m
-    """
+    """Portfolio active share: 0.5 * sum(|weight - benchmark weight|)."""
     return 0.5 * float(np.sum(np.abs(np.asarray(x) - np.asarray(b))))
 
 
@@ -187,8 +159,6 @@ def active_share_upper_bound(
     Greedy algorithm: iteratively push each position to whichever bound
     (x_minus or x_plus) is farthest from the benchmark weight, subject to
     the running total staying feasible.
-
-    Original: stats/active_share_upper_bound.m
 
     Returns
     -------
@@ -257,8 +227,6 @@ def asynchronous_cov(x: np.ndarray, method: int = 0) -> tuple[np.ndarray, np.nda
     autocovariance adjustment.
 
     method=0: half-window correction (default). method=1: full-window.
-
-    Original: stats/asynchronous_cov.m
     """
     x = np.asarray(x, dtype=float)
     x = x[~np.isnan(x).any(axis=1)]
@@ -289,8 +257,6 @@ def weekly_cov(
     """Covariance matrix using weekly correlations but daily-data volatilities
     (useful when daily vol estimates are more reliable than weekly ones but
     weekly correlations are less affected by asynchronous trading).
-
-    Original: stats/weekly_cov.m
     """
     x = np.asarray(x_weekly, dtype=float)
     x = x[~np.isnan(x).any(axis=1)]
@@ -316,8 +282,6 @@ def rolling_volatility(x: np.ndarray, n_lags: int, method: int = 0) -> np.ndarra
     """Rolling (trailing n_lags-window) volatility of each column of x.
 
     method=1 treats x as prices and converts to simple returns first.
-
-    Original: stats/rolling_volatility.m
     """
     x = np.asarray(x, dtype=float)
     if x.ndim == 1:
@@ -346,8 +310,6 @@ def rolling_correlation(
     method=1 treats both x and y as prices and converts to returns up front.
     method=2 converts to returns within each window (useful for illiquid
     series where a fixed global return series would drop too many rows).
-
-    Original: stats/rolling_correlation.m
     """
     x = np.asarray(x, dtype=float)
     y = np.asarray(y, dtype=float)

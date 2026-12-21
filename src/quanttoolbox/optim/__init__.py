@@ -1,6 +1,5 @@
-"""Generic convex-optimization building blocks: proximal ops, projections, QP.
+"""Convex optimization tools: proximal operators, projections, and QP solvers.
 
-Maps from: QuantToolBox/optim/*.m
-quadprog_* wrappers are consolidated into optim/quadprog.py using
-qpsolvers/cvxpy instead of MATLAB's Optimization Toolbox.
+Quadratic programs use CVXPY. Explicit iterative algorithms remain available
+for teaching and specialized calculations.
 """

@@ -1,45 +1,13 @@
-"""Reduced-form (intensity/hazard-based) credit models: default-time
-survival/density/hazard functions implied by a continuous-time Markov
-generator matrix (e.g. a credit-rating transition-intensity matrix, with
-default as the absorbing state), and the (piecewise-)exponential default
-model used elsewhere in the toolbox for simulating default times.
+"""Default-time probabilities and hazards from specified credit-risk models.
 
-Ported from HSF toolbox `credit/{Survival_Markov_Generator,
-Density_Markov_Generator,Hazard_Markov_Generator,survivalExponential,
-cdfExponential,pdfExponential,invExponential,rndExponential}.m`.
+Markov-generator models use a continuous-time transition-intensity matrix.
+Exponential models accept either a homogeneous hazard vector of shape
+``(C,)`` or a piecewise-constant hazard table of shape ``(M, 1+C)``. In the
+table, column zero contains time knots and the remaining columns contain
+scenario rates. Array dimensionality distinguishes the two forms.
 
-Translation notes:
-
-- `Hazard_Markov_Generator.m`'s function body is declared as ``function
-  lambda = Density_Markov_Generator(t, Lambda)`` -- an apparent
-  copy-paste error in the original (the internal function name doesn't
-  match its own filename or its actual computation, ``f / S``). MATLAB
-  still dispatches by *filename* when calling `Hazard_Markov_Generator(...)`
-  from another script, so the bug is silently harmless in the original.
-  Named `hazard_markov_generator` here, matching the filename and the
-  actual computation rather than the erroneous internal name.
-- `survivalExponential.m`/`pdfExponential.m`/`invExponential.m` all branch
-  on ``size(lambda, 2) == 1`` to distinguish a *homogeneous* per-scenario
-  hazard-rate vector from a *piecewise-constant* hazard matrix (knots in
-  column 1, per-scenario rates in the remaining columns) -- but the
-  homogeneous docstring also describes a "1 x C" row-vector case that, if
-  ``C > 1``, would actually have ``size(lambda, 2) == C != 1`` and fall
-  through to the (wrong) piecewise branch. That row-vector case is
-  unreachable under the code's own dispatch condition; only the
-  column-vector ("C x 1") reading is actually exercised anywhere in the
-  original. This ambiguity doesn't translate cleanly to numpy (which has
-  no row/column distinction for 1-D arrays), so the Python API instead
-  dispatches on array dimensionality: a 1-D `lambda_` (shape ``(C,)``) is
-  always the homogeneous case, and a 2-D `lambda_` (shape ``(M, 1+C)``)
-  is always the piecewise case -- unambiguous, and consistent with the
-  cases the original code actually exercises.
-- MATLAB's ``discretize(t, edges)`` (returns the 1-based bin index of
-  each element of `t`, or `NaN` outside all bins) is reimplemented as a
-  private `_discretize_bin` helper via `numpy.searchsorted`, returning a
-  0-based index and clamping out-of-range values to the first bin --
-  matching the originals' own "safeguard for t < 0" `NaN`-clamping
-  (`idx(isnan(idx)) = 1`), since every bin sequence here already extends
-  to `+inf` on the right.
+Bin lookup uses zero-based indices. Times below the first knot use the first
+bin, and the final bin extends to positive infinity.
 """
 
 from __future__ import annotations
@@ -56,8 +24,6 @@ def survival_markov_generator(t: np.ndarray | float, lambda_matrix: np.ndarray) 
 
     Returns an array of shape ``(len(t), K)``. The already-defaulted state
     has zero survival probability at every nonnegative time, including zero.
-
-    Original: credit/Survival_Markov_Generator.m
     """
     t_arr = np.atleast_1d(np.asarray(t, dtype=float))
     lambda_matrix = np.asarray(lambda_matrix, dtype=float)
@@ -77,8 +43,6 @@ def density_markov_generator(t: np.ndarray | float, lambda_matrix: np.ndarray) -
     K-1]`` (``f(0) = Lambda[:, K-1]``).
 
     Returns an array of shape ``(len(t), K)``.
-
-    Original: credit/Density_Markov_Generator.m
     """
     t_arr = np.atleast_1d(np.asarray(t, dtype=float))
     lambda_matrix = np.asarray(lambda_matrix, dtype=float)
@@ -98,9 +62,6 @@ def density_markov_generator(t: np.ndarray | float, lambda_matrix: np.ndarray) -
 def hazard_markov_generator(t: np.ndarray | float, lambda_matrix: np.ndarray) -> np.ndarray:
     """Hazard rate ``lambda(t) = f(t) / S(t)`` implied by a continuous-time
     Markov generator `lambda_matrix`.
-
-    Original: credit/Hazard_Markov_Generator.m (see module docstring for
-    the source function-name mismatch this resolves)
     """
     s = survival_markov_generator(t, lambda_matrix)
     f = density_markov_generator(t, lambda_matrix)
@@ -115,10 +76,6 @@ def build_climate_stressed_generator(lambda_matrix: np.ndarray, beta: float) -> 
     matrix): ``stress = beta * Lambda[:, K-1]``,
     ``Lambda_climate[:, K-1] = Lambda[:, K-1] + stress``,
     ``Lambda_climate = Lambda_climate - diag(stress)``.
-
-    Not ported from the MATLAB HSF toolbox -- no `.m` file in
-    `hfs-archive` implements this. Promoted from HSF-Notebooks chapter
-    13f.
     """
     lambda_matrix = np.asarray(lambda_matrix, dtype=float)
     k = lambda_matrix.shape[1]
@@ -163,8 +120,6 @@ def survival_exponential(t: np.ndarray | float, lambda_: np.ndarray) -> np.ndarr
     the last knot).
 
     Returns an array of shape ``(len(t), C)``.
-
-    Original: credit/survivalExponential.m
     """
     t_arr = np.atleast_1d(np.asarray(t, dtype=float))
     lambda_ = np.asarray(lambda_, dtype=float)
@@ -181,8 +136,6 @@ def survival_exponential(t: np.ndarray | float, lambda_: np.ndarray) -> np.ndarr
 def cdf_exponential(t: np.ndarray | float, lambda_: np.ndarray) -> np.ndarray:
     """Cumulative distribution function ``F(t) = 1 - S(t)`` of the
     (piecewise) exponential default model. See `survival_exponential`.
-
-    Original: credit/cdfExponential.m
     """
     return 1.0 - survival_exponential(t, lambda_)
 
@@ -190,8 +143,6 @@ def cdf_exponential(t: np.ndarray | float, lambda_: np.ndarray) -> np.ndarray:
 def pdf_exponential(t: np.ndarray | float, lambda_: np.ndarray) -> np.ndarray:
     """Density function ``f(t) = lambda_m(t) * S(t)`` of the (piecewise)
     exponential default model. See `survival_exponential`.
-
-    Original: credit/pdfExponential.m
     """
     t_arr = np.atleast_1d(np.asarray(t, dtype=float))
     lambda_ = np.asarray(lambda_, dtype=float)
@@ -210,8 +161,6 @@ def inv_exponential(p: np.ndarray, lambda_: np.ndarray) -> np.ndarray:
     ``Pr(tau <= t) = p``, for the (piecewise) exponential default model.
     `p` is an array of shape ``(N,)`` or ``(N, C)`` of probabilities in
     ``(0, 1)``; values too close to 0 or 1 to invert safely return `nan`.
-
-    Original: credit/invExponential.m
     """
     p_arr = np.asarray(p, dtype=float)
     if p_arr.ndim == 1:
@@ -263,10 +212,7 @@ def rnd_exponential(
     """Simulated default times for the (piecewise) exponential default
     model. If ``c != 0``, generates an `r` x `c` matrix of uniforms and
     inverts them via `inv_exponential`; if ``c == 0``, `r` is instead
-    treated as a pre-generated matrix of uniforms (mirrors the original
-    GAUSS calling convention).
-
-    Original: credit/rndExponential.m
+    treated as a pre-generated matrix of uniforms.
     """
     if c != 0:
         rng = np.random.default_rng(random_state)

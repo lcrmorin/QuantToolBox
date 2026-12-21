@@ -1,23 +1,14 @@
 """Linear-Gaussian state-space models and the Kalman filter.
 
-Ported from QuantToolBox/ects/{state_space_model,ssm_set,ssm_steady_state,
-Kalman_filtering}.m
+The measurement and transition equations are:
 
-Model convention (matching the original):
+    y_t = Z_t @ a_t + d_t + eps_t,       eps_t ~ N(0, H_t)
+    a_t = T_t @ a_{t-1} + c_t + R_t @ eta_t,   eta_t ~ N(0, Q_t)
 
-    measurement:  y_t = Z_t @ a_t + d_t + eps_t,   eps_t ~ N(0, H_t)
-    transition:   a_t = T_t @ a_{t-1} + c_t + R_t @ eta_t,   eta_t ~ N(0, Q_t)
-
-Translation notes:
-
-- ``state_space_model``/``ssm_set`` (construct and validate a state-space
-  model, optionally time-varying via 3-D arrays) are consolidated into
-  the ``StateSpaceModel`` dataclass, whose ``__post_init__`` performs the
-  same dimension-consistency checks the original returned as a
-  ``retcode`` flag.
-- Singular innovation covariances use their positive-eigenvalue subspace.
-  Likelihoods are evaluated on that support; impossible observations are
-  rejected instead of receiving an artificial determinant floor.
+``StateSpaceModel`` checks matrix dimensions, including time-varying
+three-dimensional arrays. Singular innovation covariances use their
+positive-eigenvalue subspace. Likelihoods are evaluated on that support;
+impossible observations are rejected.
 """
 
 from __future__ import annotations
@@ -34,10 +25,6 @@ class StateSpaceModel:
     """Linear-Gaussian state-space model. Pass time-invariant matrices (2-D
     arrays) for a constant model, or time-varying matrices (3-D arrays,
     last axis = time) for a time-varying one.
-
-    Original: ects/state_space_model.m (+ ects/ssm_set.m for allocating
-    empty time-varying matrix blocks -- just use ``np.zeros((n, m, nobs))``
-    etc. directly in Python instead of a dedicated allocator function)
     """
 
     z: np.ndarray  # (n, m) or (n, m, nobs) -- measurement loading
@@ -87,8 +74,6 @@ def steady_state(ssm: StateSpaceModel) -> tuple[np.ndarray, np.ndarray]:
     """Steady-state (unconditional) mean and covariance of the state, for a
     time-invariant, stable state-space model: a_bar = (I-T)^-1 c,
     vec(P_bar) = (I - T ⊗ T)^-1 vec(R Q R').
-
-    Original: ects/ssm_steady_state.m
     """
     if ssm.time_varying:
         raise ValueError("steady_state: model is time-varying")
@@ -125,8 +110,6 @@ def kalman_filter(
     observation matching its prediction has log mass zero. An observation
     outside the support raises ValueError because its conditional state is
     undefined. Indefinite innovation covariances are also rejected.
-
-    Original: ects/Kalman_filtering.m
     """
     y = np.asarray(y, dtype=float)
     n, m = ssm.n, ssm.m

@@ -1,5 +1,5 @@
 site_name: QuantToolBox
-site_description: Python port of the MATLAB QuantToolBox — econometrics, portfolio optimization, and risk analytics.
+site_description: Python tools for econometrics, portfolio optimization, and risk analytics.
 repo_url: https://github.com/lcrmorin/QuantToolBox
 repo_name: lcrmorin/QuantToolBox
 
@@ -78,7 +78,7 @@ nav:
       - sustainable_finance: api/sustainable_finance.md
       - svm: api/svm.md
       - viz: api/viz.md
-  - Notes for translators:
-      - Migration map: migration_map.md
+  - Sources and maintenance:
+      - Source catalogue: migration_map.md
       - MATLAB bugs found: matlab_bugs_found.md
       - Library alternatives: library_alternatives.md

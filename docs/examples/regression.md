@@ -1,15 +1,14 @@
 # Ridge, lasso and robust regression
 
-**Goal:** distinguish regularization from robust loss functions.
-First fit standardized predictors with a ridge penalty; then change the loss
-used to handle response outliers. Familiarity with least squares is enough.
+Compare regularization with robust loss functions. First fit standardized
+predictors with a ridge penalty, then change the loss used to handle response
+outliers. Familiarity with least squares is enough.
 
 This is a training-data demonstration. For predictive evaluation, split the
 data first and learn centering/scaling from the training set only.
 
-Translated from `Examples/stats/ridge1.m`. A small standardized dataset
-(15 observations, 5 predictors); the example shows how the coefficient norm
-shrinks toward zero as the penalty `lambda` increases.
+Start with 15 observations and 5 standardized predictors. As the penalty
+`lambda` increases, the coefficient norm shrinks toward zero.
 
 ```python
 import numpy as np
@@ -140,8 +139,8 @@ correlation and scaling affect which variables enter first.
 
 ## OLS and robust regression
 
-Translated from `Examples/ects/ols1.m` and `Examples/ects/robust1.m`,
-which share the same small dataset.
+Fit OLS, Huber, and LAD regressions to the same small dataset, then compare
+how they respond to an outlier.
 
 ```python
 from quanttoolbox.econometrics.estimation import ols_estimation

@@ -1,8 +1,6 @@
 # QuantToolBox
 
-A Python port of Thierry Roncalli's MATLAB QuantToolBox and the
-Handbook of Sustainable Finance toolbox: econometrics, portfolio
-optimization, and risk analytics.
+Python tools for econometrics, portfolio optimization, and risk analytics.
 
 ## Installation
 
@@ -52,13 +50,16 @@ print(result.pct_risk_contribution)  # ~equal, by construction
 ## Docs
 
 - [Examples](https://lcrmorin.github.io/QuantToolBox/examples/) —
-  worked examples with real numeric output, ordered from simplest to
-  most involved.
+  worked examples with plots and numerical results.
 - [API reference](https://lcrmorin.github.io/QuantToolBox/api/) —
   generated from the docstrings.
-- [Notes for translators](https://lcrmorin.github.io/QuantToolBox/migration_map/)
-  — file-by-file mapping back to the original MATLAB source, and what's
-  left to port.
+- [Source catalogue](https://lcrmorin.github.io/QuantToolBox/migration_map/)
+  — source files, Python implementations, and coverage notes.
+
+## Acknowledgements
+
+The package builds on Thierry Roncalli's QuantToolBox and *Handbook of
+Sustainable Finance* materials. The source catalogue records the file mappings.
 
 ## License
 

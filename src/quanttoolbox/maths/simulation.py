@@ -1,33 +1,10 @@
-"""Geometric Brownian motion simulation, EWMA-based mean/vol estimation,
-volatility targeting, and continuous algebraic Riccati / Lyapunov equation
-solvers.
+"""Geometric Brownian motion, EWMA strategies, and matrix-equation solvers.
 
-Ported from QuantToolBox/maths/{simulate_gbm,simulate_gbm2,
-simulate_multi_gbm,compute_ewma,momentum_ewma,volatility_target,
-algebraic_riccati_equation,lyapunov_equation}.m
-
-Translation notes:
-
-- ``algebraic_riccati_equation.m``/``lyapunov_equation.m`` hand-roll a
-  Schur-decomposition solver and a Kronecker-product linear solve,
-  respectively, for two classic control-theory equations that
-  ``scipy.linalg`` already solves directly and robustly
-  (``solve_continuous_are``, ``solve_lyapunov``) -- used here instead of
-  porting the custom solvers.
-- ``simulate_multi_gbm.m``'s body is byte-identical to
-  ``simulate_gbm.m`` (single-asset simulation) despite taking a
-  correlation parameter ``rho`` that is never used -- this looks like an
-  incomplete/unfinished implementation in the original rather than an
-  intentional simplification. ``simulate_multi_gbm`` here instead
-  implements what the name and signature promise: a genuine N-asset
-  correlated GBM simulation via Cholesky decomposition of the
-  correlation matrix (generalizing ``simulate_gbm2``'s 2-asset case,
-  which *is* correctly implemented in the original and is ported as-is).
-- ``momentum_ewma`` simulates and analytically decomposes a simple
-  EWMA-momentum trend-following strategy, matching the original's field
-  names conceptually (renamed to snake_case, e.g. ``V_t`` ->
-  ``v_t``/``result.v_t``) via a ``MomentumEWMAResult`` dataclass rather
-  than a MATLAB-style long positional return tuple.
+Multi-asset GBM uses a Cholesky factor of the correlation matrix.
+``momentum_ewma`` returns its simulated strategy and analytical decomposition
+in a ``MomentumEWMAResult`` dataclass. The continuous Riccati and Lyapunov
+solvers delegate to ``scipy.linalg.solve_continuous_are`` and
+``scipy.linalg.solve_lyapunov``.
 """
 
 from __future__ import annotations
@@ -48,8 +25,6 @@ def simulate_gbm(
 ) -> np.ndarray:
     """Simulate geometric Brownian motion paths (exact scheme, no
     discretization bias) for a single asset.
-
-    Original: maths/simulate_gbm.m
 
     Returns an (n_times, n_paths) array.
     """
@@ -85,8 +60,6 @@ def simulate_gbm2(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Simulate two correlated geometric Brownian motion processes (exact
     scheme).
-
-    Original: maths/simulate_gbm2.m
     """
     rng = np.random.default_rng() if rng is None else rng
     t = np.asarray(t, dtype=float).flatten()
@@ -129,13 +102,7 @@ def simulate_multi_gbm(
     """Simulate N correlated geometric Brownian motion processes (exact
     scheme), via Cholesky decomposition of the correlation matrix rho.
 
-    Note: implemented as a genuine N-asset correlated simulator (see
-    module docstring for why this differs from the original, whose
-    ``simulate_multi_gbm.m`` body is identical to the uncorrelated
-    single-asset ``simulate_gbm.m`` despite taking a correlation
-    parameter).
-
-    Original: maths/simulate_multi_gbm.m (reimplemented -- see docstring)
+    Correlated shocks use a Cholesky factor of the supplied correlation matrix.
 
     Returns an (n_times, n_assets, n_paths) array.
     """
@@ -173,8 +140,6 @@ def compute_ewma(
     """Exponentially-weighted moving average mean and volatility of a
     return series (in the mean-reversion-rate parameterization: larger
     lambda means faster decay toward the new observation).
-
-    Original: maths/compute_ewma.m
     """
     from quanttoolbox.backtest.returns import price_to_return
 
@@ -242,8 +207,6 @@ def momentum_ewma(
     into a "gamma" component driven by changes in the squared EWMA drift
     (``g_t``) and a "theta"/variance-drag component (``g_small_t``); their
     product-equivalent sum is ``v_tilde_t``, which approximates ``v_t``.
-
-    Original: maths/momentum_ewma.m
     """
     from quanttoolbox.backtest.returns import price_to_return
 
@@ -327,8 +290,6 @@ def volatility_target(
     returns by leverage = vol_target / (EWMA volatility), clipped to
     [min_leverage, max_leverage] and lagged by one period (leverage is
     set using yesterday's volatility estimate).
-
-    Original: maths/volatility_target.m
     """
     from quanttoolbox.backtest.returns import price_to_return
 
@@ -364,9 +325,6 @@ def volatility_target(
 def algebraic_riccati_equation(a: np.ndarray, b: np.ndarray, c: np.ndarray) -> np.ndarray:
     """Solve the continuous algebraic Riccati equation A'X + XA - XBX + C = 0
     (B assumed symmetric positive semi-definite).
-
-    Original: maths/algebraic_riccati_equation.m (reimplemented via
-    scipy.linalg.solve_continuous_are -- see module docstring)
     """
     a = np.asarray(a, dtype=float)
     b = np.asarray(b, dtype=float)
@@ -380,11 +338,7 @@ def algebraic_riccati_equation(a: np.ndarray, b: np.ndarray, c: np.ndarray) -> n
 
 
 def lyapunov_equation(a: np.ndarray, c: np.ndarray) -> np.ndarray:
-    """Solve the Lyapunov equation AX + XA' = C.
-
-    Original: maths/lyapunov_equation.m (reimplemented via
-    scipy.linalg.solve_lyapunov -- see module docstring)
-    """
+    """Solve the Lyapunov equation AX + XA' = C."""
     a = np.asarray(a, dtype=float)
     c = np.asarray(c, dtype=float)
     return solve_lyapunov(a, c)

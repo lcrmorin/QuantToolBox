@@ -1,66 +1,17 @@
-"""Risk budgeting / risk parity portfolio construction.
+"""Risk-budgeting and risk-parity portfolio construction.
 
-Ported from QuantToolBox/rpb/{compute_risk_contribution,compute_rc_sd,
-compute_rc_vol,compute_rb_sd,compute_rb_sd_ccd,compute_rb_sd_newton,
-lagrange_rb_sd,compute_erc_portfolio}.m and
-QuantToolBox/crb/compute_rb_sd_bc_admm1*.m (+ ~40 near-duplicate ADMM
-variants), and QuantToolBox/mloapa/compute_ERC_{ADMM,CCD}.m.
+``risk_contribution`` decomposes portfolio volatility by asset.
+``solve_unconstrained`` uses coordinate descent or Newton iterations for
+budget-constrained risk budgeting. ``erc_portfolio`` sets equal risk budgets.
 
-Consolidation notes -- this is the single largest simplification in the
-whole port:
+``solve_constrained`` uses ADMM with a Newton update and projection onto
+linear and box constraints. ``solve_box_constrained`` selects its box-only
+case. The VaR and ES variants assume Gaussian returns and reuse the
+unconstrained solver with the corresponding risk multiplier.
 
-The original has ~75 files across rpb/ and crb/ implementing risk
-budgeting under different combinations of {solver algorithm} x
-{constraint type}. The solver algorithms (CCD, Newton, ADMM+Newton,
-ADMM+CCD, ADMM+QP, ADMM+fmincon, bisection-on-lambda) are all just
-different numerical routes to the *same* mathematical solution -- they
-don't change what problem is being solved, only how. This module ports:
-
-- ``risk_contribution`` -- the risk-decomposition arithmetic shared by
-  every variant (consolidates compute_risk_contribution/compute_rc_sd/
-  compute_rc_vol).
-- ``solve_unconstrained`` -- CCD (default, Roncalli's cyclical coordinate
-  descent -- the standard reference algorithm) or Newton, for the
-  classic budget-constrained-only (sum(x)=1) risk budgeting problem.
-- ``solve_box_constrained`` -- ADMM (Newton-based x-update, closed-form
-  box-projection z-update, bisection on the budget-constraint Lagrange
-  multiplier lambda) for box-constrained [x_minus, x_plus] risk budgeting.
-  This one function replaces the entire ~40-file family of
-  crb/compute_rb_sd_bc_admm{1,2,3,4}(_lambda).m and
-  crb/compute_rb_sd_bc_ccd(_lambda).m variants, which differ only in
-  which inner solver (Newton/CCD/QP/fmincon) handles the ADMM x-update or
-  whether lambda is searched via bisection vs. passed directly -- all
-  converge to the same box-constrained solution.
-- ``solve_constrained`` -- the same ADMM structure, generalized to any
-  combination of extra linear equality/inequality constraints and box
-  bounds (the z-update projects onto their intersection via
-  ``optim.proximal.proximal_linear_constraints``'s Dykstra algorithm
-  instead of a closed-form box clip). Consolidates the
-  crb/compute_rb_sd_constrained_admm*.m family. ``solve_box_constrained``
-  is now a thin wrapper around this for the box-only case.
-- ``solve_unconstrained_var``/``solve_unconstrained_es`` --
-  Value-at-Risk / Expected-Shortfall risk budgeting under a Gaussian
-  assumption, by mapping the confidence level alpha to the equivalent
-  standard-deviation multiplier c and reusing ``solve_unconstrained``
-  directly (consolidates compute_rb_var.m/compute_rb_es.m/
-  compute_rc_var.m/compute_rc_es.m -- each just a 5-line wrapper in the
-  original, computing a different scalar multiplier).
-- ``erc_portfolio`` -- Equal Risk Contribution, the b=1/n special case
-  (consolidates compute_erc_portfolio and mloapa/compute_ERC_{ADMM,CCD}.m,
-  which are just the unconstrained solver called with equal budgets).
-- ``risk_budgeting_target`` -- bisects the risk-aversion parameter c to
-  hit a target active return or active volatility (relative to an
-  optional benchmark), covering the "mu-problem"/"sigma-problem" modes of
-  compute_risk_parity_portfolio.m/compute_risk_parity_portfolio_bounds.m.
-  Works with any of the three solvers above via a ``solver=`` argument
-  ("unconstrained"/"box"/"constrained"), consolidating both original
-  functions (and their four small _return/_volatility objective-function
-  helper files) into one ~80-line implementation built on
-  ``quanttoolbox.optim.bisection`` -- versus the originals' ~550 lines
-  combined.
-
-MATLAB's ``global RB_CCD_*``/``RB_Newton_*``/``RB_ADMM_*`` blocks are
-replaced by ``quanttoolbox.config.{CCDConfig,NewtonConfig,ADMMConfig}``.
+``risk_budgeting_target`` searches for a risk-aversion parameter that matches
+an active return or volatility target relative to an optional benchmark.
+Solver settings use ``CCDConfig``, ``NewtonConfig``, and ``ADMMConfig``.
 """
 
 from __future__ import annotations
@@ -94,8 +45,6 @@ def risk_contribution(
     compute_risk_contribution.m / compute_rc_vol.m). With mu != 0 it's the
     standard-deviation-based measure net of expected return
     (compute_rc_sd.m).
-
-    Original: rpb/{compute_risk_contribution,compute_rc_sd,compute_rc_vol}.m
     """
     x = np.asarray(x, dtype=float).flatten()
     cov_matrix = np.asarray(cov_matrix, dtype=float)
@@ -237,8 +186,6 @@ def solve_unconstrained(
 
     method="ccd" (default): Roncalli's cyclical coordinate descent.
     method="newton": Newton's method on the Lagrangian stationary conditions.
-
-    Original: rpb/{compute_rb_sd,compute_rb_sd_ccd,compute_rb_sd_newton}.m
     """
     cov_matrix = np.asarray(cov_matrix, dtype=float)
     n = cov_matrix.shape[0]
@@ -331,10 +278,6 @@ def solve_constrained(
     for the box-only case (using the cheaper closed-form box projection
     directly, no Dykstra iteration needed, when no other constraints are
     given).
-
-    Original: crb/compute_rb_sd_constrained_admm1*.m (+ equivalent solver
-    variants, same consolidation as ``solve_box_constrained`` -- see
-    module docstring)
 
     The Dykstra z-update checks feasibility and correction-state convergence.
     A failed inner projection stops the solve and returns NaN portfolio
@@ -467,9 +410,6 @@ def solve_box_constrained(
     (in addition to the sum(x)=1 budget constraint). Thin wrapper around
     ``solve_constrained`` for the box-only case (uses the cheaper
     closed-form box projection directly, no Dykstra iteration needed).
-
-    Original: crb/compute_rb_sd_bc_admm1*.m (+ ~40 equivalent solver
-    variants -- see module docstring)
     """
     return solve_constrained(
         cov_matrix,
@@ -490,9 +430,6 @@ def erc_portfolio(
 ) -> RiskBudgetingResult:
     """Equal Risk Contribution portfolio: risk budgeting with all budgets
     equal (b = 1/n), pure volatility risk measure.
-
-    Original: rpb/compute_erc_portfolio.m (+ mloapa/compute_ERC_{ADMM,CCD}.m,
-    equivalent alternative solvers for the same problem)
     """
     n = np.asarray(cov_matrix).shape[0]
     return solve_unconstrained(
@@ -510,9 +447,7 @@ def risk_budgeting_frontier(
     """Evaluate the risk budgeting solution at each risk-aversion value in
     c_values (the "gamma-problem" mode of compute_risk_parity_portfolio.m).
 
-    See module docstring for target-matching modes not ported here.
-
-    Original: rpb/compute_risk_parity_portfolio.m (gamma-problem branch)
+    For a target return or volatility, use ``risk_budgeting_target``.
     """
     cov_matrix = np.asarray(cov_matrix, dtype=float)
     return [
@@ -548,8 +483,6 @@ def solve_unconstrained_var(
     mapping alpha to the equivalent standard-deviation multiplier c and
     reusing ``solve_unconstrained`` directly (VaR is just a rescaled
     standard-deviation measure under normality).
-
-    Original: rpb/{compute_rb_var,compute_rc_vol}.m (VaR variant)
     """
     return solve_unconstrained(
         cov_matrix, b=b, mu=mu, c=_var_multiplier(alpha), x0=x0, method=method, config=config
@@ -567,8 +500,6 @@ def solve_unconstrained_es(
 ) -> RiskBudgetingResult:
     """Risk budgeting under a (Gaussian) Expected Shortfall risk measure at
     confidence level alpha. See ``solve_unconstrained_var``.
-
-    Original: rpb/{compute_rb_es,compute_rc_es}.m
     """
     return solve_unconstrained(
         cov_matrix, b=b, mu=mu, c=_es_multiplier(alpha), x0=x0, method=method, config=config
@@ -578,20 +509,14 @@ def solve_unconstrained_es(
 def risk_contribution_var(
     x: np.ndarray, cov_matrix: np.ndarray, mu: np.ndarray | float, alpha: float
 ) -> RiskContribution:
-    """Risk contribution decomposition under the (Gaussian) VaR risk measure.
-
-    Original: rpb/compute_rc_var.m
-    """
+    """Risk contribution decomposition under the (Gaussian) VaR risk measure."""
     return risk_contribution(x, cov_matrix, mu, c=_var_multiplier(alpha))
 
 
 def risk_contribution_es(
     x: np.ndarray, cov_matrix: np.ndarray, mu: np.ndarray | float, alpha: float
 ) -> RiskContribution:
-    """Risk contribution decomposition under the (Gaussian) ES risk measure.
-
-    Original: rpb/compute_rc_es.m
-    """
+    """Risk contribution decomposition under the (Gaussian) ES risk measure."""
     return risk_contribution(x, cov_matrix, mu, c=_es_multiplier(alpha))
 
 
@@ -665,11 +590,6 @@ def risk_budgeting_target(
 
     Returns a result with weights all-NaN and converged=False if `target`
     lies outside the achievable range [c_min, c_max] maps to.
-
-    Original: rpb/{compute_risk_parity_portfolio,
-    compute_risk_parity_portfolio_bounds}.m ("mu-problem"/"sigma-problem"
-    branches, consolidated with their _return/_volatility objective
-    helper files -- see module docstring)
     """
     cov_matrix = np.asarray(cov_matrix, dtype=float)
     n = cov_matrix.shape[0]
@@ -747,11 +667,7 @@ def risk_budgeting_target_frontier(
     target_type: str = "return",
     **kwargs,
 ) -> list[RiskBudgetingTargetResult]:
-    """Evaluate ``risk_budgeting_target`` at each value in `targets`.
-
-    Original: rpb/{compute_risk_parity_portfolio,
-    compute_risk_parity_portfolio_bounds}.m (looping over multiple targets)
-    """
+    """Evaluate ``risk_budgeting_target`` at each value in `targets`."""
     return [
         risk_budgeting_target(cov_matrix, mu, float(t), target_type=target_type, **kwargs)
         for t in np.atleast_1d(targets)

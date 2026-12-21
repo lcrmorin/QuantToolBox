@@ -1,27 +1,10 @@
-"""Unit-root testing (Augmented Dickey-Fuller).
+"""Augmented Dickey-Fuller unit-root tests.
 
-Ported from QuantToolBox/ects/adf_test.m
-
-Translation notes:
-
-- The original hand-rolls the ADF regression and hardcodes ~15x50 tables
-  of MacKinnon critical values (interpolated for sample size and
-  significance level) across three model specifications (no constant, a
-  constant, and a constant + trend) -- several hundred numeric literals.
-  ``statsmodels.tsa.stattools.adfuller`` implements the same test using
-  the same underlying MacKinnon (1994/2010) critical-value approximation,
-  is the standard, actively-maintained Python implementation, and is
-  already a project dependency -- so this wraps it directly instead of
-  transcribing the original's tables.
-- The original scans lag orders 0..pLags and all three specifications
-  ("n"/"c"/"ct") in one call, returning a (3, pLags+1) result grid;
-  ``adf_test`` here reproduces that scan structure, calling
-  ``adfuller(..., autolag=None, maxlag=p)`` for each (specification, lag)
-  combination to match the original's fixed-lag (not automatically
-  selected) behavior.
-- ``wald_test`` (originally also in ects/) lives in
-  ``econometrics.estimation`` instead, alongside the estimators it's most
-  often used with.
+``adf_test`` calls ``statsmodels.tsa.stattools.adfuller`` at every lag from
+zero to ``max_lags`` for three specifications: no constant, a constant, and a
+constant with trend. The result is a grid of shape ``(3, max_lags + 1)``.
+Each fit uses a fixed lag; no automatic lag selection is applied.
+For Wald tests, see ``econometrics.estimation``.
 """
 
 from __future__ import annotations
@@ -47,8 +30,6 @@ def adf_test(y: np.ndarray, max_lags: int) -> ADFTestResult:
     """Augmented Dickey-Fuller unit-root test, scanned over lag orders
     0..max_lags and all three specifications (no constant, constant,
     constant + trend).
-
-    Original: ects/adf_test.m
 
     Uses statsmodels.tsa.stattools.adfuller -- see module docstring.
     """

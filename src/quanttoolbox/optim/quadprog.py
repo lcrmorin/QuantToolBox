@@ -1,52 +1,12 @@
-"""Quadratic programming: a general QP solver plus ridge/lasso/turnover
-penalized variants, and the closed-form QP-on-a-hyperplane solution.
+"""Quadratic programs with linear, box, ridge, lasso, and turnover constraints.
 
-Ported from QuantToolBox/optim/{quadprog_bc_ccd,quadprog_lasso,
-quadprog_ridge,quadprog_turnover,quadprog_mixed_norm,
-quadprog_mixed2_norm,qp_hyperplane}.m
+The objective is ``0.5 * x'Qx - R'x``. ``solve_qp`` expresses penalties and
+constraints through CVXPY. ``ReusableQP`` reuses compilation when the
+matrices and penalty structure remain fixed.
 
-Translation notes -- this is the single biggest architectural
-simplification in the whole port:
-
-MATLAB's Optimization Toolbox ``quadprog`` cannot express an L1 penalty
-term directly, so the original toolbox works around this with a
-"variable-splitting" trick: introduce two extra non-negative variable
-blocks per L1 term (x = x+ - x-), turning each lasso/mixed-norm/turnover
-problem into a *bigger*, purely-quadratic QP that quadprog can solve. This
-produces four near-duplicate ~100-line MATLAB functions
-(quadprog_lasso/ridge/mixed_norm/mixed2_norm), each hand-building the
-block matrices for a different combination of penalties.
-
-``cvxpy`` supports L1/L2 norm terms and turnover (L1-ball) constraints
-*natively* in its objective/constraint DSL, so none of that
-variable-splitting machinery is needed here. All four MATLAB functions
-above collapse into one function, ``solve_qp``, parameterized by which
-penalty terms and constraints are supplied:
-
-    solve_qp(q, r)                                    # plain QP  (replaces quadprog_ridge with no penalty)
-    solve_qp(q, r, ridge_penalty=(gamma, x_target))    # replaces quadprog_ridge
-    solve_qp(q, r, lasso_penalty=(gamma, x_target))    # replaces quadprog_lasso
-    solve_qp(q, r, ridge_penalty=..., lasso_penalty=...)  # replaces quadprog_mixed_norm
-    solve_qp(q, r, turnover=(x0, tau))                 # replaces the turnover-constrained
-                                                        # branch of quadprog_turnover
-
-(``quadprog_mixed2_norm``'s "two separate lasso/ridge penalties toward two
-different targets" case is representable by simply adding the two ridge
-penalties together algebraically, since ridge penalties toward different
-targets combine into a single quadratic form -- not separately exposed as
-a distinct code path here.)
-
-The objective throughout is ``0.5 * x'Qx - R'x`` (MATLAB's convention,
-note the *minus* sign on the linear term), matching every one of the
-original functions' calling convention.
-
-``quadprog_bc_ccd`` (box-constrained QP via cyclical coordinate descent)
-is preserved as a separate, dependency-free NumPy implementation since
-it's a genuinely different (iterative, matrix-free-friendly) algorithm
-worth keeping available alongside the cvxpy path.
-
-``qp_hyperplane`` (closed-form QP with a single equality constraint) has
-an exact closed-form Lagrangian solution and needs no solver at all.
+``qp_bc_ccd`` provides an explicit NumPy coordinate-descent algorithm
+for box-constrained QPs. ``qp_hyperplane`` solves a QP with one equality
+constraint in closed form.
 """
 
 from __future__ import annotations
@@ -99,10 +59,6 @@ def solve_qp(
     """Solve min 0.5*x'Qx - R'x subject to the given constraints and
     optional ridge/lasso penalty terms and turnover budget.
 
-    Original: optim/{quadprog_lasso,quadprog_ridge,quadprog_turnover,
-    quadprog_mixed_norm,quadprog_mixed2_norm}.m (consolidated -- see
-    module docstring)
-
     Parameters
     ----------
     q, r : QP objective 0.5*x'Qx - R'x.
@@ -116,8 +72,7 @@ def solve_qp(
         objective (elementwise L1, gamma may be scalar or vector).
     turnover : (x0, tau) constrains ||x - x0||_1 <= tau.
     default_budget_constraint : if True and a_eq/b_eq are not given, adds
-        the default sum(x) == 1 budget constraint (matches the original's
-        ``isscalar(A) && A==0`` sentinel convention).
+        the default sum(x) == 1 budget constraint.
     """
     q = np.asarray(q, dtype=float)
     r = np.asarray(r, dtype=float).flatten()
@@ -488,8 +443,6 @@ def qp_bc_ccd(
     alternative to solve_qp for this specific (box-only) case.
 
     A missing lower or upper bound leaves that side unbounded.
-
-    Original: optim/quadprog_bc_ccd.m
     """
     q = np.asarray(q, dtype=float)
     r = np.asarray(r, dtype=float).flatten()
@@ -534,8 +487,6 @@ def qp_hyperplane(
 ) -> tuple[np.ndarray, float]:
     """Closed-form solution of min 0.5*x'Qx - R'x s.t. a'x = b (single
     equality constraint), via the Lagrangian stationary conditions.
-
-    Original: optim/qp_hyperplane.m
 
     Returns (x, lagrange_multiplier).
     """

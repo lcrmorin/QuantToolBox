@@ -1,15 +1,12 @@
-"""Bivariate normal and Student-t probabilities with element-wise broadcasting.
+"""Bivariate normal and Student-t probabilities with elementwise broadcasting.
 
-Ported from HSF toolbox ``stats/{cdfbvn,pdfbvn,cdfbvt}.m``. The CDF functions
-accept explicit ``x``, ``y``, ``rho``, and (for Student-t) ``nu`` arguments.
-CDF evaluation delegates to SciPy rather than reproducing the original
-Genz integration routines.
+CDF functions accept explicit ``x``, ``y``, ``rho``, and, for Student-t,
+``nu`` arguments. Evaluation delegates to SciPy.
 
-The CDF wrappers clip ``rho`` just inside (-1, 1) to avoid singular
-correlation matrices, including values rounded to +/-1 during intermediate
-calculations. This approximates the degenerate boundary distribution.
-For general multivariate normal probabilities, see
-``stats.distributions.mvn_cdf`` and ``mvn_pdf``.
+CDF wrappers clip ``rho`` just inside (-1, 1) to avoid singular correlation
+matrices, including values rounded to +/-1 in intermediate calculations.
+This approximates the degenerate boundary distribution. For general normal
+probabilities, see ``stats.distributions.mvn_cdf`` and ``mvn_pdf``.
 """
 
 from __future__ import annotations
@@ -22,8 +19,6 @@ def bvn_cdf(x: np.ndarray | float, y: np.ndarray | float, rho: np.ndarray | floa
     """Bivariate standard normal CDF P(X <= x, Y <= y), for (X, Y) with unit
     variances and correlation `rho`. Broadcasts element-wise over
     `x`/`y`/`rho`.
-
-    Original: stats/cdfbvn.m (via genz/bvnu.m)
     """
     x_arr, y_arr, rho_arr = np.broadcast_arrays(
         np.asarray(x, dtype=float), np.asarray(y, dtype=float), np.asarray(rho, dtype=float)
@@ -48,8 +43,6 @@ def bvn_pdf(
     """Bivariate normal PDF at (x1, x2), for (X1, X2) ~ N((mu1, mu2), Sigma)
     with std devs (sigma1, sigma2) and correlation rho. Closed-form, so
     (unlike `bvn_cdf`) evaluated directly rather than via `scipy`.
-
-    Original: stats/pdfbvn.m
     """
     x1 = np.asarray(x1, dtype=float)
     x2 = np.asarray(x2, dtype=float)
@@ -72,8 +65,6 @@ def bvt_cdf(
     """Bivariate Student-t CDF P(X <= x, Y <= y), for (X, Y) with unit scale,
     correlation `rho`, and `nu` degrees of freedom. Broadcasts element-wise
     over `x`/`y`/`rho`/`nu`.
-
-    Original: stats/cdfbvt.m (via MATLAB's mvtcdf)
     """
     x_arr, y_arr, rho_arr, nu_arr = np.broadcast_arrays(
         np.asarray(x, dtype=float),

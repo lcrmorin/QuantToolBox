@@ -1,11 +1,6 @@
-"""Convenience exports for equal-risk-contribution and diversified portfolios.
+"""Convenience imports for equal-risk-contribution and most-diversified portfolios.
 
-``erc_portfolio`` is implemented in ``portfolio.risk_budgeting`` as the
-equal-budget case; ``mdp_portfolio`` is implemented in
-``portfolio.mean_variance`` using nonlinear optimization.
-
-Original entry points: QuantToolBox/rpb/compute_erc_portfolio.m and
-QuantToolBox/mloapa/compute_{ERC_ADMM,ERC_CCD,MDP_ADMM}.m.
+Implementations live in ``risk_budgeting`` and ``mean_variance``.
 """
 
 from __future__ import annotations

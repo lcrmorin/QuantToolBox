@@ -5,25 +5,18 @@ Learning goal
 Compare two sets of cross-equation restrictions in a SUR model. Changing restrictions
 also changes the covariance used for weighting.
 
+This three-equation example follows Judge, Hill, Griffiths, Lütkepohl and
+Lee (1988), pages 460–462. The 30-observation sample relates log income to
+log prices and log quantity. Restrictions reduce 15 coefficients to either
+nine or seven free parameters.
+
+Estimate a residual covariance under each restriction, then use each
+covariance to weight the final restricted SUR fit. The seven-parameter
+model ties positions 8 and 12 to position 4 in the restriction index.
+
 Try it
 ------
 Count free coefficients in each model and verify the restricted equalities.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/ects/varx4b.m -- Judge, Hill, Griffiths,
-Lutkepohl & Lee [1988], pages 460-462: restricted SUR estimation of a
-3-equation system (log income on log prices + log quantity, 15 stacked
-coefficients restricted to 7/9 free parameters) on a 30-observation
-embedded dataset, comparing two different restricted-residual Sigma
-estimates used as the GLS weighting matrix for the final restricted SUR
-fit.
-
-Three steps, exactly as the original: (1) Sigma1 from a 9-free-parameter
-restriction (`w`), (2) Sigma2 from a more tightly restricted 7-free-
-parameter version of the same `w` (indices 8 and 12 tied to the same
-free parameter as index 4), (3) the final restricted SUR fit run once
-with each Sigma.
 """
 
 import numpy as np

@@ -1,47 +1,23 @@
-"""General lasso fitting and explicit coordinate-descent / ADMM algorithms.
+"""Lasso fitting and explicit coordinate-descent and ADMM algorithms.
 
-Use ``lasso_fit`` for routine penalized regression; it delegates positive
-penalties to scikit-learn and uses least squares at zero penalty. The named
-``lasso_ccd``, ``lasso_admm`` and ``elastic_net_ccd`` functions retain their
-explicit algorithms and iterate histories for teaching. Install
-``quanttoolbox[sklearn]`` to use the library-backed fit or path.
+Use ``lasso_fit`` for routine penalized regression. Positive penalties use
+scikit-learn; zero penalty uses least squares. Install ``quanttoolbox[sklearn]``
+for the library-backed fit or path. The named ``lasso_ccd``, ``lasso_admm``,
+and ``elastic_net_ccd`` functions expose their algorithms and iteration
+histories for teaching.
 
-Ported from QuantToolBox/stats/{regLassoCCD,regLassoADMM,regLassoADMM2,
-regLasso,regElasticNet,selectLasso,regLasso2}.m
+Penalized lasso minimizes half the residual sum of squares plus
+``lambda_ * ||beta||_1``. Scikit-learn uses ``alpha = lambda_ / n_samples``
+for the same objective, with matching intercept and preprocessing choices.
+The separate budget form imposes ``||beta||_1 <= tau``;
+``lasso_tau_constrained`` searches for a penalty that matches this budget.
 
-Translation notes:
-
-- The original MATLAB toolbox has *two* Lasso parameterizations that are
-  easy to conflate:
-    1. **Penalized form** (``regLassoCCD.m``, ``regLassoADMM.m``):
-       minimize 0.5 * ||y - X*beta||^2 + lambda * ||beta||_1. This is what
-       coordinate descent and ADMM solve directly, and what
-       ``scikit-learn``'s own ``Lasso`` (also coordinate-descent-based)
-       solves too, with ``alpha = lambda / n_samples`` and matching
-       intercept/preprocessing choices in scikit-learn.
-    2. **Constrained/budget form** (``regLasso.m``, ``selectLasso.m``,
-       via ``quadprog``): minimize ||y - X*beta||^2 subject to
-       ||beta||_1 <= tau.
-  These are Lagrangian duals of each other but need different solvers.
-  The named teaching functions port coordinate descent and ADMM using
-  NumPy and need no scikit-learn dependency. ``lasso_tau_constrained``
-  recovers the budget-form behavior of
-  ``regLasso.m``/``selectLasso.m`` by bisecting on lambda until the
-  resulting L1 norm matches the target tau, rather than porting the
-  original's ``quadprog``-based QP formulation.
-- ``regElasticNet.m``'s alpha/lambda parameterization
-  (``0.5*lambda*(1-alpha)*L2_squared + lambda*alpha*L1`` alongside half-SSE) is preserved in
-  ``elastic_net_ccd`` for call-site compatibility, rather than switching
-  to scikit-learn's ``l1_ratio`` naming.
-- MATLAB's ``global ADMM_*`` settings blocks are replaced by the
-  ``quanttoolbox.config.ADMMConfig`` dataclass.
-- ``regLasso2.m`` builds a regularization path by looping its solver over a
-  vector of lambdas, returning ``[beta, tau, df, complexity]``. It uses
-  ``quadprog`` on a doubled positive/negative-part formulation of beta
-  (like ``regLasso.m``/``selectLasso.m``); this is ported as
-  ``lasso_regularization_path``. Its compatibility default loops
-  ``lasso_ccd``; the explicit ``backend="sklearn"`` option uses the
-  library-backed fit while preserving grid order and path diagnostics.
+``elastic_net_ccd`` adds ``0.5 * lambda * (1-alpha) * ||beta||_2**2`` and
+``lambda * alpha * ||beta||_1`` to half the residual sum of squares.
+``lasso_regularization_path`` preserves the supplied grid order and returns
+coefficient and complexity summaries. Its default backend is ``ccd``;
+select ``backend="sklearn"`` for library fitting. ADMM settings use
+``ADMMConfig``.
 """
 
 from __future__ import annotations
@@ -156,10 +132,7 @@ def lasso_fit(
 
 
 def soft_threshold(v: np.ndarray, threshold: float) -> np.ndarray:
-    """Elementwise soft-thresholding operator: sign(v) * max(|v| - threshold, 0).
-
-    Original: optim/soft_thresholding.m (used by regLassoADMM.m)
-    """
+    """Elementwise soft-thresholding operator: sign(v) * max(|v| - threshold, 0)."""
     return np.sign(v) * np.maximum(np.abs(v) - threshold, 0.0)
 
 
@@ -174,8 +147,6 @@ def lasso_ccd(
 
     Minimizes ``0.5 * ||y - X @ beta||_2**2 + lambda_ * ||beta||_1``.
     No intercept is added and columns are not standardized automatically.
-
-    Original: stats/regLassoCCD.m
     """
     y = np.asarray(y, dtype=float).flatten()
     x = np.asarray(x, dtype=float)
@@ -224,7 +195,7 @@ def lasso_regularization_path(
 ) -> LassoPathResult:
     """Fit a lasso path, preserving the supplied penalty order and duplicates.
 
-    ``backend="ccd"`` retains the original teaching algorithm and fixed
+    ``backend="ccd"`` uses the teaching algorithm and fixed
     iteration count. Choose ``backend="sklearn"`` for general use: each
     point calls ``lasso_fit`` with ``max_iter=n_iters`` and ``tol=tol``.
     This backend raises on nonconvergence and needs ``quanttoolbox[sklearn]``
@@ -233,11 +204,6 @@ def lasso_regularization_path(
     At each lambda, records the fitted coefficients, their L1 norm, the
     number of nonzero coefficients (degrees of freedom), and the resulting
     model complexity (``1 / df``).
-
-    Original: stats/regLasso2.m, whose QP formulation produces the same
-    ``[beta, tau, df, complexity]`` summaries. The grid-loop interface was
-    promoted from HSF-Notebooks chapter 15b (``reg_lasso2``); that dedicated
-    teaching notebook continues to request the explicit CCD backend.
 
     Parameters
     ----------
@@ -300,13 +266,8 @@ def lasso_admm(
 ) -> tuple[np.ndarray, np.ndarray, bool, int]:
     """Lasso via ADMM (penalized form) with a fixed step-size (varphi).
 
-    Note: the original MATLAB also supported an adaptive-varphi mode
-    (``ADMM_varphi_mtd == 2``, residual-balancing per Boyd et al. 2011);
-    that branch is not ported here -- only the fixed-varphi path, which
-    is what the default config uses anyway. Add adaptive step-size
-    updates here if convergence speed on your problem needs it.
-
-    Original: stats/regLassoADMM.m
+    This implementation uses a fixed ``varphi``. Adaptive residual-balancing
+    updates are not supported.
 
     Returns
     -------
@@ -426,9 +387,6 @@ def elastic_net_ccd(
 
     Minimizes ``0.5 * ||y - X*beta||² + 0.5 * lambda_ * (1-alpha) * ||beta||²
     + lambda_ * alpha * ||beta||₁``. No intercept or automatic scaling is added.
-
-    Original: stats/regElasticNet.m (ported as CCD rather than the
-    original's quadprog QP formulation -- see module docstring.)
     """
     y = np.asarray(y, dtype=float).flatten()
     x = np.asarray(x, dtype=float)

@@ -1,24 +1,11 @@
-"""Scalar (or elementwise-vectorized) bisection root-finding, and linear
-constraint explicit<->implicit (null-space) parametrization conversion.
+"""Bisection root finding and conversion between linear constraint forms.
 
-Ported from QuantToolBox/optim/{bisection,bisection2,explicit2implicit,
-implicit2explicit}.m
+Both bisection variants support scalars and elementwise arrays.
+``bisection2`` also carries an auxiliary state through evaluations using
+``(y, z) = fhandle(x, z)``. Configure tolerances with ``BisectionConfig``.
 
-Translation notes:
-
-- Both bisection variants are vectorized in the original (operating on
-  arrays ``a``/``b`` elementwise, not just scalars) -- preserved here via
-  plain NumPy elementwise operations.
-- ``bisection2`` carries an auxiliary state variable ``z`` through the
-  function evaluations (useful when ``fhandle`` also needs to return some
-  side computation to warm-start the next evaluation); the Python
-  signature keeps the same ``(y, z) = fhandle(x, z)`` calling convention.
-- ``explicit2implicit``/``implicit2explicit`` convert between an explicit
-  linear-constraint representation (``C @ x = c``) and an implicit
-  null-space parametrization (``x = R @ r`` for free parameter r) --
-  MATLAB's ``null(...)`` maps to ``scipy.linalg.null_space``.
-- MATLAB's ``global BISECTION_Tol`` is replaced by
-  ``quanttoolbox.config.BisectionConfig``.
+Linear constraints can be expressed as ``C @ x = c`` or through a null-space
+parametrization. The conversion helpers use ``scipy.linalg.null_space``.
 """
 
 from __future__ import annotations
@@ -87,8 +74,6 @@ def bisection(
     function value or exhausted iteration budget returns NaN only for the
     affected element. Opposite endpoint signs establish the bracket; a
     continuous function is required for the usual root guarantee.
-
-    Original: optim/bisection.m
     """
     return _bisect_root(fhandle, a, b, config or BisectionConfig())
 
@@ -107,8 +92,6 @@ def bisection2(
     evaluation at those roots updates the returned state. Failed elements
     use their original lower bound in that final evaluation; their state
     entries must not be interpreted as successful root results.
-
-    Original: optim/bisection2.m
     """
     state = z0
 
@@ -127,8 +110,6 @@ def bisection2(
 def explicit_to_implicit(cc: np.ndarray, c: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Convert an explicit linear-constraint system (CC @ x = c) into an
     implicit null-space parametrization x = RR @ r + r0, returning (RR, r0).
-
-    Original: optim/explicit2implicit.m
     """
     cc = np.asarray(cc, dtype=float)
     c = np.asarray(c, dtype=float).flatten()
@@ -148,8 +129,6 @@ def explicit_to_implicit(cc: np.ndarray, c: np.ndarray) -> tuple[np.ndarray, np.
 def implicit_to_explicit(rr: np.ndarray, r: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Convert an implicit null-space parametrization (x = RR @ r) back into
     an explicit linear-constraint system (CC @ x = c).
-
-    Original: optim/implicit2explicit.m
     """
     rr = np.asarray(rr, dtype=float)
     r = np.asarray(r, dtype=float).flatten()

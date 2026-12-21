@@ -5,24 +5,14 @@ Learning goal
 Fit the same regression through several estimators, then impose a coefficient
 restriction. Missing observations and moment weights affect what can be compared.
 
+The ten-observation sample has one missing response. Gaussian maximum
+likelihood and GMM use the OLS normal equations; GMM also includes a second-
+moment condition. Each estimator is fitted with and without `beta[3] = 1`,
+using its `restriction` parameter.
+
 Try it
 ------
 Check the imposed coefficient and compare the unrestricted fitted values.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/ects/gmm1.m -- linear regression estimated
-three ways (OLS, Gaussian MLE, GMM with moment conditions matching OLS's
-normal equations plus a second-moment condition), each in an unconstrained
-and a beta[3]=1 restricted form, on a 10-observation dataset with one
-missing y value.
-
-The original's `theta7` (a *second*, independently-coded way of enforcing
-the same beta[3]=1 restriction, by hard-wiring it inside the moment
-function instead of using the RR/r restriction machinery) is not
-re-translated separately -- `theta6` below already demonstrates the
-restriction via `gmm_estimation`'s own `restriction=` parameter, the same
-mechanism `ols_estimation`/`ml_estimation` use for `theta2`/`theta4`.
 """
 
 import numpy as np

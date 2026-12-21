@@ -1,21 +1,7 @@
-"""Figure export convenience wrapper.
+"""Save Matplotlib figures in selected formats and resolutions.
 
-Ported from QuantToolBox/tools/save_graphic.m (+ save_graphic2.m).
-QuantToolBox/export/*.m, the third-party MATLAB ``export_fig`` package,
-is NOT ported -- matplotlib's native ``savefig`` already handles
-resolution/format/tight-bbox export directly, with no equivalent gap to
-fill.
-
-Translation notes:
-
-- The original saves up to 7 resolution/format variants (pdf at 3
-  resolutions, png at 3 resolutions, plus one via the third-party
-  export_fig) into a fixed ``Figures/<variant>/`` directory tree. This is
-  simplified to a single function that saves whichever
-  formats/resolutions are requested into one output directory --
-  matplotlib's ``savefig(dpi=...)`` already parameterizes resolution
-  directly, so there's no need for MATLAB's separate low/med/high-res
-  code paths.
+The export helper writes the requested variants into one output directory
+using ``savefig``.
 """
 
 from __future__ import annotations
@@ -34,8 +20,6 @@ def save_graphic(
 ) -> list[Path]:
     """Save a matplotlib figure in the given formats, each at the given
     DPI resolutions, into output_dir/<format>-<resolution>dpi/<name>.<format>.
-
-    Original: tools/save_graphic.m (+ save_graphic2.m)
     """
     output_dir = Path(output_dir)
     saved: list[Path] = []

@@ -1,7 +1,6 @@
 """QuantToolBox: econometrics, portfolio optimization, and risk analytics.
 
-Python port of the MATLAB QuantToolBox library. See README.md and
-docs/migration_map.md for architecture notes and the original-file mapping.
+See the README for installation and the documentation for worked examples.
 """
 
 from importlib.metadata import PackageNotFoundError, version

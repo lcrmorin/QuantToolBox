@@ -5,20 +5,13 @@ Learning goal
 Prices are deliberately flat, so wealth changes isolate trading costs. Fees also change
 subsequent holdings; static turnover need not exactly match the cost-aware backtest.
 
+Each asset has its own bid and ask cost. Compare the backtest's turnover with
+`static_turnover` computed from the rebalance-date weights. The simulation uses
+a fixed random seed.
+
 Try it
 ------
 Set all transaction costs to zero and check that wealth stays flat after inception.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/backtest/backtest4.m -- generate_backtest with
-per-asset bid/ask transaction costs, comparing turnover computed inside
-the backtest against `static_turnover` computed independently from the
-rebalance-date weights.
-
-The original explicitly seeds MATLAB's RNG (`rng(123456789)`); NumPy's
-generator is seeded the same way for a comparable (not bit-identical --
-different RNG algorithms) run.
 """
 
 import numpy as np
@@ -29,8 +22,7 @@ from quanttoolbox.backtest.stats import static_turnover
 from quanttoolbox.dates.convert import parse_date_serial
 from quanttoolbox.dates.rebalancing import generate_trading_dates
 
-# See backtest2.py's translation note: generate_trading_dates needs an
-# actual pd.Timestamp, not a bare YYYYMMDD int, hence parse_date_serial.
+# Convert compact YYYYMMDD dates to timestamps before generating the schedule.
 d1, d2 = parse_date_serial([20160101, 20160304])
 _, dates = generate_trading_dates(d1, d2, business_days_only=True)
 n_dates = len(dates)
@@ -41,7 +33,7 @@ sigma = 0.20 / np.sqrt(260)
 rng = np.random.default_rng(123456789)
 r = sigma * rng.standard_normal((n_dates, n_assets))
 indices = return_to_price(r)
-indices = np.ones_like(indices)  # matches the original: prices reset to a flat 1.0
+indices = np.ones_like(indices)  # Flat prices isolate the effect of trading costs.
 
 weights = rng.random((n_dates, n_assets))
 weights = weights / np.sum(weights, axis=1, keepdims=True)

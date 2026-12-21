@@ -1,35 +1,9 @@
-"""Weitzman (1974) "prices vs. quantities": comparing a price instrument
-(a Pigouvian tax fixing the marginal abatement cost) against a quantity
-instrument (a cap fixing the abatement level) for correcting a linear
-externality under uncertainty about the realized marginal-cost shock.
+"""Weitzman's (1974) comparison of prices and quantities under uncertainty.
 
-Not ported from the MATLAB HSF toolbox -- no `.m` file in `hfs-archive`
-implements a single `weitzman_example` function. Promoted from
-HSF-Notebooks chapter 10e, which packaged the repeated, near-identical
-inline computations of `HSF/10. Transition Risk/chap10_externality5a.m`,
-`chap10_externality5b.m`, and `chap10_externality5d.m` (three worked
-examples at different cost-shock distributions/slope parameters) into
-one parametrized Python helper -- the formulas here match those scripts'
-own algebra directly (`q_star_i`, `q_ast`/`p_ast`, the quantity- and
-price-instrument outcomes, and the analytical welfare-loss identity
-`Delta_W = sigma_epsilon**2 * (1 - beta_B/beta_C) / (2*beta_C)` all
-appear verbatim in `chap10_externality5a.m`).
-
-Translation notes:
-
-- The source scripts derive the quantity-instrument outcome `q1_ast_i`
-  two different-looking ways -- as ``(p_ast - alpha_C - mean_epsilon) /
-  beta_C`` in the `.m` scripts, and as a flat array equal to `q_ast` in
-  the HSF-Notebooks helper this module ports from -- verified
-  algebraically identical (substituting `p_ast = alpha_C + beta_C*q_ast +
-  mean_epsilon` collapses the first form to `q_ast`). This module uses
-  the simpler, already-verified `q_ast` form.
-- The welfare integral ``W(q) = integral_0^q [SMB(q') - SMC(q',
-  epsilon)] dq'`` is exposed here only via its closed form
-  (`W_analytical` in the source); the source's own `scipy.integrate.quad`
-  numerical cross-check (matching MATLAB's `integral`) is instead
-  exercised in this module's test suite, the same treatment already
-  established for `carbon.py`'s closed-form/`integral()` pairs.
+A price instrument fixes marginal abatement cost; a quantity instrument fixes
+abatement. The model assumes a linear externality and uncertainty about the
+realized marginal-cost shock. Welfare is evaluated in closed form and checked
+against numerical integration in the tests.
 """
 
 from __future__ import annotations
@@ -94,9 +68,6 @@ def weitzman_example(
     `epsilon_i` with probabilities `p_i`, and welfare
     ``W(q, epsilon) = ((alpha_b - alpha_c - epsilon) - 0.5*q*(beta_b +
     beta_c)) * q``.
-
-    Not ported from a single MATLAB HSF toolbox function -- see the
-    module docstring.
     """
     epsilon_i = np.asarray(epsilon_i, dtype=float)
     p_i = np.asarray(p_i, dtype=float)

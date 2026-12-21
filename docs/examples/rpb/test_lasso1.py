@@ -5,25 +5,16 @@ Learning goal
 Separate an unconstrained quadratic optimum from a fully invested portfolio. Ridge and
 L1 penalties pull holdings toward their specified reference allocations.
 
+Following Roncalli (2013), *Introduction to Risk Parity and Budgeting*,
+Example 1, page 53, compare the unrestricted quadratic optimum with a
+fully invested portfolio and L1/L2 penalties toward zero or equal weights.
+
+`mvo_portfolio` adds a budget constraint by default. The unrestricted case
+therefore calls `solve_qp` directly, omitting equality and bound arguments.
+
 Try it
 ------
 Compare the sum of weights in the unconstrained and budget-constrained cases.
-
-Source and implementation notes
--------------------------------
-Translated from Examples/rpb/test_lasso1.m -- Roncalli [2013],
-"Introduction to Risk Parity and Budgeting", Example 1 (page 53):
-compares an unconstrained gamma-problem MVO portfolio against the same
-problem with a budget (sum-to-1) constraint, and ridge/lasso-penalized
-variants (toward 0 and toward equal-weight) of the unconstrained
-problem.
-
-`compute_mvo_portfolio`/`quadprog_ridge`/`quadprog_lasso` map to
-`mvo_portfolio`/`solve_qp(..., ridge_penalty=...)`/`solve_qp(...,
-lasso_penalty=...)` as established in test_lasso3.py/test_lasso5.py; the
-original's `0, 0` sentinel arguments for "no equality constraint" /
-"no bounds" map to omitting those keywords in solve_qp. The mvo_portfolio wrapper
-adds a budget by default, so the unrestricted case calls solve_qp directly.
 """
 
 import numpy as np

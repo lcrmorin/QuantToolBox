@@ -1,21 +1,8 @@
-"""Excel <-> Python date conversion and date-format helpers.
+"""Convert Excel serial dates to Python dates and format date labels.
 
-Ported from QuantToolBox/dates/{Excel2Matlab_Dates,Matlab2Excel_Dates,
-is_yyyymmdd,numdate,datenum2,excel_column}.m
-
-Translation notes:
-
-- MATLAB's ``datenum`` epoch (day 1 = 1-Jan-0000, proleptic) is NOT used
-  here. Excel's own serial-date epoch (day 1 = 1-Jan-1900, with the famous
-  1900-leap-year bug baked in) is handled directly against
-  ``pandas.Timestamp`` via a fixed offset, which is simpler and avoids
-  MATLAB's separate datenum epoch entirely.
-- Per the original warning: Excel's serial dates are only valid for dates
-  after 1900-02-29 (which doesn't actually exist -- Excel incorrectly
-  treats 1900 as a leap year). Do not use these helpers for dates before
-  1900-03-01.
-- Where MATLAB used ``datetime`` arrays, this module uses
-  ``pandas.Timestamp`` / ``pandas.DatetimeIndex`` throughout.
+Dates use ``pandas.Timestamp`` and ``pandas.DatetimeIndex``. Excel serials
+include its erroneous treatment of 1900 as a leap year; these helpers are
+valid only for dates on or after March 1, 1900.
 """
 
 from __future__ import annotations
@@ -33,8 +20,6 @@ def excel_to_datetime(
 ) -> pd.DatetimeIndex | pd.Timestamp:
     """Convert Excel serial date numbers (or formatted date strings) to
     pandas Timestamps.
-
-    Original: dates/Excel2Matlab_Dates.m
     """
     if isinstance(excel_dates, str) or (
         isinstance(excel_dates, list | np.ndarray)
@@ -53,8 +38,6 @@ def excel_to_datetime(
 def datetime_to_excel(dates: pd.Timestamp | pd.DatetimeIndex | np.ndarray) -> np.ndarray:
     """Convert pandas Timestamps (or a YYYYMMDD-encoded numeric array) to
     Excel serial date numbers. Always returns a float array.
-
-    Original: dates/Matlab2Excel_Dates.m
     """
     if isinstance(dates, pd.Timestamp | pd.DatetimeIndex):
         idx = pd.DatetimeIndex([dates]) if isinstance(dates, pd.Timestamp) else dates
@@ -75,8 +58,6 @@ def datetime_to_excel(dates: pd.Timestamp | pd.DatetimeIndex | np.ndarray) -> np
 def is_yyyymmdd(x: np.ndarray | int | float) -> tuple[bool, np.ndarray, np.ndarray, np.ndarray]:
     """Test whether a numeric array is encoded as YYYYMMDD integers, and if
     so, decompose it into (year, month, day) components.
-
-    Original: dates/is_yyyymmdd.m
     """
     x = np.asarray(x, dtype=float)
 
@@ -100,10 +81,7 @@ def is_yyyymmdd(x: np.ndarray | int | float) -> tuple[bool, np.ndarray, np.ndarr
 
 
 def to_yyyymmdd(dates: pd.DatetimeIndex | pd.Timestamp) -> np.ndarray:
-    """Convert pandas dates to an integer YYYYMMDD array.
-
-    Original: dates/datenum2.m
-    """
+    """Convert pandas dates to an integer YYYYMMDD array."""
     idx = pd.DatetimeIndex([dates]) if isinstance(dates, pd.Timestamp) else pd.DatetimeIndex(dates)
     return (idx.year * 10000 + idx.month * 100 + idx.day).to_numpy()
 
@@ -111,8 +89,6 @@ def to_yyyymmdd(dates: pd.DatetimeIndex | pd.Timestamp) -> np.ndarray:
 def parse_date_serial(x: np.ndarray | int | float) -> pd.DatetimeIndex:
     """Parse a numeric date-like array that may be either YYYYMMDD-encoded
     or a plain serial day count, returning pandas Timestamps.
-
-    Original: dates/numdate.m
     """
     x = np.asarray(x, dtype=float)
     test, yyyy, mm, dd = is_yyyymmdd(x)
@@ -125,8 +101,6 @@ def parse_date_serial(x: np.ndarray | int | float) -> pd.DatetimeIndex:
 def excel_column(x: int) -> str:
     """Convert a 1-indexed column number to its Excel column letter (1='A',
     27='AA', ...).
-
-    Original: dates/excel_column.m
     """
     if x < 1:
         raise ValueError("excel_column: x must be >= 1")

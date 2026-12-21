@@ -1,20 +1,12 @@
-"""Drawdown, turnover, average-return, and monthly/yearly performance statistics.
+"""Drawdown, turnover, average returns, and monthly and yearly statistics.
 
-Ported from QuantToolBox/backtest/{maximum_drawdown,static_turnover,
-annualized_turnover,average_return,index_repeated_data,monthly_statistics,
-yearly_statistics}.m
+``maximum_drawdown`` returns zero-based start and end row positions.
+Statistics use observed dates without inserting zero returns on weekends or
+holidays. Period returns carry the preceding observed close across period
+boundaries; risk statistics retain missing observations.
 
-Translation notes:
-
-- ``maximum_drawdown`` returns 0-indexed start/end row positions (not
-  MATLAB's 1-indexed), so downstream code should adjust index arithmetic
-  accordingly (e.g. when mapping back to a Dates array).
-- Statistics use the observed calendar without inserting weekend/holiday
-  zero returns. Monthly/yearly returns carry the preceding observed close
-  across period boundaries; risk statistics retain missing observations.
-- Both statistics functions accept a ``begin_date``/``end_date`` as either
-  a ``pandas.Timestamp`` or an integer YYYYMMDD (0 meaning "use the full
-  available range"), matching the original's dual calling convention.
+Date limits accept a ``pandas.Timestamp`` or an integer in YYYYMMDD form.
+A zero limit means the full available range.
 """
 
 from __future__ import annotations
@@ -30,8 +22,6 @@ def maximum_drawdown(
     x: np.ndarray, relative: bool = False
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Maximum drawdown of each column of a price/index series.
-
-    Original: backtest/maximum_drawdown.m
 
     Returns
     -------
@@ -70,10 +60,7 @@ def maximum_drawdown(
 
 
 def static_turnover(x: np.ndarray, y: np.ndarray | None = None) -> np.ndarray:
-    """Turnover between consecutive rows of x (or between x and y if given).
-
-    Original: backtest/static_turnover.m
-    """
+    """Turnover between consecutive rows of x (or between x and y if given)."""
     x = np.asarray(x, dtype=float)
     if y is None:
         if x.ndim == 1:
@@ -89,8 +76,6 @@ def annualized_turnover(
 ) -> np.ndarray:
     """Annualize a turnover series, either as a single average-per-year
     figure over the whole sample, or broken out year by year.
-
-    Original: backtest/annualized_turnover.m
     """
     dates = pd.DatetimeIndex(dates)
     turnover = np.asarray(turnover, dtype=float)
@@ -123,8 +108,6 @@ def annualized_turnover(
 def average_return(r: np.ndarray, n_lags: int) -> np.ndarray:
     """Trailing n_lags-period moving average of a return series (NaN-filled
     as zero before averaging).
-
-    Original: backtest/average_return.m
     """
     r = np.asarray(r, dtype=float)
     if r.ndim == 1:
@@ -142,8 +125,6 @@ def index_repeated_data(x: np.ndarray, precision: int) -> tuple[np.ndarray, np.n
     """Identify rows that repeat the previous row's value (after rounding to
     `precision` decimal places) -- useful for spotting stale/non-trading
     price data.
-
-    Original: backtest/index_repeated_data.m
 
     Returns
     -------
@@ -291,8 +272,6 @@ def monthly_statistics(
     weekly or monthly calendars; an unclassified calendar has NaN volatility.
     Returns include the preceding observed close across period boundaries.
     Bounds accept timestamps or YYYYMMDD integers (0 selects the full range).
-
-    Original: backtest/monthly_statistics.m
     """
     dates = pd.DatetimeIndex(dates)
     backtests = np.asarray(backtests, dtype=float)
@@ -329,8 +308,6 @@ def yearly_statistics(
     Beta is covariance(portfolio, benchmark) / variance(benchmark). Missing
     prices do not create synthetic zero returns or bridge return gaps.
     Bounds accept timestamps or YYYYMMDD integers (0 selects the full range).
-
-    Original: backtest/yearly_statistics.m
     """
     dates = pd.DatetimeIndex(dates)
     backtests = np.asarray(backtests, dtype=float)

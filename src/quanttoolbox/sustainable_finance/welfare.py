@@ -69,9 +69,6 @@ def cobb_douglas_welfare(
     prices, to hold the consumer at the *original* utility) and
     Equivalent Variation (income that must be given, at the old prices,
     to already put the consumer at the *post-shock* utility).
-
-    Not ported from a single MATLAB HSF toolbox function -- see the
-    module docstring.
     """
     beta = 1.0 - alpha
     alpha_beta = alpha + beta  # == 1.0; kept explicit, matching the source

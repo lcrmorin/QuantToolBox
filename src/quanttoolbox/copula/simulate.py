@@ -1,38 +1,12 @@
-"""Simulation for the copula families in `families.py`: closed-form
-quantile inversion where the original derived one (AMH, Frank), a
-generic root-finding conditional-inversion engine otherwise (Gumbel, and
-any other bivariate family), direct Cholesky-based simulation for the
-Gaussian/Student copulas, and an empirical-quantile transform for turning
-uniform copula draws into draws matching an observed marginal sample
-(NORTA-style simulation).
+"""Simulate copula draws and transform them to empirical marginal distributions.
 
-Ported from HSF toolbox `copula/{rndCopula2,rndCopulaAMH,rndCopulaFrank,
-rndCopulaGumbel,rndCopulaNormal,rndCopulaNormal2,rndCopulaStudent,
-rndCopulaStudent2,rndnCopula,rndCopulaEmpiricalQuantile}.m`.
+AMH and Frank use closed-form conditional quantile inversions. The generic
+``simulate_from_conditional_cdf`` draws ``u1, v2`` uniformly and solves
+``conditional_cdf(u1, u2) = v2`` by vectorized bisection. It works with any
+supported bivariate conditional CDF, including Gumbel.
 
-Architecture:
-
-- `rndCopula2.m` is already, in the original, a *generic* bivariate
-  copula simulator: given any conditional-CDF function handle
-  ``cndCopula2(u1, u2)`` (``= dC(u1,u2)/du1``), it draws ``u1, v2 ~
-  U(0,1)`` and solves ``cndCopula2(u1, u2) = v2`` for `u2` by bisection.
-  `rndCopulaGumbel.m` is exactly this generic engine, called with
-  Gumbel's own conditional CDF plugged in, because Gumbel has no
-  closed-form quantile inversion. That generic engine is
-  `simulate_from_conditional_cdf` here, built on this package's own
-  `quanttoolbox.optim.bisection.bisection` (already vectorized) rather
-  than a second hand-rolled bisection loop -- and, like the original, it
-  works for *any* bivariate family with a conditional-CDF function, not
-  just Gumbel: pass e.g. ``families.amh_conditional_cdf`` to simulate
-  from AMH this way instead of `simulate_amh`'s closed-form inversion.
-- AMH and Frank *do* have closed-form conditional-CDF inversions
-  (`rndCopulaAMH.m`'s quadratic-formula root, `rndCopulaFrank.m`'s direct
-  log-formula), so `simulate_amh`/`simulate_frank` use those directly --
-  faster and exact, no root-finding needed.
-- `rndCopulaNormal.m` (n-dim) and `rndCopulaNormal2.m` (bivariate, a
-  ``rho in (-1, 1)`` special case of the same Cholesky construction) are
-  merged into one `simulate_gaussian_copula`; same for
-  `rndCopulaStudent.m`/`rndCopulaStudent2.m` -> `simulate_student_copula`.
+Gaussian and Student-t simulation use Cholesky factors. The empirical-quantile
+transform maps uniform copula draws to an observed marginal sample.
 """
 
 from __future__ import annotations
@@ -61,9 +35,6 @@ def simulate_from_conditional_cdf(
     `families.gaussian_copula_conditional_cdf`, a hand-written one for a
     family not in `families.py` at all, ...), not just Gumbel -- see
     module docstring.
-
-    Original: copula/rndCopula2.m (generic engine) and rndCopulaGumbel.m
-    (Gumbel plugged into it)
     """
     if config is None:
         config = BisectionConfig()
@@ -83,8 +54,6 @@ def simulate_gumbel(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Simulate from the Gumbel copula via `simulate_from_conditional_cdf`
     (no closed-form quantile inversion exists for Gumbel).
-
-    Original: copula/rndCopulaGumbel.m
     """
 
     def conditional_cdf(u1: np.ndarray, u2: np.ndarray) -> np.ndarray:
@@ -104,8 +73,6 @@ def simulate_amh(
     inversion. ``theta`` must be finite and in ``[-1, 1]``; zero gives
     independent uniforms. The quadratic root is evaluated without the
     cancellation that otherwise occurs near independence.
-
-    Original: copula/rndCopulaAMH.m
     """
     if not np.isfinite(theta) or not -1.0 <= theta <= 1.0:
         raise ValueError("AMH theta must be finite and in [-1, 1]")
@@ -133,8 +100,6 @@ def simulate_frank(
     """Simulate from the Frank copula via its closed-form conditional-CDF
     inversion for any finite ``theta``. Zero gives independent uniforms;
     log-space evaluation supports strong positive or negative dependence.
-
-    Original: copula/rndCopulaFrank.m
     """
     if not np.isfinite(theta):
         raise ValueError("Frank theta must be finite")
@@ -173,9 +138,6 @@ def simulate_gaussian_copula(
     """Simulate from the Gaussian copula with correlation matrix `corr`
     (``k_dim x k_dim``, ``k_dim >= 2``): Cholesky-correlate standard
     normal draws, then map through the standard normal CDF.
-
-    Original: copula/rndCopulaNormal.m (n-dim) and rndCopulaNormal2.m
-    (bivariate) -- merged, see module docstring.
     """
     corr = np.asarray(corr, dtype=float)
     rng = np.random.default_rng(random_state)
@@ -191,9 +153,6 @@ def simulate_student_copula(
     and `nu` degrees of freedom: Cholesky-correlate standard normal
     draws, scale by an independent chi-squared draw, then map through
     the Student-t CDF.
-
-    Original: copula/rndCopulaStudent.m (n-dim) and rndCopulaStudent2.m
-    (bivariate) -- merged, see module docstring.
     """
     corr = np.asarray(corr, dtype=float)
     rng = np.random.default_rng(random_state)
@@ -213,8 +172,6 @@ def empirical_quantile_transform(u: np.ndarray, x: np.ndarray) -> np.ndarray:
     ``(n_ref, n_dim)`` (one reference sample per column). NORTA-style
     simulation: pairs a copula's dependence structure with an arbitrary
     observed marginal instead of a named distribution family.
-
-    Original: copula/rndCopulaEmpiricalQuantile.m
     """
     u = np.asarray(u, dtype=float)
     n_dim = u.shape[1]

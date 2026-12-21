@@ -1,17 +1,6 @@
-"""Quantile regression (via linear programming) and quantile-regression copulas.
+"""Quantile regression by linear programming and quantile-regression copulas.
 
-Ported from QuantToolBox/stats/{quantile_regression,qrCopulaNormal,
-qrCopulaStudent}.m
-
-Translation notes:
-
-- MATLAB's ``linprog`` (Optimization Toolbox, interior-point) maps
-  directly onto ``scipy.optimize.linprog`` (also supports an
-  interior-point method) -- both are standard-library-adjacent linear
-  programming solvers, so no extra dependency is needed.
-- The original solves each quantile tau independently in a loop; this is
-  preserved here (rather than vectorizing across tau) since each is an
-  independent LP.
+Each requested quantile is fitted independently with ``scipy.optimize.linprog``.
 """
 
 from __future__ import annotations
@@ -27,8 +16,6 @@ def quantile_regression(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Linear quantile regression at one or more quantile levels tau, solved
     via linear programming (Koenker & Bassett's LP formulation).
-
-    Original: stats/quantile_regression.m
 
     Returns
     -------
@@ -73,8 +60,6 @@ def qr_copula_normal(
 ) -> float | np.ndarray:
     """Conditional quantile u2 = Q(alpha | u1) implied by a bivariate Gaussian
     copula with correlation rho.
-
-    Original: stats/qrCopulaNormal.m
     """
     return normal_cdf(rho * normal_ppf(u1) + np.sqrt(1 - rho**2) * normal_ppf(alpha))
 
@@ -84,8 +69,6 @@ def qr_copula_student(
 ) -> float | np.ndarray:
     """Conditional quantile u2 = Q(alpha | u1) implied by a bivariate Student-t
     copula with correlation rho and nu degrees of freedom.
-
-    Original: stats/qrCopulaStudent.m
     """
     t1 = student_t_ppf(u1, nu)
     t2 = rho * t1 + np.sqrt((1 - rho**2) * (nu + t1**2) / (1 + nu)) * student_t_ppf(alpha, nu + 1)

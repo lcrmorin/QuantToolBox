@@ -1,24 +1,11 @@
-"""Bond present value, yield to maturity, current yield, and quadratic-form
-bond-portfolio risk against sector-level modified-duration / DTS targets.
+"""Bond prices, yields, duration, convexity, and sector-level portfolio risk.
 
-Ported from HSF toolbox `bond/{compute_bond_price,compute_bond_ytm,
-compute_coupon_yield,quadratic_form_bond_portfolio1,
-quadratic_form_bond_portfolio2}.m`.
+Yield inversion uses a bracketed SciPy solver with an expanding interval,
+including negative yields. Positive future cash flows make price strictly
+decreasing in yield, so the supported yield is unique.
 
-Translation notes:
-
-- Yield inversion uses a bracketed SciPy solver with an expanding search
-  interval, including negative yields. Positive future cash flows make the
-  price strictly decreasing, so the supported yield is unique.
-- `quadratic_form_bond_portfolio1.m`/`2.m` depend on `quadratic_form`/
-  `quadratic_form_risk` -- defined in the HSF toolbox's `hsf/` folder, not
-  `bond/` -- ported alongside as `quanttoolbox.sustainable_finance.risk`,
-  since they're generic sector-based quadratic-risk building blocks, not
-  bond-specific (see that module's docstring). `bond_portfolio_metrics.m`
-  (portfolio-level modified duration / DTS, also in `hsf/`) is ported
-  there too rather than duplicated here.
-- `quadratic_form_bond_portfolio1.m`/`2.m` are duplicated verbatim between
-  `bond/` and `hsf/` in the original source; ported once, here.
+Sector risk calculations use the quadratic-form helpers and portfolio
+modified-duration/DTS aggregation in ``sustainable_finance.risk``.
 """
 
 from __future__ import annotations
@@ -84,8 +71,6 @@ def bond_price(
 
     Raises ValueError for invalid inputs and OverflowError if the present
     value cannot be represented as a finite float.
-
-    Original: bond/compute_bond_price.m
     """
     t, ct = _cash_flow_schedule(maturities, cash_flows)
     q = _discount_rate(rate, method)
@@ -116,8 +101,6 @@ def bond_ytm(
     to floating-point relative precision. ``config.max_iters`` limits the
     root solver iterations. Invalid inputs raise ValueError; an unbracketed
     or unconverged yield raises RuntimeError instead of returning NaN.
-
-    Original: bond/compute_bond_ytm.m; the fixed [0, 1] bracket is extended.
     """
     t, ct = _cash_flow_schedule(maturities, cash_flows)
     _discount_rate(0.0, method)
@@ -243,8 +226,6 @@ def coupon_yield(
     This is a current yield only when the first payment represents the
     annual coupon without principal. It does not annualize semiannual
     coupons or distinguish principal from coupons in a zero-coupon bond.
-
-    Original: bond/compute_coupon_yield.m
     """
     _, ct = _cash_flow_schedule(maturities, cash_flows)
     price = bond_price(maturities, cash_flows, rate, method=1)
@@ -283,8 +264,6 @@ def bond_portfolio_quadratic_form(
     """Combine sector-level modified-duration and DTS quadratic-risk terms
     with a linear carry term into a single bond-portfolio quadratic form,
     evaluated at weights `w`.
-
-    Original: bond/quadratic_form_bond_portfolio1.m
     """
     md_result = quadratic_form_risk(sector, md, md_star, w)
     dts_result = quadratic_form_risk(sector, dts, dts_star, w)
@@ -346,10 +325,7 @@ def bond_portfolio_quadratic_form_vs_benchmark(
     the (Q, R, c) form), and re-centers the MD/DTS quadratic forms around
     `b` too.
 
-    `md_star`/`dts_star` default to per-sector zero targets when `None`
-    (matching the original's `isempty(...)` fallback).
-
-    Original: bond/quadratic_form_bond_portfolio2.m
+    `md_star` and `dts_star` default to per-sector zero targets when `None`.
     """
     n_sector = np.unique(np.asarray(sector)).shape[0]
     if md_star is None:

@@ -1,15 +1,11 @@
 # Building blocks: bisection, linear algebra, numerical differentiation
 
-**Goal:** verify numerical tools against identities you can calculate yourself.
-You need NumPy arrays, matrix multiplication, and basic differentiation.
-Each check below tests meaning, not just whether the function returns.
-
-Smaller, self-contained examples for the lower-level utilities other
-modules are built on.
+Check numerical tools against known identities. These examples use NumPy
+arrays, matrix multiplication, and basic differentiation.
 
 ## Bisection root-finding
 
-Translated from `Examples/optim/bisection1.m`.
+Find the positive root of `x² = 4` within a bracket that contains a sign change.
 
 ```python
 import numpy as np
@@ -26,11 +22,13 @@ assert np.isclose(f(root), 0.0, atol=1e-7)
 print(root)  # -> 2.0 (the positive root of x^2 = 4, within the bracket [0, 10])
 ```
 
-## Explicit ↔ implicit linear constraint conversion
+<a id="explicit-implicit-linear-constraint-conversion"></a>
 
-Translated from `Examples/optim/explicit1.m`. Converts between an explicit
-constraint `C @ x = c` and an implicit null-space parametrization
-`x = R @ r + r0`.
+## Convert between explicit and implicit linear constraints
+
+An explicit constraint `C @ x = c` can also be represented by the null-space
+parametrization `x = R @ r + r0`. Convert between the two forms and check
+that they describe the same feasible points.
 
 ```python
 from quanttoolbox.optim.bisection import explicit_to_implicit, implicit_to_explicit
@@ -49,7 +47,8 @@ assert np.allclose(CC2 @ x_feasible, c2)
 
 ## `vec`/`vech`/`xpnd`
 
-Translated from `Examples/matrix/vec1.m` and `vech1.m`.
+Flatten a matrix and reconstruct it, then repeat with just the lower triangle
+of a symmetric matrix.
 
 ```python
 import numpy as np
@@ -70,8 +69,7 @@ assert np.allclose(xs, back)
 
 ## Numerical gradient and Hessian
 
-Translated from `Examples/maths/grad1.m` and `hess1.m`. Compares the
-numerical derivative of `f(x) = 3x² + 6x + 7 + log(x)` against its known
+Compare the numerical derivative of `f(x) = 3x² + 6x + 7 + log(x)` against its known
 analytical derivative `f'(x) = 6x + 6 + 1/x`.
 
 ```python

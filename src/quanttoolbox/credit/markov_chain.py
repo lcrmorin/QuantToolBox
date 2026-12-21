@@ -1,8 +1,7 @@
 """Expected hitting times for discrete-time Markov chains.
 
-Adapted from HSF-Notebooks chapter 02a. The implementation solves the
-standard first-step linear system for the expected time to reach a target
-rating set; it is not a MATLAB toolbox port.
+Solve the first-step linear system for the expected time to reach a target
+rating set.
 """
 
 from __future__ import annotations
