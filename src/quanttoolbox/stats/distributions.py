@@ -1,8 +1,8 @@
 """Probability distributions: CDFs, densities, quantiles, moments, and simulation.
 
 Normal, Student-t, chi-square, F, beta, multivariate-normal, and skew-normal
-functions delegate to SciPy. Lognormal and inverse-Gaussian functions use
-closed forms with explicit location, scale, and shape conventions.
+functions delegate to SciPy. Lognormal functions use SciPy's normal kernels
+in log coordinates; inverse-Gaussian functions map mean and shape to SciPy.
 
 Generalized quadratic-form distributions use cumulant approximations:
 a Laguerre-type series for GQF1 and three-cumulant noncentral-chi-square
@@ -33,6 +33,7 @@ from scipy.stats import (
     binom,
     chi2,
     f,
+    invgauss,
     irwinhall,
     multivariate_normal,
     ncx2,
@@ -327,36 +328,50 @@ def beta_pdf(x: np.ndarray, a: float, b: float) -> np.ndarray:
 
 
 def lognormal_cdf(x: np.ndarray, mu: float, sigma: float) -> np.ndarray:
-    """CDF of a lognormal variable, i.e. log(X) ~ N(mu, sigma^2)."""
+    """Lognormal CDF with log-mean ``mu`` and positive log-scale ``sigma``.
+
+    SciPy's normal CDF is evaluated in log coordinates, avoiding overflow
+    from constructing ``exp(mu)``. Nonpositive observations have probability zero.
+    """
     x = np.asarray(x, dtype=float)
-    return np.asarray(normal_cdf((np.log(x) - mu) / sigma))
+    with np.errstate(divide="ignore"):
+        return np.asarray(norm.cdf(np.log(np.maximum(x, 0)), loc=mu, scale=sigma))
 
 
 def lognormal_pdf(x: np.ndarray, mu: float, sigma: float) -> np.ndarray:
-    """PDF of a lognormal variable, i.e. log(X) ~ N(mu, sigma^2)."""
+    """Lognormal density with log-mean ``mu`` and positive log-scale ``sigma``.
+
+    Use SciPy's normal log-density and the log-transform Jacobian. This
+    retains finite log-location values even when ``exp(mu)`` is not representable.
+    The density is zero outside the positive support; NaNs propagate.
+    """
     x = np.asarray(x, dtype=float)
-    y = (np.log(x) - mu) / sigma
-    return 1.0 / (x * np.sqrt(2 * np.pi) * sigma) * np.exp(-0.5 * y**2)
+    with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+        log_x = np.log(np.maximum(x, 0))
+        density = np.exp(norm.logpdf(log_x, loc=mu, scale=sigma) - log_x)
+    return np.asarray(np.where((x <= 0) & (np.asarray(sigma) > 0), 0.0, density))
 
 
 def inverse_gaussian_cdf(x: np.ndarray, mu: float, lam: float) -> np.ndarray:
     """CDF of the inverse Gaussian (Wald) distribution, mean `mu`, shape
     `lam`.
 
-    Equivalent to ``scipy.stats.invgauss.cdf(x, mu / lam, scale=lam)``.
+    Delegates to ``scipy.stats.invgauss.cdf(x, mu / lam, scale=lam)``.
+    Both parameters must be positive. SciPy handles support boundaries and
+    evaluates the CDF without the overflow-prone ``exp(2 * lam / mu)`` product.
     """
-    x = np.asarray(x, dtype=float)
-    alpha = (x - mu) / mu * np.sqrt(lam / x)
-    alpha_bar = -(x + mu) / mu * np.sqrt(lam / x)
-    return normal_cdf(alpha) + np.exp(2 * lam / mu) * normal_cdf(alpha_bar)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        shape = np.asarray(mu, dtype=float) / np.asarray(lam, dtype=float)
+    return np.asarray(invgauss.cdf(x, shape, scale=lam))
 
 
 def inverse_gaussian_pdf(x: np.ndarray, mu: float, lam: float) -> np.ndarray:
     """PDF of the inverse Gaussian (Wald) distribution, mean `mu`, shape
-    `lam`.
+    `lam`, using SciPy's shape ``mu / lam`` and scale ``lam``.
     """
-    x = np.asarray(x, dtype=float)
-    return np.sqrt(lam / (2 * np.pi * x**3)) * np.exp(-0.5 * lam / mu**2 * (x - mu) ** 2 / x)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        shape = np.asarray(mu, dtype=float) / np.asarray(lam, dtype=float)
+    return np.asarray(invgauss.pdf(x, shape, scale=lam))
 
 
 def _bates_count(n: int) -> int:

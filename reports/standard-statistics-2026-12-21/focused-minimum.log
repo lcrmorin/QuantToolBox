@@ -1,0 +1,9 @@
+........................................................................ [ 50%]
+.......................................................................  [100%]
+=============================== warnings summary ===============================
+tests/stats/test_standard_statistics.py::test_invalid_distribution_parameters_return_nan[inverse_gaussian_pdf-args3]
+  /tmp/hsf-replacement-min-env/lib/python3.10/site-packages/scipy/stats/_distn_infrastructure.py:2046: RuntimeWarning: divide by zero encountered in divide
+    x = np.asarray((x - loc)/scale, dtype=dtyp)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+143 passed, 1 warning in 5.61s

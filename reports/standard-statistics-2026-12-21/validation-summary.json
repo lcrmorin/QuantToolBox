@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-21",
+  "baseline": "e93ff12042143e8c01afa2df652dc05e6e0c0dcc",
+  "package_source_sha256": "1ecc4ea43f3975ffaa5d6ec1e0727be0fabf11fc9e59e2eaad9d88e4521725ef",
+  "python_source_files": 79,
+  "tests": {
+    "current": {
+      "tests": 1427,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "coverage": {
+        "covered_lines": 6631,
+        "num_statements": 6961,
+        "percent_covered": 95.2593018244505,
+        "percent_covered_display": "95",
+        "missing_lines": 330,
+        "excluded_lines": 0,
+        "percent_statements_covered": 95.2593018244505,
+        "percent_statements_covered_display": "95"
+      }
+    },
+    "minimum": {
+      "tests": 1427,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "coverage": {
+        "covered_lines": 6631,
+        "num_statements": 6961,
+        "percent_covered": 95.2593018244505,
+        "percent_covered_display": "95",
+        "missing_lines": 330,
+        "excluded_lines": 0,
+        "percent_statements_covered": 95.2593018244505,
+        "percent_statements_covered_display": "95"
+      }
+    }
+  },
+  "new_test_cases": 44,
+  "examples": {
+    "total": 96,
+    "passed": 96,
+    "with_stderr": 0
+  },
+  "installed_artifact": {
+    "version": "0.3.1.dev15+ge93ff1204.d20261221",
+    "module_path": "/private/var/folders/lq/8xd90y0903s8dnqfzvk2d9c40000gn/T/quanttoolbox-installed-axwdprju/venv/lib/python3.12/site-packages/quanttoolbox/__init__.py",
+    "imported_modules": 78,
+    "smoke_checks": "passed",
+    "probe_stdout": "Polishing not needed - no active set detected at optimal point",
+    "source_files_verified": 79,
+    "wheel": "quanttoolbox-0.3.1.dev15+ge93ff1204.d20261221-py3-none-any.whl",
+    "wheel_sha256": "80e68fb476d06bbf02d4c8219c91e77d529ec1bc5302aa59f27dd62801e6053a",
+    "sdist": "quanttoolbox-0.3.1.dev15+ge93ff1204.d20261221.tar.gz",
+    "sdist_sha256": "a99ecd660c6a70ceb8d154471cdeaa1ee1414a3b1fc6e0bb022fc19ccfe31f9e"
+  },
+  "notebooks": {
+    "notebooks": 72,
+    "passed": 72,
+    "executed_cells": 949,
+    "figures": 435,
+    "stderr_outputs": 0,
+    "data_files": 166,
+    "data_unchanged": true,
+    "cell_sources_unchanged": true,
+    "all_notebooks_valid": true,
+    "original_snapshots_verified": true,
+    "package_source_sha256": "1ecc4ea43f3975ffaa5d6ec1e0727be0fabf11fc9e59e2eaad9d88e4521725ef",
+    "all_kernels_verified": true,
+    "originals": "/Users/lucasmorin/Desktop/hsf_project/_to_delete/hsf-standard-statistics-2026-12-21/notebooks/originals"
+  }
+}

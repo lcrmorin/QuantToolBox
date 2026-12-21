@@ -7,6 +7,9 @@
     CDF/PDF calculations use `scipy.stats.irwinhall(n, scale=1/n)`; Poisson-binomial
     probabilities use `scipy.stats.poisson_binom`. Order-statistic CDF calculations
     use `scipy.stats.binom.sf`, while the quantile helper searches a supplied grid.
+    Inverse-Gaussian functions use `invgauss` with shape `mu/lam` and scale `lam`.
+    Lognormal functions use normal CDF/log-density kernels in log coordinates,
+    avoiding the need to form a potentially overflowing `exp(mu)`.
     GQF approximations, Azzalini's skew-t and Hinkley's normal-ratio formulas remain
     local. See [Library alternatives](../library_alternatives.md) for the comparison.
 
@@ -36,7 +39,13 @@
 ## `stats.moments`
 
 !!! info "Python alternatives"
-    `rolling_correlation`/`rolling_volatility`: **switch** to `pandas.DataFrame.rolling().corr()`/`.std()` for the standard case — Cython-backed, meaningfully faster. Keep ours only for the `method=2` "returns computed within each window" variant pandas doesn't offer. `active_share`, `herfindahl_index`, `asynchronous_cov`, `weekly_cov`: **keep** — no general-purpose equivalent exists.
+    Skewness and raw kurtosis delegate to SciPy with column-wise NaN omission and
+    no bias correction. Rolling volatility uses pandas with the toolbox's window,
+    missing-value and output-alignment conventions. Rolling correlation remains
+    local: direct pandas correlation lost translation invariance in the recorded
+    high-offset comparison. Its `method=2` also computes returns within each window.
+    Active share, concentration and asynchronous/weekly covariance retain their
+    portfolio-specific calculations.
 
 ::: quanttoolbox.stats.moments
 

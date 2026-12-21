@@ -154,6 +154,9 @@ for lag selection, forecasts and diagnostics.
 The current toolbox's `n_lags` includes the current observation plus that many
 preceding rows, giving a window length of `n_lags + 1`. It suppresses the first
 `n_lags` results even when a shorter initial window has enough observations.
+Rolling volatility now delegates to pandas with these conventions. The adapter
+shifts each column before evaluation to limit rounding error from a large level,
+and keeps windows containing infinity undefined rather than omitting it as NaN.
 
 ```python
 from quanttoolbox.stats.moments import rolling_volatility
@@ -186,6 +189,59 @@ These are compatibility rules for the current API. The unusual window naming and
 `method=1` output alignment should be resolved through an explicit API change,
 not an unnoticed backend substitution. The focused comparisons cover the standard
 modes and the within-window gap convention.
+
+Rolling correlation still uses centered calculations in the toolbox. In the
+recorded pandas 2.2.2 and 3.0.5 comparison, `x = 1e9 + arange(12)` and
+`y = 2e9 + 2*arange(12)` produced pandas rolling correlations of zero and even
+−64 for five-row windows, although the exact answer is one. The local calculation
+retains that answer. Matching ordinary random-data examples alone was insufficient
+to justify this replacement.
+
+## Positive distributions: keep parameter conventions
+
+For the inverse Gaussian, the toolbox uses mean `mu` and shape `lam`. SciPy uses
+shape `mu/lam` and scale `lam`; this mapping is documented in
+[SciPy's inverse-Gaussian reference](https://docs.scipy.org/doc/scipy-1.15.0/reference/generated/scipy.stats.invgauss.html).
+Increasing `lam` at fixed mean concentrates the distribution: its variance is
+`mu**3/lam`. The plot shows both the density and the resulting sharper CDF.
+
+```python
+import matplotlib.pyplot as plt
+from quanttoolbox.stats.distributions import inverse_gaussian_cdf, inverse_gaussian_pdf
+
+grid = np.linspace(0.5, 1.5, 500)
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
+for shape in (2, 20, 1000):
+    density = inverse_gaussian_pdf(grid, mu=1, lam=shape)
+    probability = inverse_gaussian_cdf(grid, mu=1, lam=shape)
+    assert np.isfinite(density).all() and np.isfinite(probability).all()
+    assert np.all(np.diff(probability) >= 0)
+    axes[0].plot(grid, density, label=f"shape = {shape}")
+    axes[1].plot(grid, probability, label=f"shape = {shape}")
+for ax in axes:
+    ax.axvline(1, color="0.5", linestyle="--", linewidth=1)
+    ax.set_xlabel("Observation")
+    ax.legend()
+axes[0].set(title="Density concentrates around the mean", ylabel="Density")
+axes[1].set(title="CDF becomes steeper", ylabel="Cumulative probability", ylim=(0, 1))
+fig.tight_layout()
+plt.show()
+checks["concentrated_inverse_gaussian_cdf_at_mean"] = float(inverse_gaussian_cdf(1, 1, 1000))
+```
+
+![Inverse-Gaussian density and cumulative probability at three concentration levels](assets/examples/library-interoperability-inverse-gaussian.png)
+
+The former direct CDF formula multiplied a tiny normal probability by
+`exp(2*lam/mu)`, which overflowed for the most concentrated curve. SciPy's
+implementation avoids that product. Both CDF and density now handle nonpositive
+observations and infinite support endpoints explicitly through the backend.
+
+Lognormal functions retain `log(X) ~ N(mu, sigma**2)`. They use SciPy's normal
+CDF and log-density after transforming the observation, so even finite `mu`
+values whose exponential cannot be represented remain usable. The PDF includes
+the change-of-variable factor `1/x`; it is zero for nonpositive observations.
+Sample skewness and raw kurtosis similarly use SciPy, retaining column-wise NaN
+omission and `bias=True`; kurtosis uses `fisher=False`, so normal kurtosis is three.
 
 ## EWMA: distinguish historical initialization from a causal estimate
 
@@ -275,7 +331,7 @@ startup bias. This is why a pandas rewrite alone cannot establish causal behavio
 ## Reproduce the checks
 
 Run `python scripts/check_library_interoperability.py --report /tmp/interop-check.json`
-from a checkout; add `--render-plots` to refresh the figure from this page's code.
+from a checkout; add `--render-plots` to refresh the figures from this page's code.
 The runner refuses to overwrite an existing report. Focused tests in
 `tests/integration/test_library_interoperability.py` compare VAR orders 0, 1, 2
 and 4, deterministic terms, missing-row alignment, covariance normalization,

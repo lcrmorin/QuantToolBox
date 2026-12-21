@@ -74,6 +74,7 @@ def main():
     report["package_sources"] = {}
     for relative in (
         "econometrics/var.py",
+        "stats/distributions.py",
         "stats/moments.py",
         "maths/simulation.py",
         "stats/regression/lasso.py",

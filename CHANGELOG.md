@@ -5,6 +5,22 @@ All notable changes to this project are documented here. Versions follow
 
 ## [Unreleased] — planned 0.4.0
 
+### Standard statistics
+
+- Delegate inverse-Gaussian probabilities and densities to SciPy, fixing CDF
+  overflow for concentrated distributions. Lognormal density uses SciPy's normal
+  log-density and retains extreme finite log-location parameters. Nonpositive
+  support values now return zero instead of undefined logarithms or densities.
+- Delegate sample skewness and raw kurtosis to SciPy with the existing column-wise
+  NaN omission and bias convention. Centering preserves meaningful moments when
+  a nonconstant sample has a large location relative to its fluctuations.
+- Delegate rolling volatility to pandas, preserving inclusive window lengths,
+  missingness thresholds, initial NaNs and price-return alignment. Infinite values
+  keep affected windows undefined. Invalid lag counts now raise `ValueError`.
+- Retain centered rolling correlation after finding large-offset cancellation in
+  the direct pandas comparison. Dedicated within-window returns and teaching
+  algorithms are unchanged.
+
 ### Integration and release preparation
 
 - Reuse fixed-structure QPs in portfolio frontiers and target searches while

@@ -9,6 +9,9 @@ containing a NaN. ``kurtosis`` returns the raw fourth standardized moment
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
+from scipy.stats import kurtosis as scipy_kurtosis
+from scipy.stats import skew as scipy_skew
 
 
 def skewness(x: np.ndarray) -> np.ndarray:
@@ -16,15 +19,10 @@ def skewness(x: np.ndarray) -> np.ndarray:
     x = np.asarray(x, dtype=float)
     if x.ndim == 1:
         x = x[:, None]
-    out = np.full(x.shape[1], np.nan)
-    for i in range(x.shape[1]):
-        y = x[:, i]
-        y = y[~np.isnan(y)]
-        yc = y - y.mean()
-        m2 = np.mean(yc**2)
-        m3 = np.mean(yc**3)
-        out[i] = m3 / m2**1.5
-    return out
+    # Remove the location before SciPy's near-constant check. A large offset
+    # alone must not make a nonconstant sample's standardized moment undefined.
+    centered = x - np.nanmean(x, axis=0)
+    return np.asarray(scipy_skew(centered, axis=0, bias=True, nan_policy="omit"))
 
 
 def kurtosis(x: np.ndarray) -> np.ndarray:
@@ -35,15 +33,8 @@ def kurtosis(x: np.ndarray) -> np.ndarray:
     x = np.asarray(x, dtype=float)
     if x.ndim == 1:
         x = x[:, None]
-    out = np.full(x.shape[1], np.nan)
-    for i in range(x.shape[1]):
-        y = x[:, i]
-        y = y[~np.isnan(y)]
-        yc = y - y.mean()
-        m2 = np.mean(yc**2)
-        m4 = np.mean(yc**4)
-        out[i] = m4 / m2**2
-    return out
+    centered = x - np.nanmean(x, axis=0)
+    return np.asarray(scipy_kurtosis(centered, axis=0, fisher=False, bias=True, nan_policy="omit"))
 
 
 def herfindahl_index(
@@ -279,10 +270,21 @@ def weekly_cov(
 
 
 def rolling_volatility(x: np.ndarray, n_lags: int, method: int = 0) -> np.ndarray:
-    """Rolling (trailing n_lags-window) volatility of each column of x.
+    """Rolling sample standard deviation of each column, using pandas.
 
-    method=1 treats x as prices and converts to simple returns first.
+    The inclusive trailing window has ``n_lags + 1`` rows. The first
+    ``n_lags`` outputs are NaN; later windows need at least ``ceil(n_lags / 2)``
+    non-NaN observations and two observations for ``ddof=1``. Infinities make
+    a window undefined rather than being treated as missing observations.
+    ``n_lags`` must be a nonnegative integer; zero produces all NaNs.
+
+    ``method=1`` converts prices to simple returns first and returns one fewer
+    row. A one-dimensional input produces a single-column output.
     """
+    if isinstance(n_lags, (bool, np.bool_)) or not isinstance(n_lags, (int, np.integer)):
+        raise ValueError("n_lags must be a nonnegative integer")
+    if n_lags < 0:
+        raise ValueError("n_lags must be a nonnegative integer")
     x = np.asarray(x, dtype=float)
     if x.ndim == 1:
         x = x[:, None]
@@ -291,14 +293,31 @@ def rolling_volatility(x: np.ndarray, n_lags: int, method: int = 0) -> np.ndarra
         x = x[1:] / x[:-1] - 1.0
 
     r, c = x.shape
-    sigma = np.full((r, c), np.nan)
-    for i in range(n_lags, r):
-        for j in range(c):
-            window = x[i - n_lags : i + 1, j]
-            window = window[~np.isnan(window)]
-            if window.shape[0] >= 0.5 * n_lags:
-                sigma[i, j] = window.std(ddof=1)
-    return sigma
+    if r == 0 or c == 0 or n_lags == 0 or n_lags >= r:
+        return np.full((r, c), np.nan)
+    finite = np.isfinite(x)
+    values = np.where(finite, x, np.nan)
+    magnitude = np.max(np.where(finite, np.abs(x), 0.0), axis=0)
+    limits = np.finfo(float)
+    rescale = (magnitude > np.sqrt(limits.max) / 4) | (
+        (magnitude > 0) & (magnitude < 4 * np.sqrt(limits.tiny))
+    )
+    scale = np.where(rescale, magnitude, 1.0)
+    values = values / scale
+    # Translation leaves standard deviations unchanged and reduces accumulated
+    # rounding error when the level is large relative to its fluctuations.
+    offset = values[np.argmax(finite, axis=0), np.arange(c)]
+    frame = pd.DataFrame(values - offset)
+    sigma = (
+        frame.rolling(n_lags + 1, min_periods=max(2, (n_lags + 1) // 2))
+        .std(ddof=1)
+        .to_numpy(copy=True)
+    )
+    infinite_window = pd.DataFrame(np.isinf(x)).rolling(n_lags + 1, min_periods=1).sum()
+    sigma[infinite_window.to_numpy() > 0] = np.nan
+    sigma[:n_lags] = np.nan
+    with np.errstate(over="ignore"):
+        return sigma * scale
 
 
 def rolling_correlation(

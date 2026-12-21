@@ -366,12 +366,15 @@ not a queue of functions to reproduce one for one.
 | Bates distribution | Delegated and validated | Scaled SciPy Irwin–Hall passes independent support, shape and moment checks. The missing-feature proposal is closed. |
 | Library interoperability | Documented and tested | Seven runnable sklearn/VAR/rolling/EWMA blocks explain the retained convention differences. |
 | API reference coverage | Complete | All ten notebook-derived helper modules and public configuration dataclasses appear in the strict-built reference. |
+| Standard statistics | Integrated; validation recorded separately | SciPy handles inverse-Gaussian and sample-moment calculations; normal log-density supplies the lognormal PDF. pandas handles rolling volatility. Centered rolling correlation remains local after the high-offset comparison. |
 | Release 0.4.0 preparation | Prepared; publication open | Release notes, installed-artifact checks and compatible refs are recorded in the release guide. Authorize the release separately before tagging. |
 | CI and release workflow | Updated | Main, pull requests and releases share validation; exact artifacts are checked before publication. |
 
 The [integration audit](https://github.com/lcrmorin/QuantToolBox/blob/main/reports/integration-2026-12-21/summary.md)
-records 1,383 passing tests on both dependency profiles, 96 examples and the
-72-notebook run. See [release preparation](release_preparation.md) for reproduction.
+records the earlier 1,383-test implementation and its notebook run. The later
+[standard-statistics audit](https://github.com/lcrmorin/QuantToolBox/blob/main/reports/standard-statistics-2026-12-21/summary.md)
+records the additional replacements and compatibility checks. See
+[release preparation](release_preparation.md) for reproduction.
 
 ### Closed decisions
 

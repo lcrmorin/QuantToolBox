@@ -1,0 +1,123 @@
+{
+  "baseline": "e93ff12042143e8c01afa2df652dc05e6e0c0dcc",
+  "python": "3.10.21 (main, Aug 14 2026, 15:25:49) [Clang 22.1.3 ]",
+  "versions": {
+    "numpy": "1.26.0",
+    "scipy": "1.15.0",
+    "pandas": "2.2.2"
+  },
+  "timing_scope": "one warm-up, five paired repeats, complete calls; imports cached",
+  "rolling_volatility": [
+    {
+      "case": "returns",
+      "shape": [
+        6000,
+        4
+      ],
+      "n_lags": 60,
+      "method": 0,
+      "old_seconds": [
+        0.17639550007879734,
+        0.17843445902690291,
+        0.17184158391319215,
+        0.17196949990466237,
+        0.1724881250411272
+      ],
+      "new_seconds": [
+        0.0014012919273227453,
+        0.0012112499680370092,
+        0.0011621247977018356,
+        0.0011315420269966125,
+        0.0011193330865353346
+      ],
+      "median_speedup": 148.42478654808139,
+      "max_absolute_difference": 7.632783294297951e-17
+    },
+    {
+      "case": "missing",
+      "shape": [
+        6000,
+        4
+      ],
+      "n_lags": 60,
+      "method": 0,
+      "old_seconds": [
+        0.1755835001822561,
+        0.17683458304964006,
+        0.17585983290337026,
+        0.1765483331400901,
+        0.17444187495857477
+      ],
+      "new_seconds": [
+        0.0010918329935520887,
+        0.0011260421015322208,
+        0.001057166839018464,
+        0.0010895419400185347,
+        0.0010802079923450947
+      ],
+      "median_speedup": 161.4071257324694,
+      "max_absolute_difference": 6.418476861114186e-17
+    },
+    {
+      "case": "prices",
+      "shape": [
+        6000,
+        4
+      ],
+      "n_lags": 60,
+      "method": 1,
+      "old_seconds": [
+        0.17096462496556342,
+        0.17205316689796746,
+        0.1714636250399053,
+        0.17090249992907047,
+        0.17140020802617073
+      ],
+      "new_seconds": [
+        0.0010849589016288519,
+        0.0011676670983433723,
+        0.0010748340282589197,
+        0.00109149981290102,
+        0.0011620000004768372
+      ],
+      "median_speedup": 157.03182538402663,
+      "max_absolute_difference": 7.632783294297951e-17
+    }
+  ],
+  "rolling_correlation_counterexample": {
+    "local": [
+      0.9999999999999999,
+      0.9999999999999999,
+      0.9999999999999999,
+      0.9999999999999999,
+      0.9999999999999999,
+      0.9999999999999999,
+      0.9999999999999999,
+      0.9999999999999999
+    ],
+    "pandas": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -64.0
+    ],
+    "expected": 1.0
+  },
+  "inverse_gaussian_concentrated_cdf": [
+    0.00045340604027822547,
+    0.5063062555284609,
+    0.9987824514193928
+  ],
+  "source_files": {
+    "src/quanttoolbox/stats/dose_response.py": "a61cd1c7ee89eb9e1f0a2cd5eec90efc63fc9328260b945001cb6f2ebae77287",
+    "src/quanttoolbox/stats/scoring.py": "78bc179dad37366067198bc02b743e8d90727c39d5a2934a80436147122e4fb3",
+    "src/quanttoolbox/stats/moments.py": "32f29014ecd76c24c102821cd077732dc55dd876d1d8c38f669c8d5956724a0d",
+    "src/quanttoolbox/stats/__init__.py": "b47a716362e7bbe60fa9359ee9a7206aad87850eb9fd79cc066b7d91226727eb",
+    "src/quanttoolbox/stats/distributions.py": "0d2dd3d46d116b02787830707bbd7699103a112a3180b0b3e84d5c93f7934ca8",
+    "src/quanttoolbox/stats/multivariate.py": "dbc8277d5c6a9e4aab288b9b681ca12d35510aed56d4aec7592fc9d74769accd"
+  }
+}
