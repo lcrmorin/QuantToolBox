@@ -16,6 +16,11 @@ main; a documentation deployment does not publish a PyPI release.
   Failed solves never supply a previous portfolio as a new solution.
 - Bates CDF/PDF functions require a positive integer count and use SciPy's
   scaled Irwin–Hall distribution, including support boundaries and NaN handling.
+- Standard-statistics adapters preserve raw kurtosis, column-wise missingness and
+  rolling-volatility alignment. Invalid lag counts now fail explicitly. Positive
+  distributions return zero outside their support; concentrated inverse-Gaussian
+  CDFs avoid the former exponential overflow. Centering and scale normalization
+  retain meaningful sample moments and volatility at extreme locations/scales.
 - Earlier reliability changes affect invalid-input exceptions, explicit NaN
   failure results, post-fee backtest wealth, regression covariance and credit
   boundaries. Review the [changelog](https://github.com/lcrmorin/QuantToolBox/blob/main/CHANGELOG.md)
@@ -50,17 +55,17 @@ The validated pair is:
 
 | Repository | Compatible commit |
 |---|---|
-| QuantToolBox | [`eb3b3ac`](https://github.com/lcrmorin/QuantToolBox/commit/eb3b3ace98ebebb5516059e1bc851794d62a655b) |
-| HSF-Notebooks | [`18ca6f3`](https://github.com/lcrmorin/HSF-Notebooks/commit/18ca6f3c3b76ac25d20097b8d2b9b89d356f2b93) |
+| QuantToolBox | [`94424d5`](https://github.com/lcrmorin/QuantToolBox/commit/94424d57101dec2f026e2b99b062d8e1cebb1206) |
+| HSF-Notebooks | [`389c781`](https://github.com/lcrmorin/HSF-Notebooks/commit/389c781a20aaa24ea530bb41a3117d603eeceebf) |
 
-The [package audit](https://github.com/lcrmorin/QuantToolBox/blob/eb3b3ace98ebebb5516059e1bc851794d62a655b/reports/integration-2026-12-21/summary.md)
-records 1,383 passing tests on both dependency profiles and 96 worked examples.
-The [notebook audit](https://github.com/lcrmorin/HSF-Notebooks/blob/18ca6f3c3b76ac25d20097b8d2b9b89d356f2b93/reports/integration-2026-12-21/summary.md)
+The [package audit](https://github.com/lcrmorin/QuantToolBox/blob/94424d57101dec2f026e2b99b062d8e1cebb1206/reports/standard-statistics-2026-12-21/summary.md)
+records 1,427 passing tests on both dependency profiles and 96 worked examples.
+The [notebook audit](https://github.com/lcrmorin/HSF-Notebooks/blob/389c781a20aaa24ea530bb41a3117d603eeceebf/reports/standard-statistics-2026-12-21/summary.md)
 records 72 passing lessons, 949 executed cells and 435 figures. Numerical audits
 retain source hashes and actual kernel environments. Later documentation-only
 commits may refer to this pair without changing its numerical implementation.
 
-Use the [pinned notebook setup](https://github.com/lcrmorin/HSF-Notebooks/blob/18ca6f3c3b76ac25d20097b8d2b9b89d356f2b93/README.md#setup)
+Use the [pinned notebook setup](https://github.com/lcrmorin/HSF-Notebooks/blob/389c781a20aaa24ea530bb41a3117d603eeceebf/README.md#setup)
 for reproduction and its separate editable setup when developing changes together.
 
 ## Publication boundary

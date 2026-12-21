@@ -364,7 +364,7 @@ not a queue of functions to reproduce one for one.
 | Reusable portfolio solves | Integrated and validated | Frontier/target parity, feasibility and failure recovery pass; measured construction-inclusive speedups are recorded in the integration audit. |
 | Ridge, ElasticNet and Lasso paths | Integrated and validated | Current/minimum profiles cover rank-deficient fits, penalty conventions, ordering and endpoints. Named teaching algorithms remain. |
 | Bates distribution | Delegated and validated | Scaled SciPy Irwin–Hall passes independent support, shape and moment checks. The missing-feature proposal is closed. |
-| Library interoperability | Documented and tested | Seven runnable sklearn/VAR/rolling/EWMA blocks explain the retained convention differences. |
+| Library interoperability | Documented and tested | Eight runnable blocks explain statistical conventions and library mappings. |
 | API reference coverage | Complete | All ten notebook-derived helper modules and public configuration dataclasses appear in the strict-built reference. |
 | Standard statistics | Integrated; validation recorded separately | SciPy handles inverse-Gaussian and sample-moment calculations; normal log-density supplies the lognormal PDF. pandas handles rolling volatility. Centered rolling correlation remains local after the high-offset comparison. |
 | Release 0.4.0 preparation | Prepared; publication open | Release notes, installed-artifact checks and compatible refs are recorded in the release guide. Authorize the release separately before tagging. |
