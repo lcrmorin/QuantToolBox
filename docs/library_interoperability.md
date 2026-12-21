@@ -9,9 +9,14 @@ different. Explicit CCD, ADMM and primal/dual algorithms remain available for te
 ## Learning the methods and applying them
 
 The [HSF lesson catalogue](https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md)
-lists 72 paired lessons. Each has an implementation notebook for derivations,
+lists 74 paired lessons. Each has an implementation notebook for derivations,
 conventions and numerical comparisons, and a use-case notebook for data, scenarios,
 plots and interpretation. See the [reading guide](https://github.com/lcrmorin/HSF-Notebooks/blob/main/LESSONS.md).
+
+Begin with the six-topic [technical pre-course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/PRECOURSE.md)
+for numerical foundations, linear models, regularization, classification, LP/QP
+optimization and numerical methods. It reuses existing teaching algorithms and
+pairs them with library-based applications. DICE stays in the main HSF course.
 
 For example, calculating carbon budgets and comparing emissions pathways remain
 in the [carbon-budget use case](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/09a_carbon_budget_accounting.ipynb).

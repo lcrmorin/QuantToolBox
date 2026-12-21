@@ -56,18 +56,21 @@ The validated pair is:
 | Repository | Compatible commit |
 |---|---|
 | QuantToolBox | [`94424d5`](https://github.com/lcrmorin/QuantToolBox/commit/94424d57101dec2f026e2b99b062d8e1cebb1206) |
-| HSF-Notebooks | [`1170738`](https://github.com/lcrmorin/HSF-Notebooks/commit/1170738817864d120b2a6ba7276550fffb3a4a5c) |
+| HSF-Notebooks | [`46f6a11`](https://github.com/lcrmorin/HSF-Notebooks/commit/46f6a1154c874e532f1c8ebba5d3625daed62421) |
 
-The [package audit](https://github.com/lcrmorin/QuantToolBox/blob/94424d57101dec2f026e2b99b062d8e1cebb1206/reports/standard-statistics-2026-12-21/summary.md)
-records 1,427 passing tests on both dependency profiles and 96 worked examples.
-The [notebook audit](https://github.com/lcrmorin/HSF-Notebooks/blob/1170738817864d120b2a6ba7276550fffb3a4a5c/reports/lesson-pairs-2026-12-21/summary.md)
-records 72 lesson pairs: 144 passing notebooks, 1,399 executed cells and 443 figures,
-plus 25 runner/helper tests. All 166 data files are unchanged. Implementation
-comparisons and applied scenarios now have separate notebooks. Numerical audits
-retain source hashes and actual kernel environments. Later documentation-only
-commits may refer to this pair without changing its numerical implementation.
+The [package audit](https://github.com/lcrmorin/QuantToolBox/blob/main/reports/technical-precourse-2026-12-21/summary.md)
+records 1,427 passing tests on both dependency profiles, 96 worked examples, eight
+interoperability blocks, strict documentation and installed-artifact checks.
+The [notebook audit](https://github.com/lcrmorin/HSF-Notebooks/blob/46f6a1154c874e532f1c8ebba5d3625daed62421/reports/technical-precourse-2026-12-21/summary.md)
+records 74 lesson pairs: 148 passing notebooks, 1,427 executed cells and 459 figures,
+plus 28 runner/helper/navigation tests. All 166 data files are unchanged. The
+[technical pre-course](https://github.com/lcrmorin/HSF-Notebooks/blob/46f6a1154c874e532f1c8ebba5d3625daed62421/PRECOURSE.md) contains six topics; the remaining
+68 topics form the main HSF course, including DICE. Implementation comparisons
+and applied scenarios have separate notebooks. Numerical audits retain source
+hashes and actual kernel environments. Later documentation-only commits may refer
+to this pair without changing its numerical implementation.
 
-Use the [pinned notebook setup](https://github.com/lcrmorin/HSF-Notebooks/blob/1170738817864d120b2a6ba7276550fffb3a4a5c/README.md#setup)
+Use the [pinned notebook setup](https://github.com/lcrmorin/HSF-Notebooks/blob/46f6a1154c874e532f1c8ebba5d3625daed62421/README.md#setup)
 for reproduction and its separate editable setup when developing changes together.
 
 ## Publication boundary

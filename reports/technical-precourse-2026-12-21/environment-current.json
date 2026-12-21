@@ -1,0 +1,17 @@
+{
+  "python": "3.12.2 (main, Apr 27 2024, 08:42:29) [Clang 15.0.0 (clang-1500.3.9.4)]",
+  "executable": "/tmp/hsf-fix-env/bin/python",
+  "package_source": "/Users/lucasmorin/Desktop/hsf_project/QuantToolBox/src/quanttoolbox",
+  "source_sha256": "1ecc4ea43f3975ffaa5d6ec1e0727be0fabf11fc9e59e2eaad9d88e4521725ef",
+  "dependencies": {
+    "numpy": "2.3.5",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "scikit-learn": "1.9.1",
+    "cvxpy": "1.9.2",
+    "qpsolvers": "4.13.0",
+    "statsmodels": "0.14.6",
+    "matplotlib": "3.10.9",
+    "pytest": "9.1.1"
+  }
+}
