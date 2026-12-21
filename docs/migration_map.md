@@ -127,12 +127,12 @@ are relative to this repository. A test file means the behavior is checked in
 tests without a separate worked example.
 
 The 11 introductory MATLAB lessons in `tutorial/` are outside the package scope.
-The [paired lesson catalogue](https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md)
-separates implementation notebooks from use cases while retaining the existing
-application filenames. The source-to-destination mappings above still identify
-those applied lessons; each links to its methods companion.
+The [lesson catalogue](https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md)
+groups shared techniques in the pre-course and keeps one applied notebook per
+main-course lesson. The source-to-destination mappings above retain the existing
+application filenames; each lesson links to the relevant technical prerequisites.
 
-The companion [Python tutorial](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/00_tutorial.ipynb)
+The [numerical-foundations tutorial](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/implementations/00_tutorial.ipynb)
 covers introductory Python and NumPy.
 
 **Included?** records whether the example belongs in the package coverage count.
@@ -370,7 +370,7 @@ not a queue of functions to reproduce one for one.
 | Ridge, ElasticNet and Lasso paths | Integrated and validated | Current/minimum profiles cover rank-deficient fits, penalty conventions, ordering and endpoints. Named teaching algorithms remain. |
 | Bates distribution | Delegated and validated | Scaled SciPy Irwin–Hall passes independent support, shape and moment checks. The missing-feature proposal is closed. |
 | Library interoperability | Documented and tested | Eight runnable blocks explain statistical conventions and library mappings. |
-| Technical pre-course and paired lessons | Validated | Six pre-course topics and 68 main-course topics: 74 pairs (148 notebooks) pass independently. The [notebook audit](https://github.com/lcrmorin/HSF-Notebooks/blob/46f6a1154c874e532f1c8ebba5d3625daed62421/reports/technical-precourse-2026-12-21/summary.md) records 28 runner/helper/navigation tests and preserved data. DICE stays in Chapter 8. |
+| Technical pre-course and applied lessons | Validated | Seven technical pairs and 67 main-course applications: 74 lessons in 81 notebooks. All notebooks and 19 runner/navigation/structure tests pass; see the [consolidation audit](https://github.com/lcrmorin/HSF-Notebooks/blob/100428e4a842f294a47cb0e1c6d99450990770b6/reports/course-consolidation-2026-12-21/summary.md). DICE stays in Chapter 8. |
 | API reference coverage | Complete | All ten notebook-derived helper modules and public configuration dataclasses appear in the strict-built reference. |
 | Standard statistics | Integrated; validation recorded separately | SciPy handles inverse-Gaussian and sample-moment calculations; normal log-density supplies the lognormal PDF. pandas handles rolling volatility. Centered rolling correlation remains local after the high-offset comparison. |
 | Release 0.4.0 preparation | Prepared; publication open | Release notes, installed-artifact checks and compatible refs are recorded in the release guide. Authorize the release separately before tagging. |

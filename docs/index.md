@@ -33,7 +33,7 @@ pip install quanttoolbox
 - **[Library interoperability](library_interoperability.md)** — runnable recipes
   with explicit penalty, alignment and covariance conventions.
 - **[Technical pre-course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/PRECOURSE.md)** —
-  six topics with separate implementation and use-case notebooks, preparing the
+  seven topics with separate implementation and use-case notebooks, preparing the
   linear models, classifiers and numerical methods used in the HSF course.
 - **[Release preparation](release_preparation.md)** — compatibility notes and
   candidate validation before publication.

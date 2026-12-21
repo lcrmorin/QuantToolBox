@@ -9,24 +9,25 @@ different. Explicit CCD, ADMM and primal/dual algorithms remain available for te
 ## Learning the methods and applying them
 
 The [HSF lesson catalogue](https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md)
-lists 74 paired lessons. Each has an implementation notebook for derivations,
-conventions and numerical comparisons, and a use-case notebook for data, scenarios,
-plots and interpretation. See the [reading guide](https://github.com/lcrmorin/HSF-Notebooks/blob/main/LESSONS.md).
-
-Begin with the six-topic [technical pre-course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/PRECOURSE.md)
-for numerical foundations, linear models, regularization, classification, LP/QP
-optimization and numerical methods. It reuses existing teaching algorithms and
-pairs them with library-based applications. DICE stays in the main HSF course.
+lists 74 lessons in 81 notebooks. The seven-topic
+[technical pre-course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/PRECOURSE.md)
+contains shared derivations, numerical comparisons and paired library-based use
+cases. Each of the 67 main HSF lessons has one applied notebook with its own
+model-specific definitions, data, scenarios and interpretation. No notebook
+executes another notebook's code.
 
 For example, calculating carbon budgets and comparing emissions pathways remain
-in the [carbon-budget use case](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/09a_carbon_budget_accounting.ipynb).
-Its [implementation companion](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/implementations/09a_carbon_budget_accounting.ipynb)
-compares quadrature with analytical and piecewise-linear integration.
-Likewise, Lasso and SVM applications use the library-backed estimators, while
+in the [carbon-budget lesson](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/09a_carbon_budget_accounting.ipynb).
+Its model notes check the specific pathway formulas; general quadrature and
+interpolation are taught in the numerical-method pre-course. DICE stays in Chapter 8.
+
+Lasso and SVM applications use library-backed estimators, while
 [CCD/ADMM convergence](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/implementations/15b_lasso_regularization_path.ipynb)
 and [primal/dual SVM formulations](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/implementations/15d_svm_margins_and_duality.ipynb)
-have dedicated implementation notebooks. Applied feasibility checks stay beside
-portfolio results; a comparison of economic scenarios remains an application.
+remain explicit in the pre-course. Probability transforms, Markov chains and
+event-count algorithms are grouped in probability and simulation. See the
+[reading guide](https://github.com/lcrmorin/HSF-Notebooks/blob/main/LESSONS.md) and
+[migration catalogue](https://github.com/lcrmorin/HSF-Notebooks/blob/main/COURSE_MIGRATION.md).
 
 ## Running the recipes
 
