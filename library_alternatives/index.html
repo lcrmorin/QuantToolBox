@@ -1933,12 +1933,12 @@ The preceding implementation and comparison evidence remains under
 <tr>
 <td>Teaching regression</td>
 <td>Retained</td>
-<td><code>lasso_ccd</code>, <code>lasso_admm</code>, <code>elastic_net_ccd</code>, and the L1-budget solver retain their own algorithms. Notebook 15b demonstrates iteration histories and compares the general fit. General ElasticNet fitting has a separate library adapter; norm-budget interfaces remain local.</td>
+<td><code>lasso_ccd</code>, <code>lasso_admm</code>, <code>elastic_net_ccd</code>, and the L1-budget solver retain their own algorithms. The implementation companion of lesson 15b demonstrates iteration histories and compares the general fit; its use case uses the library backend. General ElasticNet fitting has a separate library adapter; norm-budget interfaces remain local.</td>
 </tr>
 <tr>
 <td>Linear soft-hinge SVM</td>
 <td>Implemented on main</td>
-<td><code>svm_classification</code> uses sklearn SVC. Explicit primal/dual APIs remain for hard margins, squared hinge, regression and teaching. Notebook 15d explains margins, slacks and dual support; no SVR replacement is claimed.</td>
+<td><code>svm_classification</code> uses sklearn SVC. Explicit primal/dual APIs remain for hard margins, squared hinge, regression and teaching. The implementation companion of lesson 15d explains margins, slacks and dual support; no SVR replacement is claimed.</td>
 </tr>
 <tr>
 <td>Repeated QP</td>
@@ -1973,7 +1973,7 @@ The preceding implementation and comparison evidence remains under
 <tr>
 <td>Small notebook helpers</td>
 <td>Delegated on main</td>
-<td>Ordinary coefficient fits use <code>lstsq</code>; 05e dose-response curves and 11abc row-wise <code>xpnd</code> call the package. IRR root selection and DICE timestep/unit conventions remain local.</td>
+<td>Ordinary coefficient fits use <code>lstsq</code>; 05e dose-response curves and 11abc row-wise <code>xpnd</code> call the package. Paired use cases also use SciPy normal distributions (12ij), Bates densities (16a), the Poisson-binomial PMF and stable lognormal density (16d), and the package L1 portfolio solver (16f). Independent formulas remain in implementation companions. IRR root selection and DICE timestep/unit conventions remain local.</td>
 </tr>
 <tr>
 <td>Vector roots</td>

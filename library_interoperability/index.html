@@ -1333,6 +1333,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#learning-the-methods-and-applying-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Learning the methods and applying them
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-the-recipes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running the recipes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#match-the-statistical-model-before-the-function-name" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1480,6 +1502,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#learning-the-methods-and-applying-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Learning the methods and applying them
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-the-recipes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running the recipes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#match-the-statistical-model-before-the-function-name" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1582,6 +1626,21 @@ scikit-learn directly when you need preprocessing, cross-validation or a predict
 pipeline, and statsmodels for ordinary VAR forecasting and diagnostics. The examples
 below show where results agree and where an apparently similar call means something
 different. Explicit CCD, ADMM and primal/dual algorithms remain available for teaching.</p>
+<h2 id="learning-the-methods-and-applying-them">Learning the methods and applying them<a class="headerlink" href="#learning-the-methods-and-applying-them" title="Permanent link">&para;</a></h2>
+<p>The <a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md">HSF lesson catalogue</a>
+lists 72 paired lessons. Each has an implementation notebook for derivations,
+conventions and numerical comparisons, and a use-case notebook for data, scenarios,
+plots and interpretation. See the <a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/LESSONS.md">reading guide</a>.</p>
+<p>For example, calculating carbon budgets and comparing emissions pathways remain
+in the <a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/09a_carbon_budget_accounting.ipynb">carbon-budget use case</a>.
+Its <a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/implementations/09a_carbon_budget_accounting.ipynb">implementation companion</a>
+compares quadrature with analytical and piecewise-linear integration.
+Likewise, Lasso and SVM applications use the library-backed estimators, while
+<a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/implementations/15b_lasso_regularization_path.ipynb">CCD/ADMM convergence</a>
+and <a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/implementations/15d_svm_margins_and_duality.ipynb">primal/dual SVM formulations</a>
+have dedicated implementation notebooks. Applied feasibility checks stay beside
+portfolio results; a comparison of economic scenarios remains an application.</p>
+<h2 id="running-the-recipes">Running the recipes<a class="headerlink" href="#running-the-recipes" title="Permanent link">&para;</a></h2>
 <p>Install the source checkout with <code>python -m pip install -e ".[sklearn,viz]"</code>.
 Run the Python blocks in page order. All inputs are small synthetic examples;
 the checks compare implementations, not forecasting performance on real data.</p>
