@@ -614,6 +614,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/library_fits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fit mixtures and regression
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/course_functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reuse course calculations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1448,45 +1504,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#package-work-plan" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Package work plan
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Package work plan">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#closed-decisions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Closed decisions
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#separate-work" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Separate work
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#implementation-conventions" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1498,10 +1515,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#course-integration-shorter-lessons" class="md-nav__link">
+  <a href="#course-derived-apis" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Course integration: shorter lessons
+        Course-derived APIs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#maintenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Maintenance
       
     </span>
   </a>
@@ -1531,7 +1559,7 @@
   <span class="md-ellipsis">
     
   
-    MATLAB bugs found
+    Source corrections
   
 
     
@@ -1615,7 +1643,7 @@
   <span class="md-ellipsis">
     
   
-    Release preparation
+    Development and release
   
 
     
@@ -1834,45 +1862,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#package-work-plan" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Package work plan
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Package work plan">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#closed-decisions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Closed decisions
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#separate-work" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Separate work
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#implementation-conventions" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1884,10 +1873,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#course-integration-shorter-lessons" class="md-nav__link">
+  <a href="#course-derived-apis" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Course integration: shorter lessons
+        Course-derived APIs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#maintenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Maintenance
       
     </span>
   </a>
@@ -1930,8 +1930,8 @@ they do not imply identical implementations or numerical results.</p>
 <p>Status: ✅ implemented and tested; 🟨 partly covered (see Notes). The table
 records toolbox source files by destination module, with standard-library
 equivalents listed <a href="#not-ported">below</a>. Python module paths are relative to
-<code>src/quanttoolbox/</code>. Maintenance and release work are tracked in the
-<a href="#current-package-work-plan-2026-12-20">current package work plan</a>.</p>
+<code>src/quanttoolbox/</code>. Development and release commands are in the
+<a href="../release_preparation/">maintenance guide</a>.</p>
 <table>
 <thead>
 <tr>
@@ -2084,7 +2084,7 @@ equivalents listed <a href="#not-ported">below</a>. Python module paths are rela
 <td><code>optim/proximal.py</code></td>
 <td><code>optim/proximal_L1.m</code>, <code>proximal_L2.m</code>, <code>proximal_Linfinity.m</code>, <code>proximal_bounds.m</code>, <code>proximal_equality.m</code>, <code>proximal_inequality.m</code>, <code>proximal_linear_constraints.m</code>, <code>proximal_max.m</code>, <code>proximal_turnover.m</code>, <code>soft_thresholding.m</code></td>
 <td>✅</td>
-<td>Python convergence checks corrected on 2026-12-20; independent feasibility/nearest-point tests, see MATLAB bugs found #5</td>
+<td>Independent feasibility and nearest-point checks, see MATLAB bugs found #5</td>
 </tr>
 <tr>
 <td><code>optim/quadprog.py</code></td>
@@ -2162,7 +2162,7 @@ equivalents listed <a href="#not-ported">below</a>. Python module paths are rela
 <td><code>stats/regression/lasso.py</code></td>
 <td><code>stats/regLassoCCD.m</code>, <code>regLassoADMM.m</code>, <code>regLasso.m</code>, <code>selectLasso.m</code>, <code>regElasticNet.m</code></td>
 <td>✅</td>
-<td>Standalone <code>selectLasso</code> wrapper intentionally not added after review: existing coefficient paths provide first-entry ordering, now demonstrated in notebook 15b with ties/never-active caveats</td>
+<td>Standalone <code>selectLasso</code> wrapper intentionally not added after review: existing coefficient paths provide first-entry ordering, demonstrated in the linear-models pre-course lesson with ties/never-active caveats</td>
 </tr>
 <tr>
 <td><code>stats/regression/ols.py</code></td>
@@ -2377,7 +2377,7 @@ application filenames; each lesson links to the relevant technical prerequisites
 covers introductory Python and NumPy.</p>
 <p><strong>Included?</strong> records whether the example belongs in the package coverage count.
 <strong>Status:</strong> ✅ covered; — excluded. The <code>selectLasso</code> use case is covered by
-existing coefficient paths and notebook 15b; no separate wrapper is planned.
+existing coefficient paths and the linear-models pre-course lesson; no separate wrapper is planned.
 Some examples retain the calculations without reproducing the original plotting
 or spreadsheet I/O.</p>
 <hr />
@@ -3277,7 +3277,7 @@ or spreadsheet I/O.</p>
 </tr>
 <tr>
 <td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/lasso3.m"><code>Examples/stats/lasso3.m</code></a></td>
-<td>Existing path API and <a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/15b_lasso_regularization_path.ipynb">lesson 15b</a></td>
+<td>Existing path API and <a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/00a_linear_models.ipynb#regularization">regularization lesson</a></td>
 <td>Yes</td>
 <td>✅</td>
 <td>First-entry ordering is covered without a separate wrapper</td>
@@ -3592,141 +3592,92 @@ or spreadsheet I/O.</p>
 </tbody>
 </table>
 <p>The 118 covered cases comprise 117 existing implementations/examples and one
-use case covered by existing APIs: <code>selectLasso</code> ordering in notebook 15b.
+use case covered by existing APIs: <code>selectLasso</code> ordering in the linear-models pre-course lesson.
 Coverage does not imply a separate Python file for every original script.</p>
-<p><a id="current-package-work-plan-2026-12-20"></a></p>
-<h2 id="package-work-plan">Package work plan<a class="headerlink" href="#package-work-plan" title="Permanent link">&para;</a></h2>
-<p>The active list covers integration and release preparation. Completed changes
-and their original validation records remain in the
-<a href="https://github.com/lcrmorin/QuantToolBox/blob/main/reports/roadmap-checkpoint-2026-12-20.md">historical work plan</a>.
-The <a href="../library_alternatives/#current-implementation-status">replacement tracker</a>
-records which numerical engines are used. Source coverage above is a catalogue,
-not a queue of functions to reproduce one for one.</p>
+<p><a id="notes-for-translators"></a></p>
+<h2 id="implementation-conventions">Implementation conventions<a class="headerlink" href="#implementation-conventions" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Algorithm settings use explicit configuration objects rather than MATLAB globals.</li>
+<li>Related MATLAB solver variants share Python implementations; source ancestry
+  does not imply a separate API for every file.</li>
+<li>MATLAB indices are one-based and arrays are column-major. Packing, reshape,
+  normalization and covariance conventions are documented by each Python API.</li>
+<li>Quadratic programs use the shared CVXPY-backed toolbox interface. Named
+  teaching algorithms retain their own iteration rules.</li>
+<li>Source corrections are checked against mathematical identities or independent
+  implementations; see <a href="../matlab_bugs_found/">documented corrections</a>.</li>
+</ul>
+<h2 id="course-derived-apis">Course-derived APIs<a class="headerlink" href="#course-derived-apis" title="Permanent link">&para;</a></h2>
+<p>These functions serve the companion HSF lessons. The notebooks keep explicit
+teaching implementations, comparisons, data loading and plotting.</p>
 <table>
 <thead>
 <tr>
-<th>Work</th>
-<th>State</th>
-<th>Next action or acceptance condition</th>
+<th>Calculation</th>
+<th>Public interface</th>
+<th>Course application</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Reusable portfolio solves</td>
-<td>Integrated and validated</td>
-<td>Frontier/target parity, feasibility and failure recovery pass; measured construction-inclusive speedups are recorded in the integration audit.</td>
+<td>Portfolio residuals and accepted LP weights</td>
+<td><code>portfolio.tracking_error.portfolio_constraint_diagnostics</code>, <code>checked_lp_weights</code></td>
+<td>Net-zero portfolio constraints</td>
 </tr>
 <tr>
-<td>Ridge, ElasticNet and Lasso paths</td>
-<td>Integrated and validated</td>
-<td>Current/minimum profiles cover rank-deficient fits, penalty conventions, ordering and endpoints. Named teaching algorithms remain.</td>
+<td>Maximum feasible carbon reduction</td>
+<td><code>portfolio.carbon.maximum_ci_reduction</code></td>
+<td>Equity and bond overlays</td>
 </tr>
 <tr>
-<td>Bates distribution</td>
-<td>Delegated and validated</td>
-<td>Scaled SciPy Irwin–Hall passes independent support, shape and moment checks. The missing-feature proposal is closed.</td>
+<td>Annual reduction for a target budget</td>
+<td><code>sustainable_finance.carbon.reduction_rate_for_budget</code></td>
+<td>Net-zero pathways</td>
 </tr>
 <tr>
-<td>Library interoperability</td>
-<td>Documented and tested</td>
-<td>Eight runnable blocks explain statistical conventions and library mappings.</td>
+<td>Finite homogeneous default counts</td>
+<td><code>credit.vasicek.finite_default_pmf</code></td>
+<td>Portfolio default distributions</td>
 </tr>
 <tr>
-<td>Technical pre-course and applied lessons</td>
-<td>Validated</td>
-<td>Seven combined technical lessons and 52 main-course notebooks. Chapter 8 groups related emissions and scenario applications; lesson titles describe their content. Execution evidence stays in maintenance records.</td>
+<td>Conditional rating transitions</td>
+<td><code>credit.vasicek.conditional_transition_probabilities</code></td>
+<td>Climate-factor rating scenarios</td>
 </tr>
 <tr>
-<td>API reference coverage</td>
-<td>Complete</td>
-<td>All ten notebook-derived helper modules and public configuration dataclasses appear in the strict-built reference.</td>
+<td>Generator transition curves and selected destinations</td>
+<td><code>credit.markov_chain.transition_curves</code>, <code>group_migration</code></td>
+<td>Ratings and transitions</td>
 </tr>
 <tr>
-<td>Standard statistics</td>
-<td>Integrated; validation recorded separately</td>
-<td>SciPy handles inverse-Gaussian and sample-moment calculations; normal log-density supplies the lognormal PDF. pandas handles rolling volatility. Centered rolling correlation remains local after the high-offset comparison.</td>
+<td>Cost/benefit appraisal</td>
+<td><code>sustainable_finance.appraisal.project_appraisal</code></td>
+<td>Project appraisal</td>
 </tr>
 <tr>
-<td>Release 0.4.0 preparation</td>
-<td>Prepared; publication open</td>
-<td>Release notes, installed-artifact checks and compatible refs are recorded in the release guide. Authorize the release separately before tagging.</td>
+<td>Incidence-based richness</td>
+<td><code>sustainable_finance.ecology.chao2_bias_corrected</code></td>
+<td>Biodiversity abundance</td>
 </tr>
 <tr>
-<td>CI and release workflow</td>
-<td>Updated</td>
-<td>Main, pull requests and releases share validation; exact artifacts are checked before publication.</td>
+<td>Atmospheric response and pulse forcing</td>
+<td><code>sustainable_finance.atmosphere</code></td>
+<td>Warming potentials and forcing</td>
 </tr>
 </tbody>
 </table>
-<p>The <a href="https://github.com/lcrmorin/QuantToolBox/blob/main/reports/integration-2026-12-21/summary.md">integration audit</a>
-records the earlier 1,383-test implementation and its notebook run. The later
-<a href="https://github.com/lcrmorin/QuantToolBox/blob/main/reports/standard-statistics-2026-12-21/summary.md">standard-statistics audit</a>
-records the additional replacements and compatibility checks. See
-<a href="../release_preparation/">release preparation</a> for reproduction.</p>
-<h3 id="closed-decisions">Closed decisions<a class="headerlink" href="#closed-decisions" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Publication, Python 3.10–3.13 and minimum-dependency CI, calendar integration,
-  projection fixes, special matrices, general Lasso/SVM APIs and the wording
-  review are complete. They are maintained features, not recurring porting tasks.</li>
-<li><code>selectLasso</code> needs no separate wrapper. Coefficient paths and notebook 15b cover
-  first-entry ordering, including ties and variables that never enter the path.</li>
-<li>Display/export helpers, duplicate examples and standard NumPy utilities remain
-  excluded. Reopen an exclusion only for a specific user requirement.</li>
-<li>The Gumbel3 PDF remains omitted pending a verified formula. Dataset-specific CDP
-  loading remains outside the general package until a concrete data consumer exists.</li>
-<li>OLS, restricted VARX, spline and root contracts remain supported. New numerical
-  backends require demonstrated compatibility and a measurable maintenance or user benefit.</li>
-<li>Historical audits, outputs and recovery copies are retained as evidence. Their
-  preservation does not imply active implementation work or authorize deletion.</li>
-</ul>
-<h3 id="separate-work">Separate work<a class="headerlink" href="#separate-work" title="Permanent link">&para;</a></h3>
-<p><a href="../library_alternatives/#upstream-follow-up-2026-12-20">Upstream PRs and ideas</a>
-have their own review and acceptance processes. They are not toolbox release
-features. Research protocols, proprietary-data acquisition and empirical studies
-remain in their owning projects. The notebook tracker records unavailable inputs
-without turning those omissions into unconditional package tasks.</p>
-<p><a id="notes-for-translators"></a></p>
-<h2 id="implementation-conventions">Implementation conventions<a class="headerlink" href="#implementation-conventions" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Every module still using MATLAB <code>global</code> state (ADMM/CCD tolerances,
-  MVO problem context, GMM/ML/Whittle settings) should take the
-  corresponding dataclass from <code>quanttoolbox.config</code> as an explicit
-  argument with a default instance.</li>
-<li><code>crb/</code> and <code>rpb/</code> together account for ~95 MATLAB files, many of them
-  near-identical solver variants (ADMM/CCD/Newton/fmincon x
-  unconstrained/box/linear constraints). These collapse into
-  <code>portfolio/risk_budgeting.py</code> as a single class — check the original
-  file names only to confirm behavioral parity during testing, not to
-  preserve a 1:1 file structure.</li>
-<li>MATLAB is 1-indexed and column-major; watch for off-by-one loop
-  bounds and <code>reshape</code>/<code>vec</code> ordering differences when porting
-  arithmetic directly.</li>
-<li><code>quadprog(...)</code> calls (MATLAB Optimization Toolbox) map to
-  <code>qpsolvers.solve_qp</code> or <code>cvxpy</code> — solver choice affects numerical
-  tolerance, so regression-test against the MATLAB output where
-  precision matters (e.g. SVM support vectors).</li>
-<li>When translating a formula that depends on a specific
-  scaling/normalization convention (e.g. a <code>2π</code> factor, a <code>1/n</code>
-  normalization), verify it against a known closed-form result or a
-  numerical derivative rather than trusting the transcription —
-  several bugs found during this port were exactly this kind of silent
-  scaling-factor mismatch.</li>
-</ul>
-<h2 id="course-integration-shorter-lessons">Course integration: shorter lessons<a class="headerlink" href="#course-integration-shorter-lessons" title="Permanent link">&para;</a></h2>
-<p>The current source adds <code>sustainable_finance/eeio.py</code> for the three Chapter 8
-input-output lessons, <code>sustainable_finance/dice.py</code> for the explicit DICE-2013R
-course calibration, and <code>solve_l1_linear_program</code> in <code>optim/l1_minimize.py</code> for
-constrained transformed absolute deviations in Chapter 11. These additions are available on repository main and remain unreleased on PyPI.</p>
-<p>The DICE course engine is separate from the historical <code>climate.py</code> interface:
-output columns, growth conventions and time-step handling are explicit. Existing
-historical calls retain their behavior. The five-year course trajectory is a
-compatibility target; shorter steps scale transfers, forcing ramps and land decay
-with time rather than repeating a five-year update.</p>
-<p>Workbook readers, chart layouts, long literal input tables and optional reference
-material remain in HSF-Notebooks. They are not new numerical package APIs.
-The welfare and grid-resolution lessons reuse existing APIs. The tests include
-independent small input-output economies, a CVXPY comparison for the LP and
-carbon mass/unit/first-step checks for DICE.</p>
+<p>Input-output footprints, carbon tiers and tax incidence use
+<code>sustainable_finance.eeio</code>. The explicit DICE-2013R course calibration uses
+<code>sustainable_finance.dice</code>, separately from the historical <code>climate</code> API.
+Constrained absolute-deviation objectives use <code>optim.l1_minimize.solve_l1_linear_program</code>.
+See <a href="../examples/course_functions/">worked examples</a> and
+<a href="../examples/climate_accounting/">climate accounting</a>.</p>
+<p><a id="current-package-work-plan-2026-12-20"></a></p>
+<h2 id="maintenance">Maintenance<a class="headerlink" href="#maintenance" title="Permanent link">&para;</a></h2>
+<p>Use the <a href="../release_preparation/">development and release guide</a> for supported
+dependencies and verification commands. <a href="../library_alternatives/">Library alternatives</a>
+records current numerical engines and compatibility boundaries. Upstream
+proposals and empirical research belong to their separate projects.</p>
 
 
 

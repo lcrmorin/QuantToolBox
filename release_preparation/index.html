@@ -23,7 +23,7 @@
     
     
       
-        <title>Release preparation - QuantToolBox</title>
+        <title>Development and release - QuantToolBox</title>
       
     
     
@@ -76,7 +76,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#release-preparation" class="md-skip">
+        <a href="#development-and-release" class="md-skip">
           Skip to content
         </a>
       
@@ -112,7 +112,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Release preparation
+              Development and release
             
           </span>
         </div>
@@ -599,6 +599,62 @@
     
   
     Trace emissions and climate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/library_fits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fit mixtures and regression
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/course_functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reuse course calculations
   
 
     
@@ -1250,7 +1306,7 @@
   <span class="md-ellipsis">
     
   
-    MATLAB bugs found
+    Source corrections
   
 
     
@@ -1343,7 +1399,7 @@
   <span class="md-ellipsis">
     
   
-    Release preparation
+    Development and release
   
 
     
@@ -1361,7 +1417,7 @@
   <span class="md-ellipsis">
     
   
-    Release preparation
+    Development and release
   
 
     
@@ -1387,10 +1443,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#compatibility-notes" class="md-nav__link">
+  <a href="#local-setup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Compatibility notes
+        Local setup
       
     </span>
   </a>
@@ -1398,10 +1454,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#candidate-checks" class="md-nav__link">
+  <a href="#checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Candidate checks
+        Checks
       
     </span>
   </a>
@@ -1409,10 +1465,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#notebook-compatibility" class="md-nav__link">
+  <a href="#build-and-verify-a-release-candidate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Notebook compatibility
+        Build and verify a release candidate
       
     </span>
   </a>
@@ -1420,10 +1476,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#publication-boundary" class="md-nav__link">
+  <a href="#compatibility" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Publication boundary
+        Compatibility
       
     </span>
   </a>
@@ -1473,10 +1529,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#compatibility-notes" class="md-nav__link">
+  <a href="#local-setup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Compatibility notes
+        Local setup
       
     </span>
   </a>
@@ -1484,10 +1540,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#candidate-checks" class="md-nav__link">
+  <a href="#checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Candidate checks
+        Checks
       
     </span>
   </a>
@@ -1495,10 +1551,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#notebook-compatibility" class="md-nav__link">
+  <a href="#build-and-verify-a-release-candidate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Notebook compatibility
+        Build and verify a release candidate
       
     </span>
   </a>
@@ -1506,10 +1562,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#publication-boundary" class="md-nav__link">
+  <a href="#compatibility" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Publication boundary
+        Compatibility
       
     </span>
   </a>
@@ -1536,93 +1592,60 @@
   
 
 
-<h1 id="release-preparation">Release preparation<a class="headerlink" href="#release-preparation" title="Permanent link">&para;</a></h1>
-<p>The next planned release is <strong>0.4.0</strong>. The changes are available on repository
-main; a documentation deployment does not publish a PyPI release.</p>
-<h2 id="compatibility-notes">Compatibility notes<a class="headerlink" href="#compatibility-notes" title="Permanent link">&para;</a></h2>
-<ul>
-<li>General Lasso, ElasticNet and linear soft-hinge SVM fits use the optional
-  <code>sklearn</code> extra. Named CCD, ADMM and primal/dual teaching algorithms remain.</li>
-<li>Penalty scaling, intercepts and standardization are explicit. See the
-  <a href="../library_interoperability/">interoperability recipes</a>.</li>
-<li>Ridge uses stable decomposition and retains effective degrees of freedom and
-  the existing finite-grid norm-budget interface. Duplicate columns no longer
-  require an invertible Gram matrix for the general ridge calculation.</li>
-<li>Portfolio frontiers reuse QPs only while matrices and penalties remain fixed.
-  Failed solves never supply a previous portfolio as a new solution.</li>
-<li>Bates CDF/PDF functions require a positive integer count and use SciPy's
-  scaled Irwin–Hall distribution, including support boundaries and NaN handling.</li>
-<li>Standard-statistics adapters preserve raw kurtosis, column-wise missingness and
-  rolling-volatility alignment. Invalid lag counts now fail explicitly. Positive
-  distributions return zero outside their support; concentrated inverse-Gaussian
-  CDFs avoid the former exponential overflow. Centering and scale normalization
-  retain meaningful sample moments and volatility at extreme locations/scales.</li>
-<li>Earlier reliability changes affect invalid-input exceptions, explicit NaN
-  failure results, post-fee backtest wealth, regression covariance and credit
-  boundaries. Review the <a href="https://github.com/lcrmorin/QuantToolBox/blob/main/CHANGELOG.md">changelog</a>
-  when upgrading; successful fits do not imply identical historical outputs.</li>
-</ul>
-<h2 id="candidate-checks">Candidate checks<a class="headerlink" href="#candidate-checks" title="Permanent link">&para;</a></h2>
-<p>Main branches and pull requests run the supported Python matrix and exact
-minimum-dependency profile. A separate job builds strict documentation, executes
-the examples, builds both distributions and checks an installed wheel outside
-the checkout. Releases call the same workflow before building their artifacts.</p>
-<p>The artifact gate verifies source contents and the typing marker in the wheel
-and source distribution, imports every installed module, and exercises selected
-new APIs. For a release, its metadata version must match the <code>v*</code> tag. The exact
-checked artifacts are uploaded for publication; the GitHub release is created
-only after PyPI publication succeeds.</p>
-<p>Run the artifact check from a checkout with the dependencies installed:</p>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>build<span class="w"> </span>--outdir<span class="w"> </span>/tmp/quanttoolbox-candidate
-python<span class="w"> </span>scripts/check_installed_artifact.py<span class="w"> </span>--dist-dir<span class="w"> </span>/tmp/quanttoolbox-candidate<span class="w"> </span>--report<span class="w"> </span>/tmp/quanttoolbox-installed.json
+<h1 id="development-and-release">Development and release<a class="headerlink" href="#development-and-release" title="Permanent link">&para;</a></h1>
+<p>The next planned release is 0.4.0. Work in a source checkout when using unreleased
+APIs; publishing documentation does not publish a Python package.</p>
+<h2 id="local-setup">Local setup<a class="headerlink" href="#local-setup" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev,docs,viz,sklearn,calendars]"</span><span class="w"> </span>build
 </code></pre></div>
-<p>Use a new empty output directory for each candidate. The temporary installation
-inherits dependencies but must import QuantToolBox from its own installed wheel.</p>
-<h2 id="notebook-compatibility">Notebook compatibility<a class="headerlink" href="#notebook-compatibility" title="Permanent link">&para;</a></h2>
-<p>The validated pair is:</p>
-<table>
-<thead>
-<tr>
-<th>Repository</th>
-<th>Compatible commit</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>QuantToolBox</td>
-<td><a href="https://github.com/lcrmorin/QuantToolBox/commit/115a341c6314172ad1a91d8ef046df25e47816bc"><code>115a341</code></a></td>
-</tr>
-<tr>
-<td>HSF-Notebooks</td>
-<td><a href="https://github.com/lcrmorin/HSF-Notebooks/commit/ea7fc05e06b646f8ebd98227b19e6cb5303d2059"><code>ea7fc05</code></a></td>
-</tr>
-</tbody>
-</table>
-<p>The <a href="https://github.com/lcrmorin/QuantToolBox/blob/115a341c6314172ad1a91d8ef046df25e47816bc/reports/shorter-lessons-2026-12-21/summary.md">package verification</a>
-records <strong>1,458 passing tests on both dependency profiles</strong>, <strong>97 worked examples</strong>,
-and a strict documentation build. The
-<a href="https://github.com/lcrmorin/HSF-Notebooks/blob/ea7fc05e06b646f8ebd98227b19e6cb5303d2059/reports/shorter-lessons-2026-12-21/summary.md">notebook execution record</a>
-records <strong>59 successful notebooks, 1,000 executed cells and 447 figures</strong>, plus
-<strong>24 passing notebook tests</strong>.</p>
-<p>The seven technical lessons retain the teaching algorithms; 52 main-course
-notebooks retain their applications and exercises. Shared EEIO, constrained-L1
-and explicit DICE course routines now live in the package. Plotting helpers,
-long input tables and optional references stay in the course repository.
-DICE remains in Chapter 8. Its five-year course trajectory is preserved;
-shorter steps use consistent time scaling. Historical climate APIs retain
-their existing conventions. All 166 original data files are unchanged.</p>
-<p>The <a href="https://github.com/lcrmorin/HSF-Notebooks/blob/ea7fc05e06b646f8ebd98227b19e6cb5303d2059/PRECOURSE.md">student guide</a>
-contains the learning route. Use the
-<a href="https://github.com/lcrmorin/HSF-Notebooks/blob/ea7fc05e06b646f8ebd98227b19e6cb5303d2059/README.md#setup">pinned setup</a>
-for reproduction, including its <code>course_support</code> folder. Use the separate
-editable setup when developing the repositories together.</p>
-<p>The <a href="https://github.com/lcrmorin/QuantToolBox/blob/3fd9176a7374b66217e39017355bb5f689fbaa54/docs/release_preparation.md">earlier release preparation</a>
-retains the preceding compatible pair and its artifact-check evidence.
-The current CI artifact gate must pass for the new candidate before a release.</p>
-<h2 id="publication-boundary">Publication boundary<a class="headerlink" href="#publication-boundary" title="Permanent link">&para;</a></h2>
-<p>Release preparation does not create a tag or publish artifacts. A <code>v*</code> tag starts
-the release workflow, including PyPI publication. Choose and authorize that
-publication separately after the candidate checks are complete.</p>
+<p>The supported floors are NumPy 1.26, SciPy 1.15, pandas 2.2.2,
+statsmodels 0.14.5 and CVXPY 1.6. Library-backed estimators require the optional
+sklearn extra (scikit-learn 1.4.2 or newer). Exact minimum versions are in
+<code>tests/minimum-dependencies.txt</code>; check them in a separate environment.</p>
+<h2 id="checks">Checks<a class="headerlink" href="#checks" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>ruff<span class="w"> </span>check<span class="w"> </span>src<span class="w"> </span>tests
+mypy<span class="w"> </span>src
+pytest
+mkdocs<span class="w"> </span>build<span class="w"> </span>--strict<span class="w"> </span>--site-dir<span class="w"> </span>/tmp/quanttoolbox-docs
+python<span class="w"> </span>scripts/check_examples.py
+python<span class="w"> </span>scripts/check_library_interoperability.py<span class="w"> </span>--report<span class="w"> </span>.artifacts/interoperability.json
+</code></pre></div>
+<p>Example checks write generated receipts to <code>.artifacts/</code>, which is ignored by
+Git. The reusable numerical comparison runner is
+<code>scripts/benchmarks/compare_numerics.py</code>; its optional dependencies are in the
+<code>benchmarks</code> extra. Its timings describe the selected workload, not a general
+performance guarantee.</p>
+<p>CI runs Python 3.10–3.13 and the minimum-dependency profile. It also checks the
+examples, documentation, source distribution and installed wheel. The companion
+<a href="https://github.com/lcrmorin/HSF-Notebooks">HSF course</a> documents how to execute its
+notebooks against an editable package checkout.</p>
+<h2 id="build-and-verify-a-release-candidate">Build and verify a release candidate<a class="headerlink" href="#build-and-verify-a-release-candidate" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>build<span class="w"> </span>--outdir<span class="w"> </span>/tmp/quanttoolbox-candidate
+python<span class="w"> </span>scripts/check_installed_artifact.py<span class="w"> </span>--dist-dir<span class="w"> </span>/tmp/quanttoolbox-candidate<span class="w"> </span>--report<span class="w"> </span>.artifacts/installed.json
+</code></pre></div>
+<p>Use a new empty output directory for each candidate. The artifact checker verifies
+source contents and the typing marker, imports every module from a temporary
+installation outside the checkout, and runs representative API checks.</p>
+<p>A <code>v*</code> tag triggers the release workflow and PyPI publication after CI succeeds.
+The checked artifacts are the ones published; the GitHub release follows a
+successful PyPI upload. Create a tag only when publication is intended.</p>
+<h2 id="compatibility">Compatibility<a class="headerlink" href="#compatibility" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Named CCD, ADMM and primal/dual teaching algorithms remain distinct from the
+  optional library-backed estimators. Penalty, intercept and scaling conventions
+  are explicit in <a href="../library_interoperability/">interoperability recipes</a>.</li>
+<li>Reusable portfolio solvers retain fixed structure only; failed solves do not
+  return a previous portfolio. Feasibility is checked in original constraint units.</li>
+<li>Discrete carbon budgets include both endpoint years and require integer years.
+  Continuous integration is a different convention. Compound reduction rates
+  lie in [0,1), initial cuts in [0,1], and emissions are nonnegative.</li>
+<li>Project appraisal reports absent or multiple IRRs. Conditional transition
+  probabilities retain omitted tail mass when a finite cutoff is requested.</li>
+<li>The explicit DICE course engine is separate from the historical climate API.
+  Model calibration, units and time steps must match the intended lesson.</li>
+</ul>
+<p>See the <a href="https://github.com/lcrmorin/QuantToolBox/blob/main/CHANGELOG.md">changelog</a>
+for other changes affecting invalid inputs, numerical failures and inference.</p>
 
 
 

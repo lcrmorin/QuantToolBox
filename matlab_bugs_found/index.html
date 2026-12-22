@@ -25,7 +25,7 @@
     
     
       
-        <title>MATLAB bugs found - QuantToolBox</title>
+        <title>Source corrections - QuantToolBox</title>
       
     
     
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              MATLAB bugs found
+              Source corrections
             
           </span>
         </div>
@@ -601,6 +601,62 @@
     
   
     Trace emissions and climate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/library_fits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fit mixtures and regression
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/course_functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reuse course calculations
   
 
     
@@ -1261,7 +1317,7 @@
   <span class="md-ellipsis">
     
   
-    MATLAB bugs found
+    Source corrections
   
 
     
@@ -1279,7 +1335,7 @@
   <span class="md-ellipsis">
     
   
-    MATLAB bugs found
+    Source corrections
   
 
     
@@ -1488,7 +1544,7 @@
   <span class="md-ellipsis">
     
   
-    Release preparation
+    Development and release
   
 
     
@@ -1670,10 +1726,8 @@ in the <strong>original MATLAB code</strong> — not porting mistakes, but bugs 
 were already present in the source being translated. This document
 records each one: what it is, how it was found, what its practical impact
 would have been, and how the Python port handles it.</p>
-<p>A separate, much longer list of <em>porting</em> bugs (mistakes introduced while
-translating and then caught by testing) is not reproduced here — see the
-"Notes for translators" section of <code>docs/migration_map.md</code> for those.
-This file is specifically about defects that predate the port.</p>
+<p>See <a href="../migration_map/#notes-for-translators">implementation conventions</a> for
+array ordering, indexing and normalization differences.</p>
 <hr />
 <h2 id="1-whittle-estimation-analytical-jacobian-is-missing-a-12-factor">1. Whittle estimation: analytical Jacobian is missing a <code>1/(2π)</code> factor<a class="headerlink" href="#1-whittle-estimation-analytical-jacobian-is-missing-a-12-factor" title="Permanent link">&para;</a></h2>
 <p><strong>Files:</strong> <code>ects/whittle_local_level.m</code> (<code>local_level_sdf_jacobian</code>),
@@ -1874,13 +1928,11 @@ primal-dual gap; a repeated iterate alone is insufficient. Individual inequaliti
 are projected as exact halfspaces. Upper-only bounds, zero-radius constraints and
 failed inner projections are handled explicitly. Risk budgeting propagates failed
 projections rather than consuming them as valid portfolios.</p>
-<p>The symmetric regression <code>v=[2,-1,2]</code>, <code>sum(x)=1</code>, <code>0&lt;=x&lt;=1</code> now returns
-<code>[0.5,0,0.5]</code>, not the falsely successful <code>[1,0,1]</code>. Independent CLARABEL programs
-agree within 2.90e-10 per coordinate across the recorded cases. Forty-one added
-regressions and 85 focused tests pass on Python 3.10/3.12. Evidence is retained in
-<code>reports/followup-2026-12-20/projection.md</code> and its neighboring logs/JSON, relative
-to the repository root. Nearly tangential sets can still exhaust iterations;
-that is an explicit failure, not a certified projection.</p>
+<p>The symmetric regression <code>v=[2,-1,2]</code>, <code>sum(x)=1</code>, <code>0&lt;=x&lt;=1</code> returns
+<code>[0.5,0,0.5]</code>, rather than the falsely successful <code>[1,0,1]</code>. Independent
+convex-program comparisons and failure cases are maintained in
+<code>tests/optim/test_projection_regressions.py</code>. Nearly tangential sets can still
+exhaust iterations; that is an explicit failure, not a certified projection.</p>
 <h2 id="6-test_mvo3m-silently-returns-wrong-portfolios-by-skipping-init_global">6. <code>test_mvo3.m</code> silently returns wrong portfolios by skipping <code>init_global</code><a class="headerlink" href="#6-test_mvo3m-silently-returns-wrong-portfolios-by-skipping-init_global" title="Permanent link">&para;</a></h2>
 <p><strong>File:</strong> <code>Examples/rpb/test_mvo3.m</code></p>
 <p><strong>The bug:</strong> every other example in this cluster (<code>test_mvo2.m</code>, <code>test_bl3.m</code>

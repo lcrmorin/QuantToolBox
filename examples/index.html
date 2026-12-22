@@ -790,6 +790,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="library_fits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fit mixtures and regression
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="course_functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reuse course calculations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1426,7 +1482,7 @@
   <span class="md-ellipsis">
     
   
-    MATLAB bugs found
+    Source corrections
   
 
     
@@ -1510,7 +1566,7 @@
   <span class="md-ellipsis">
     
   
-    Release preparation
+    Development and release
   
 
     
@@ -1708,10 +1764,11 @@
 <p>The guided pages include rendered plots and expandable code that creates them.
 Read the charts first; expand the code to reproduce them, running blocks in page order.
 Start with a guided example, then use the standalone scripts to investigate
-one assumption at a time. There are <strong>eight guided pages and 88 runnable scripts</strong>.
+one assumption at a time. The collection includes guided pages and runnable scripts.
 The catalogue lists each Python file, its learning goal and the MATLAB source
 files it draws on. The <a href="../migration_map/">source catalogue</a> also covers
 package modules, combined examples and sources without a separate Python file.</p>
+<p><a href="library_fits/">Mixture fitting and epsilon-insensitive regression</a> illustrates the general-use fitting APIs.</p>
 <h2 id="set-up-and-run">Set up and run<a class="headerlink" href="#set-up-and-run" title="Permanent link">&para;</a></h2>
 <p>These examples follow the unreleased <code>main</code> branch. Use a current local checkout,
 then install the package, plotting tools and optional estimator backend:</p>
@@ -1729,15 +1786,15 @@ A seed makes a demonstration reproducible; it does not validate the model.</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/check_examples.py
 </code></pre></div>
 <p>To regenerate the guided pages’ figures directly from their displayed code:</p>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/check_examples.py<span class="w"> </span>--render-plots<span class="w"> </span>--pattern<span class="w"> </span><span class="s2">"*.md"</span><span class="w"> </span>--report<span class="w"> </span>reports/guided-examples-execution.json
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/check_examples.py<span class="w"> </span>--render-plots<span class="w"> </span>--pattern<span class="w"> </span><span class="s2">"*.md"</span><span class="w"> </span>--report<span class="w"> </span>.artifacts/guided-examples-execution.json
 </code></pre></div>
 <p>Run these commands from the <code>QuantToolBox</code> repository root. The checker uses
 this checkout's <code>src/</code> directory, starts a fresh process for each script or
 guided page, and executes a page's Python blocks in reading order.</p>
-<p>The report in <code>reports/examples-execution.json</code> records output, warnings,
+<p>The report in <code>.artifacts/examples-execution.json</code> records output, warnings,
 completion status, source hashes, dependency versions, and duration. Each run
-replaces the selected report, including subset runs. To preserve an existing
-audit, pass a different <code>--report</code> path. <code>--render-plots</code> also overwrites the
+replaces the selected report, including subset runs. To preserve an earlier
+result, pass a different <code>--report</code> path. <code>--render-plots</code> also overwrites the
 referenced figures in <code>docs/assets/examples/</code>; ordinary checks render figures
 without saving them or opening windows.</p>
 <p>A successful exit is an execution check, not independent validation of a model.
@@ -2327,6 +2384,7 @@ no corresponding MATLAB script.</p>
 </tbody>
 </table>
 <p><a href="climate_accounting/">Input-output and climate scenarios</a> traces consumption footprints and compares mitigation paths.</p>
+<p><a href="course_functions/">Reuse course calculations</a>: constrained carbon ceilings, inverse budgets, project appraisal, finite default counts and parameterized physical responses.</p>
 
 
 
