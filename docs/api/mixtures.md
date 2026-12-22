@@ -3,7 +3,12 @@
 ## `mixtures.gaussian_mixture`
 
 !!! info "Python alternatives"
-    **Hybrid**: `sklearn.mixture.GaussianMixture` is more numerically robust (covariance regularization, multiple initializations, convergence diagnostics) for the *general* n-component EM-fitting step (`estimate_em_mixture`). **Keep** everything downstream of fitting — VaR/ES, risk contribution, risk budgeting, PDF/skewness under the mixture — since sklearn's `GaussianMixture` only fits parameters, nothing else.
+    `gaussian_mixture_fit` delegates ordinary two-component fitting to sklearn,
+    with multiple initializations, covariance regularization and explicit
+    convergence failures. Components are sorted by their first mean coordinate.
+    `estimate_em_mixture` retains explicit EM and externally fixed mixing weights.
+    Both return parameters usable by the mixture-risk functions.
+    See the [fitting example](../examples/library_fits.md).
 
 ::: quanttoolbox.mixtures.gaussian_mixture
 

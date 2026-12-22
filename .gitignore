@@ -28,3 +28,7 @@ htmlcov/
 data/raw/
 site/
 _to_delete/
+
+# Generated verification receipts and historical intermediate reports
+.artifacts/
+/reports/

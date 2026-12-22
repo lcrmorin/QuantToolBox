@@ -585,7 +585,7 @@ def upstream_probes():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--report", type=Path, default=ROOT / "reports/followup-2026-12-20/comparisons.json"
+        "--report", type=Path, default=ROOT / ".artifacts/numerical-comparisons.json"
     )
     parser.add_argument(
         "--require-ols-rank-safety",

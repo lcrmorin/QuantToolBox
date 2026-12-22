@@ -27,16 +27,15 @@ pip install quanttoolbox
 - **[Examples](examples/index.md)** — worked examples with plots and numerical results.
 - **[API reference](api/index.md)** — functions, parameters, and return values.
 - **[Source catalogue](migration_map.md)** — source files, Python implementations,
-  coverage notes, and maintenance plans.
+  and coverage notes.
 - **[Library alternatives](library_alternatives.md)** — when to use the toolbox
   and when an established Python library is a better fit.
 - **[Library interoperability](library_interoperability.md)** — runnable recipes
   with explicit penalty, alignment and covariance conventions.
 - **[Technical pre-course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/PRECOURSE.md)** —
-  seven lessons combining methods and worked examples, preparing the
+  core and optional lessons combining methods and worked examples, covering the
   linear models, classifiers and numerical methods used in the HSF course.
-- **[Release preparation](release_preparation.md)** — compatibility notes and
-  candidate validation before publication.
+- **[Development and release](release_preparation.md)** — local setup, checks and publication instructions.
 
 The package builds on Thierry Roncalli's QuantToolBox and *Handbook of
 Sustainable Finance* materials. Several portfolio lessons use examples from his

@@ -61,6 +61,8 @@ nav:
       - Fit spectral models: examples/whittle.md
       - Classify data: examples/svm.md
       - Trace emissions and climate: examples/climate_accounting.md
+      - Fit mixtures and regression: examples/library_fits.md
+      - Reuse course calculations: examples/course_functions.md
   - API Reference:
       - Overview: api/index.md
       - backtest: api/backtest.md
@@ -81,7 +83,7 @@ nav:
       - viz: api/viz.md
   - Sources and maintenance:
       - Source catalogue: migration_map.md
-      - MATLAB bugs found: matlab_bugs_found.md
+      - Source corrections: matlab_bugs_found.md
       - Library alternatives: library_alternatives.md
       - Library interoperability: library_interoperability.md
-      - Release preparation: release_preparation.md
+      - Development and release: release_preparation.md

@@ -1,6 +1,0 @@
-{
-  "src/quanttoolbox/optim/quadprog.py": "cca6deb59c4785ee5cf2e213330d6ec50b48afbd9267a6c97371a07750be2639",
-  "tests/optim/test_quadprog_reusable.py": "e790116f220b35ca045ba84680cfc6744bc962d97e2e48d076bc884c8fb15da6",
-  "docs/api/optim.md": "1d2146732b33a88849e1e0467c5edaa4d81ba6005ec5a7f4316963dada440c97",
-  "docs/examples/optim/reusable_qp.py": "d339fa370ddbd5eff4b26248dc2150e15910667c8cb7cac7cc8598514de3cf2a"
-}

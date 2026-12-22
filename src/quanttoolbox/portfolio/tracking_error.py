@@ -65,38 +65,131 @@ class PortfolioSolverDiagnostics:
         return self.max_constraint_violation <= self.feasibility_tolerance
 
 
-def _solver_diagnostics(
+def portfolio_constraint_diagnostics(
     w,
-    method,
-    success,
-    status,
-    message,
+    method="candidate",
+    success=True,
+    status="unchecked",
+    message="",
     a_eq=None,
     b_eq=None,
     c_ineq=None,
     d_ineq=None,
     lb=None,
     ub=None,
-):
+    *,
+    feasibility_tolerance=1e-6,
+) -> PortfolioSolverDiagnostics:
+    """Check a candidate against supplied constraints without changing its weights.
+
+    Equalities are ``a_eq @ w = b_eq`` and inequalities ``c_ineq @ w <= d_ineq``.
+    No budget or bounds are implicit. Scalar bounds broadcast; absent families
+    have empty residuals. Nonfinite candidates are rejected through diagnostics,
+    while malformed constraints raise ``ValueError``. ``success`` is the solver's
+    convergence flag: feasibility alone cannot turn solver failure into success.
+    Residuals and the absolute tolerance use the original constraint units.
+    """
     w = np.asarray(w, dtype=float)
-    empty = np.empty(0)
+    if w.ndim != 1 or not w.size:
+        raise ValueError("w must be a nonempty one-dimensional vector")
+    if not np.isfinite(feasibility_tolerance) or feasibility_tolerance < 0:
+        raise ValueError("feasibility_tolerance must be finite and nonnegative")
+
+    def linear_residual(matrix, rhs, slack=False):
+        if matrix is None and rhs is None:
+            return np.empty(0)
+        if matrix is None or rhs is None:
+            raise ValueError("constraint matrix and right-hand side must be supplied together")
+        matrix = np.atleast_2d(np.asarray(matrix, dtype=float))
+        rhs = np.atleast_1d(np.asarray(rhs, dtype=float))
+        if rhs.ndim == 2 and 1 in rhs.shape:
+            rhs = rhs.reshape(-1)
+        if matrix.ndim != 2 or matrix.shape != (rhs.size, w.size) or rhs.ndim != 1:
+            raise ValueError("constraint dimensions must match w and the right-hand side")
+        if not np.isfinite(matrix).all() or not np.isfinite(rhs).all():
+            raise ValueError("linear constraints must be finite")
+        if not np.isfinite(w).all():
+            return np.full(rhs.size, np.nan)
+        residual = matrix @ w - rhs
+        return -residual if slack else residual
+
+    def bound(value, default):
+        if value is None:
+            return np.full(w.shape, default)
+        value = np.asarray(value, dtype=float)
+        if value.ndim > 1 or np.any(np.isnan(value)):
+            raise ValueError("bounds must be scalars or vectors without NaN")
+        return np.broadcast_to(value, w.shape)
+
+    lower, upper = bound(lb, -np.inf), bound(ub, np.inf)
+    if np.any(lower > upper) or np.any(np.isposinf(lower)) or np.any(np.isneginf(upper)):
+        raise ValueError("bounds must define nonempty intervals")
+    finite = bool(np.isfinite(w).all())
     result = PortfolioSolverDiagnostics(
-        method=method,
+        method=str(method),
         success=bool(success),
         status=str(status),
         message=str(message),
-        equality_residual=(np.atleast_2d(a_eq) @ w - np.asarray(b_eq, dtype=float).reshape(-1))
-        if a_eq is not None
-        else empty,
-        inequality_slack=(np.asarray(d_ineq, dtype=float).reshape(-1) - np.atleast_2d(c_ineq) @ w)
-        if c_ineq is not None
-        else empty,
-        lower_slack=w - np.broadcast_to(lb, w.shape) if lb is not None else empty,
-        upper_slack=np.broadcast_to(ub, w.shape) - w if ub is not None else empty,
-        candidate_finite=bool(np.isfinite(w).all()),
+        equality_residual=linear_residual(a_eq, b_eq),
+        inequality_slack=linear_residual(c_ineq, d_ineq, slack=True),
+        lower_slack=(
+            (w - lower if finite else np.full(w.shape, np.nan)) if lb is not None else np.empty(0)
+        ),
+        upper_slack=(
+            (upper - w if finite else np.full(w.shape, np.nan)) if ub is not None else np.empty(0)
+        ),
+        feasibility_tolerance=float(feasibility_tolerance),
+        candidate_finite=finite,
     )
-    result.success = result.success and np.isfinite(w).all() and result.feasible
+    result.success = bool(result.success and result.feasible)
     return result
+
+
+# Keep the internal entry point for existing solver callers.
+_solver_diagnostics = portfolio_constraint_diagnostics
+
+
+def checked_lp_weights(
+    result,
+    n,
+    *,
+    a_eq=None,
+    b_eq=None,
+    c_ineq=None,
+    d_ineq=None,
+    lb=None,
+    ub=None,
+    feasibility_tolerance=1e-6,
+):
+    """Accept the first ``n`` LP variables only after convergence and feasibility.
+
+    ``result`` follows SciPy's ``OptimizeResult`` contract (x, success, status,
+    message). Extra epigraph variables are ignored. A failed, missing or
+    nonfinite candidate returns NaN weights and unsuccessful diagnostics.
+    Invalid dimensions raise. No constraint is implicitly added.
+    """
+    if isinstance(n, (bool, np.bool_)) or not isinstance(n, (int, np.integer)) or n <= 0:
+        raise ValueError("n must be a positive integer")
+    w = np.full(n, np.nan) if result.x is None else np.asarray(result.x, dtype=float)
+    if w.ndim != 1 or w.size < n:
+        raise ValueError("LP candidate must have at least n variables")
+    w = w[:n].copy()
+    status = {0: "optimal", 2: "infeasible", 3: "unbounded"}.get(result.status, "solver_failed")
+    diagnostics = portfolio_constraint_diagnostics(
+        w,
+        "HiGHS LP",
+        result.success,
+        status,
+        result.message,
+        a_eq,
+        b_eq,
+        c_ineq,
+        d_ineq,
+        lb,
+        ub,
+        feasibility_tolerance=feasibility_tolerance,
+    )
+    return (w if diagnostics.success else np.full(n, np.nan)), diagnostics
 
 
 @dataclass

@@ -1,5 +1,10 @@
 # `quanttoolbox.svm`
 
+`svm_regression` fits a linear epsilon-insensitive model with sklearn's SVR.
+It returns coefficients, per-row slacks and signed dual coefficients, with no
+automatic feature scaling. Least-squares SVM remains a separate teaching objective.
+See the [epsilon-tube example](../examples/library_fits.md).
+
 !!! info "General classification and teaching formulations"
     Use `svm_classification` for ordinary linear soft-margin hinge-loss
     classification. Follow the [development installation](../index.md#installation)

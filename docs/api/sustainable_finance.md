@@ -84,3 +84,18 @@ steps share the same physical coefficients and elapsed-year conventions.
 
 See [Input-output and climate scenarios](../examples/climate_accounting.md) for
 small plotted examples.
+
+## `sustainable_finance.appraisal`
+
+Appraise equally spaced cost and benefit schedules with explicit IRR outcomes.
+
+::: quanttoolbox.sustainable_finance.appraisal
+
+## `sustainable_finance.atmosphere`
+
+Specify atmospheric pool fractions, lifetimes and efficiencies; evaluate pulse
+responses, decay rates and analytic forcing integrals.
+
+::: quanttoolbox.sustainable_finance.atmosphere
+
+See [Reusable course calculations](../examples/course_functions.md) for worked examples.

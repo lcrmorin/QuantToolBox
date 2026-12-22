@@ -15,7 +15,7 @@ applies those techniques to financial and environmental questions. Its lessons
 use named parts for related applications and end with review exercises and
 suggested answers.
 
-[Regularization](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/15b_lasso_regularization_path.ipynb)
+[Regularization](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/00a_linear_models.ipynb#regularization)
 connects coefficient paths and CCD/ADMM convergence to model selection.
 [Classification](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/15d_svm_margins_and_duality.ipynb)
 connects logistic probabilities and SVM margins to a held-out evaluation.
@@ -358,3 +358,8 @@ that cross-validation fits preprocessing only on each training fold.
 These comparisons support direct-library recipes. They do not establish full
 interchangeability with the toolbox's restricted VARX result, specialized rolling
 modes or legacy EWMA initialization. The existing APIs retain those conventions.
+
+
+## Technical lessons
+
+The [optional comparison sequence](https://github.com/lcrmorin/HSF-Notebooks/blob/main/COMPARISONS.md) builds the algorithms before comparing libraries. It covers fourteen areas, including fixed-scale robust fitting, constrained estimators, state-space timing, numerical methods and portfolio objectives. General mixture/SVR fitting and spline delegation are documented in the [replacement tracker](library_alternatives.md#completed-technical-comparisons).

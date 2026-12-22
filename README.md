@@ -26,7 +26,7 @@ tools such as `qpsolvers`; it is not needed to solve toolbox QPs.
 The development branch dependency floors are NumPy 1.26, SciPy 1.15, pandas 2.2.2,
 statsmodels 0.14.5 and CVXPY 1.6. The optional sklearn backend requires
 scikit-learn 1.4.2. These avoid known missing APIs and binary-compatibility issues;
-[the replacement tracker](docs/library_alternatives.md) distinguishes development
+[library alternatives](docs/library_alternatives.md) distinguishes development
 changes from released capabilities.
 
 
@@ -55,10 +55,16 @@ print(result.pct_risk_contribution)  # ~equal, by construction
   generated from the docstrings.
 - [Library interoperability](https://lcrmorin.github.io/QuantToolBox/library_interoperability/) —
   runnable sklearn, VAR, rolling-statistics and EWMA recipes.
-- [Release preparation](https://lcrmorin.github.io/QuantToolBox/release_preparation/) —
-  compatibility notes, tested versions and publication checks.
+- [Development and release](https://lcrmorin.github.io/QuantToolBox/release_preparation/) —
+  local setup, checks and publication instructions.
 - [Source catalogue](https://lcrmorin.github.io/QuantToolBox/migration_map/)
   — source files, Python implementations, and coverage notes.
+
+## Source reference
+
+The original MATLAB files are in [reference/hsf_toolbox_matlab](reference/hsf_toolbox_matlab).
+The [source catalogue](docs/migration_map.md) maps them to Python implementations.
+Generated logs, benchmark receipts and build products stay outside version control.
 
 ## Acknowledgements
 

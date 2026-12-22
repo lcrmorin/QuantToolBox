@@ -80,6 +80,9 @@ from quanttoolbox.stats.distributions import bates_cdf
 from quanttoolbox.stats.regression.lasso import elastic_net_fit
 from quanttoolbox.stats.regression.ridge import ridge
 from quanttoolbox.optim.quadprog import ReusableQP
+from quanttoolbox.svm.svm import svm_regression
+from quanttoolbox.mixtures.gaussian_mixture import gaussian_mixture_fit
+from quanttoolbox.spline.spline import fit_smoothing_spline, evaluate_spline
 assert np.isclose(bates_cdf(0.5, 50), 0.5)
 x = np.array([[1., 1.], [2., 2.], [3., 3.]])
 y = np.array([1., 2., 3.])
@@ -87,6 +90,27 @@ assert np.all(np.isfinite(ridge(y, x, 0.)[0]))
 assert np.all(np.isfinite(elastic_net_fit(y, x, 0.2, 0.5).beta))
 qp = ReusableQP(np.eye(2))
 assert np.all(np.isfinite(qp.solve(np.ones(2))))
+assert np.isfinite(svm_regression(np.arange(5.), np.arange(5.)[:, None]).beta).all()
+assert gaussian_mixture_fit(np.r_[np.zeros(10), np.ones(10)]).converged
+knots = np.linspace(0, 4, 8)
+assert np.allclose(evaluate_spline(fit_smoothing_spline(knots, 2 * knots, p=0.5), knots), 2 * knots)
+from quanttoolbox.portfolio.carbon import maximum_ci_reduction
+from quanttoolbox.portfolio.tracking_error import portfolio_constraint_diagnostics
+from quanttoolbox.sustainable_finance.carbon import reduction_rate_for_budget
+from quanttoolbox.sustainable_finance.appraisal import project_appraisal
+from quanttoolbox.sustainable_finance.ecology import chao2_bias_corrected
+from quanttoolbox.sustainable_finance.atmosphere import integrated_radiative_forcing
+from quanttoolbox.credit.vasicek import finite_default_pmf, conditional_transition_probabilities
+from quanttoolbox.credit.markov_chain import group_migration
+assert maximum_ci_reduction([0.5, 0.5], [0, 10]).reduction == 1
+assert portfolio_constraint_diagnostics([0.5, 0.5], lb=0, ub=1).success
+assert reduction_rate_for_budget(2020, 2030, 750, 100, discrete=True) > 0
+assert project_appraisal([100, 0], [0, 110], 0.03).irr_status == "unique"
+assert np.isclose(chao2_bias_corrected([1, 1, 2, 0], 3), 10/3)
+assert integrated_radiative_forcing(10, 2, [1], [np.inf]) == 20
+assert np.isclose(finite_default_pmf(10, 0.1, 0.5).sum(), 1)
+assert np.allclose(conditional_transition_probabilities(np.eye(2), 0, 0), np.eye(2))
+assert np.isclose(group_migration([[-1, 1], [0, 0]], [1], [0], 1).item(), 1-np.exp(-1))
 Path(sys.argv[1]).write_text(json.dumps({"version": version("quanttoolbox"), "module_path": str(path),
                   "imported_modules": len(modules), "smoke_checks": "passed"}))
 """

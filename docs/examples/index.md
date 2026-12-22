@@ -3,10 +3,12 @@
 The guided pages include rendered plots and expandable code that creates them.
 Read the charts first; expand the code to reproduce them, running blocks in page order.
 Start with a guided example, then use the standalone scripts to investigate
-one assumption at a time. There are **eight guided pages and 88 runnable scripts**.
+one assumption at a time. The collection includes guided pages and runnable scripts.
 The catalogue lists each Python file, its learning goal and the MATLAB source
 files it draws on. The [source catalogue](../migration_map.md) also covers
 package modules, combined examples and sources without a separate Python file.
+
+[Mixture fitting and epsilon-insensitive regression](library_fits.md) illustrates the general-use fitting APIs.
 
 ## Set up and run
 
@@ -36,17 +38,17 @@ python scripts/check_examples.py
 To regenerate the guided pages’ figures directly from their displayed code:
 
 ```sh
-python scripts/check_examples.py --render-plots --pattern "*.md" --report reports/guided-examples-execution.json
+python scripts/check_examples.py --render-plots --pattern "*.md" --report .artifacts/guided-examples-execution.json
 ```
 
 Run these commands from the `QuantToolBox` repository root. The checker uses
 this checkout's `src/` directory, starts a fresh process for each script or
 guided page, and executes a page's Python blocks in reading order.
 
-The report in `reports/examples-execution.json` records output, warnings,
+The report in `.artifacts/examples-execution.json` records output, warnings,
 completion status, source hashes, dependency versions, and duration. Each run
-replaces the selected report, including subset runs. To preserve an existing
-audit, pass a different `--report` path. `--render-plots` also overwrites the
+replaces the selected report, including subset runs. To preserve an earlier
+result, pass a different `--report` path. `--render-plots` also overwrites the
 referenced figures in `docs/assets/examples/`; ordinary checks render figures
 without saving them or opening windows.
 
@@ -207,3 +209,5 @@ no corresponding MATLAB script.
 | [svm8.py](svm/svm8.py) | A larger simulated regression comparison | [`Examples/svm/svm8.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm8.m) |
 
 [Input-output and climate scenarios](climate_accounting.md) traces consumption footprints and compares mitigation paths.
+
+[Reuse course calculations](course_functions.md): constrained carbon ceilings, inverse budgets, project appraisal, finite default counts and parameterized physical responses.

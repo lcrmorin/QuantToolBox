@@ -1,7 +1,7 @@
 """Support vector machines for classification and regression.
 
-``svm_classification`` delegates linear soft-margin hinge-loss classification
-to scikit-learn. The explicit primal and dual functions retain QP formulations
+``svm_classification`` and ``svm_regression`` delegate ordinary linear
+hinge/epsilon-insensitive fitting to scikit-learn. Explicit functions retain QP formulations
 for teaching, hard margins, and other losses. These use ``solve_qp`` with the
 objective convention ``0.5 * x'Qx - R'x``. Numerical settings use ``SVMConfig``.
 """
@@ -53,7 +53,7 @@ def svm_classification(
 
     Install ``quanttoolbox[sklearn]`` to use this API. Iteration exhaustion or
     a nonfinite fit raises ``RuntimeError``. Hard margins, squared hinge loss
-    and SVM regression remain in the explicitly named teaching functions;
+    and least-squares SVM remain in the explicitly named teaching functions;
     they are not silently approximated by changing ``c`` here.
     """
     x = np.asarray(x, dtype=float)
@@ -232,7 +232,78 @@ class SVMRegressionResult:
     beta: np.ndarray
     xi: np.ndarray
     margin: float
-    alpha: np.ndarray | None = None  # dual only
+    alpha: np.ndarray | None = None  # signed dual coefficients for the general fit
+
+
+def svm_regression(
+    y: np.ndarray,
+    x: np.ndarray,
+    c: float = 1.0,
+    epsilon: float = 0.1,
+    *,
+    tol: float = 1e-8,
+    max_iter: int = 100000,
+) -> SVMRegressionResult:
+    """Fit linear epsilon-insensitive regression with scikit-learn's SVR.
+
+    Minimizes ``0.5 * ||beta||² + c * sum(max(abs(y-prediction)-epsilon, 0))``
+    with a free intercept. Features are not standardized. ``epsilon=0`` is
+    absolute-error regression with a quadratic coefficient penalty, not
+    least-squares SVM. Use the named primal/dual APIs for teaching or that
+    separate least-squares objective.
+
+    ``xi`` contains total epsilon-insensitive slack per observation; ``alpha``
+    contains signed dual coefficients in original row order (zero off support).
+    ``margin`` retains the result convention ``1 / ||beta||²``. Nonfinite
+    inputs are rejected; iteration exhaustion raises ``RuntimeError``.
+    Requires the optional ``quanttoolbox[sklearn]`` installation.
+    """
+    x = np.asarray(x, dtype=float)
+    y = np.asarray(y, dtype=float)
+    if y.ndim == 2 and y.shape[1] == 1:
+        y = y[:, 0]
+    if x.ndim != 2 or not all(x.shape):
+        raise ValueError("x must be a nonempty two-dimensional design matrix")
+    if y.ndim != 1 or len(y) != len(x):
+        raise ValueError("y must contain one response per row of x")
+    if not np.isfinite(x).all() or not np.isfinite(y).all():
+        raise ValueError("x and y must contain only finite values")
+    for name, value in (("c", c), ("tol", tol)):
+        if np.ndim(value) != 0 or not np.isfinite(value) or value <= 0:
+            raise ValueError(f"{name} must be a finite positive scalar")
+    if np.ndim(epsilon) != 0 or not np.isfinite(epsilon) or epsilon < 0:
+        raise ValueError("epsilon must be a finite nonnegative scalar")
+    if (
+        isinstance(max_iter, (bool, np.bool_))
+        or not isinstance(max_iter, (int, np.integer))
+        or max_iter <= 0
+    ):
+        raise ValueError("max_iter must be a positive integer")
+    try:
+        from sklearn.exceptions import ConvergenceWarning
+        from sklearn.svm import SVR
+    except ImportError as exc:
+        raise ImportError("svm_regression requires quanttoolbox[sklearn]") from exc
+    model = SVR(
+        kernel="linear", C=float(c), epsilon=float(epsilon), tol=float(tol), max_iter=int(max_iter)
+    )
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", ConvergenceWarning)
+            model.fit(x, y)
+    except ConvergenceWarning as exc:
+        raise RuntimeError("SVR did not converge; increase max_iter or rescale the design") from exc
+    if model.fit_status_ != 0:
+        raise RuntimeError("SVR did not converge")
+    beta = np.asarray(model.coef_[0], dtype=float).copy()
+    beta0 = float(model.intercept_[0])
+    alpha = np.zeros(len(y))
+    alpha[model.support_] = model.dual_coef_[0]
+    xi = np.maximum(np.abs(y - (beta0 + x @ beta)) - epsilon, 0.0)
+    if not all(np.isfinite(v).all() for v in (beta, beta0, alpha, xi)):
+        raise RuntimeError("SVR returned a nonfinite fit")
+    norm2 = float(beta @ beta)
+    return SVMRegressionResult(beta0, beta, xi, 1 / norm2 if norm2 else np.inf, alpha)
 
 
 def svm_regression_dual(

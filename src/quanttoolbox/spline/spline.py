@@ -1,6 +1,7 @@
 """Cubic smoothing splines: fit, evaluate, integrate, and invert.
 
-Fitting uses SciPy Cholesky routines on the dense smoothing system.
+Fitting delegates natural interpolation and smoothing to SciPy. A small
+three/four-knot system and the linear endpoint retain their explicit formulas.
 ``evaluate_spline`` selects values or derivatives through its ``order``
 argument; integration and inversion have dedicated functions.
 """
@@ -10,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.linalg import cho_factor, cho_solve
+from scipy.interpolate import CubicSpline, make_smoothing_spline
 
 
 @dataclass
@@ -35,61 +36,55 @@ def fit_smoothing_spline(
     p=1: pure interpolating spline (no smoothing). p=0: linear least-squares
     fit (maximum smoothing). Weights are divided by their mean before the
     fit, so the objective uses mean-one weights. x must be strictly increasing.
+    SciPy smoothing uses ``lam=(1-p)/p``; evaluation outside the knots keeps
+    the toolbox linear-extrapolation convention. Inputs must be finite,
+    weights positive and ``p`` in [0, 1].
     """
     x = np.asarray(x, dtype=float).flatten()
     y = np.asarray(y, dtype=float).flatten()
-    n = x.shape[0]
-    w_arr = np.ones(n) if w is None else np.asarray(w, dtype=float).flatten()
-    w_arr = w_arr / w_arr.mean()
-
-    t = 1 - p
-    n1, n2 = n - 1, n - 2
-
-    dx = x[1:] - x[:-1]
-    if np.any(dx <= 0):
-        raise ValueError("fit_smoothing_spline: x must be strictly increasing")
-
-    dy = (y[1:] - y[:-1]) / dx
-    dxi = 1.0 / dx
-
-    # R: (n2, n2) tridiagonal "integrated basis" matrix
-    r = np.zeros((n2, n2))
-    r[np.arange(n2), np.arange(n2)] = 2 * (dx[:n2] + dx[1 : n2 + 1])
-    if n2 > 1:
-        off = dx[1:n2]
-        r[np.arange(n2 - 1), np.arange(1, n2)] = off
-        r[np.arange(1, n2), np.arange(n2 - 1)] = off
-    r = r / 6
-
-    # Q: (n2, n) second-difference operator (note: n columns, matching the
-    # n original data points -- not n1 as a naive column count might
-    # suggest; verified against the original's rotater-based construction,
-    # which builds an n2 x n matrix before transposing).
-    q = np.zeros((n2, n))
-    q[np.arange(n2), np.arange(n2)] = dxi[:n2]
-    q[np.arange(n2), np.arange(1, n2 + 1)] = -dxi[:n2] - dxi[1 : n2 + 1]
-    q[np.arange(n2), np.arange(2, n2 + 2)] = dxi[1 : n2 + 1]
-
-    qw = t * (q @ np.diag(1.0 / w_arr) @ q.T) + p * r
-    qy = dy[1:n1] - dy[:n2]
-
-    try:
-        chol = cho_factor(qw)
-        u = cho_solve(chol, qy)
-    except np.linalg.LinAlgError:
-        chol = cho_factor(r)
-        u = cho_solve(chol, qy)
-
-    c2 = np.concatenate([[0.0], p * u, [0.0]])
-    u_step2 = (np.concatenate([u, [0.0]]) - np.concatenate([[0.0], u])) / dx  # length n1
-    c0 = y - (t / w_arr) * (np.concatenate([u_step2, [0.0]]) - np.concatenate([[0.0], u_step2]))
-    c3 = np.concatenate([(c2[1:] - c2[:n1]) / dx, [0.0]])
-
-    c1_part1 = (c0[1:] - c0[:n1]) / dx - dx * (c2[:n1] / 3 + c2[1:] / 6)
-    c1_last = c1_part1[n1 - 1] + dx[n1 - 1] * (c2[n1 - 1] + c2[n1]) / 2
-    c1 = np.concatenate([c1_part1, [c1_last]])
-
-    return SplineCoefficients(x=x, c0=c0, c1=c1, c2=c2, c3=c3)
+    weights = np.ones(len(x)) if w is None else np.asarray(w, dtype=float).flatten()
+    if len(x) < 2 or y.shape != x.shape or weights.shape != x.shape:
+        raise ValueError("x, y and w must have equal lengths of at least two")
+    if not all(np.isfinite(v).all() for v in (x, y, weights)):
+        raise ValueError("x, y and w must be finite")
+    if np.any(np.diff(x) <= 0) or np.any(weights <= 0):
+        raise ValueError("x must be strictly increasing and weights positive")
+    if np.ndim(p) != 0 or not np.isfinite(p) or not 0 <= p <= 1:
+        raise ValueError("p must be a finite scalar in [0, 1]")
+    weights = weights / weights.max()
+    weights = weights / weights.mean()
+    if p == 0 or len(x) == 2:
+        # The zero-roughness endpoint is a weighted straight line.
+        centered = x - x.mean()
+        design = np.column_stack([np.ones(len(x)), centered])
+        root_weights = np.sqrt(weights)
+        beta = np.linalg.lstsq(design * root_weights[:, None], y * root_weights, rcond=None)[0]
+        return SplineCoefficients(
+            x, design @ beta, np.full(len(x), beta[1]), np.zeros(len(x)), np.zeros(len(x))
+        )
+    if p == 1:
+        fitted = CubicSpline(x, y, bc_type="natural")
+    elif len(x) >= 5:
+        fitted = make_smoothing_spline(x, y, w=weights, lam=(1 - p) / p)
+    else:
+        # SciPy's smoothing API needs five knots. This small system covers
+        # the remaining three- and four-knot natural smoothing problems.
+        dx = np.diff(x)
+        R = np.diag((dx[:-1] + dx[1:]) / 3)
+        if len(x) == 4:
+            R += np.diag(dx[1:-1] / 6, 1) + np.diag(dx[1:-1] / 6, -1)
+        Q = np.zeros((len(x) - 2, len(x)))
+        for i in range(len(x) - 2):
+            Q[i, i : i + 3] = [1 / dx[i], -1 / dx[i] - 1 / dx[i + 1], 1 / dx[i + 1]]
+        u = np.linalg.solve((1 - p) * (Q / weights) @ Q.T + p * R, Q @ y)
+        values = y - (1 - p) / weights * (Q.T @ u)
+        fitted = CubicSpline(x, values, bc_type="natural")
+    # Store values and derivatives, not polynomial coefficients divided by
+    # factorials. Existing evaluation/integration/inversion retain this format.
+    c0, c1, c2, c3 = (np.asarray(fitted(x, nu=i), dtype=float).copy() for i in range(4))
+    c2[[0, -1]] = 0.0
+    c3[-1] = 0.0
+    return SplineCoefficients(x, c0, c1, c2, c3)
 
 
 def evaluate_spline(spline: SplineCoefficients, x: np.ndarray, order: int = 0) -> np.ndarray:

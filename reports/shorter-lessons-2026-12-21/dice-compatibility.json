@@ -1,9 +1,0 @@
-{
-  "comparison": "Full five-year trajectory against preserved course implementation, 2010\u20132200",
-  "shape": [
-    39,
-    10
-  ],
-  "max_absolute_difference": 8.881784197001252e-16,
-  "annual_step_change": "Heat exchange coefficient stays fixed; transfers, forcing ramp and land decay scale with elapsed years."
-}

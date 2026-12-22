@@ -5,6 +5,42 @@ All notable changes to this project are documented here. Versions follow
 
 ## [Unreleased] — planned 0.4.0
 
+### Reusable course functions
+
+- Add public portfolio constraint diagnostics and checked LP weights, sharing the
+  existing tracking-error solver checks, plus constrained carbon-reduction ceilings.
+- Add inverse carbon budgets, handling bracket endpoints and unattainable targets;
+  stabilize compound budgets at zero net growth and enforce integer discrete years.
+- Add finite homogeneous default-count probabilities, conditional rating transitions
+  and generator-based migration curves and derivatives.
+- Add project appraisal with explicit absent/multiple IRR outcomes, incidence-based
+  Chao2 richness, and parameterized atmospheric response/forcing integrals.
+- Keep explicit teaching implementations in six companion lessons and compare
+  them with the package before using the public APIs in the applications.
+
+### Technical comparisons and library fitting
+
+- Add `gaussian_mixture_fit` for sklearn-backed two-component Gaussian mixtures,
+  with reproducible starts, sorted component labels and explicit convergence
+  failures. Existing EM and fixed-weight estimation remain available.
+- Add `svm_regression` for linear epsilon-insensitive regression, with signed
+  dual coefficients and no implicit scaling. Explicit primal/dual and
+  least-squares SVM formulations retain their separate objectives.
+- Delegate standard natural interpolation and smoothing to SciPy, mapping
+  mean-one weights and `lambda=(1-p)/p`. Preserve the spline result format,
+  linear extrapolation, integration, inversion and small-knot cases. Reject
+  nonfinite inputs, nonpositive weights and smoothing weights outside [0, 1].
+- Document fourteen executable technical comparisons in the companion course,
+  including the distinct bounded risk-budget formulations and the stateful-root
+  and full-history EWMA contracts that prevent blanket substitution.
+
+### Shared course calculations
+
+- Add EEIO footprints, carbon-intensity tiers, propagation lengths and tax incidence.
+- Add an exact transformed-L1 linear program with general linear constraints.
+- Add explicit DICE-2013R course calibration and consistent supported time steps;
+  historical climate APIs retain their conventions.
+
 ### Standard statistics
 
 - Delegate inverse-Gaussian probabilities and densities to SciPy, fixing CDF
@@ -79,9 +115,8 @@ All notable changes to this project are documented here. Versions follow
   omnibus tests unavailable.
 - Whittle BFGS estimation applies configured tolerance and iteration limits and
   rejects unsupported optimizer names instead of silently ignoring controls.
-- Reproducible root/QP/library comparisons and individually scoped upstream
-  assessments are saved under `reports/followup-2026-12-20/`. Their performance
-  measurements do not represent a production backend switch.
+- Retain specialized root and estimator contracts where library comparisons
+  show different state, failure or inference behavior.
 
 ### Fixed
 

@@ -235,3 +235,31 @@ def fn_delta_t(
     mu_t = mu_long_t + mu_short_t
     delta_t = lambda_t - mu_t
     return delta_t, lambda_t, mu_long_t, mu_short_t, mu_t
+
+
+def chao2_bias_corrected(incidences, n_units):
+    """Bias-corrected incidence-based Chao2 richness estimate.
+
+    incidences counts occupied sampling units per species, not individuals.
+    Integers from zero through n_units are allowed; n_units is a positive integer.
+    Returns S_obs + (m-1)/m * Q1*(Q1-1)/(2*(Q2+1)), with Q1/Q2 counting species
+    in exactly one/two units. Empty or all-zero incidences return zero. The one-unit
+    correction is zero; that does not imply the pool is exhaustively sampled.
+    """
+    if (
+        isinstance(n_units, (bool, np.bool_))
+        or not isinstance(n_units, (int, np.integer))
+        or n_units <= 0
+    ):
+        raise ValueError("n_units must be a positive integer")
+    counts = np.asarray(incidences, dtype=float)
+    if (
+        counts.ndim != 1
+        or not np.isfinite(counts).all()
+        or np.any(counts != np.floor(counts))
+        or np.any((counts < 0) | (counts > n_units))
+    ):
+        raise ValueError("incidences must be integer counts between zero and n_units")
+    observed = np.count_nonzero(counts)
+    q1, q2 = np.count_nonzero(counts == 1), np.count_nonzero(counts == 2)
+    return float(observed + (n_units - 1) / n_units * q1 * (q1 - 1) / (2 * (q2 + 1)))

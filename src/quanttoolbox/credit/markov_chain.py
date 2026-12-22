@@ -72,3 +72,55 @@ def expected_hitting_time(p: np.ndarray, target_states: np.ndarray) -> np.ndarra
         np.fill_diagonal(a, exits.sum(axis=1))
         h[finite] = np.linalg.solve(a, np.ones(finite.size))
     return h
+
+
+def transition_curves(generator, times, *, order=0):
+    """Continuous-time transition matrices or time derivatives on a time grid.
+
+    Returns ``(len(times), states, states)`` for exp(t Q), or Q**order @ exp(t Q).
+    Q uses row-generator convention: nonnegative off-diagonals and zero row sums.
+    Times must be finite and nonnegative. Derivatives are signed, not probabilities.
+    No projection or clipping of an invalid generator is performed.
+    """
+    from scipy.linalg import expm
+
+    q = np.asarray(generator, dtype=float)
+    times = np.atleast_1d(np.asarray(times, dtype=float))
+    if q.ndim != 2 or not q.size or q.shape[0] != q.shape[1] or not np.isfinite(q).all():
+        raise ValueError("generator must be a finite nonempty square matrix")
+    off_diagonal = q.copy()
+    np.fill_diagonal(off_diagonal, 0)
+    if (
+        np.any(off_diagonal < 0)
+        or np.any(np.diag(q) > 0)
+        or not np.allclose(q.sum(axis=1), 0, atol=1e-10, rtol=0)
+    ):
+        raise ValueError("generator must have nonnegative off-diagonals and zero row sums")
+    if times.ndim != 1 or not np.isfinite(times).all() or np.any(times < 0):
+        raise ValueError("times must be a finite nonnegative scalar or one-dimensional grid")
+    if isinstance(order, (bool, np.bool_)) or not isinstance(order, (int, np.integer)) or order < 0:
+        raise ValueError("order must be a nonnegative integer")
+    power = np.linalg.matrix_power(q, order)
+    return np.array([power @ expm(t * q) for t in times]).reshape(len(times), len(q), len(q))
+
+
+def group_migration(generator, times, source, target, order=0):
+    """Probability of a destination set from each selected origin, or derivative.
+
+    source is a sequence of state indices; target is one index or a sequence of
+    distinct indices. The result is ``(len(times), len(source))``. Empty state
+    selections are allowed; duplicates and out-of-range indices are rejected.
+    """
+    curves = transition_curves(generator, times, order=order)
+    n = curves.shape[-1]
+
+    def indices(values):
+        a = np.atleast_1d(np.asarray(values))
+        if a.ndim != 1 or (a.size and not np.issubdtype(a.dtype, np.integer)):
+            raise ValueError("states must be integer indices")
+        if np.any((a < 0) | (a >= n)) or len(np.unique(a)) != a.size:
+            raise ValueError("state indices must be distinct and in range")
+        return a.astype(int)
+
+    origins, destinations = indices(source), indices(target)
+    return curves[:, origins][:, :, destinations].sum(axis=2)

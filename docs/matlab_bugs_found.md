@@ -10,10 +10,8 @@ were already present in the source being translated. This document
 records each one: what it is, how it was found, what its practical impact
 would have been, and how the Python port handles it.
 
-A separate, much longer list of *porting* bugs (mistakes introduced while
-translating and then caught by testing) is not reproduced here — see the
-"Notes for translators" section of `docs/migration_map.md` for those.
-This file is specifically about defects that predate the port.
+See [implementation conventions](migration_map.md#notes-for-translators) for
+array ordering, indexing and normalization differences.
 
 ---
 
@@ -259,13 +257,11 @@ are projected as exact halfspaces. Upper-only bounds, zero-radius constraints an
 failed inner projections are handled explicitly. Risk budgeting propagates failed
 projections rather than consuming them as valid portfolios.
 
-The symmetric regression `v=[2,-1,2]`, `sum(x)=1`, `0<=x<=1` now returns
-`[0.5,0,0.5]`, not the falsely successful `[1,0,1]`. Independent CLARABEL programs
-agree within 2.90e-10 per coordinate across the recorded cases. Forty-one added
-regressions and 85 focused tests pass on Python 3.10/3.12. Evidence is retained in
-`reports/followup-2026-12-20/projection.md` and its neighboring logs/JSON, relative
-to the repository root. Nearly tangential sets can still exhaust iterations;
-that is an explicit failure, not a certified projection.
+The symmetric regression `v=[2,-1,2]`, `sum(x)=1`, `0<=x<=1` returns
+`[0.5,0,0.5]`, rather than the falsely successful `[1,0,1]`. Independent
+convex-program comparisons and failure cases are maintained in
+`tests/optim/test_projection_regressions.py`. Nearly tangential sets can still
+exhaust iterations; that is an explicit failure, not a certified projection.
 
 ## 6. `test_mvo3.m` silently returns wrong portfolios by skipping `init_global`
 

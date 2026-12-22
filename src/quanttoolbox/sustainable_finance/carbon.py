@@ -91,17 +91,73 @@ def carbon_budget_compound_reduction(
     percent on the same inputs, so this is a real modeling choice, not a
     numerical-precision detail.
     """
-    if discrete:
-        years = np.arange(t0, t + 1)
-        decay = (1.0 - delta_r) * (1.0 if g_y is None else 1.0 + g_y)
-        return float(np.sum(ce_t0 * (1.0 - r_minus) * decay ** (years - t0)))
-
+    growth = 0.0 if g_y is None else g_y
+    if not np.isfinite([t0, t, delta_r, r_minus, ce_t0, growth]).all():
+        raise ValueError("carbon-budget inputs must be finite")
+    if t < t0 or not 0 <= delta_r < 1 or not 0 <= r_minus <= 1 or ce_t0 < 0 or growth <= -1:
+        raise ValueError(
+            "require t >= t0, rates in [0,1), initial cut in [0,1], emissions >= 0 and growth > -1"
+        )
+    initial = ce_t0 * (1 - r_minus)
     dt = t - t0
-    if g_y is None:
-        return ((1.0 - delta_r) ** dt - 1.0) / np.log(1.0 - delta_r) * (1.0 - r_minus) * ce_t0
-    return (
-        ((1.0 + g_y) ** dt * (1.0 - delta_r) ** dt - 1.0)
-        / (np.log(1.0 + g_y) + np.log(1.0 - delta_r))
-        * (1.0 - r_minus)
-        * ce_t0
-    )
+    log_factor = np.log1p(-delta_r) + np.log1p(growth)
+    if discrete:
+        if t0 != int(t0) or t != int(t):
+            raise ValueError("discrete budgets require integer years")
+        if initial == 0:
+            return 0.0
+        value = initial * np.exp(log_factor * np.arange(int(dt) + 1)).sum()
+    else:
+        if initial == 0:
+            return 0.0
+        # expm1 retains accuracy when decarbonization almost offsets growth.
+        value = initial * (dt if log_factor == 0 else np.expm1(dt * log_factor) / log_factor)
+    if not np.isfinite(value):
+        raise OverflowError("carbon budget exceeds floating-point range")
+    return float(value)
+
+
+def reduction_rate_for_budget(
+    t0: float,
+    t: float,
+    target_budget: float,
+    ce_t0: float,
+    *,
+    r_minus: float = 0.0,
+    g_y: float = 0.0,
+    bracket: tuple[float, float] = (0.0, 0.99),
+    discrete: bool = False,
+) -> float:
+    """Find the annual compound reduction meeting a cumulative budget.
+
+    Use the same emissions units and continuous/inclusive-integer convention as
+    ``carbon_budget_compound_reduction``. The increasing bracket must lie in
+    [0, 1). Endpoint roots are returned exactly. An unattainable target or a
+    rate-independent budget raises ``ValueError`` instead of silently returning
+    NaN or an arbitrary rate. A positive baseline and horizon identify the rate.
+    """
+    from scipy.optimize import brentq
+
+    bounds = np.asarray(bracket, dtype=float)
+    if bounds.shape != (2,) or not np.isfinite(bounds).all() or not 0 <= bounds[0] < bounds[1] < 1:
+        raise ValueError("bracket must contain two increasing rates in [0, 1)")
+    if not np.isfinite(target_budget) or target_budget < 0:
+        raise ValueError("target_budget must be finite and nonnegative")
+    if t <= t0 or ce_t0 <= 0 or r_minus >= 1:
+        raise ValueError("positive horizon and initial emissions after the cut are required")
+
+    def objective(rate):
+        return (
+            carbon_budget_compound_reduction(t0, t, rate, r_minus, ce_t0, g_y, discrete)
+            - target_budget
+        )
+
+    lower, upper = (float(v) for v in bounds)
+    f_lower, f_upper = objective(lower), objective(upper)
+    if f_lower == 0:
+        return lower
+    if f_upper == 0:
+        return upper
+    if f_lower < 0 or f_upper > 0:
+        raise ValueError("target budget is unattainable within the supplied bracket")
+    return float(brentq(objective, lower, upper, xtol=1e-13))

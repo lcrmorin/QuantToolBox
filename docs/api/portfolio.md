@@ -110,3 +110,9 @@ discussion.
 Decompose portfolio risk relative to a reference portfolio.
 
 ::: quanttoolbox.portfolio.attribution
+
+## `portfolio.carbon`
+
+Find the greatest carbon-intensity reduction allowed by all portfolio constraints.
+
+::: quanttoolbox.portfolio.carbon

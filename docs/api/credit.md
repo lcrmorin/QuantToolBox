@@ -16,12 +16,12 @@
 
 ## `credit.markov_chain`
 
-Expected time to reach a target rating set, with infinite times where arrival is not almost sure.
+Expected time to reach a target rating set, with infinite times where arrival is not almost sure. Generator-based transition curves and selected-destination migration probabilities support time derivatives.
 
 ::: quanttoolbox.credit.markov_chain
 
 ## `credit.vasicek`
 
-Single-factor credit thresholds and limiting portfolio default-rate distributions.
+Single-factor credit thresholds, conditional transition probabilities, finite default-count probabilities and limiting default-rate distributions.
 
 ::: quanttoolbox.credit.vasicek

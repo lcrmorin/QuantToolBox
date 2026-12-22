@@ -10,6 +10,7 @@ objective penalizes differences in risk-contribution-to-budget ratios.
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
@@ -397,6 +398,101 @@ class EMMixtureResult:
     pi2_t: np.ndarray
     n_iters: int
     converged: bool
+
+
+def gaussian_mixture_fit(
+    data: np.ndarray,
+    *,
+    random_state: int = 0,
+    n_init: int = 5,
+    reg_covar: float = 1e-6,
+    tol: float = 1e-6,
+    max_iter: int = 1000,
+) -> EMMixtureResult:
+    """Fit a two-component Gaussian mixture using scikit-learn.
+
+    Uses full covariances, learns both mixing weights, and orders components
+    by their first-coordinate mean (stable sorting for ties). Ordering is a
+    labeling convention, not identification of a stress regime. ``reg_covar``
+    is the nonnegative diagonal covariance regularizer in data-squared units.
+    ``tol`` is sklearn's per-observation lower-bound tolerance, unlike the
+    parameter-change tolerance of ``estimate_em_mixture``.
+
+    One-dimensional input is interpreted as univariate observations. Rows
+    containing NaN are omitted; responsibilities correspond to retained rows.
+    Infinities are rejected. At least two observations are required.
+    ``log_l`` is the total fitted log likelihood, not its average. Exhausted
+    iterations raise ``RuntimeError`` instead of returning an unfinished fit.
+
+    Requires ``quanttoolbox[sklearn]``. Use ``estimate_em_mixture`` for explicit
+    EM teaching or externally fixed weights; this API does not approximate
+    that distinct objective with estimated weights.
+    """
+    y = np.asarray(data, dtype=float)
+    if y.ndim == 1:
+        y = y[:, None]
+    if y.ndim != 2 or y.shape[1] == 0:
+        raise ValueError("data must be a vector or a nonempty-column matrix")
+    if np.isinf(y).any():
+        raise ValueError("data must not contain infinities")
+    y = y[~np.isnan(y).any(axis=1)]
+    if len(y) < 2:
+        raise ValueError("at least two complete observations are required")
+    for name, value in (("n_init", n_init), ("max_iter", max_iter)):
+        if (
+            isinstance(value, (bool, np.bool_))
+            or not isinstance(value, (int, np.integer))
+            or value <= 0
+        ):
+            raise ValueError(f"{name} must be a positive integer")
+    if (
+        isinstance(random_state, (bool, np.bool_))
+        or not isinstance(random_state, (int, np.integer))
+        or not 0 <= random_state < 2**32
+    ):
+        raise ValueError("random_state must be an integer in [0, 2**32)")
+    if np.ndim(tol) != 0 or not np.isfinite(tol) or tol <= 0:
+        raise ValueError("tol must be a finite positive scalar")
+    if np.ndim(reg_covar) != 0 or not np.isfinite(reg_covar) or reg_covar < 0:
+        raise ValueError("reg_covar must be a finite nonnegative scalar")
+    try:
+        from sklearn.exceptions import ConvergenceWarning
+        from sklearn.mixture import GaussianMixture
+    except ImportError as exc:
+        raise ImportError("gaussian_mixture_fit requires quanttoolbox[sklearn]") from exc
+    model = GaussianMixture(
+        n_components=2,
+        covariance_type="full",
+        random_state=int(random_state),
+        n_init=int(n_init),
+        reg_covar=float(reg_covar),
+        tol=float(tol),
+        max_iter=int(max_iter),
+    )
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", ConvergenceWarning)
+            model.fit(y)
+    except ConvergenceWarning as exc:
+        raise RuntimeError(
+            "Gaussian mixture did not converge; review scaling or iterations"
+        ) from exc
+    if not model.converged_:
+        raise RuntimeError("Gaussian mixture did not converge")
+    order = np.argsort(model.means_[:, 0], kind="stable")
+    weights, means, covariances = (
+        a[order].copy() for a in (model.weights_, model.means_, model.covariances_)
+    )
+    probabilities = model.predict_proba(y)[:, order]
+    log_l = float(model.score_samples(y).sum())
+    if not all(np.isfinite(v).all() for v in (weights, means, covariances, probabilities, log_l)):
+        raise RuntimeError("Gaussian mixture returned a nonfinite fit")
+    params = MixtureParams(
+        float(weights[0]), means[0], covariances[0], float(weights[1]), means[1], covariances[1]
+    )
+    return EMMixtureResult(
+        params, log_l, probabilities[:, 0], probabilities[:, 1], int(model.n_iter_), True
+    )
 
 
 def estimate_em_mixture(

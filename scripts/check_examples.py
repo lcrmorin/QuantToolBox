@@ -93,7 +93,7 @@ def main():
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--timeout", type=int, default=300)
     parser.add_argument("--pattern", default="*", help="Match filenames, e.g. 'svm*'")
-    parser.add_argument("--report", type=Path, default=ROOT / "reports/examples-execution.json")
+    parser.add_argument("--report", type=Path, default=ROOT / ".artifacts/examples-execution.json")
     args = parser.parse_args()
     paths = sorted(
         p

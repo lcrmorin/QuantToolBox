@@ -20,8 +20,8 @@ See [Library alternatives](library_alternatives.md) for implementation choices a
 Status: ✅ implemented and tested; 🟨 partly covered (see Notes). The table
 records toolbox source files by destination module, with standard-library
 equivalents listed [below](#not-ported). Python module paths are relative to
-`src/quanttoolbox/`. Maintenance and release work are tracked in the
-[current package work plan](#current-package-work-plan-2026-12-20).
+`src/quanttoolbox/`. Development and release commands are in the
+[maintenance guide](release_preparation.md).
 
 | Python destination file | MATLAB source files | Status | Notes |
 |---|---|---|---|
@@ -48,7 +48,7 @@ equivalents listed [below](#not-ported). Python module paths are relative to
 | `mixtures/jump_diffusion.py` | `mixture/jump_*.m`, `bivariate_lognormal_skewness.m`, `lognormal_moments.m`, `lognormal_skewness.m` | ✅ | |
 | `optim/bisection.py` | `optim/bisection.m`, `bisection2.m`, `explicit2implicit.m`, `implicit2explicit.m` | ✅ | |
 | `optim/projection.py` | `optim/projection_L1.m`, `projection_L2.m`, `projection_Linfinity.m`, `projection_box_L2.m` | ✅ | |
-| `optim/proximal.py` | `optim/proximal_L1.m`, `proximal_L2.m`, `proximal_Linfinity.m`, `proximal_bounds.m`, `proximal_equality.m`, `proximal_inequality.m`, `proximal_linear_constraints.m`, `proximal_max.m`, `proximal_turnover.m`, `soft_thresholding.m` | ✅ | Python convergence checks corrected on 2026-12-20; independent feasibility/nearest-point tests, see MATLAB bugs found #5 |
+| `optim/proximal.py` | `optim/proximal_L1.m`, `proximal_L2.m`, `proximal_Linfinity.m`, `proximal_bounds.m`, `proximal_equality.m`, `proximal_inequality.m`, `proximal_linear_constraints.m`, `proximal_max.m`, `proximal_turnover.m`, `soft_thresholding.m` | ✅ | Independent feasibility and nearest-point checks, see MATLAB bugs found #5 |
 | `optim/quadprog.py` | `optim/quadprog_bc_ccd.m`, `quadprog_lasso.m`, `quadprog_mixed_norm.m`, `quadprog_mixed2_norm.m`, `quadprog_ridge.m`, `quadprog_turnover.m`, `qp_hyperplane.m` | ✅ | |
 | `portfolio/black_litterman.py` | `rpb/compute_Black_Litterman_moments.m`, `implied_risk_premia.m` | ✅ | |
 | `portfolio/erc_mdp.py` | `rpb/compute_erc_portfolio.m`, `mloapa/compute_ERC_*.m`, `compute_MDP_ADMM.m` | ✅ | |
@@ -61,7 +61,7 @@ equivalents listed [below](#not-ported). Python module paths are relative to
 | `stats/moments.py` | `stats/skewness_coefficient.m`, `kurtosis_coefficient.m`, `herfindahl_index.m`, `mean_absolute_difference.m`, `cov2cor.m`, `cor2cov.m`, `corrx.m`, `pearson_correlation.m`, `active_share*.m`, `asynchronous_cov.m`, `weekly_cov.m`, `rolling_correlation.m`, `rolling_volatility.m` | ✅ | |
 | `stats/multivariate.py` | `stats/cdfbvn.m`, `pdfbvn.m`, `cdfbvt.m` | ✅ | `genz/*.m` superseded by `scipy`, see Library alternatives |
 | `stats/regression/kernel.py` | `stats/regKernelDensity.m`, `regKernelMean.m`, `regKernelQuantile.m`, `regKernelPayoff.m` | ✅ | |
-| `stats/regression/lasso.py` | `stats/regLassoCCD.m`, `regLassoADMM.m`, `regLasso.m`, `selectLasso.m`, `regElasticNet.m` | ✅ | Standalone `selectLasso` wrapper intentionally not added after review: existing coefficient paths provide first-entry ordering, now demonstrated in notebook 15b with ties/never-active caveats |
+| `stats/regression/lasso.py` | `stats/regLassoCCD.m`, `regLassoADMM.m`, `regLasso.m`, `selectLasso.m`, `regElasticNet.m` | ✅ | Standalone `selectLasso` wrapper intentionally not added after review: existing coefficient paths provide first-entry ordering, demonstrated in the linear-models pre-course lesson with ties/never-active caveats |
 | `stats/regression/ols.py` | `stats/regOLS.m`, `regCenter.m`, `regStandardize.m`, `regCND.m`, `regPCA.m` | ✅ | |
 | `stats/regression/quantile.py` | `stats/quantile_regression.m`, `qrCopulaNormal.m`, `qrCopulaStudent.m` | ✅ | |
 | `stats/regression/ridge.py` | `stats/regRidge.m`, `regRidge2.m` | ✅ | |
@@ -137,7 +137,7 @@ covers introductory Python and NumPy.
 
 **Included?** records whether the example belongs in the package coverage count.
 **Status:** ✅ covered; — excluded. The `selectLasso` use case is covered by
-existing coefficient paths and notebook 15b; no separate wrapper is planned.
+existing coefficient paths and the linear-models pre-course lesson; no separate wrapper is planned.
 Some examples retain the calculations without reproducing the original plotting
 or spreadsheet I/O.
 
@@ -294,7 +294,7 @@ or spreadsheet I/O.
 | [`Examples/stats/kernel1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/kernel1.m) | [`docs/examples/stats/kernel1.py`](examples/stats/kernel1.py) | Yes | ✅ | Gaussian kernel density on two correlated series |
 | [`Examples/stats/lasso1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/lasso1.m) | [`docs/examples/stats/lasso1.py`](examples/stats/lasso1.py) | Yes | ✅ | Lambda-sweep with R²/df/complexity reporting |
 | [`Examples/stats/lasso2.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/lasso2.m) | [`docs/examples/stats/lasso2.py`](examples/stats/lasso2.py) | Yes | ✅ | Penalized-form lasso path |
-| [`Examples/stats/lasso3.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/lasso3.m) | Existing path API and [lesson 15b](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/15b_lasso_regularization_path.ipynb) | Yes | ✅ | First-entry ordering is covered without a separate wrapper |
+| [`Examples/stats/lasso3.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/lasso3.m) | Existing path API and [regularization lesson](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/00a_linear_models.ipynb#regularization) | Yes | ✅ | First-entry ordering is covered without a separate wrapper |
 | [`Examples/stats/ml_ols.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/ml_ols.m) | [`docs/examples/stats/cov1.py`](examples/stats/cov1.py) | No | — | Helper for `cov1.m`, inlined directly into `cov1.py` |
 | [`Examples/stats/pca1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/pca1.m) | [`docs/examples/stats/pca1.py`](examples/stats/pca1.py) | Yes | ✅ |  |
 | [`Examples/stats/qreg1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/stats/qreg1.m) | [`docs/examples/stats/qreg1.py`](examples/stats/qreg1.py) | Yes | ✅ | Linear quantile regression at 9 tau levels |
@@ -350,105 +350,52 @@ or spreadsheet I/O.
 | **Total** | **138** | **20** | **118** | **118** | **0** |
 
 The 118 covered cases comprise 117 existing implementations/examples and one
-use case covered by existing APIs: `selectLasso` ordering in notebook 15b.
+use case covered by existing APIs: `selectLasso` ordering in the linear-models pre-course lesson.
 Coverage does not imply a separate Python file for every original script.
-
-<a id="current-package-work-plan-2026-12-20"></a>
-
-## Package work plan
-
-The active list covers integration and release preparation. Completed changes
-and their original validation records remain in the
-[historical work plan](https://github.com/lcrmorin/QuantToolBox/blob/main/reports/roadmap-checkpoint-2026-12-20.md).
-The [replacement tracker](library_alternatives.md#current-implementation-status)
-records which numerical engines are used. Source coverage above is a catalogue,
-not a queue of functions to reproduce one for one.
-
-| Work | State | Next action or acceptance condition |
-|---|---|---|
-| Reusable portfolio solves | Integrated and validated | Frontier/target parity, feasibility and failure recovery pass; measured construction-inclusive speedups are recorded in the integration audit. |
-| Ridge, ElasticNet and Lasso paths | Integrated and validated | Current/minimum profiles cover rank-deficient fits, penalty conventions, ordering and endpoints. Named teaching algorithms remain. |
-| Bates distribution | Delegated and validated | Scaled SciPy Irwin–Hall passes independent support, shape and moment checks. The missing-feature proposal is closed. |
-| Library interoperability | Documented and tested | Eight runnable blocks explain statistical conventions and library mappings. |
-| Technical pre-course and applied lessons | Validated | Seven combined technical lessons and 52 main-course notebooks. Chapter 8 groups related emissions and scenario applications; lesson titles describe their content. Execution evidence stays in maintenance records. |
-| API reference coverage | Complete | All ten notebook-derived helper modules and public configuration dataclasses appear in the strict-built reference. |
-| Standard statistics | Integrated; validation recorded separately | SciPy handles inverse-Gaussian and sample-moment calculations; normal log-density supplies the lognormal PDF. pandas handles rolling volatility. Centered rolling correlation remains local after the high-offset comparison. |
-| Release 0.4.0 preparation | Prepared; publication open | Release notes, installed-artifact checks and compatible refs are recorded in the release guide. Authorize the release separately before tagging. |
-| CI and release workflow | Updated | Main, pull requests and releases share validation; exact artifacts are checked before publication. |
-
-The [integration audit](https://github.com/lcrmorin/QuantToolBox/blob/main/reports/integration-2026-12-21/summary.md)
-records the earlier 1,383-test implementation and its notebook run. The later
-[standard-statistics audit](https://github.com/lcrmorin/QuantToolBox/blob/main/reports/standard-statistics-2026-12-21/summary.md)
-records the additional replacements and compatibility checks. See
-[release preparation](release_preparation.md) for reproduction.
-
-### Closed decisions
-
-- Publication, Python 3.10–3.13 and minimum-dependency CI, calendar integration,
-  projection fixes, special matrices, general Lasso/SVM APIs and the wording
-  review are complete. They are maintained features, not recurring porting tasks.
-- `selectLasso` needs no separate wrapper. Coefficient paths and notebook 15b cover
-  first-entry ordering, including ties and variables that never enter the path.
-- Display/export helpers, duplicate examples and standard NumPy utilities remain
-  excluded. Reopen an exclusion only for a specific user requirement.
-- The Gumbel3 PDF remains omitted pending a verified formula. Dataset-specific CDP
-  loading remains outside the general package until a concrete data consumer exists.
-- OLS, restricted VARX, spline and root contracts remain supported. New numerical
-  backends require demonstrated compatibility and a measurable maintenance or user benefit.
-- Historical audits, outputs and recovery copies are retained as evidence. Their
-  preservation does not imply active implementation work or authorize deletion.
-
-### Separate work
-
-[Upstream PRs and ideas](library_alternatives.md#upstream-follow-up-2026-12-20)
-have their own review and acceptance processes. They are not toolbox release
-features. Research protocols, proprietary-data acquisition and empirical studies
-remain in their owning projects. The notebook tracker records unavailable inputs
-without turning those omissions into unconditional package tasks.
 
 <a id="notes-for-translators"></a>
 
 ## Implementation conventions
 
-- Every module still using MATLAB `global` state (ADMM/CCD tolerances,
-  MVO problem context, GMM/ML/Whittle settings) should take the
-  corresponding dataclass from `quanttoolbox.config` as an explicit
-  argument with a default instance.
-- `crb/` and `rpb/` together account for ~95 MATLAB files, many of them
-  near-identical solver variants (ADMM/CCD/Newton/fmincon x
-  unconstrained/box/linear constraints). These collapse into
-  `portfolio/risk_budgeting.py` as a single class — check the original
-  file names only to confirm behavioral parity during testing, not to
-  preserve a 1:1 file structure.
-- MATLAB is 1-indexed and column-major; watch for off-by-one loop
-  bounds and `reshape`/`vec` ordering differences when porting
-  arithmetic directly.
-- `quadprog(...)` calls (MATLAB Optimization Toolbox) map to
-  `qpsolvers.solve_qp` or `cvxpy` — solver choice affects numerical
-  tolerance, so regression-test against the MATLAB output where
-  precision matters (e.g. SVM support vectors).
-- When translating a formula that depends on a specific
-  scaling/normalization convention (e.g. a `2π` factor, a `1/n`
-  normalization), verify it against a known closed-form result or a
-  numerical derivative rather than trusting the transcription —
-  several bugs found during this port were exactly this kind of silent
-  scaling-factor mismatch.
+- Algorithm settings use explicit configuration objects rather than MATLAB globals.
+- Related MATLAB solver variants share Python implementations; source ancestry
+  does not imply a separate API for every file.
+- MATLAB indices are one-based and arrays are column-major. Packing, reshape,
+  normalization and covariance conventions are documented by each Python API.
+- Quadratic programs use the shared CVXPY-backed toolbox interface. Named
+  teaching algorithms retain their own iteration rules.
+- Source corrections are checked against mathematical identities or independent
+  implementations; see [documented corrections](matlab_bugs_found.md).
 
-## Course integration: shorter lessons
+## Course-derived APIs
 
-The current source adds `sustainable_finance/eeio.py` for the three Chapter 8
-input-output lessons, `sustainable_finance/dice.py` for the explicit DICE-2013R
-course calibration, and `solve_l1_linear_program` in `optim/l1_minimize.py` for
-constrained transformed absolute deviations in Chapter 11. These additions are available on repository main and remain unreleased on PyPI.
+These functions serve the companion HSF lessons. The notebooks keep explicit
+teaching implementations, comparisons, data loading and plotting.
 
-The DICE course engine is separate from the historical `climate.py` interface:
-output columns, growth conventions and time-step handling are explicit. Existing
-historical calls retain their behavior. The five-year course trajectory is a
-compatibility target; shorter steps scale transfers, forcing ramps and land decay
-with time rather than repeating a five-year update.
+| Calculation | Public interface | Course application |
+|---|---|---|
+| Portfolio residuals and accepted LP weights | `portfolio.tracking_error.portfolio_constraint_diagnostics`, `checked_lp_weights` | Net-zero portfolio constraints |
+| Maximum feasible carbon reduction | `portfolio.carbon.maximum_ci_reduction` | Equity and bond overlays |
+| Annual reduction for a target budget | `sustainable_finance.carbon.reduction_rate_for_budget` | Net-zero pathways |
+| Finite homogeneous default counts | `credit.vasicek.finite_default_pmf` | Portfolio default distributions |
+| Conditional rating transitions | `credit.vasicek.conditional_transition_probabilities` | Climate-factor rating scenarios |
+| Generator transition curves and selected destinations | `credit.markov_chain.transition_curves`, `group_migration` | Ratings and transitions |
+| Cost/benefit appraisal | `sustainable_finance.appraisal.project_appraisal` | Project appraisal |
+| Incidence-based richness | `sustainable_finance.ecology.chao2_bias_corrected` | Biodiversity abundance |
+| Atmospheric response and pulse forcing | `sustainable_finance.atmosphere` | Warming potentials and forcing |
 
-Workbook readers, chart layouts, long literal input tables and optional reference
-material remain in HSF-Notebooks. They are not new numerical package APIs.
-The welfare and grid-resolution lessons reuse existing APIs. The tests include
-independent small input-output economies, a CVXPY comparison for the LP and
-carbon mass/unit/first-step checks for DICE.
+Input-output footprints, carbon tiers and tax incidence use
+`sustainable_finance.eeio`. The explicit DICE-2013R course calibration uses
+`sustainable_finance.dice`, separately from the historical `climate` API.
+Constrained absolute-deviation objectives use `optim.l1_minimize.solve_l1_linear_program`.
+See [worked examples](examples/course_functions.md) and
+[climate accounting](examples/climate_accounting.md).
+
+<a id="current-package-work-plan-2026-12-20"></a>
+
+## Maintenance
+
+Use the [development and release guide](release_preparation.md) for supported
+dependencies and verification commands. [Library alternatives](library_alternatives.md)
+records current numerical engines and compatibility boundaries. Upstream
+proposals and empirical research belong to their separate projects.
