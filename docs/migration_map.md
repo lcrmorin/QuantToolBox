@@ -93,7 +93,7 @@ no MATLAB function exists, the Python lesson is listed as the source.
 | No corresponding MATLAB function | [02a_ratings_and_transitions.ipynb](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/02a_ratings_and_transitions.ipynb) | [`src/quanttoolbox/credit/markov_chain.py`](https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/credit/markov_chain.py) | Expected hitting times; developed in the Python lesson. |
 | No corresponding MATLAB function | [13gj_conditional_default_and_portfolio_distributions.ipynb](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/13gj_conditional_default_and_portfolio_distributions.ipynb)<br>[13hi_lgd_models_and_calibration.ipynb](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/13hi_lgd_models_and_calibration.ipynb) | [`src/quanttoolbox/credit/vasicek.py`](https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/credit/vasicek.py) | Vasicek credit formulas; developed in the Python lessons. |
 | No corresponding MATLAB function | [Net-zero portfolio optimization](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/11fghil_net_zero_pathways_portfolios_and_risk.ipynb#part-11hi) | [`src/quanttoolbox/linalg/rank_reduction.py`](https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/linalg/rank_reduction.py) | Equality-constraint preprocessing; developed in the Python lesson. |
-| [`HSF/11. Portfolio Optimization/chap11_net_zero5.m`](https://github.com/lcrmorin/hfs-archive/blob/main/HSF/11.%20Portfolio%20Optimization/chap11_net_zero5.m) | [Net-zero portfolio optimization](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/11fghil_net_zero_pathways_portfolios_and_risk.ipynb#part-11hi) | [`src/quanttoolbox/optim/l1_minimize.py`](https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/optim/l1_minimize.py) | Generalized smooth L1 objective from the duration-neutral portfolio example. |
+| [`HSF/11. Portfolio Optimization/chap11_net_zero5.m`](https://github.com/lcrmorin/hfs-archive/blob/main/HSF/11.%20Portfolio%20Optimization/chap11_net_zero5.m) | [Net-zero portfolio optimization](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/11fghil_net_zero_pathways_portfolios_and_risk.ipynb#part-11hi) | [`src/quanttoolbox/optim/l1_minimize.py`](https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/optim/l1_minimize.py) | Direct SLSQP comparison plus an exact transformed-L1 epigraph LP with general linear constraints for the duration-neutral portfolio example. |
 | No corresponding MATLAB function | [03b_pastor_pedersen_te.ipynb](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/03b_pastor_pedersen_te.ipynb) | [`src/quanttoolbox/portfolio/attribution.py`](https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/portfolio/attribution.py) | Reference-portfolio beta decomposition; developed in the Python lesson. |
 | [`HSF/2. ESG Scoring/chap2_scoring9.m`](https://github.com/lcrmorin/hfs-archive/blob/main/HSF/2.%20ESG%20Scoring/chap2_scoring9.m)<br>[`HSF/2. ESG Scoring/chap2_scoring10.m`](https://github.com/lcrmorin/hfs-archive/blob/main/HSF/2.%20ESG%20Scoring/chap2_scoring10.m) | [02b_scoring_methodology.ipynb](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/02b_scoring_methodology.ipynb) | [`src/quanttoolbox/stats/scoring.py`](https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/stats/scoring.py) | Score transformations and aggregation. |
 | [`HSF/5. Impact Investing/blended_finance_simulation.m`](https://github.com/lcrmorin/hfs-archive/blob/main/HSF/5.%20Impact%20Investing/blended_finance_simulation.m) | [05a_impact_market_instruments.ipynb](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/05a_impact_market_instruments.ipynb) | [`src/quanttoolbox/sustainable_finance/impact.py`](https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/sustainable_finance/impact.py) | Blended-finance cash flows and loss allocation. |
@@ -433,3 +433,22 @@ without turning those omissions into unconditional package tasks.
   numerical derivative rather than trusting the transcription —
   several bugs found during this port were exactly this kind of silent
   scaling-factor mismatch.
+
+## Course integration: shorter lessons
+
+The current source adds `sustainable_finance/eeio.py` for the three Chapter 8
+input-output lessons, `sustainable_finance/dice.py` for the explicit DICE-2013R
+course calibration, and `solve_l1_linear_program` in `optim/l1_minimize.py` for
+constrained transformed absolute deviations in Chapter 11. These additions are available on repository main and remain unreleased on PyPI.
+
+The DICE course engine is separate from the historical `climate.py` interface:
+output columns, growth conventions and time-step handling are explicit. Existing
+historical calls retain their behavior. The five-year course trajectory is a
+compatibility target; shorter steps scale transfers, forcing ramps and land decay
+with time rather than repeating a five-year update.
+
+Workbook readers, chart layouts, long literal input tables and optional reference
+material remain in HSF-Notebooks. They are not new numerical package APIs.
+The welfare and grid-resolution lessons reuse existing APIs. The tests include
+independent small input-output economies, a CVXPY comparison for the LP and
+carbon mass/unit/first-step checks for DICE.

@@ -1,9 +1,11 @@
-"""Carbon-cycle and temperature dynamics from DICE-2016.
+"""Historical fixed-convention carbon-cycle and temperature helpers.
 
 State-transition matrices link industrial emissions to atmospheric carbon
 and global temperature. Forward simulation accepts GDP and mitigation paths
 as Python callables. Physical constants and initial 2015 conditions use
-Nordhaus's DICE-2016 calibration and are fixed in this implementation.
+the historical toolbox conventions and are fixed in this implementation.
+These routines are retained for compatibility; they are not interchangeable
+with the explicit DICE-2013R course calibration in ``sustainable_finance.dice``.
 """
 
 from __future__ import annotations
@@ -48,7 +50,8 @@ def dice_temperature_matrix(
     `scale` converts `delta_t` into seconds (default: `delta_t` is in
     years, `scale = 365.25 * 24 * 3600`). `method=2` instead derives `xi_t`
     from the standard 5-year-step calibration matrix via a matrix power
-    (``xi_t_5 ** (delta_t_years / 5)``) rather than reconstructing it from
+    (``xi_t_5 ** (1 / 5)``), retaining the historical one-year step
+    regardless of ``delta_t``, rather than reconstructing it from
     the underlying continuous-time physical constants.
     """
     if scale is None:

@@ -1,0 +1,29 @@
+{
+  "package_source_sha256": "5f451b1d7351883e7e668fc0cd6666e2dee944dc051c3b4d16ded266b9fbd594",
+  "profiles": [
+    {
+      "executable": "/tmp/hsf-fix-env/bin/python",
+      "python": "3.12.2 (main, Apr 27 2024, 08:42:29) [Clang 15.0.0 (clang-1500.3.9.4)]",
+      "source": "/Users/lucasmorin/Desktop/hsf_project/QuantToolBox/src/quanttoolbox/__init__.py",
+      "dependencies": {
+        "numpy": "2.3.5",
+        "scipy": "1.18.0",
+        "pandas": "3.0.5",
+        "cvxpy": "1.9.2",
+        "statsmodels": "0.14.6"
+      }
+    },
+    {
+      "executable": "/tmp/hsf-replacement-min-env/bin/python",
+      "python": "3.10.21 (main, Aug 14 2026, 15:25:49) [Clang 22.1.3 ]",
+      "source": "/Users/lucasmorin/Desktop/hsf_project/QuantToolBox/src/quanttoolbox/__init__.py",
+      "dependencies": {
+        "numpy": "1.26.0",
+        "scipy": "1.15.0",
+        "pandas": "2.2.2",
+        "cvxpy": "1.6.0",
+        "statsmodels": "0.14.5"
+      }
+    }
+  ]
+}

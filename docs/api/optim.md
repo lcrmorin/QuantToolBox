@@ -119,3 +119,29 @@ checks complement solver optimality status; they do not prove optimality alone.
 Minimize a smooth approximation to an L1 objective under linear constraints.
 
 ::: quanttoolbox.optim.l1_minimize
+
+### Exact transformed-L1 objectives
+
+`solve_l1_linear_program` minimizes a weighted sum of absolute linear exposures
+around a reference allocation. Rectangular exposure operators, duration equality,
+carbon caps and box bounds can be combined. Its epigraph LP supplies a global
+optimum when successful; `minimize_l1_objective` remains the direct SLSQP
+comparison. Always inspect the returned `success` and constraint residuals.
+
+```python
+import numpy as np
+from quanttoolbox.optim.l1_minimize import solve_l1_linear_program
+
+benchmark = np.array([0.3, 0.4, 0.3])
+duration = np.array([1.0, 2.0, 4.0])
+carbon = np.array([10.0, 2.0, 1.0])
+result = solve_l1_linear_program(
+    benchmark, [0.5], [None],
+    a_eq=np.vstack([np.ones(3), duration]),
+    b_eq=np.array([1.0, duration @ benchmark]),
+    a_ub=carbon[None, :], b_ub=np.array([3.5]),
+)
+if not result.success:
+    raise RuntimeError(result.message)
+print(result.x, result.fun)
+```

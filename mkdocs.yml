@@ -60,6 +60,7 @@ nav:
       - Fit regressions: examples/regression.md
       - Fit spectral models: examples/whittle.md
       - Classify data: examples/svm.md
+      - Trace emissions and climate: examples/climate_accounting.md
   - API Reference:
       - Overview: api/index.md
       - backtest: api/backtest.md

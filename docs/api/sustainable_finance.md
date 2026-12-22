@@ -24,7 +24,7 @@
 ## `sustainable_finance.climate`
 
 !!! info "Python alternatives"
-    The climate functions provide DICE carbon-cycle and temperature matrices and forward simulation. They use Nordhaus's fixed DICE-2016 calibration.
+    These historical climate functions retain their fixed conventions for compatibility. Use the explicit course calibration in `sustainable_finance.dice` for the DICE-2013R lesson; the two interfaces have different output columns and time-step conventions.
 
 ::: quanttoolbox.sustainable_finance.climate
 
@@ -65,3 +65,22 @@ Compare price and quantity instruments in a Weitzman policy example.
 Demand, compensating variation and equivalent variation for Cobb–Douglas preferences.
 
 ::: quanttoolbox.sustainable_finance.welfare
+
+## `sustainable_finance.eeio`
+
+Trace final demand through an input-output network, separate direct and indirect
+intensity, and compare carbon-tax pass-through scenarios. Sector orientation and
+units are explicit; zero-output sectors require an explicit preprocessing choice.
+
+::: quanttoolbox.sustainable_finance.eeio
+
+## `sustainable_finance.dice`
+
+Use a named, configurable DICE-2013R course calibration. Economic output and
+abatement are supplied paths, not optimized controls. Annual and five-year Euler
+steps share the same physical coefficients and elapsed-year conventions.
+
+::: quanttoolbox.sustainable_finance.dice
+
+See [Input-output and climate scenarios](../examples/climate_accounting.md) for
+small plotted examples.

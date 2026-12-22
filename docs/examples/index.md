@@ -205,3 +205,5 @@ no corresponding MATLAB script.
 | [svm6.py](svm/svm6.py) | Loss functions in SVM regression | [`Examples/svm/svm6.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm6.m) |
 | [svm7.py](svm/svm7.py) | Dual formulations of regression losses | [`Examples/svm/svm7.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm7.m) |
 | [svm8.py](svm/svm8.py) | A larger simulated regression comparison | [`Examples/svm/svm8.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm8.m) |
+
+[Input-output and climate scenarios](climate_accounting.md) traces consumption footprints and compares mitigation paths.

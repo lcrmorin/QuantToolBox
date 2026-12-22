@@ -133,3 +133,104 @@ def minimize_l1_objective(
         success=bool(res.success),
         message=str(res.message),
     )
+
+
+def solve_l1_linear_program(
+    reference,
+    weights,
+    operators,
+    *,
+    a_eq=None,
+    b_eq=None,
+    a_ub=None,
+    b_ub=None,
+    lb=0.0,
+    ub=1.0,
+):
+    """Globally minimize weighted transformed absolute deviations by LP.
+
+    Minimize sum(weights[k] * ||operators[k] @ (x-reference)||_1) subject
+    to linear equalities, <= inequalities and box bounds. None denotes the
+    identity operator. Operators may be rectangular; weights must be finite
+    and nonnegative. Bounds may be scalar or vectors, including infinities.
+
+    Returns scipy's OptimizeResult with x containing only decision variables
+    (None on failure). Inspect success/status before using x; status 2 means
+    infeasible and 3 unbounded. fun is evaluated from the original objective.
+    This exact epigraph formulation complements the SLSQP comparison above.
+    """
+    from scipy.optimize import linprog
+
+    ref = np.asarray(reference, dtype=float)
+    if ref.ndim != 1 or ref.size == 0 or not np.isfinite(ref).all():
+        raise ValueError("reference must be a nonempty finite vector")
+    n = len(ref)
+    penalties = np.asarray(weights, dtype=float)
+    if (
+        penalties.shape != (len(operators),)
+        or not len(operators)
+        or not np.isfinite(penalties).all()
+        or np.any(penalties < 0)
+    ):
+        raise ValueError("provide one finite nonnegative weight per operator")
+    matrices = [np.eye(n) if op is None else np.asarray(op, dtype=float) for op in operators]
+    if any(
+        op.ndim != 2 or op.shape[1] != n or op.shape[0] == 0 or not np.isfinite(op).all()
+        for op in matrices
+    ):
+        raise ValueError("operators must be finite nonempty matrices with n columns")
+    operator = np.vstack(matrices)
+    m = len(operator)
+    c = np.r_[np.zeros(n), np.repeat(penalties, [len(op) for op in matrices])]
+    constraints = [np.c_[operator, -np.eye(m)], np.c_[-operator, -np.eye(m)]]
+    rhs = [operator @ ref, -operator @ ref]
+
+    def linear_pair(a, b, label):
+        if a is None and b is None:
+            return None, None
+        if a is None or b is None:
+            raise ValueError(f"{label} requires both matrix and right-hand side")
+        a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+        if (
+            a.ndim != 2
+            or a.shape[1] != n
+            or b.shape != (len(a),)
+            or not np.isfinite(a).all()
+            or not np.isfinite(b).all()
+        ):
+            raise ValueError(f"invalid {label} shape or values")
+        return np.c_[a, np.zeros((len(a), m))], b
+
+    equality, eq_rhs = linear_pair(a_eq, b_eq, "equality")
+    inequality, ub_rhs = linear_pair(a_ub, b_ub, "inequality")
+    if inequality is not None:
+        constraints.append(inequality)
+        rhs.append(ub_rhs)
+    lower = np.broadcast_to(np.asarray(lb, dtype=float), (n,))
+    upper = np.broadcast_to(np.asarray(ub, dtype=float), (n,))
+    if (
+        np.isnan(lower).any()
+        or np.isnan(upper).any()
+        or np.any(lower > upper)
+        or np.isposinf(lower).any()
+        or np.isneginf(upper).any()
+    ):
+        raise ValueError("invalid bounds")
+    result = linprog(
+        c,
+        A_ub=np.vstack(constraints),
+        b_ub=np.concatenate(rhs),
+        A_eq=equality,
+        b_eq=eq_rhs,
+        bounds=list(zip(lower, upper, strict=True)) + [(0, None)] * m,
+        method="highs",
+    )
+    if result.x is not None:
+        result.x = result.x[:n]
+        result.fun = float(
+            sum(
+                weight * np.abs(op @ (result.x - ref)).sum()
+                for weight, op in zip(penalties, matrices, strict=True)
+            )
+        )
+    return result
