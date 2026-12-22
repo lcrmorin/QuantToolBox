@@ -586,6 +586,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/climate_accounting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trace emissions and climate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1469,6 +1497,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#course-integration-shorter-lessons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Course integration: shorter lessons
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1838,6 +1877,17 @@
     <span class="md-ellipsis">
       
         Implementation conventions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#course-integration-shorter-lessons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Course integration: shorter lessons
       
     </span>
   </a>
@@ -2230,7 +2280,7 @@ no MATLAB function exists, the Python lesson is listed as the source.</p>
 <td><a href="https://github.com/lcrmorin/hfs-archive/blob/main/HSF/11.%20Portfolio%20Optimization/chap11_net_zero5.m"><code>HSF/11. Portfolio Optimization/chap11_net_zero5.m</code></a></td>
 <td><a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/11fghil_net_zero_pathways_portfolios_and_risk.ipynb#part-11hi">Net-zero portfolio optimization</a></td>
 <td><a href="https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/optim/l1_minimize.py"><code>src/quanttoolbox/optim/l1_minimize.py</code></a></td>
-<td>Generalized smooth L1 objective from the duration-neutral portfolio example.</td>
+<td>Direct SLSQP comparison plus an exact transformed-L1 epigraph LP with general linear constraints for the duration-neutral portfolio example.</td>
 </tr>
 <tr>
 <td>No corresponding MATLAB function</td>
@@ -3662,6 +3712,21 @@ without turning those omissions into unconditional package tasks.</p>
   several bugs found during this port were exactly this kind of silent
   scaling-factor mismatch.</li>
 </ul>
+<h2 id="course-integration-shorter-lessons">Course integration: shorter lessons<a class="headerlink" href="#course-integration-shorter-lessons" title="Permanent link">&para;</a></h2>
+<p>The current source adds <code>sustainable_finance/eeio.py</code> for the three Chapter 8
+input-output lessons, <code>sustainable_finance/dice.py</code> for the explicit DICE-2013R
+course calibration, and <code>solve_l1_linear_program</code> in <code>optim/l1_minimize.py</code> for
+constrained transformed absolute deviations in Chapter 11. These additions are available on repository main and remain unreleased on PyPI.</p>
+<p>The DICE course engine is separate from the historical <code>climate.py</code> interface:
+output columns, growth conventions and time-step handling are explicit. Existing
+historical calls retain their behavior. The five-year course trajectory is a
+compatibility target; shorter steps scale transfers, forcing ramps and land decay
+with time rather than repeating a five-year update.</p>
+<p>Workbook readers, chart layouts, long literal input tables and optional reference
+material remain in HSF-Notebooks. They are not new numerical package APIs.
+The welfare and grid-resolution lessons reuse existing APIs. The tests include
+independent small input-output economies, a CVXPY comparison for the LP and
+carbon mass/unit/first-step checks for DICE.</p>
 
 
 
