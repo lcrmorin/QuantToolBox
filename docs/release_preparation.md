@@ -55,29 +55,33 @@ The validated pair is:
 
 | Repository | Compatible commit |
 |---|---|
-| QuantToolBox | [`94424d5`](https://github.com/lcrmorin/QuantToolBox/commit/94424d57101dec2f026e2b99b062d8e1cebb1206) |
-| HSF-Notebooks | [`cf7dd4d`](https://github.com/lcrmorin/HSF-Notebooks/commit/cf7dd4d698eef7ce6ec3ff3fe0ce92213e38d36e) |
+| QuantToolBox | [`115a341`](https://github.com/lcrmorin/QuantToolBox/commit/115a341c6314172ad1a91d8ef046df25e47816bc) |
+| HSF-Notebooks | [`ea7fc05`](https://github.com/lcrmorin/HSF-Notebooks/commit/ea7fc05e06b646f8ebd98227b19e6cb5303d2059) |
 
-The [package audit](https://github.com/lcrmorin/QuantToolBox/blob/main/reports/technical-precourse-2026-12-21/summary.md)
-records 1,427 passing tests on both dependency profiles, 96 worked examples, eight
-interoperability blocks, strict documentation and installed-artifact checks.
-The [notebook execution record](https://github.com/lcrmorin/HSF-Notebooks/blob/cf7dd4d698eef7ce6ec3ff3fe0ce92213e38d36e/reports/main-course-editorial-2026-12-21/summary.md)
-contains successful fresh-kernel results for all **59 notebooks**, with 1,029
-executed cells and 455 figures. All 21 runner/navigation/structure tests passed.
-The seven technical lessons combine methods and worked examples; the main course
-contains 52 notebooks. Related emissions and scenario applications in Chapter 8
-share lessons with named parts. Main-course prose uses descriptive headings and
-keeps review exercises and suggested answers at the end. Data limitations and
-useful probability, accounting and feasibility checks remain beside the results.
-All 166 data files are unchanged; retired files have verified recovery copies.
+The [package verification](https://github.com/lcrmorin/QuantToolBox/blob/115a341c6314172ad1a91d8ef046df25e47816bc/reports/shorter-lessons-2026-12-21/summary.md)
+records **1,458 passing tests on both dependency profiles**, **97 worked examples**,
+and a strict documentation build. The
+[notebook execution record](https://github.com/lcrmorin/HSF-Notebooks/blob/ea7fc05e06b646f8ebd98227b19e6cb5303d2059/reports/shorter-lessons-2026-12-21/summary.md)
+records **59 successful notebooks, 1,000 executed cells and 447 figures**, plus
+**24 passing notebook tests**.
 
-The [student guide](https://github.com/lcrmorin/HSF-Notebooks/blob/cf7dd4d698eef7ce6ec3ff3fe0ce92213e38d36e/PRECOURSE.md)
-contains the learning route. Execution history and source-preservation records are
-in [repository maintenance](https://github.com/lcrmorin/HSF-Notebooks/blob/cf7dd4d698eef7ce6ec3ff3fe0ce92213e38d36e/MAINTENANCE.md).
-Package numerical code is unchanged by this course revision.
+The seven technical lessons retain the teaching algorithms; 52 main-course
+notebooks retain their applications and exercises. Shared EEIO, constrained-L1
+and explicit DICE course routines now live in the package. Plotting helpers,
+long input tables and optional references stay in the course repository.
+DICE remains in Chapter 8. Its five-year course trajectory is preserved;
+shorter steps use consistent time scaling. Historical climate APIs retain
+their existing conventions. All 166 original data files are unchanged.
 
-Use the [pinned notebook setup](https://github.com/lcrmorin/HSF-Notebooks/blob/cf7dd4d698eef7ce6ec3ff3fe0ce92213e38d36e/README.md#setup)
-for reproduction and its separate editable setup when developing changes together.
+The [student guide](https://github.com/lcrmorin/HSF-Notebooks/blob/ea7fc05e06b646f8ebd98227b19e6cb5303d2059/PRECOURSE.md)
+contains the learning route. Use the
+[pinned setup](https://github.com/lcrmorin/HSF-Notebooks/blob/ea7fc05e06b646f8ebd98227b19e6cb5303d2059/README.md#setup)
+for reproduction, including its `course_support` folder. Use the separate
+editable setup when developing the repositories together.
+
+The [earlier release preparation](https://github.com/lcrmorin/QuantToolBox/blob/3fd9176a7374b66217e39017355bb5f689fbaa54/docs/release_preparation.md)
+retains the preceding compatible pair and its artifact-check evidence.
+The current CI artifact gate must pass for the new candidate before a release.
 
 ## Publication boundary
 
