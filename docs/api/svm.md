@@ -3,7 +3,8 @@
 `svm_regression` fits a linear epsilon-insensitive model with sklearn's SVR.
 It returns coefficients, per-row slacks and signed dual coefficients, with no
 automatic feature scaling. Least-squares SVM remains a separate teaching objective.
-See the [epsilon-tube example](../examples/svr.md).
+Compare the [classification margin](../examples/svm.md#classification) with the
+[regression tolerance band](../examples/svm.md#regression).
 
 !!! info "General classification and teaching formulations"
     Use `svm_classification` for ordinary linear soft-margin hinge-loss

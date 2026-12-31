@@ -47,6 +47,9 @@ variables observed at the same time. For models with lagged variables, see
 
 ### Support vector machines
 
+See how a [classification margin](svm.md#classification) and a
+[regression tolerance band](svm.md#regression) affect the fitted line.
+
 | Task | Python script | MATLAB source |
 |---|---|---|
 | The dual hard-margin classifier | [svm2.py](svm/svm2.py) | [`Examples/svm/svm2.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm2.m) |
@@ -104,7 +107,11 @@ Start by [calculating return and risk for two assets](basics_portfolio.md).
 | Unequal risk-contribution targets | [test_erc3.py](rpb/test_erc3.py) | [`Examples/rpb/test_erc3.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_erc3.m) |
 | Risk budgets under allocation limits | [test_box1.py](rpb/test_box1.py) | [`Examples/rpb/test_box1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/rpb/test_box1.m) |
 
-### Black–Litterman and tracking error
+<a id="blacklitterman-and-tracking-error"></a>
+
+### Combining forecasts and controlling tracking error
+
+Start with [how Black–Litterman combines forecasts with market-implied returns](black_litterman.md).
 
 | Task | Python script | MATLAB source |
 |---|---|---|

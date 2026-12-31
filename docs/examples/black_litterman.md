@@ -1,8 +1,15 @@
-# Black–Litterman and confidence in a forecast
+# Combining forecasts with market-implied returns
 
-One forecast concerns asset 1. Another concerns the difference between
-assets 2 and 3. If we lose confidence in the second forecast, can the
-estimated return on **asset 1** change too?
+<a id="blacklitterman-and-confidence-in-a-forecast"></a>
+
+The market portfolio implies an expected return of **5.47%** for asset 1.
+Your forecast is **4%**. How much should you revise the market estimate?
+
+**Black–Litterman** starts with the returns implied by market weights and
+combines them with forecasts. More precise forecasts carry more weight.
+Here we also have a forecast for the return difference between assets 2
+and 3. The spread is correlated with the return on asset 1. How much does
+changing our confidence in the spread forecast affect that first estimate?
 
 ## Recover returns from a portfolio
 
@@ -42,14 +49,16 @@ Asset 1's implied premium is 2.47%, so its total expected return is
 by its Sharpe ratio, as the weight on return. Here it is about 0.614.
 The reciprocal, `irp.phi`, is about 1.629.
 
-## Blend two views with the prior
+<a id="blend-two-views-with-the-prior"></a>
+
+## Add an asset forecast and a spread forecast
 
 Each row of `P` selects a quantity to forecast. The first selects asset
 1's total return, with a target of 4%. The second subtracts asset 3's
 return from asset 2's, with a target of −1 percentage point. Adding the
 same risk-free rate to both assets leaves that spread unchanged.
 
-`Omega` contains the view-error variances. We assume independent forecast
+`Omega` contains the variances of the forecast errors. We assume independent forecast
 errors with standard deviations of 10 and 5 percentage points. The matrix
 `gamma_matrix` describes uncertainty about the prior mean. Here it equals
 the asset covariance, a choice of `tau=1`. Its role differs from the
@@ -66,15 +75,20 @@ print("Prior, target and posterior by view")
 print((100 * np.column_stack([P @ mu_tilde, Q, P @ bl.mu_bar])).round(2))
 ```
 
-| Quantity | Prior | Forecast | Posterior |
+| Quantity | Market estimate (prior) | Forecast | Updated estimate (posterior) |
 |---|---:|---:|---:|
 | Asset 1 return | 5.47% | 4.00% | 4.39% |
 | Asset 2 less asset 3, percentage points | −2.02 | −1.00 | −1.04 |
 
+The two forecasts together move the expected return on asset 1 from
+**5.47% to 4.39%**. The forecast for the spread has a smaller error
+variance, and the updated spread lands close to its target of −1 percentage
+point.
+
 ## Change confidence in the spread alone
 
-Multiply only the second view's variance by the factor on the horizontal
-axis. Moving right increases uncertainty. Each dot marks the initial estimate
+The horizontal axis multiplies the error variance of the spread forecast
+alone. Moving right increases uncertainty. Each dot marks the initial estimate
 from the table. The left panel magnifies a change of only a few basis points.
 
 ![As the spread forecast loses precision, the posterior spread falls and asset 1's posterior return rises slightly](../assets/examples/black-litterman-confidence.png)
@@ -112,8 +126,8 @@ errors, but the prior links asset 1 to the spread through the covariance
 `cov_matrix[0, 1] - cov_matrix[0, 2]`. It is negative. As the spread
 estimate falls, the posterior return on asset 1 rises.
 
-Even a very uncertain spread forecast leaves the first view in place.
-To recover the original prior, weaken **both** views.
+Even a very uncertain spread forecast leaves the asset forecast in place.
+Increase **both** error variances to recover the market estimates.
 
 ```python
 weak = black_litterman_moments(mu_tilde, gamma_matrix, P, Q, 1e6 * Omega)

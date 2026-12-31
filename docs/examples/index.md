@@ -5,9 +5,10 @@
 <a id="standalone-catalogue"></a>
 <a id="standalone-catalog"></a>
 
-Choose a topic and run the first calculation, or go straight to the
-example you need. Each page stands on its own. You can also
-[browse the Python scripts](scripts.md) or [set up the examples locally](#set-up-and-run).
+Each example runs on its own. Choose a topic below, or start with
+[numerical methods](#numerical-methods) to explore how approximations work.
+You can also [browse the Python scripts](scripts.md) or
+[set up the examples locally](#set-up-and-run).
 
 For derivations and comparisons between methods, see the
 [technical pre-course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/PRECOURSE.md).
@@ -25,8 +26,7 @@ two examples explore group membership and dependence between variables.
 
 - [Linear and logistic regression](basics_regression.md) — How long will a delivery take, and how likely is it to be late?
 - [Ridge, Lasso and elastic net](regression.md) — Which coefficients shrink, and which disappear?
-- [Support vector classification](svm.md) — Which observations determine the decision boundary?
-- [Support vector regression](svr.md) — How does the error tolerance change the fitted line?
+- [Support vector machines](svm.md) — Which observations shape the classification boundary and the regression line?
 - [Gaussian mixtures](library_fits.md) — How does overlap affect the probability of belonging to each group?
 - [Copulas and tail dependence](copulas.md) — Can two models with the same rank correlation give different probabilities of extremes?
 
@@ -47,7 +47,7 @@ and see how constraints, risk budgets and forecasts affect the allocation.
 - [Mean–variance optimization](mean_variance.md) — How do portfolio weights change when short sales are forbidden?
 - [Constraints and tracking error](constraints.md) — Is a proposed limit feasible, and how much tracking error does it cost?
 - [Risk budgeting](risk_budgeting.md) — Do equal weights give each asset the same share of risk?
-- [Black–Litterman](black_litterman.md) — How does confidence in one forecast affect expected returns across assets?
+- [Combining return forecasts](black_litterman.md) — How does Black–Litterman weigh a forecast against the returns implied by a market portfolio?
 
 See also [turnover limits and regularization](scripts.md#turnover-and-regularization).
 

@@ -28,6 +28,9 @@
 
 ## `portfolio.mean_variance`, `portfolio.black_litterman`, `portfolio.tracking_error`
 
+[Combining forecasts with market-implied returns](../examples/black_litterman.md)
+shows how confidence in each forecast affects the Black–Litterman estimates.
+
 !!! info "Python alternatives"
     [`PyPortfolioOpt`](https://github.com/robertmartin8/PyPortfolioOpt) covers mean-variance, Black-Litterman, CVaR, and discrete allocation. The toolbox uses a shared QP interface and supports ridge and lasso penalties alongside its other portfolio functions. See [Library alternatives](../library_alternatives.md) for the comparison.
 

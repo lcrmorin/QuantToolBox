@@ -168,7 +168,7 @@ asset 4 to buy asset 3 and leaves the other two weights unchanged.
 See [projections and penalties](projections.md) for the geometry of a limit
 and [trading costs](trading_costs.md) for the effect on realized wealth.
 
-Continue with [a binding constraint](constraints.md) or reuse the same
-covariance in [Black–Litterman](black_litterman.md).
+Continue with [a binding constraint](constraints.md) or use the same
+covariance matrix to [combine forecasts with market-implied returns](black_litterman.md).
 [Chapter 3](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/03a_esg_risk_and_factors.ipynb)
 derives the portfolio decomposition.

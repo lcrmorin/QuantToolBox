@@ -6,9 +6,10 @@ repo_name: lcrmorin/QuantToolBox
 docs_dir: docs
 site_dir: site
 
-# Keep the former course links available to readers with bookmarks.
+# Keep old course and example links available to readers with bookmarks.
 not_in_nav: |
   /examples/course_functions.md
+  /examples/svr.md
 
 theme:
   name: material
@@ -59,8 +60,7 @@ nav:
       - Statistical learning:
           - Linear and logistic regression: examples/basics_regression.md
           - Ridge, Lasso and elastic net: examples/regression.md
-          - Support vector classification: examples/svm.md
-          - Support vector regression: examples/svr.md
+          - Support vector machines: examples/svm.md
           - Gaussian mixtures: examples/library_fits.md
           - Copulas and tail dependence: examples/copulas.md
       - Portfolio optimization:
@@ -68,7 +68,7 @@ nav:
           - Mean–variance optimization: examples/mean_variance.md
           - Constraints and tracking error: examples/constraints.md
           - Risk budgeting: examples/risk_budgeting.md
-          - Black–Litterman: examples/black_litterman.md
+          - Combining return forecasts: examples/black_litterman.md
       - Time series:
           - Rolling volatility: examples/basics_rolling.md
           - Impulse responses: examples/impulse_response.md
