@@ -2,6 +2,13 @@
 
 Python tools for econometrics, portfolio optimization, and risk analytics.
 
+Start with a [five-year bond](docs/examples/bond.md), a
+[four-asset portfolio](docs/examples/mean_variance.md) or
+[thirty borrowers](docs/examples/credit_counts.md).
+The [numerical examples](docs/examples/index.md) use small inputs so you can
+trace each result. The [HSF course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md)
+applies the methods to sustainable finance.
+
 ## Installation
 
 This README and the published documentation follow development on `main`.

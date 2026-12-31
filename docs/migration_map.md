@@ -30,7 +30,7 @@ equivalents listed [below](#not-ported). Python module paths are relative to
 | `backtest/stats.py` | `maximum_drawdown.m`, `static_turnover.m`, `annualized_turnover.m`, `average_return.m`, `monthly_statistics.m`, `yearly_statistics.m`, `index_repeated_data.m` | ✅ | |
 | `bond/pricing.py` | `bond/compute_bond_price.m`, `compute_bond_ytm.m`, `compute_coupon_yield.m`, `quadratic_form_bond_portfolio1.m`, `quadratic_form_bond_portfolio2.m` | ✅ | `quadratic_form_bond_portfolio*.m` also exists under `hsf/` — ported once |
 | `copula/dependence.py` | `copula/KendallCopula*.m`, `SpearmanCopula*.m`, `dependogram.m`, `DebyeFunction.m`, `diLogFunction.m` | ✅ | |
-| `copula/families.py` | `copula/cdfCopula*.m`, `pdfCopula*.m`, `cdfConditionalCopula*.m`, `cdfSloaneCopula.m`, `contourCopula*.m`, `singularCopula*.m` | ✅ | Gumbel3 PDF not ported — original bug, see MATLAB bugs found #7 |
+| `copula/families.py` | `copula/cdfCopula*.m`, `pdfCopula*.m`, `cdfConditionalCopula*.m`, `cdfSloaneCopula.m`, `contourCopula*.m`, `singularCopula*.m` | ✅ | [Nested Gumbel density omitted](matlab_bugs_found.md#gumbel). [Frank contour convention](matlab_bugs_found.md#conventions). |
 | `copula/simulate.py` | `copula/rndCopula*.m`, `rndnCopula.m` | ✅ | |
 | `credit/reduced_form.py` | `credit/Density_Markov_Generator.m`, `Hazard_Markov_Generator.m`, `Survival_Markov_Generator.m`, `cdfExponential.m`, `pdfExponential.m`, `invExponential.m`, `rndExponential.m`, `survivalExponential.m` | ✅ | |
 | `credit/structural.py` | `credit/Black_Scholes_Model.m`, `PD_Merton_Model.m`, `B0_Extended_Merton_Model.m`, `E0_Extended_Merton_Model.m`, `PD_Extended_Merton_Model.m`, `PD_Black_Cox_Model.m`, `Merton_Jump_Model.m`, `Merton_Jump_Climate_Model.m`, `Reinders_Credit_Model.m` | ✅ | |
@@ -39,21 +39,21 @@ equivalents listed [below](#not-ported). Python module paths are relative to
 | `econometrics/estimation.py` | `ects/ols_estimation.m`, `ols_constrained_estimation.m`, `gmm_estimation.m`, `gmm_constrained_estimation.m`, `ml_estimation.m`, `ml_constrained_estimation.m`, `wald_test.m` | ✅ | |
 | `econometrics/kalman.py` | `ects/state_space_model.m`, `ssm_set.m`, `ssm_steady_state.m`, `Kalman_filtering.m` | ✅ | |
 | `econometrics/tests.py` | `ects/adf_test.m` | ✅ | Uses `statsmodels.tsa.stattools.adfuller` |
-| `econometrics/var.py` | `ects/varx_cls.m`, `varx_cml.m`, `varx_ls.m`, `varx_ml.m`, `varx_order.m`, `varx_constrained_estimation_onestep.m`, `var_constrained_estimation_onestep.m` | ✅ | |
-| `econometrics/whittle.py` | `ects/whittle_estimation.m`, `whittle_constrained_estimation.m`, `whittle_local_level.m`, `whittle_local_linear_trend.m`, `maths/pdgm.m`, `maths/periodogram.m` | ✅ | Jacobian bug fixed, see MATLAB bugs found #1 |
+| `econometrics/var.py` | `ects/varx_cls.m`, `varx_cml.m`, `varx_ls.m`, `varx_ml.m`, `varx_order.m`, `varx_constrained_estimation_onestep.m`, `var_constrained_estimation_onestep.m` | ✅ | [Missing rows and calendar lags](matlab_bugs_found.md#conventions). |
+| `econometrics/whittle.py` | `ects/whittle_estimation.m`, `whittle_constrained_estimation.m`, `whittle_local_level.m`, `whittle_local_linear_trend.m`, `maths/pdgm.m`, `maths/periodogram.m` | ✅ | [Spectral-density Jacobians](matlab_bugs_found.md#whittle). |
 | `linalg/special_matrices.py` | `matrix/vec.m`, `vech.m`, `vecr.m`, `xpnd.m`, `commutation_matrix.m`, `duplication_matrix.m`, `elimination_matrix.m`, `reshapec.m`, `reshaper.m`, `diagrv.m`, `lowmat.m`, `upmat.m`, `design.m` | ✅ | |
 | `maths/numerical_diff.py` | `maths/numerical_gradient.m`, `numerical_hessian.m`, `numerical_jacobian.m`, `sign_operator.m` | ✅ | |
-| `maths/simulation.py` | `maths/simulate_gbm.m`, `simulate_gbm2.m`, `simulate_multi_gbm.m`, `compute_ewma.m`, `momentum_ewma.m`, `volatility_target.m`, `algebraic_riccati_equation.m`, `lyapunov_equation.m` | ✅ | `simulate_multi_gbm` reimplemented correctly, see MATLAB bugs found #2 |
-| `mixtures/gaussian_mixture.py` | `mixture/mixture_*.m`, `estimate_em_mixture.m`, `logl_em_mixture.m` | ✅ | |
+| `maths/simulation.py` | `maths/simulate_gbm.m`, `simulate_gbm2.m`, `simulate_multi_gbm.m`, `compute_ewma.m`, `momentum_ewma.m`, `volatility_target.m`, `algebraic_riccati_equation.m`, `lyapunov_equation.m` | ✅ | [Correlated shocks](matlab_bugs_found.md#gbm) and [EWMA initialization](matlab_bugs_found.md#conventions). |
+| `mixtures/gaussian_mixture.py` | `mixture/mixture_*.m`, `estimate_em_mixture.m`, `logl_em_mixture.m` | ✅ | [Risk budgets](matlab_bugs_found.md#mixture) use constrained matching only. |
 | `mixtures/jump_diffusion.py` | `mixture/jump_*.m`, `bivariate_lognormal_skewness.m`, `lognormal_moments.m`, `lognormal_skewness.m` | ✅ | |
 | `optim/bisection.py` | `optim/bisection.m`, `bisection2.m`, `explicit2implicit.m`, `implicit2explicit.m` | ✅ | |
-| `optim/projection.py` | `optim/projection_L1.m`, `projection_L2.m`, `projection_Linfinity.m`, `projection_box_L2.m` | ✅ | |
-| `optim/proximal.py` | `optim/proximal_L1.m`, `proximal_L2.m`, `proximal_Linfinity.m`, `proximal_bounds.m`, `proximal_equality.m`, `proximal_inequality.m`, `proximal_linear_constraints.m`, `proximal_max.m`, `proximal_turnover.m`, `soft_thresholding.m` | ✅ | Independent feasibility and nearest-point checks, see MATLAB bugs found #5 |
+| `optim/projection.py` | `optim/projection_L1.m`, `projection_L2.m`, `projection_Linfinity.m`, `projection_box_L2.m` | ✅ | [Zero-radius projections](matlab_bugs_found.md#zero-radius). |
+| `optim/proximal.py` | `optim/proximal_L1.m`, `proximal_L2.m`, `proximal_Linfinity.m`, `proximal_bounds.m`, `proximal_equality.m`, `proximal_inequality.m`, `proximal_linear_constraints.m`, `proximal_max.m`, `proximal_turnover.m`, `soft_thresholding.m` | ✅ | [Dykstra stopping and bounds](matlab_bugs_found.md#dykstra) and [zero penalties](matlab_bugs_found.md#zero-radius). |
 | `optim/quadprog.py` | `optim/quadprog_bc_ccd.m`, `quadprog_lasso.m`, `quadprog_mixed_norm.m`, `quadprog_mixed2_norm.m`, `quadprog_ridge.m`, `quadprog_turnover.m`, `qp_hyperplane.m` | ✅ | |
 | `portfolio/black_litterman.py` | `rpb/compute_Black_Litterman_moments.m`, `implied_risk_premia.m` | ✅ | |
 | `portfolio/erc_mdp.py` | `rpb/compute_erc_portfolio.m`, `mloapa/compute_ERC_*.m`, `compute_MDP_ADMM.m` | ✅ | |
-| `portfolio/mean_variance.py` | `rpb/compute_mvo_portfolio*.m`, `compute_minvar_portfolio.m`, `mloapa/compute_MinVar_ADMM*.m`, `compute_MDP_ADMM.m`, `compute_mdp_*.m` | ✅ | |
-| `portfolio/risk_budgeting.py` | `rpb/compute_rb_*.m`, `crb/compute_rb_sd_*.m`, `mloapa/compute_ERC_*.m`, `lagrange_rb_sd.m` | ✅ | Newton positivity floor added, see MATLAB bugs found #3 |
+| `portfolio/mean_variance.py` | `rpb/compute_mvo_portfolio*.m`, `compute_minvar_portfolio.m`, `mloapa/compute_MinVar_ADMM*.m`, `compute_MDP_ADMM.m`, `compute_mdp_*.m` | ✅ | [Target search and tolerance](matlab_bugs_found.md#targets). |
+| `portfolio/risk_budgeting.py` | `rpb/compute_rb_*.m`, `crb/compute_rb_sd_*.m`, `mloapa/compute_ERC_*.m`, `lagrange_rb_sd.m` | ✅ | [Newton curvature and positivity](matlab_bugs_found.md#newton). |
 | `portfolio/tracking_error.py` | `rpb/compute_te_portfolio*.m`, `compute_minimum_te_portfolio.m`, `compute_te_portfolio_mixed_norm.m` | ✅ | |
 | `spline/spline.py` | `spline/csspline.m`, `dspline.m`, `fspline.m`, `intspline.m`, `invspline.m`, `band.m`, `bandrv.m`, `bandsolpd.m`, `rotater.m` | ✅ | |
 | `stats/distributions.py` | `stats/cdfn.m`, `cdfni.m`, `cdft.m`, `cdfti.m`, `cdftc.m`, `cdfchi2.m`, `cdfchi2c.m`, `cdff.m`, `cdffc.m`, `cdfmvn.m`, `pdfmvn.m`, `pdfn.m`, `rndmvn.m`, `gqf1_*.m`, `gqf2_*.m`, `cdfSN*.m`/`pdfSN.m`/`momSN.m`/`rndSN.m`, `cdfST*.m`/`pdfST.m`/`momST.m`/`rndST.m`, `cdfBates.m`/`pdfBates.m`, `cdfbeta.m`/`pdfbeta.m`, `cdfig.m`/`pdfig.m`, `cdfln.m`/`pdfln.m`, `cdfNormalRatio.m`/`pdfNormalRatio.m`, `pdfPoissonBinomial.m`, `cdfchi2i.m`, `pdft.m`, `compute_cdf_order_statistics.m`, `compute_inv_cdf_order_statistics.m`, `constant_correlation_matrix.m` | ✅ | |
@@ -61,18 +61,18 @@ equivalents listed [below](#not-ported). Python module paths are relative to
 | `stats/moments.py` | `stats/skewness_coefficient.m`, `kurtosis_coefficient.m`, `herfindahl_index.m`, `mean_absolute_difference.m`, `cov2cor.m`, `cor2cov.m`, `corrx.m`, `pearson_correlation.m`, `active_share*.m`, `asynchronous_cov.m`, `weekly_cov.m`, `rolling_correlation.m`, `rolling_volatility.m` | ✅ | |
 | `stats/multivariate.py` | `stats/cdfbvn.m`, `pdfbvn.m`, `cdfbvt.m` | ✅ | `genz/*.m` superseded by `scipy`, see Library alternatives |
 | `stats/regression/kernel.py` | `stats/regKernelDensity.m`, `regKernelMean.m`, `regKernelQuantile.m`, `regKernelPayoff.m` | ✅ | |
-| `stats/regression/lasso.py` | `stats/regLassoCCD.m`, `regLassoADMM.m`, `regLasso.m`, `selectLasso.m`, `regElasticNet.m` | ✅ | Standalone `selectLasso` wrapper intentionally not added after review: existing coefficient paths provide first-entry ordering, demonstrated in the linear-models pre-course lesson with ties/never-active caveats |
+| `stats/regression/lasso.py` | `stats/regLassoCCD.m`, `regLassoADMM.m`, `regLasso.m`, `selectLasso.m`, `regElasticNet.m` | ✅ | [Duplicate and zero columns](matlab_bugs_found.md#lasso). First-entry ordering is available from the paths in the linear models lesson. There is no separate `selectLasso` wrapper. |
 | `stats/regression/ols.py` | `stats/regOLS.m`, `regCenter.m`, `regStandardize.m`, `regCND.m`, `regPCA.m` | ✅ | |
 | `stats/regression/quantile.py` | `stats/quantile_regression.m`, `qrCopulaNormal.m`, `qrCopulaStudent.m` | ✅ | |
 | `stats/regression/ridge.py` | `stats/regRidge.m`, `regRidge2.m` | ✅ | |
 | `stats/regression/robust.py` | `ects/robust_regression.m`, `robust_huber_regression.m`, `robust_lad_regression.m`, `robust_quantile_regression.m`, `robust_inverse_quantile_regression.m` | ✅ | |
-| `sustainable_finance/carbon.py` | `hsf/carbon_budget_linear.m`, `carbon_budget_linear_reduction.m`, `carbon_budget_linear_trend.m`, `carbon_budget_piecewise.m`, `carbon_budget_compound_reduction.m`, `carbon_budget_Reduction.m` | ✅ | |
+| `sustainable_finance/carbon.py` | `hsf/carbon_budget_linear.m`, `carbon_budget_linear_reduction.m`, `carbon_budget_linear_trend.m`, `carbon_budget_piecewise.m`, `carbon_budget_compound_reduction.m`, `carbon_budget_Reduction.m` | ✅ | [Flat emissions paths and intervals between knots](matlab_bugs_found.md#carbon). |
 | `sustainable_finance/climate.py` | `hsf/dice_temperature_matrix.m`, `dice_temperature_simulation.m` | ✅ | |
 | `sustainable_finance/ecology.py` | `hsf/species_area_relationship.m`, `endemics_area_relationship.m`, `species_abundance_distribution.m`, `hurlbert.m` | ✅ | |
 | `sustainable_finance/entropy.py` | `hsf/shannon_entropy.m`, `shannon_entropy_markov_chain.m`, `estimate_markov_generator.m` | ✅ | |
 | `sustainable_finance/esg.py` | `hsf/compute_esg_beta_star.m`, `compute_esg_minimum_variance.m`, `compute_pedersen_portfolio.m` | ✅ | `cdp_filter.m` not ported — tied to an unshipped dataset |
 | `sustainable_finance/risk.py` | `hsf/quadratic_form.m`, `quadratic_form_risk.m`, `bond_portfolio_metrics.m` | ✅ | |
-| `svm/svm.py` | `svm/svm_classification_dual.m`, `svm_classification_primal.m`, `svm_regression_dual.m`, `svm_regression_primal.m` | ✅ | |
+| `svm/svm.py` | `svm/svm_classification_dual.m`, `svm_classification_primal.m`, `svm_regression_dual.m`, `svm_regression_primal.m` | ✅ | [Intercept without free support vectors](matlab_bugs_found.md#svm). |
 | `viz/export.py` | `tools/save_graphic.m`, `save_graphic2.m` | ✅ | |
 
 Two groups of loose scripts sit outside the module tracker above:
@@ -389,7 +389,7 @@ Input-output footprints, carbon tiers and tax incidence use
 `sustainable_finance.dice`, separately from the historical `climate` API.
 Constrained absolute-deviation objectives use `optim.l1_minimize.solve_l1_linear_program`.
 See [worked examples](examples/course_functions.md) and
-[climate accounting](examples/climate_accounting.md).
+[input-output accounting](examples/climate_accounting.md).
 
 <a id="current-package-work-plan-2026-12-20"></a>
 

@@ -1,23 +1,22 @@
-# Black-Litterman
+# Black–Litterman and confidence in a forecast
 
-Express two investor views as matrix rows and see how their uncertainty
-affects the estimated returns. Read [Mean-variance](mean_variance.md) first.
+One forecast concerns asset 1. Another concerns the difference between
+assets 2 and 3. If we lose confidence in the second forecast, can the
+estimated return on **asset 1** change too?
 
-Use one return horizon throughout. `pi` is an excess return; `mu_tilde` and the
-absolute view in `Q` are total returns. `Omega` stores view-error **variances**,
-not standard deviations. Larger entries represent less confidence.
+## Recover returns from a portfolio
 
-The example follows page 24 of Roncalli, T. (2013), *Introduction to Risk
-Parity and Budgeting*.
-
-Four assets, a market-cap-weighted reference portfolio `x`, and two
-investor views: (1) asset 1's absolute return, (2) the *spread* between
-asset 2 and asset 3's returns.
+Keep the four assets and covariance from the [mean-variance example](mean_variance.md).
+This time we know the market weights, a 3% annual risk-free rate and an
+assumed market Sharpe ratio of 0.25. We infer the expected returns that
+make those holdings optimal. The data follow T. Roncalli (2013),
+*Introduction to Risk Parity and Budgeting*, p. 24.
 
 ```python
 import numpy as np
 from quanttoolbox.linalg.special_matrices import xpnd
 from quanttoolbox.stats.moments import corr_to_cov
+from quanttoolbox.portfolio.mean_variance import mvo_portfolio
 from quanttoolbox.portfolio.black_litterman import (
     implied_risk_premia,
     black_litterman_moments,
@@ -28,69 +27,59 @@ rho_vech = np.array([1.00, 0.10, 1.00, 0.40, 0.70, 1.00, 0.50, 0.40, 0.80, 1.00]
 rho = xpnd(rho_vech, method=1)
 cov_matrix = corr_to_cov(sigma, rho)
 
-x = np.array([0.40, 0.30, 0.20, 0.10])  # reference (e.g. market-cap) weights
-r = 0.03  # risk-free rate
-sharpe_ratio = 0.25  # assumed market Sharpe ratio
-
-# Step 1: back out the implied equilibrium excess returns
-irp = implied_risk_premia(x, cov_matrix, sharpe_ratio)
+x = np.array([0.40, 0.30, 0.20, 0.10])
+r = 0.03
+irp = implied_risk_premia(x, cov_matrix, sharpe_ratio=0.25)
 mu_tilde = r + irp.pi
-print("implied pi:", np.round(100 * irp.pi, 2))
-print("implied mu_tilde:", np.round(100 * mu_tilde, 2))
-
-# Step 2: express the investor views
-#   view 1: asset 1's return = 4%
-#   view 2: asset 2's return - asset 3's return = -1%
-P = np.array([[1, 0, 0, 0], [0, 1, -1, 0]], dtype=float)
-Q = np.array([0.04, -0.01])
-Omega = np.diag([0.10**2, 0.05**2])  # view uncertainty
-tau = 1
-gamma_matrix = tau * cov_matrix
-
-# Step 3: blend the equilibrium prior with the views
-bl = black_litterman_moments(mu_tilde, gamma_matrix, P, Q, Omega)
-print("posterior mu_bar:", np.round(100 * bl.mu_bar, 2))
+print("Excess returns (%)", (100 * irp.pi).round(2))
+print("Total returns (%)", (100 * mu_tilde).round(2))
+recovered = mvo_portfolio(mu_tilde, cov_matrix, gamma=irp.gamma)
+np.testing.assert_allclose(recovered.weights, x, atol=1e-6)
 ```
 
-Output:
+Asset 1's implied premium is 2.47%, so its total expected return is
+**5.47%**. The round trip uses `irp.gamma`, the market volatility divided
+by its Sharpe ratio, as the weight on return. Here it is about 0.614.
+The reciprocal, `irp.phi`, is about 1.629.
 
-```text
-implied pi: [2.47 3.68 5.7  6.06]
-implied mu_tilde: [5.47 6.68 8.7  9.06]
-posterior mu_bar: [4.39 6.64 7.68 7.61]
-```
+## Blend two views with the prior
 
-Notice how the posterior expected returns move toward the views: asset
-1's posterior return (`4.39%`) shifts down from its equilibrium value
-(`5.47%`) toward the view target (`4%`), and the spread between assets 2 and 3
-narrows from its equilibrium value toward the `-1%` view target,
-with the joint update determined by the prior covariance and view uncertainty.
-Correlations allow a view on one asset to change other assets too.
+Each row of `P` selects a quantity to forecast. The first selects asset
+1's total return, with a target of 4%. The second subtracts asset 3's
+return from asset 2's, with a target of −1 percentage point. Adding the
+same risk-free rate to both assets leaves that spread unchanged.
 
-
-## Weaken the views
+`Omega` contains the view-error variances. We assume independent forecast
+errors with standard deviations of 10 and 5 percentage points. The matrix
+`gamma_matrix` describes uncertainty about the prior mean. Here it equals
+the asset covariance, a choice of `tau=1`. Its role differs from the
+scalar `gamma` in the portfolio objective.
 
 ```python
-weak_views = black_litterman_moments(mu_tilde, gamma_matrix, P, Q, 1e6 * Omega)
-print("prior view returns:", np.round(P @ mu_tilde, 4))
-print("posterior view returns:", np.round(P @ bl.mu_bar, 4))
-print("view targets:", Q)
-assert np.linalg.norm(weak_views.mu_bar - mu_tilde) < np.linalg.norm(bl.mu_bar - mu_tilde)
+P = np.array([[1, 0, 0, 0], [0, 1, -1, 0]], dtype=float)
+Q = np.array([0.04, -0.01])
+Omega = np.diag([0.10**2, 0.05**2])
+gamma_matrix = cov_matrix
+bl = black_litterman_moments(mu_tilde, gamma_matrix, P, Q, Omega)
+print("Posterior returns (%)", (100 * bl.mu_bar).round(2))
+print("Prior, target and posterior by view")
+print((100 * np.column_stack([P @ mu_tilde, Q, P @ bl.mu_bar])).round(2))
 ```
 
-The posterior need not hit `Q` exactly: the views have finite uncertainty.
-`gamma_matrix = tau * cov_matrix` is prior uncertainty about the mean;
-it is distinct from the scalar return-reward `gamma` used in portfolio optimization.
+| Quantity | Prior | Forecast | Posterior |
+|---|---:|---:|---:|
+| Asset 1 return | 5.47% | 4.00% | 4.39% |
+| Asset 2 less asset 3, percentage points | −2.02 | −1.00 | −1.04 |
 
-## Change confidence in just one view
+## Change confidence in the spread alone
 
-Keep the first view and the prior fixed. Multiply only the second view's
-variance by the factor on the horizontal axis. Moving right means **less**
-confidence in the belief that asset 2 underperforms asset 3 by one percentage point.
+Multiply only the second view's variance by the factor on the horizontal
+axis. Moving right increases uncertainty. Each dot marks the initial estimate
+from the table. The left panel magnifies a change of only a few basis points.
 
-![Posterior view returns as only the second view’s uncertainty changes](../assets/examples/black-litterman-confidence.png)
+![As the spread forecast loses precision, the posterior spread falls and asset 1's posterior return rises slightly](../assets/examples/black-litterman-confidence.png)
 
-??? example "Python code for this figure (run blocks in page order)"
+??? example "Vary the spread forecast variance over six orders of magnitude"
 
     ```python
     import matplotlib.pyplot as plt
@@ -103,25 +92,32 @@ confidence in the belief that asset 2 underperforms asset 3 by one percentage po
         posterior = black_litterman_moments(mu_tilde, gamma_matrix, P, Q, uncertainty)
         view_returns.append(P @ posterior.mu_bar)
     view_returns = np.array(view_returns)
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
-    for j, title in enumerate(
-        ["Asset 1 return: unchanged view uncertainty", "Asset 2 minus asset 3: changing uncertainty"]
-    ):
-        axes[j].semilogx(factors, 100 * view_returns[:, j], label="Posterior")
-        axes[j].axhline(100 * Q[j], color="tab:orange", linestyle="--", label="View target")
-        axes[j].axhline(100 * (P @ mu_tilde)[j], color="gray", linestyle=":", label="Prior")
-        axes[j].axvline(1, color="gray", linewidth=0.7)
-        axes[j].set(
-            xlabel="Second-view variance multiplier (larger = weaker)",
-            ylabel="Expected return / spread (%)",
-            title=title,
-        )
-        axes[j].legend(fontsize=9)
-        axes[j].grid(alpha=0.2)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.7), layout="constrained")
+    for j, ax in enumerate(axes):
+        ax.semilogx(factors, 100*view_returns[:, j], color="#007569", lw=2, label="Posterior")
+        ax.axvline(1, color="0.5", ls=":", lw=1)
+        ax.scatter(1, 100*(P @ bl.mu_bar)[j], color="#007569", zorder=3)
+        ax.set_xlabel("Spread variance multiplier")
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[0].set(title="Asset 1 forecast held fixed", ylabel="Posterior annual return (%)")
+    axes[1].set(title="Less confidence in the spread", ylabel="Spread (percentage points)")
+    axes[1].axhline(100*Q[1], color="#be5328", ls="--", label="Forecast")
+    axes[1].axhline(100*(P @ mu_tilde)[1], color="#2466a0", ls=":", label="Prior")
+    axes[1].legend(frameon=False, loc="lower left", bbox_to_anchor=(0, 0.09))
     plt.show()
     ```
 
-With strong confidence, the second posterior spread approaches its target.
-Weakening it leaves the prior and the first view to shape the result. The
-first posterior return also moves: correlations couple the two updates, even
-though the first view's own uncertainty never changes.
+Why does the first estimate move? The two forecasts have independent
+errors, but the prior links asset 1 to the spread through the covariance
+`cov_matrix[0, 1] - cov_matrix[0, 2]`. It is negative. As the spread
+estimate falls, the posterior return on asset 1 rises.
+
+Even a very uncertain spread forecast leaves the first view in place.
+To recover the original prior, weaken **both** views.
+
+```python
+weak = black_litterman_moments(mu_tilde, gamma_matrix, P, Q, 1e6 * Omega)
+np.testing.assert_allclose(weak.mu_bar, mu_tilde, atol=1e-6)
+```
+
+For the derivation, see [reverse optimization in Chapter 3](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/03a_esg_risk_and_factors.ipynb).

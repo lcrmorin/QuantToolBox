@@ -173,3 +173,27 @@ def test_lasso_regularization_path_heavy_penalty_gives_infinite_complexity():
     result = lasso_regularization_path(y, x, lambda_grid=np.array([huge_lambda]), n_iters=500)
     assert result.df[0] == 0
     assert np.isposinf(result.complexity[0])
+
+
+def test_lasso_rank_deficient_and_zero_columns():
+    y = np.array([1.0, 2.0, 3.0])
+    x = np.column_stack((y, y, np.zeros_like(y)))
+    # The coefficient sum has a closed form. Its split is not identifiable.
+    expected = 1 - 0.1 / (y @ y)
+    ccd, path = lasso_ccd(y, x, 0.1)
+    np.testing.assert_allclose(path[0], [0.5, 0.5, 0.0], atol=1e-14)
+    elastic, _ = elastic_net_ccd(y, x, 0.1, alpha=1, beta_init=np.ones(3))
+    admm, _, converged, _ = lasso_admm(y, x, 0.1)
+    assert converged
+    for beta in (ccd, elastic, admm):
+        np.testing.assert_allclose(x @ beta, expected * y, atol=1e-5)
+        np.testing.assert_allclose(np.abs(beta).sum(), expected, atol=1e-5)
+        assert beta[2] == 0
+    constrained, _, _ = lasso_tau_constrained(y, x, 0.5)
+    np.testing.assert_allclose(x @ constrained, 0.5 * y, atol=1e-6)
+
+
+def test_lasso_zero_design_and_zero_penalty_are_finite():
+    beta, path = lasso_ccd([1.0, 2.0], np.zeros((2, 4)), 0.0, n_iters=3)
+    np.testing.assert_array_equal(beta, np.zeros(4))
+    np.testing.assert_array_equal(path, np.zeros((3, 4)))

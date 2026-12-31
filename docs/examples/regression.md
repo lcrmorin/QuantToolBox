@@ -1,14 +1,16 @@
-# Ridge, lasso and robust regression
+# Which coefficients shrink and which disappear?
 
-Compare regularization with robust loss functions. First fit standardized
-predictors with a ridge penalty, then change the loss used to handle response
-outliers. Familiarity with least squares is enough.
+Fit the same 15 observations with ridge, Lasso and elastic net. Start
+with the second coefficient. Can it move **away** from zero as the overall
+penalty rises? Then [change one observation](#how-much-can-one-observation-move-the-fit)
+to see what a robust loss protects against.
 
-This is a training-data demonstration. For predictive evaluation, split the
-data first and learn centering/scaling from the training set only.
+The first three fits use standardized predictors and a standardized
+response. Install the `sklearn` extra for Lasso and elastic net. For a
+prediction task, learn the scaling on training rows alone as in the
+[training pipeline](../library_interoperability.md#a-training-pipeline-and-a-toolbox-fit).
 
-Start with 15 observations and 5 standardized predictors. As the penalty
-`lambda` increases, the coefficient norm shrinks toward zero.
+## Five predictors and one ridge penalty
 
 ```python
 import numpy as np
@@ -43,24 +45,16 @@ for lam in [0.0, 1.0, 10.0]:
     print(f"lambda={lam}: beta={np.round(beta, 3)}, df={round(df, 2)}, mse={round(mse, 4)}")
 ```
 
-Output:
-
 ```text
 lambda=0.0: beta=[ 0.459 -0.185  0.834 -0.189  0.093], df=5.0, mse=0.0118
 lambda=1.0: beta=[ 0.426 -0.205  0.762 -0.166  0.063], df=4.59, mse=0.0164
 lambda=10.0: beta=[ 0.267 -0.198  0.454 -0.088 -0.004], df=2.77, mse=0.1648
 ```
 
-For this full-rank dataset, `lambda=0` recovers plain OLS (5 effective model
-degrees of freedom, one per coefficient); as `lambda` grows, the coefficient norm and effective degrees of freedom
-decrease, while training MSE increases. Individual coefficient magnitudes
-need not decrease monotonically: inspect the second coefficient above.
-Ridge usually does not produce exact zeros. A test set is needed to assess
-whether this loss of training fit improves prediction.
-The model degrees of freedom shown here are distinct from the residual degrees
-of freedom used to estimate an OLS error variance.
-
-## See the entire ridge path
+With zero penalty, ridge recovers least squares on these five independent
+columns. Raising the penalty from 0 to 1 takes the second coefficient from
+**−0.185 to −0.205**. The total coefficient norm still falls. The effective
+model degrees of freedom decline from 5 to 4.59.
 
 ![Ridge coefficient paths and training error as the penalty increases](../assets/examples/ridge-path.png)
 
@@ -69,46 +63,43 @@ of freedom used to estimate an OLS error variance.
     ```python
     import matplotlib.pyplot as plt
 
+    palette = ["#2466a0", "#be5328", "#007569", "#80539c", "#837126"]
     penalties = np.logspace(-3, 3, 90)
     coefficients, _, _ = ridge(y, x, lambda_=penalties)
     training_mse = np.mean((y[:, None] - x @ coefficients.T) ** 2, axis=0)
     fig, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
     for j in range(x.shape[1]):
-        axes[0].semilogx(penalties, coefficients[:, j], label=f"Predictor {j + 1}")
+        axes[0].semilogx(penalties, coefficients[:, j], color=palette[j], label=f"Predictor {j + 1}")
     axes[0].axhline(0, color="gray", linewidth=0.7)
     axes[0].set(
         xlabel="Ridge penalty",
         ylabel="Standardized coefficient",
-        title="Individual coefficients need not shrink monotonically",
+        title="Predictor 2 first moves away from zero",
     )
     axes[0].legend(fontsize=8)
-    axes[1].semilogx(penalties, training_mse, color="tab:red")
+    axes[1].semilogx(penalties, training_mse, color="#be5328")
     axes[1].set(
         xlabel="Ridge penalty",
         ylabel="Training mean squared error",
         title="Stronger shrinkage gives up training fit",
     )
     for ax in axes:
+        ax.spines[["top", "right"]].set_visible(False)
         ax.grid(alpha=0.2)
     plt.show()
     ```
 
-The second coefficient initially moves further from zero. Shrinkage applies
-to the overall coefficient norm, not monotonically to every coordinate.
-The training-error curve cannot tell us which penalty predicts best.
-The grid call reuses one SVD. At zero penalty, redundant predictors receive
-the minimum-norm least-squares solution; their individual coefficients are
-not identified. `ridge_tau_targeted` uses the same calculation to choose the
-closest grid point to a coefficient-norm budget, which need not match exactly.
+The training error rises with the penalty. Choosing a penalty for prediction
+requires separate validation data. The grid calculation reuses one singular
+value decomposition. Use `ridge_tau_targeted` to select the closest grid point
+to a desired coefficient norm.
 
-## General-use lasso and its sparsity path
+## When does Lasso set a coefficient to zero?
 
-Install `quanttoolbox[sklearn]` for the library-backed fit. `lasso_fit` minimizes
-half the residual sum of squares plus `lambda_ * sum(abs(beta))`, mapping to
-scikit-learn's `alpha=lambda_/n`. The standardized data above already have zero
-means; neither this function nor the path adds an intercept or standardizes
-again. Zero penalty uses stable least squares. An unfinished positive-penalty
-fit raises an error rather than returning apparently valid coefficients.
+`lasso_fit` minimizes half the residual sum of squares plus
+`lambda_ * sum(abs(beta))`. This corresponds to scikit-learn's
+`alpha=lambda_/n`. Both `lasso_fit` and `lasso_regularization_path` expect
+you to handle the intercept and scaling.
 
 ![Lasso coefficient paths and number of active coefficients](../assets/examples/regression-lasso-path.png)
 
@@ -120,37 +111,35 @@ fit raises an error rather than returning apparently valid coefficients.
     lasso_penalties = np.linspace(0, np.max(np.abs(x.T @ y)), 100)
     path = lasso_regularization_path(y, x, lasso_penalties, backend="sklearn")
     reference = lasso_fit(y, x, lambda_=2.5)
-    print(f"lambda=2.5: objective={reference.objective:.6f}, dual gap={reference.dual_gap:.2e}")
+    print("Lasso coefficients at 2.5", np.round(reference.beta, 3))
     fig, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
     for j in range(x.shape[1]):
-        axes[0].plot(path.lambda_grid, path.beta[:, j], label=f"Predictor {j + 1}")
+        axes[0].plot(path.lambda_grid, path.beta[:, j], color=palette[j], label=f"Predictor {j + 1}")
     axes[0].axhline(0, color="gray", linewidth=0.7)
     axes[0].set(xlabel="Lasso penalty", ylabel="Standardized coefficient", title="Coefficients can reach exact zero")
     axes[0].legend(fontsize=8)
-    axes[1].step(path.lambda_grid, path.df, where="mid")
-    axes[1].set(xlabel="Lasso penalty", ylabel="Active coefficients", title="A sparsity count, not a prediction score")
+    axes[1].step(path.lambda_grid, path.df, where="mid", color="#007569")
+    axes[1].set(xlabel="Lasso penalty", ylabel="Active coefficients", title="Fewer predictors remain active")
     for ax in axes:
+        ax.spines[["top", "right"]].set_visible(False)
         ax.grid(alpha=0.2)
     plt.show()
     ```
 
-This example uses the library backend explicitly. The path's default remains
-`backend="ccd"` for compatibility. For the numerical algorithms themselves,
-`lasso_ccd` and `lasso_admm` expose iteration histories, and the dedicated HSF
-15b notebook compares their progress with the library fit. The algorithms keep
-their names and outputs. A coefficient's entry order is not a causal ranking;
-correlation and scaling affect which variables enter first.
-The sklearn backend fits distinct positive penalties from largest to smallest,
-reusing the preceding solution, then restores the supplied order and duplicates.
-Zero penalties are handled separately by least squares. With non-unique Lasso
-solutions, compare predictions and objectives as well as individual coefficients.
+At `lambda_=2.5`, Lasso keeps predictors 1, 2 and 3. Predictors 4 and 5
+receive zero weight. The order depends on scaling and correlations.
+With redundant predictors, different coefficient vectors can give the same
+predictions. Compare fitted values and objectives in that case.
 
-## Combine sparsity and ridge shrinkage
+The path uses `backend="sklearn"` explicitly. For the default coordinate
+descent and its comparison with ADMM, see the
+[linear models lesson](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/00a_linear_models.ipynb#lasso-solvers).
 
-Elastic net combines the L1 penalty's exact zeros with L2 shrinkage. Hold the
-overall penalty fixed and vary the mixing fraction from pure ridge (`alpha=0`)
-to Lasso (`alpha=1`). Here `alpha` is a mixing fraction, whereas sklearn calls
-it `l1_ratio`; sklearn's overall `alpha` is `lambda_/n`.
+## Hold the penalty fixed and vary the mix
+
+In `elastic_net_fit`, `alpha` sets the L1 fraction. The endpoints are pure
+ridge at 0 and Lasso at 1. Scikit-learn calls this fraction `l1_ratio` and
+uses `alpha` for the overall penalty divided by the sample size.
 
 ![Elastic-net coefficients and active predictors as the mixing fraction changes](../assets/examples/regression-elastic-net.png)
 
@@ -167,34 +156,39 @@ it `l1_ratio`; sklearn's overall `alpha` is `lambda_/n`.
     np.testing.assert_allclose(coefficients[-1], lasso_fit(y, x, 2.5).beta)
     fig, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
     for j in range(x.shape[1]):
-        axes[0].plot(mixing, coefficients[:, j], label=f"Predictor {j + 1}")
+        axes[0].plot(mixing, coefficients[:, j], color=palette[j], label=f"Predictor {j + 1}")
     axes[0].axhline(0, color="gray", linewidth=0.7)
     axes[0].set(xlabel="L1 mixing fraction", ylabel="Standardized coefficient",
                 title="From ridge shrinkage to Lasso sparsity")
     axes[0].legend(fontsize=8)
-    axes[1].step(mixing, active, where="mid", color="tab:purple")
+    axes[1].step(mixing, active, where="mid", color="#007569")
     axes[1].set_yticks(np.arange(active.min(), active.max() + 1))
     axes[1].set(xlabel="L1 mixing fraction", ylabel="Active coefficients",
                 title="More L1 weight can produce exact zeros")
     for ax in axes:
+        ax.spines[["top", "right"]].set_visible(False)
         ax.grid(alpha=0.2)
     plt.show()
     ```
 
-These are converged fits to the same training sample. The curve is not a rule
-for selecting the mixing fraction: use validation data for that choice.
-The general fit requires no full-rank initialization and supports duplicated
-or zero predictor columns. The dedicated `elastic_net_ccd` function remains
-available for studying coordinate-descent iterates.
+At this penalty, the number of active coefficients falls from five to
+three between the two endpoints. The two endpoint comparisons in the code
+also check that the penalty scales agree across the three routines.
 
-## OLS and robust regression
+## How much can one observation move the fit?
 
-Fit OLS, Huber, and LAD regressions to the same small dataset, then compare
-how they respond to an outlier.
+Start a separate experiment with ten observations, three predictors and a
+column of ones for the intercept. Fit ordinary least squares (OLS), Huber
+regression and least absolute deviations (LAD). Huber's loss switches
+from quadratic to linear at an absolute residual of 1.345 **response
+units**. Rescaling the response requires rescaling that cutoff.
 
 ```python
+import numpy as np
+import matplotlib.pyplot as plt
 from quanttoolbox.econometrics.estimation import ols_estimation
-from quanttoolbox.stats.regression.robust import huber_regression, lad_regression
+from quanttoolbox.stats.regression.robust import huber_regression
+from quanttoolbox.stats.regression.quantile import quantile_regression
 
 data = np.array(
     [
@@ -212,94 +206,33 @@ data = np.array(
 )
 y, x = data[:, 0], data[:, 1:5]
 
-result = ols_estimation(y, x)
-print("OLS beta:", np.round(result.beta, 4))
-print("R2:", round(result.r_squared, 4))
+def fitted_coefficients(response, design):
+    huber = huber_regression(response, design, c=1.345)
+    return [
+        ols_estimation(response, design).beta,
+        huber.beta,
+        quantile_regression(response, design, 0.5)[0],
+    ], huber.converged
 
-print("Huber beta:", np.round(huber_regression(y, x, c=1.345).beta, 4))
-print("LAD beta:", np.round(lad_regression(y, x).beta, 4))
+
+baseline, converged = fitted_coefficients(y, x)
+assert converged
+print(np.round(baseline, 4))
 ```
 
-Output:
+For LAD, median regression solves the absolute-loss problem as a linear
+program. The iterative `lad_regression` fit reaches its default iteration
+limit on this sample, so the comparison uses the linear program throughout.
 
-```text
-OLS beta: [ 3.4461  1.5442 -1.6454  2.8951]
-R2: 0.9913
-Huber beta: [ 2.7533  1.6542 -1.6258  2.8471]
-LAD beta: [ 2.374   1.8844 -1.7413  2.9071]
-```
-
-The design contains an explicit intercept and four independent columns.
-OLS therefore has `10 - 4 = 6` residual degrees of freedom; its homoskedastic
-covariance uses the residual sum of squares divided by 6. The printed
-`result.r_squared` is the uncentered measure; use `result.r_squared_centered`
-for the usual comparison with the response mean in this intercept model.
-The omnibus F-test uses that centered baseline when a free intercept is present
-and a zero-response baseline otherwise. Inspect `has_intercept`, `df_model`
-and `f_test_available`; nonzero affine restrictions leave the omnibus F-test
-unavailable because a suitable comparison null is not assumed.
-`ols_estimation` rejects an unidentified free design or a fit with no residual
-degrees of freedom. The simpler `stats.regression.ols.ols` instead permits a
-minimum-norm rank-deficient fit, with NaN coefficient covariance and standard
-errors; finite predictions alone do not identify duplicate coefficients.
-
-Huber's loss is quadratic for residuals within `c` and linear beyond that
-cutoff. Here `c=1.345` is measured in the same units as `y`; the function
-does not estimate a residual scale. If you rescale the response, rescale
-`c` too. This example compares fitted coefficients, not predictive accuracy.
-
-Check `converged` before interpreting an iterative fit. For a converged
-Huber fit, `vcv` is an HC1 sandwich covariance for independent observations
-and coefficient p-values use a normal approximation. LAD and quantile IRLS
-do not supply the density estimate their inference needs: their standard
-errors and p-values are NaN and `inference_available` is false. Use the
-exact quantile-regression LP below to check LAD coefficient estimates.
-
-## A controlled outlier experiment
-
-Keep the predictors fixed and add one response outlier. Compare each method
-with its own clean-data fit; the norms measure sensitivity, not forecasting quality.
-
-```python
-y_contaminated = y.copy()
-y_contaminated[0] += 50.0
-fitters = {
-    "OLS": lambda response: ols_estimation(response, x).beta,
-    "Huber": lambda response: huber_regression(response, x, c=1.345).beta,
-    "LAD": lambda response: lad_regression(response, x).beta,
-}
-for name, fit in fitters.items():
-    change = np.linalg.norm(fit(y_contaminated) - fit(y))
-    print(f"{name}: coefficient change = {change:.3f}")
-```
-
-## Move the outlier and watch the fit respond
-
-Sweep a response outlier in the left panel. In the right panel, instead move
-one predictor value while keeping that observation's response fixed. The
-horizontal axes have different units; the panels demonstrate two distinct
-ways an observation can affect the fit.
+First add up to 50 units to the first response. Then restore the response
+and shift only its first predictor. The vertical axis measures the distance
+between each new coefficient vector and that method's original fit.
 
 ![OLS, Huber, and LAD coefficient sensitivity to response and predictor outliers](../assets/examples/regression-outlier-sensitivity.png)
 
 ??? example "Python code for this figure (run blocks in page order)"
 
     ```python
-    from quanttoolbox.stats.regression.quantile import quantile_regression
-
-
-    # Use the exact median-regression LP for LAD so iteration limits do not
-    # masquerade as changes in sensitivity along the curve.
-    def fitted_coefficients(response, design):
-        huber = huber_regression(response, design, c=1.345)
-        return [
-            ols_estimation(response, design).beta,
-            huber.beta,
-            quantile_regression(response, design, 0.5)[0],
-        ], huber.converged
-
-
-    baseline, _ = fitted_coefficients(y, x)
     response_shifts = np.linspace(0, 50, 26)
     predictor_shifts = np.linspace(0, 50, 26)
     fig, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
@@ -320,14 +253,14 @@ ways an observation can affect the fit.
             huber_ok.append(converged)
         changes = np.array(changes)
         for j, name in enumerate(["OLS", "Huber", "LAD (exact LP)"]):
-            ax.plot(shifts, changes[:, j], label=name)
+            ax.plot(shifts, changes[:, j], color=["#2466a0", "#007569", "#be5328"][j], label=name)
         unfinished = ~np.array(huber_ok)
         if unfinished.any():
             ax.scatter(
                 shifts[unfinished],
                 changes[unfinished, 1],
                 marker="x",
-                color="black",
+                color="#b33746",
                 label="Huber iteration limit",
                 zorder=4,
             )
@@ -341,7 +274,10 @@ ways an observation can affect the fit.
     plt.show()
     ```
 
-A robust response loss limits some effects of a large response residual.
-It does not automatically protect against an observation whose predictor
-values give it high leverage. These curves measure coefficient sensitivity,
-not out-of-sample accuracy; any crosses flag unfinished Huber iterations.
+Adding 50 to the first response moves the OLS coefficients by **41.85**
+in Euclidean distance, compared with **4.79** for Huber and **8.25** for
+LAD. Shifting the predictor instead can still move a robust fit substantially.
+Crosses mark Huber iterations that stopped before convergence.
+
+The [Advanced robust regression lesson](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/comparisons/robust_quantile.ipynb#robust-regression)
+compares the loss functions and solvers behind these estimates.

@@ -1,5 +1,7 @@
 # `quanttoolbox.econometrics`
 
+[Missing dates and available information](../examples/time_series.md)
+
 ## `econometrics.estimation` (OLS/GMM/ML, Wald test)
 
 !!! info "Python alternatives"

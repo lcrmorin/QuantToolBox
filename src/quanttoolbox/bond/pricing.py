@@ -11,6 +11,7 @@ modified-duration/DTS aggregation in ``sustainable_finance.risk``.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Literal
 
 import numpy as np
 from scipy.optimize import brentq
@@ -38,10 +39,24 @@ def _cash_flow_schedule(maturities, cash_flows):
     return t, ct
 
 
+def _compounding_method(method: int | None, compounding: str | None) -> int:
+    """Resolve named and numeric conventions before evaluating a rate or yield."""
+    if method is not None and (
+        isinstance(method, bool | np.bool_) or not np.isscalar(method) or method not in (1, 2)
+    ):
+        raise ValueError("method must be 1 (continuous) or 2 (annual compounding)")
+    if compounding is None:
+        return 1 if method is None else method
+    if not isinstance(compounding, str) or compounding not in ("continuous", "annual"):
+        raise ValueError("compounding must be 'continuous' or 'annual'")
+    code = 1 if compounding == "continuous" else 2
+    if method is not None and method != code:
+        raise ValueError("method and compounding specify conflicting conventions")
+    return code
+
+
 def _discount_rate(rate, method):
     """Return the equivalent continuous rate for a supported convention."""
-    if method not in (1, 2):
-        raise ValueError("method must be 1 (continuous) or 2 (annual compounding)")
     if np.ndim(rate) != 0 or not np.isfinite(rate):
         raise ValueError("rate must be a finite scalar")
     rate = float(rate)
@@ -56,24 +71,28 @@ def bond_price(
     maturities: np.ndarray | float,
     cash_flows: np.ndarray,
     rate: float,
-    method: int = 1,
+    method: int | None = None,
+    *,
+    compounding: Literal["continuous", "annual"] | None = None,
 ) -> float:
     """Present value of one cash-flow schedule at a flat annual rate.
 
-    Times are finite, nonnegative year fractions; cash flows are a matching
+    Times are finite, nonnegative year fractions. Cash flows are a matching
     1-D sequence. A scalar maturity applies to every cash flow. Signed cash
-    flows are allowed. No settlement date, accrued interest, or day-count
-    adjustment is inferred: the result includes every supplied cash flow.
+    flows are allowed. The result includes every supplied cash flow without
+    adjusting for settlement date, accrued interest or day count.
 
-    ``method=1`` discounts by ``exp(-t * rate)`` (continuous compounding).
-    ``method=2`` discounts by ``(1 + rate)**(-t)`` (annual compounding),
-    requiring ``rate > -1``. Rates are decimals, e.g. 0.05 means 5%.
+    ``compounding="continuous"`` (default) discounts by ``exp(-t * rate)``.
+    ``compounding="annual"`` discounts by ``(1 + rate)**(-t)`` and requires
+    ``rate > -1``. Rates are decimals, e.g. 0.05 means 5%. The numeric
+    equivalents ``method=1`` and ``method=2`` remain supported. If supplied
+    together, the numeric and named conventions must agree.
 
     Raises ValueError for invalid inputs and OverflowError if the present
     value cannot be represented as a finite float.
     """
     t, ct = _cash_flow_schedule(maturities, cash_flows)
-    q = _discount_rate(rate, method)
+    q = _discount_rate(rate, _compounding_method(method, compounding))
     nonzero = ct != 0
     with np.errstate(over="ignore", invalid="ignore"):
         value = np.sum(ct[nonzero] * np.exp(-t[nonzero] * q))
@@ -87,23 +106,27 @@ def bond_ytm(
     cash_flows: np.ndarray,
     price: float,
     config: BisectionConfig | None = None,
-    method: int = 1,
+    method: int | None = None,
+    *,
+    compounding: Literal["continuous", "annual"] | None = None,
 ) -> float:
     """Find the unique yield for a nonnegative cash-flow schedule.
 
-    Uses the time and compounding conventions of :func:`bond_price`.
+    Brent's method recovers the continuous yield by default. Set
+    ``compounding="annual"`` for the effective annual yield. Times and
+    numeric methods follow :func:`bond_price`.
     Requires at least one positive future payment and a finite price greater
-    than the sum of payments at time zero. Signed schedules are rejected:
-    they can have multiple yields. Negative yields and yields above 100%
-    are supported; annual-compounding yields must remain greater than -1.
+    than the sum of payments at time zero. Signed schedules can have
+    multiple yields and are rejected. Negative yields and yields above
+    100% are supported. Annual yields must remain greater than -1.
 
     ``config.tol`` is the absolute yield tolerance (default 1e-5), subject
     to floating-point relative precision. ``config.max_iters`` limits the
-    root solver iterations. Invalid inputs raise ValueError; an unbracketed
+    root solver iterations. Invalid inputs raise ValueError. An unbracketed
     or unconverged yield raises RuntimeError instead of returning NaN.
     """
     t, ct = _cash_flow_schedule(maturities, cash_flows)
-    _discount_rate(0.0, method)
+    method = _compounding_method(method, compounding)
     if np.any(ct < 0):
         raise ValueError("yield requires nonnegative cash_flows for a unique solution")
     future = (t > 0) & (ct > 0)
@@ -181,18 +204,21 @@ def bond_duration(
     maturities: np.ndarray | float,
     cash_flows: np.ndarray,
     rate: float,
-    method: int = 1,
+    method: int | None = None,
     *,
+    compounding: Literal["continuous", "annual"] | None = None,
     modified: bool = True,
 ) -> float:
     """Duration in years, using the conventions of :func:`bond_price`.
 
-    By default returns ``-P'(rate) / P(rate)``. For annual compounding this
-    is Macaulay duration divided by ``1 + rate``; for continuous compounding
-    it equals the present-value-weighted payment time. ``modified=False``
-    returns the weighted payment time for either convention.
+    By default returns ``-P'(rate) / P(rate)``. With continuous compounding
+    (the default), this equals the present-value-weighted payment time.
+    With ``compounding="annual"``, this equals Macaulay duration divided
+    by ``1 + rate``. The option ``modified=False`` returns the weighted payment
+    time for either convention.
     Requires nonnegative cash flows with at least one positive payment.
     """
+    method = _compounding_method(method, compounding)
     t, weights = _cash_flow_weights(maturities, cash_flows, rate, method)
     duration = float(np.sum(weights * t))
     return duration / (1 + rate) if modified and method == 2 else duration
@@ -202,15 +228,19 @@ def bond_convexity(
     maturities: np.ndarray | float,
     cash_flows: np.ndarray,
     rate: float,
-    method: int = 1,
+    method: int | None = None,
+    *,
+    compounding: Literal["continuous", "annual"] | None = None,
 ) -> float:
     """Normalized price curvature ``P''(rate) / P(rate)``.
 
     Uses the conventions of :func:`bond_price` and nonnegative cash flows.
-    Continuous compounding uses the weighted mean of ``t**2``; annual
-    compounding uses ``t * (t + 1) / (1 + rate)**2``. For a small yield
-    change ``dr``, ``dP/P ≈ -duration * dr + 0.5 * convexity * dr**2``.
+    Continuous compounding (the default) uses the weighted mean of ``t**2``.
+    With ``compounding="annual"`` the terms are ``t * (t + 1) / (1 + rate)**2``.
+    For a small yield change ``dr``,
+    ``dP/P ≈ -duration * dr + 0.5 * convexity * dr**2``.
     """
+    method = _compounding_method(method, compounding)
     t, weights = _cash_flow_weights(maturities, cash_flows, rate, method)
     curvature = t**2 if method == 1 else t * (t + 1) / (1 + rate) ** 2
     return float(np.sum(weights * curvature))
@@ -220,15 +250,19 @@ def coupon_yield(
     maturities: np.ndarray | float,
     cash_flows: np.ndarray,
     rate: float,
+    *,
+    compounding: Literal["continuous", "annual"] | None = None,
 ) -> float:
-    """Legacy first-payment / continuously discounted present-value ratio.
+    """First payment divided by the price under the chosen yield convention.
 
+    The default price uses continuous compounding. Set ``compounding="annual"``
+    for an effective annual rate.
     This is a current yield only when the first payment represents the
     annual coupon without principal. It does not annualize semiannual
     coupons or distinguish principal from coupons in a zero-coupon bond.
     """
     _, ct = _cash_flow_schedule(maturities, cash_flows)
-    price = bond_price(maturities, cash_flows, rate, method=1)
+    price = bond_price(maturities, cash_flows, rate, compounding=compounding)
     if price <= 0:
         raise ValueError("coupon yield requires a positive present value")
     return float(ct[0] / price)

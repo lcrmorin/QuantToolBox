@@ -156,15 +156,37 @@ checks["var_max_coefficient_difference"] = float(
 | Likelihood and degrees of freedom | The LS toolbox likelihood uses its LS covariance, while statsmodels `llf` uses the ML covariance. The toolbox's `df` field is not statsmodels' per-equation `df_resid`. Do not copy these fields by name. |
 | Restrictions and results | Toolbox affine coefficient restrictions and its packed parameter/covariance results require separate handling. This ordinary-VAR recipe does not replace restricted VARX or concentrated-likelihood estimation. |
 
-The toolbox jointly removes rows with NaNs in `y` or `x` **before** creating lags.
-That closes gaps in the time axis. To reproduce it with statsmodels, filter the
-same rows and reinsert residuals at the retained row indices after the initial
-lags. With a time trend, pass the retained original row numbers as explicit
-exogenous values; regenerating a trend after dropping rows changes the model.
-For calendar-time forecasting, instead choose a justified missing-data treatment
-or a complete regular block. The example uses `missing="raise"` to require an
-explicit decision. See the [statsmodels VAR guide](https://www.statsmodels.org/stable/vector_ar.html)
-for lag selection, forecasts and diagnostics.
+### What happens to a lag after a missing observation?
+
+With the default `missing="drop"`, the toolbox removes incomplete rows of `y`
+or `x` before creating lags. The preceding row then means the previous *available*
+observation. To reproduce this in statsmodels, filter the same rows, pass the
+original row numbers as an explicit trend if needed, and put residuals back at
+the retained indices after the first `p` observations.
+
+For evenly spaced calendar data, keep a row for each period, including an explicit
+NaN for every gap. With `missing="preserve"`, a missing response at row 40
+rules out the equations at 40, 41 and 42 in a two-lag fit. A missing exogenous
+variable alone rules out just its own equation.
+
+```python
+gapped = series.copy()
+gapped[40, 0] = np.nan
+constant = np.ones((len(gapped), 1))
+compressed = varx_estimate(gapped, constant, p=2, missing="drop", compute_cov=False)
+calendar = varx_estimate(gapped, constant, p=2, missing="preserve", compute_cov=False)
+for model in (compressed, calendar):
+    unavailable = np.flatnonzero(np.isnan(model.residuals[:, 0]))
+    print("Rows without an equation:", unavailable)
+assert calendar.n_obs_usable == len(gapped) - 5
+checks["var_equations_lost_at_gap"] = compressed.n_obs_usable - calendar.n_obs_usable
+```
+
+Both fits lose the first two rows to initialization. The calendar fit loses
+two additional equations after the gap. See [the missing-month example](examples/time_series.md)
+for a visual comparison. The complete-series statsmodels call above uses
+`missing="raise"` to catch gaps before fitting. The [statsmodels VAR guide](https://www.statsmodels.org/stable/vector_ar.html)
+covers lag selection, forecasts and diagnostics.
 
 ## Rolling statistics: match windows and missing pairs
 
@@ -228,13 +250,13 @@ from quanttoolbox.stats.distributions import inverse_gaussian_cdf, inverse_gauss
 
 grid = np.linspace(0.5, 1.5, 500)
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
-for shape in (2, 20, 1000):
+for shape, color in [(2, "#2466a0"), (20, "#be5328"), (1000, "#007569")]:
     density = inverse_gaussian_pdf(grid, mu=1, lam=shape)
     probability = inverse_gaussian_cdf(grid, mu=1, lam=shape)
     assert np.isfinite(density).all() and np.isfinite(probability).all()
     assert np.all(np.diff(probability) >= 0)
-    axes[0].plot(grid, density, label=f"shape = {shape}")
-    axes[1].plot(grid, probability, label=f"shape = {shape}")
+    axes[0].plot(grid, density, color=color, label=f"shape = {shape}")
+    axes[1].plot(grid, probability, color=color, label=f"shape = {shape}")
 for ax in axes:
     ax.axvline(1, color="0.5", linestyle="--", linewidth=1)
     ax.set_xlabel("Observation")
@@ -264,9 +286,11 @@ omission and `bias=True`; kurtosis uses `fisher=False`, so normal kurtosis is th
 
 `compute_ewma` estimates an annualized mean and the square root of an annualized
 raw second moment. It does **not** subtract the squared estimated mean. Its
-initial mean is zero, while its initial volatility uses all available returns in
-the supplied sample. Changing later observations can therefore change earlier
-volatility estimates.
+initial mean is zero. By default, `initial_volatility=None` uses the sample
+standard deviation of all available returns, annualized. That choice lets
+later observations affect earlier estimates. For a live signal, pass an annualized
+initial volatility known before the first return, as a scalar or one value per
+asset.
 
 The pandas equivalent uses `ewm(..., adjust=False).mean()` on suitably scaled
 inputs, with the same initial conditions. It is not `ewm.std()`. This recipe
@@ -302,48 +326,55 @@ becomes the pandas smoothing factor `alpha=lambda_*dt`, with returns scaled by
 `1/dt` before averaging. Pandas documents the recursion and its different missing-
 value options in [the EW window reference](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.ewm.html).
 
-For a causal alternative, set the initial second moment from information available
-at the start. The plot uses zero solely to make the distinction visible. A real
-application could use a pre-sample estimate; either choice changes the model and
-must be recorded. An estimate computed through row `t` can first determine a
-subsequent position, so trading exposures also need the appropriate lag.
+For a simple comparison, start both implementations at zero. Change prices
+from index 70 onward and compare the earlier estimates. A live calculation
+should give identical results up to index 69.
 
 ```python
-import matplotlib.pyplot as plt
-
 causal_inputs = second_inputs.copy()
 causal_inputs.iloc[0] = 0.0
-causal_sigma = (
+pandas_live = (
     causal_inputs.ewm(alpha=lambda_sigma * dt, adjust=False)
     .mean().pow(0.5).mask(frame.isna())
 )
-changed_prices = prices.copy()
-changed_prices[70:, 0] *= np.exp(np.linspace(0, 0.6, len(prices) - 70))
-_, changed_history_sigma = compute_ewma(changed_prices, lambda_mu, lambda_sigma, dt)
-changed_returns = pd.DataFrame(changed_prices).pct_change(fill_method=None).fillna(0)
-changed_causal = (changed_returns.pow(2) / dt).ewm(
-    alpha=lambda_sigma * dt, adjust=False
-).mean().pow(0.5).mask(pd.DataFrame(changed_prices).isna())
-assert_allclose(causal_sigma.iloc[:70], changed_causal.iloc[:70], equal_nan=True)
+_, live = compute_ewma(prices, lambda_mu, lambda_sigma, dt, initial_volatility=0.0)
+assert_allclose(live, pandas_live, atol=1e-12, equal_nan=True)
 
-fig, ax = plt.subplots(figsize=(8, 4))
-ax.plot(local_sigma[:, 0], label="Full-sample initial volatility")
-ax.plot(changed_history_sigma[:, 0], label="Same method, later prices changed", linestyle="--")
-ax.plot(causal_sigma.iloc[:, 0], label="Zero initial second moment")
-ax.axvline(70, color="0.5", linestyle=":", label="Later prices begin to change")
-ax.set(xlabel="Observation", ylabel="Annualized root second moment",
-       title="Initial conditions determine whether later data affect earlier estimates")
-ax.spines[["top", "right"]].set_visible(False)
-ax.legend(fontsize=8)
-fig.tight_layout()
+changed_prices = prices.copy()
+changed_prices[70:, 0] *= np.exp(np.linspace(0.02, 0.6, len(prices) - 70))
+_, changed_history = compute_ewma(changed_prices, lambda_mu, lambda_sigma, dt)
+_, changed_live = compute_ewma(changed_prices, lambda_mu, lambda_sigma, dt, initial_volatility=0.0)
+assert_allclose(live[:70], changed_live[:70], equal_nan=True)
+checks["ewma_live_prefix_change"] = float(np.nanmax(np.abs(live[:70] - changed_live[:70])))
+checks["ewma_full_sample_prefix_change"] = float(
+    np.nanmax(np.abs(local_sigma[:70] - changed_history[:70]))
+)
+
+fig, axes = plt.subplots(1, 2, figsize=(9, 3.8), sharey=True, layout="constrained")
+for ax, base, changed, title in (
+    (axes[0], local_sigma, changed_history, "Full-sample start"),
+    (axes[1], live, changed_live, "Fixed start at zero"),
+):
+    ax.axvspan(70, 99, color="0.88", label="Changed prices")
+    ax.plot(100 * base[:, 0], label="Original", color="#2466a0", lw=2)
+    ax.plot(100 * changed[:, 0], "--", label="Recalculated", color="#be5328")
+    ax.set(title=title, xlabel="Observation index", xlim=(0, 99))
+    ax.spines[["top", "right"]].set_visible(False)
+axes[0].set_ylabel("Annualized root second moment (%)")
+axes[0].legend(fontsize=8, loc="lower left")
 plt.show()
 ```
 
-![EWMA paths with full-sample and zero initial second moments](assets/examples/library-interoperability-ewma.png)
+![Changing prices from index 70 affects earlier estimates only with a full-sample start](assets/examples/library-interoperability-ewma.png)
 
-The changed-history curve differs before row 70 because its initial volatility
-uses the full sample. The zero-seeded estimate is unchanged before row 70 but has
-startup bias. This is why a pandas rewrite alone cannot establish causal behavior.
+Look to the left of the shaded region. Only the curves with a fixed start
+coincide there. The gap at index 35 is the missing price. Zero is convenient
+for the comparison, but understates early volatility. A pre-sample estimate
+can provide a better starting value. A position based on an estimate through
+row `t` can earn a subsequent return only.
+
+See the [rolling statistics lesson](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/comparisons/rolling_statistics.ipynb#rolling-statistics)
+for how missing prices and timing affect the inputs.
 
 ## Reproduce the checks
 
@@ -362,4 +393,4 @@ modes or legacy EWMA initialization. The existing APIs retain those conventions.
 
 ## Technical lessons
 
-The [optional comparison sequence](https://github.com/lcrmorin/HSF-Notebooks/blob/main/COMPARISONS.md) builds the algorithms before comparing libraries. It covers fourteen areas, including fixed-scale robust fitting, constrained estimators, state-space timing, numerical methods and portfolio objectives. General mixture/SVR fitting and spline delegation are documented in the [replacement tracker](library_alternatives.md#completed-technical-comparisons).
+The [advanced comparison sequence](https://github.com/lcrmorin/HSF-Notebooks/blob/main/COMPARISONS.md) builds the algorithms before comparing libraries. It covers fourteen areas, including fixed-scale robust fitting, constrained estimators, state-space timing, numerical methods and portfolio objectives. General mixture/SVR fitting and spline delegation are documented in the [replacement tracker](library_alternatives.md#completed-technical-comparisons).

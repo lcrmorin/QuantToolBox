@@ -1,5 +1,7 @@
 # `quanttoolbox.dates`
 
+[Month ends and missing prices](../examples/sessions.md)
+
 !!! info "Python alternatives"
     - `convert.py`: pandas has no built-in Excel-serial-date conversion — **keep** this wrapper.
     - `rebalancing.py`: named exchange calendars use the optional [`pandas_market_calendars`](https://github.com/rsheftel/pandas_market_calendars) provider. An explicit session index needs no extra dependency. Existing weekday defaults and nearest-on-or-before selection remain available.

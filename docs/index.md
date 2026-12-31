@@ -2,6 +2,13 @@
 
 Python tools for econometrics, portfolio optimization, and risk analytics.
 
+Start with a [five-year bond](examples/bond.md), a
+[four-asset portfolio](examples/mean_variance.md) or
+[thirty borrowers](examples/credit_counts.md).
+The [numerical examples](examples/index.md) use small inputs so you can
+trace each result. The [HSF course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md)
+applies the methods to sustainable finance.
+
 ## Installation
 
 These pages follow the unreleased `main` branch. Install that source version to
@@ -28,12 +35,13 @@ pip install quanttoolbox
 - **[API reference](api/index.md)** — functions, parameters, and return values.
 - **[Source catalogue](migration_map.md)** — source files, Python implementations,
   and coverage notes.
+- **[MATLAB source corrections](matlab_bugs_found.md)** — original formulas, counterexamples and the corresponding Python behavior.
 - **[Library alternatives](library_alternatives.md)** — when to use the toolbox
   and when an established Python library is a better fit.
 - **[Library interoperability](library_interoperability.md)** — runnable recipes
   with explicit penalty, alignment and covariance conventions.
 - **[Technical pre-course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/PRECOURSE.md)** —
-  core and optional lessons combining methods and worked examples, covering the
+  Main and Advanced lessons combining methods and worked examples, covering the
   linear models, classifiers and numerical methods used in the HSF course.
 - **[Development and release](release_preparation.md)** — local setup, checks and publication instructions.
 

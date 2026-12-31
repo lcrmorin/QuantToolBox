@@ -12,6 +12,8 @@
 !!! info "Python alternatives"
     These functions integrate emissions along linear, compound-decline, piecewise-linear, and GDP-adjusted paths. Their closed forms are checked against `scipy.integrate.quad` in the tests.
 
+[Annual sums and integrals](../examples/accumulation.md) use the same path.
+
 ::: quanttoolbox.sustainable_finance.carbon
 
 ## `sustainable_finance.esg`
@@ -32,6 +34,19 @@
 
 !!! info "Python alternatives"
     The ecology functions cover species-area relationships, abundance histograms, Preston octave classes, and Hurlbert rarefaction. These are specialized biodiversity measures.
+
+### Sampling units
+
+Three sites contain four candidate species in 1, 1, 2 and 0 sites respectively.
+The bias-corrected Chao2 estimate uses incidence counts. Counting individuals
+would change the statistic.
+
+```python
+from quanttoolbox.sustainable_finance.ecology import chao2_bias_corrected
+
+estimate = chao2_bias_corrected([1, 1, 2, 0], 3)
+print(estimate)  # 3 observed species plus a correction of 1/3
+```
 
 ::: quanttoolbox.sustainable_finance.ecology
 
@@ -72,6 +87,8 @@ Trace final demand through an input-output network, separate direct and indirect
 intensity, and compare carbon-tax pass-through scenarios. Sector orientation and
 units are explicit; zero-output sectors require an explicit preprocessing choice.
 
+See [a one-sector balance](../examples/climate_accounting.md).
+
 ::: quanttoolbox.sustainable_finance.eeio
 
 ## `sustainable_finance.dice`
@@ -82,12 +99,13 @@ steps share the same physical coefficients and elapsed-year conventions.
 
 ::: quanttoolbox.sustainable_finance.dice
 
-See [Input-output and climate scenarios](../examples/climate_accounting.md) for
-small plotted examples.
+Compare [one-year and five-year steps](../examples/time_steps.md).
 
 ## `sustainable_finance.appraisal`
 
 Appraise equally spaced cost and benefit schedules with explicit IRR outcomes.
+
+See [multiple internal rates of return](../examples/appraisal.md).
 
 ::: quanttoolbox.sustainable_finance.appraisal
 
@@ -98,4 +116,4 @@ responses, decay rates and analytic forcing integrals.
 
 ::: quanttoolbox.sustainable_finance.atmosphere
 
-See [Reusable course calculations](../examples/course_functions.md) for worked examples.
+See [pulse response and integrated forcing](../examples/impulse_response.md).

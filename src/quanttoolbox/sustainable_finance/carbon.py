@@ -11,6 +11,7 @@ For a linear reduction proportional to initial emissions, use
 from __future__ import annotations
 
 import numpy as np
+from scipy.special import exprel
 
 
 def carbon_budget_linear(t0: float, t: float, beta0: float, beta1: float) -> float:
@@ -27,13 +28,23 @@ def carbon_budget(t0: float, t: float, ce_t0: float, r: float, method: int = 1) 
     - method=1 (default, "linear rate"): CE(s) = CE(t0) - r * (s - t0)
     - method=2 ("compound rate"): CE(s) = CE(t0) * (1 - r)^(s - t0)
     - method=3 ("growth rate"): CE(s) = CE(t0) * exp(-r * (s - t0))
+
+    The linear rate is an absolute change per year. The other rates are
+    fractional, with negative values indicating growth. Method 2 requires
+    r < 1. At zero rate all methods integrate a constant emissions flow.
     """
+    if method not in (1, 2, 3):
+        raise ValueError("method must be 1 (linear), 2 (compound) or 3 (exponential)")
+    if not np.all(np.isfinite(r)):
+        raise ValueError("r must be finite")
     dt = t - t0
-    if method == 3:
-        return (1.0 - np.exp(-r * dt)) / r * ce_t0
-    if method == 2:
-        return ((1.0 - r) ** dt - 1.0) / np.log(1.0 - r) * ce_t0
-    return dt * ce_t0 - 0.5 * dt**2 * r
+    if method == 1:
+        return dt * ce_t0 - 0.5 * dt**2 * r
+    if method == 2 and np.any(r >= 1):
+        raise ValueError("compound reduction rate must be less than 1")
+    log_factor = np.log1p(-r) if method == 2 else -r
+    # exprel(x) evaluates expm1(x) / x accurately, including its limit at zero.
+    return ce_t0 * dt * exprel(dt * log_factor)
 
 
 def carbon_budget_piecewise(t0: float, t: float, t_k: np.ndarray, ce_k: np.ndarray) -> float:

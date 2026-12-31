@@ -1,21 +1,25 @@
-# Mean-variance, minimum-variance, and tracking error
+# How does a ban on short sales change the portfolio?
 
-Compare how the objective and allocation constraints change a portfolio.
-Read [Building blocks](building_blocks.md) first if covariance matrices are new to you.
+Four assets have expected annual returns of 5%, 6%, 8% and 6%.
+Asset 4 has the same expected return as asset 2 and higher volatility.
+Will it receive a positive weight, a zero weight or a short position?
 
-All returns and volatilities below use the same annual horizon, in decimals.
-The objective minimizes `0.5 * w @ cov @ w - gamma * mu @ w`:
-**larger gamma puts more weight on return**. It is an inverse risk-aversion
-convention. The default budget is `sum(w)=1`; short positions are allowed.
+## Compare two solutions at the same return weight
 
-Use the same four-asset dataset as the [Black-Litterman example](black_litterman.md).
+`mvo_portfolio` minimizes `0.5 * w @ cov @ w - gamma * mu @ w`.
+Increasing `gamma` puts **more weight on expected return**. At zero the
+solver minimizes variance. For positive `gamma`, dividing the objective by
+`gamma` gives the usual risk-aversion coefficient `1 / gamma` on half the
+variance. For instance, `gamma=0.5` corresponds to risk aversion of 2.
+
+Supply annual returns and volatilities as decimals. `xpnd` reconstructs
+the correlation matrix from its lower triangle, entered row by row.
 
 ```python
 import numpy as np
 from quanttoolbox.linalg.special_matrices import xpnd
 from quanttoolbox.stats.moments import corr_to_cov
 from quanttoolbox.portfolio.mean_variance import mvo_portfolio, minvar_portfolio
-from quanttoolbox.portfolio.tracking_error import minimum_te_portfolio
 
 mu = np.array([0.05, 0.06, 0.08, 0.06])
 sigma = np.array([0.15, 0.20, 0.25, 0.30])
@@ -23,114 +27,122 @@ rho_vech = np.array([1.00, 0.10, 1.00, 0.40, 0.70, 1.00, 0.50, 0.40, 0.80, 1.00]
 rho = xpnd(rho_vech, method=1)
 cov_matrix = corr_to_cov(sigma, rho)
 
-# --- Mean-variance optimal, return-reward gamma=0.5 ---
 mvo = mvo_portfolio(mu, cov_matrix, gamma=0.5)
-print("MVO weights:", np.round(mvo.weights, 4))
-print("expected return:", round(mvo.expected_return, 5), "volatility:", round(mvo.volatility, 5))
-
-# --- Minimum-variance (gamma=0 case) ---
-minvar = minvar_portfolio(cov_matrix)
-print("MinVar weights:", np.round(minvar.weights, 4))
-print("MinVar volatility:", round(minvar.volatility, 5))
-
-# --- Minimum tracking error vs. an equally-weighted benchmark ---
-x_benchmark = np.full(4, 0.25)
-te = minimum_te_portfolio(x_benchmark, cov_matrix)
-print("Min-TE weights:", np.round(te.weights, 4))
-print("tracking error:", round(te.tracking_error, 6))
-```
-
-Output:
-
-```text
-MVO weights: [ 0.6209  0.1417  0.6221 -0.3848]
-expected return: 0.06623 volatility: 0.15228
-MinVar weights: [ 0.7274  0.4946 -0.2045 -0.0175]
-MinVar volatility: 0.11995
-Min-TE weights: [0.25 0.25 0.25 0.25]
-tracking error: 0.0
-```
-
-With no return tilt (`gamma=0`), the minimum-tracking-error solution holds
-the benchmark itself, giving zero tracking error.
-
-
-## Check the constraints, then change one
-
-Negative weights are short positions. A portfolio can sum to one while having
-gross exposure `sum(abs(w))` greater than one. Add bounds to make the comparison
-long-only, keeping the same inputs and objective:
-
-```python
 long_only = mvo_portfolio(mu, cov_matrix, gamma=0.5, lb=0.0, ub=1.0)
-print("long-only weights:", np.round(long_only.weights, 4))
-print(
-    "gross exposure, signed / long-only:",
-    np.abs(mvo.weights).sum(),
-    np.abs(long_only.weights).sum(),
-)
-assert np.isclose(mvo.weights.sum(), 1.0)
-assert np.isclose(long_only.weights.sum(), 1.0)
-assert np.min(long_only.weights) >= -1e-7
-assert np.allclose(te.weights, x_benchmark, atol=1e-6)
+for p in (mvo, long_only):
+    print("Weights (%)", (100 * p.weights).round(2))
+    print(f"Return {p.expected_return:.2%}, volatility {p.volatility:.2%}, "
+          f"gross exposure {np.abs(p.weights).sum():.2%}")
+    assert np.isclose(p.weights.sum(), 1)
 ```
 
-## Watch the allocation move along the frontier
+| Annual model estimates and exposures | Shorts allowed | Long only |
+|---|---:|---:|
+| Expected return | 6.62% | 5.88% |
+| Volatility | 15.23% | 14.03% |
+| Weight in asset 4 | −38.48% | 0.00% |
+| Gross exposure | 176.95% | 100.00% |
 
-Only gamma changes in each curve. Both portfolios must sum to one; one permits
-shorting and the other does not. The weight chart shows why a smooth change
-in the objective can push an asset to its zero-weight bound.
+![Asset 4 is sold short to fund larger positions in other assets. A long-only constraint changes all four weights.](../assets/examples/mean-variance-weights.png)
 
-![Risk-return curves with and without shorting and long-only weights as gamma increases](../assets/examples/mean-variance-frontier.png)
-
-??? example "Python code for this figure (run blocks in page order)"
+??? example "Show the change in all four holdings"
 
     ```python
     import matplotlib.pyplot as plt
 
-    gammas = np.linspace(0, 1, 61)
-    signed = [mvo_portfolio(mu, cov_matrix, gamma=g) for g in gammas]
-    positive = [mvo_portfolio(mu, cov_matrix, gamma=g, lb=0.0, ub=1.0) for g in gammas]
-    weights = np.array([p.weights for p in positive])
-    assert np.allclose(weights.sum(axis=1), 1)
-    assert weights.min() >= -1e-7
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
-    for portfolios, label in [(signed, "Shorting allowed"), (positive, "Long-only")]:
-        axes[0].plot(
-            [100 * p.volatility for p in portfolios],
-            [100 * p.expected_return for p in portfolios],
-            label=label,
-        )
-    for i in [0, 30, 60]:
-        p = positive[i]
-        axes[0].scatter(100 * p.volatility, 100 * p.expected_return, color="tab:orange")
-        axes[0].annotate(
-            f"γ={gammas[i]:.1f}",
-            (100 * p.volatility, 100 * p.expected_return),
-            xytext=(5, -12),
-            textcoords="offset points",
-            fontsize=9,
-        )
-    axes[0].set(
-        xlabel="Annual volatility (%)",
-        ylabel="Expected annual return (%)",
-        title="More emphasis on return moves the portfolio",
-    )
-    axes[0].legend(fontsize=9)
-    for j in range(4):
-        axes[1].plot(gammas, 100 * weights[:, j], label=f"Asset {j + 1}")
-    axes[1].set(
-        xlabel="Return-reward gamma",
-        ylabel="Capital weight (%)",
-        title="Long-only allocations hit their bounds",
-    )
-    axes[1].legend(fontsize=9)
-    for ax in axes:
-        ax.grid(alpha=0.2)
+    fig, ax = plt.subplots(figsize=(7.5, 3.8), layout="constrained")
+    x = np.arange(4)
+    for dx, p, color, label in [
+        (-0.19, mvo, "#2466a0", "Shorts allowed"),
+        (0.19, long_only, "#007569", "Long only"),
+    ]:
+        values = 100 * p.weights
+        bars = ax.bar(x + dx, values, width=0.38, color=color, label=label)
+        ax.bar_label(bars, labels=[f"{v:.1f}" if abs(v) > 0.05 else "0" for v in values],
+                     padding=3, fontsize=9)
+    ax.axhline(0, color="0.35", lw=0.8)
+    ax.set(xticks=x, xticklabels=["Asset 1", "Asset 2", "Asset 3", "Asset 4"],
+           ylabel="Portfolio weight (%)", ylim=(-55, 80))
+    ax.legend(loc="lower left", ncols=2, frameon=False)
+    ax.spines[["top", "right"]].set_visible(False)
     plt.show()
     ```
 
-Gamma zero minimizes variance. Increasing gamma rewards expected return,
-changing both risk and weights; it does not increase every holding. The
-long-only constraint narrows the available choices. These curves describe
-model expectations, not realized investment performance.
+Both portfolios have 100% net exposure. The first sells asset 4 short,
+financing about 138.48% in long positions. Gross exposure adds the absolute
+sizes of both sides. Prohibiting short sales also moves asset 3 from 62.21%
+to 19.62%. Simply setting a negative holding to zero would miss this change.
+
+## Vary the reward for return
+
+`mvo_frontier` solves a series of problems using a fixed covariance and
+constraints. The dots mark the two portfolios in the table. The chart on
+the right follows the long-only weights as the return weight increases.
+
+![Annual return and volatility rise with gamma. Long-only weights change slope when holdings reach zero.](../assets/examples/mean-variance-frontier.png)
+
+??? example "Trace both frontiers and the long-only weights"
+
+    ```python
+    import matplotlib.pyplot as plt
+    from quanttoolbox.portfolio.mean_variance import mvo_frontier
+
+    gammas = np.linspace(0, 1, 61)
+    signed = mvo_frontier(mu, cov_matrix, gammas)
+    positive = mvo_frontier(mu, cov_matrix, gammas, lb=0., ub=1.)
+    weights = np.array([p.weights for p in positive])
+    np.testing.assert_allclose(signed[30].weights, mvo.weights, atol=1e-6)
+    np.testing.assert_allclose(weights[30], long_only.weights, atol=1e-6)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
+    for portfolios, label, color in [
+        (signed, "Shorts allowed", "#2466a0"), (positive, "Long only", "#007569"),
+    ]:
+        axes[0].plot(
+            [100 * p.volatility for p in portfolios],
+            [100 * p.expected_return for p in portfolios],
+            label=label, color=color, lw=2,
+        )
+        p = portfolios[30]
+        axes[0].scatter(100*p.volatility, 100*p.expected_return, color=color, zorder=3)
+    axes[0].set(xlabel="Annual volatility (%)", ylabel="Expected annual return (%)",
+                title="Dots mark γ = 0.5")
+    for j, color in enumerate(["#2466a0", "#007569", "#be5328", "#765d94"]):
+        axes[1].plot(gammas, 100*weights[:, j], label=f"Asset {j + 1}", color=color, lw=2)
+    axes[1].axvline(0.5, color="0.4", ls=":", lw=1)
+    axes[1].set(xlabel="Return weight γ", ylabel="Capital weight (%)",
+                title="Long-only allocations")
+    for ax in axes:
+        ax.legend(fontsize=9)
+        ax.grid(alpha=0.2)
+        ax.spines[["top", "right"]].set_visible(False)
+    plt.show()
+    ```
+
+The unconstrained portfolio already has short positions at minimum
+variance. The long-only portfolio starts at a higher volatility. As
+`gamma` rises, asset 3 eventually receives the largest long-only weight.
+These are model expectations for a fixed set of inputs.
+
+## Minimize total risk or active risk?
+
+Minimum variance measures fluctuations in the portfolio itself.
+Minimum tracking error measures fluctuations in its return **relative to
+a benchmark**. If the benchmark is feasible, holding it exactly gives zero
+tracking error even when its own volatility is substantial.
+
+```python
+from quanttoolbox.portfolio.tracking_error import minimum_te_portfolio
+
+minvar = minvar_portfolio(cov_matrix)
+benchmark = np.full(4, 0.25)
+te = minimum_te_portfolio(benchmark, cov_matrix)
+print(f"Minimum volatility {minvar.volatility:.2%}")
+print(f"Benchmark volatility {np.sqrt(benchmark @ cov_matrix @ benchmark):.2%}")
+print(f"Minimum tracking error {te.tracking_error:.2%}")
+np.testing.assert_allclose(te.weights, benchmark, atol=1e-6)
+```
+
+Continue with [a binding constraint](constraints.md) or reuse the same
+covariance in [Black–Litterman](black_litterman.md).
+[Chapter 3](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/03a_esg_risk_and_factors.ipynb)
+derives the portfolio decomposition.

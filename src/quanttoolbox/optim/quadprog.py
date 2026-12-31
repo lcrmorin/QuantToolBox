@@ -413,9 +413,10 @@ class ReusableQP:
             status = self._problem.status
             finite = candidate is not None and np.all(np.isfinite(candidate))
             violation = self._violation(candidate, values) if finite else None
-            objective = (
-                float(self._problem.value) if finite and np.isfinite(self._problem.value) else None
-            )
+            value = self._problem.value
+            objective = float(np.asarray(value)) if finite and value is not None else None
+            if objective is not None and not np.isfinite(objective):
+                objective = None
             self.last_info = QPDiagnostics(status, solver, objective, violation)
             if (
                 status in (cp.OPTIMAL, cp.OPTIMAL_INACCURATE)

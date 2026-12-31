@@ -1,58 +1,39 @@
-# Input-output and climate scenarios
+# Balancing an input-output table
 
-## Follow demand through a supply chain
+Can five units of final demand require ten units of production? A sector
+consumes half of its own output. Two buyers request three and two units.
+The equation for gross output is `x = 0.5x + 5`.
 
-One sector uses half of its own output as an intermediate input. Two destinations
-buy three and two units. Satisfying those purchases requires ten units of gross
-output. With four units of direct emissions, the destinations receive footprints
-of 2.4 and 1.6 units.
+![The buyers receive three fifths and two fifths of both the final goods and the production emissions](../assets/examples/eeio-footprints.png)
 
 ```python
 import matplotlib.pyplot as plt
+import numpy as np
 from quanttoolbox.sustainable_finance.eeio import eeio_impact
 
-result = eeio_impact([[5]], [[3, 2]], [10], [[4]])
-plt.bar(["Destination A", "Destination B"], result["C_r"][0])
-plt.ylabel("Embodied emissions")
-plt.title("Consumption footprints sum to production emissions")
-plt.tight_layout()
+demand = np.array([[3., 2.]])
+output = np.array([10.])
+direct = np.array([[4.]])
+result = eeio_impact([[5]], demand, output, direct)
+allocated = result["C_r"][0]
+np.testing.assert_allclose(allocated, [2.4, 1.6])
+np.testing.assert_allclose(allocated.sum(), direct.sum())
+
+fig, axes = plt.subplots(1, 2, figsize=(7, 3.2), layout="constrained")
+for ax, values, units in zip(axes, [demand[0], allocated], ["Final goods", "Emissions"]):
+    bars = ax.bar(["Buyer A", "Buyer B"], values, color=["#2466a0", "#007569"])
+    ax.bar_label(bars, fmt="%.1f", padding=3)
+    ax.set(title=units, ylim=(0, 3.7))
 plt.show()
 ```
 
-![Consumption footprints by destination](../assets/examples/eeio-footprints.png)
+The direct intensity is 4/10 per unit of gross output. Each final unit
+requires two units of gross output, so its footprint is 0.8. The two
+destinations receive 2.4 and 1.6. Read emissions by pollutant and sector,
+and final demand by sector and destination.
 
-The first axis of the emissions input represents pollutants, the second sectors.
-The columns of final demand represent destinations. The larger course examples
-retain this orientation across every matrix. A supplied country-results workbook
-is not an independently regenerated multi-region model.
+[Chapter 8](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/08pqru_input_output_carbon_accounting.ipynb) extends the balance to several sectors and regions.
 
-## Compare mitigation paths in DICE
+<a id="compare-mitigation-paths-in-dice"></a>
 
-Hold economic output constant to isolate the effect of abatement. The trajectories
-below use the explicit course calibration. This is a physical forward simulation;
-it does not choose an economically optimal mitigation policy.
-
-```python
-import matplotlib.pyplot as plt
-from quanttoolbox.sustainable_finance.dice import simulate_dice2013
-
-for fraction in [0.0, 0.5, 1.0]:
-    result = simulate_dice2013(
-        2010, 2100, 5,
-        output=lambda year: 100.0,
-        abatement=lambda year, fraction=fraction: fraction,
-    )
-    plt.plot(result[:, 0], result[:, 8], label=f"{fraction:.0%} abatement")
-plt.xlabel("Year")
-plt.ylabel("Atmospheric temperature anomaly (°C)")
-plt.legend()
-plt.tight_layout()
-plt.show()
-```
-
-![Temperature paths under three abatement rates](../assets/examples/dice-abatement.png)
-
-The initial stocks and temperature belong to the calibration. Changing the first
-year does not automatically change these initial conditions. Industrial emissions
-use GtCO₂/year, carbon reservoirs use GtC, and the conversion is part of the input
-matrix. Complete industrial abatement still leaves land emissions in this example.
+For forward simulation, see [time steps and state updates](time_steps.md).

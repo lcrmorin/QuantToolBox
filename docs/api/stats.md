@@ -61,7 +61,7 @@
     --8<-- "examples/rpb/test_box1.py"
     ```
 
-??? example "Mean-variance frontier: risk-aversion, return, and volatility targets — rpb/test_mvo2.py"
+??? example "Mean-variance frontier: return weight, return, and volatility targets — rpb/test_mvo2.py"
     ```python
     --8<-- "examples/rpb/test_mvo2.py"
     ```

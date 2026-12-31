@@ -9,7 +9,7 @@ for current interfaces, conventions and examples.
 
 ## Teaching comparisons
 
-The [nine optional lessons](https://github.com/lcrmorin/HSF-Notebooks/blob/main/COMPARISONS.md)
+The [nine advanced lessons](https://github.com/lcrmorin/HSF-Notebooks/blob/main/COMPARISONS.md)
 cover the fourteen comparison areas in grouped parts, each with a basic implementation,
 a library comparison and a conclusion.
 They use explicitly matched inputs and retain counterexamples where contracts differ.

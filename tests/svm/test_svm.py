@@ -91,3 +91,43 @@ def test_svm_regression_epsilon_zero_dual_runs(rng):
     y = x @ np.array([1.0, -1.0]) + rng.standard_normal(n) * 0.1
     result = svm_regression_dual(y, x, c=10.0, epsilon=0.0)
     assert result.beta.shape == (2,)
+
+
+@pytest.mark.parametrize("shift", [0.0, 4.0])
+def test_hinge_dual_without_free_support_uses_kkt_interval(shift):
+    y = np.array([-1.0, 1.0])
+    x = y[:, None] + shift
+    result = svm_classification_dual(y, x, c=0.1)
+    assert result.support_vectors.size == 0
+    np.testing.assert_allclose(result.alpha, 0.1)
+    np.testing.assert_allclose(result.beta, [0.2])
+    np.testing.assert_allclose(result.beta0, -0.2 * shift, atol=1e-10)
+    np.testing.assert_allclose(result.xi, [0.8, 0.8])
+    primal_objective = 0.5 * (result.beta @ result.beta) + 0.1 * result.xi.sum()
+    dual_objective = result.alpha.sum() - 0.5 * (result.beta @ result.beta)
+    assert primal_objective == pytest.approx(dual_objective)
+
+
+def test_hinge_intercept_bounds_include_non_support_points():
+    x = np.array([[-6.0], [-1.0], [1.0], [8.0]])
+    result = svm_classification_dual([-1, -1, 1, 1], x, c=0.1)
+    # The far observations tighten the interval from [-0.8, 0.8] to [-0.6, 0.2].
+    np.testing.assert_allclose(result.alpha, [0.0, 0.1, 0.1, 0.0])
+    assert result.beta0 == pytest.approx(-0.2)
+    np.testing.assert_allclose(result.xi, [0.0, 0.6, 1.0, 0.0], atol=1e-10)
+
+
+def test_identical_opposite_examples_have_infinite_margin_convention():
+    result = svm_classification_dual([-1, 1], [[0.0], [0.0]], c=1.0)
+    assert result.beta0 == pytest.approx(0.0)
+    assert result.margin == np.inf
+    np.testing.assert_allclose(result.xi, [1.0, 1.0])
+
+
+def test_squared_hinge_dual_intercept_matches_primal_with_unequal_slacks():
+    x = np.array([[-1.0], [-0.5], [1.0]])
+    y = np.array([-1, -1, 1])
+    dual = svm_classification_dual(y, x, c=0.1, loss="squared_hinge")
+    primal = svm_classification_primal(y, x, c=0.1, loss="squared_hinge")
+    assert dual.beta0 == pytest.approx(primal.beta0)
+    np.testing.assert_allclose(dual.xi, primal.xi, atol=1e-8)

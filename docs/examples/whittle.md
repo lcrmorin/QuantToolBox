@@ -1,19 +1,20 @@
-# Whittle (frequency-domain) estimation
+# Can Whittle estimation separate two sources of noise?
 
-Estimate two noise scales from a simulated time series with known parameters. Read the periodogram examples in the [catalog](index.md#numerical-mathematics)
-first if frequency-domain representations are unfamiliar.
+A measured series combines a drifting level and observation noise. A shock
+to the level persists. A measurement error affects a single observation.
+Can we recover both standard deviations from one simulated series?
 
-Whittle estimation fits a parametric spectral density to a periodogram using
-an approximate likelihood. It provides a different route to estimation from
-the time-domain Kalman likelihood.
+## Why take differences?
 
-## Local-level model
+Let `y_t = mu_t + eps_t` and `mu_t = mu_{t-1} + eta_t`. The first
+difference is `eta_t + eps_t - eps_{t-1}`. Independent level shocks
+contribute equally at every frequency. Differencing emphasizes the
+observation noise at high frequencies. Whittle estimation uses this
+difference in shape to fit the two scales.
 
-A local-level (random-walk-plus-noise) model, `y_t = mu_t + eps_t`,
-`mu_t = mu_{t-1} + eta_t`, is fit by maximizing the Whittle
-approximate log-likelihood of the first-differenced series against the
-model's spectral density — recovering `(sigma_epsilon, sigma_eta)`
-without ever running a Kalman filter.
+Pass the **levels** to `whittle_local_level`. The function takes the
+first difference internally. Here the observation noise has standard
+deviation 1 and the level shock has standard deviation 0.5.
 
 ```python
 import numpy as np
@@ -35,8 +36,6 @@ print("stderr:                             ", np.round(result.stderr, 4))
 print("true      (sigma_epsilon, sigma_eta):", [sigma_epsilon_true, sigma_eta_true])
 ```
 
-Output:
-
 ```text
 estimated (sigma_epsilon, sigma_eta): [0.9144 0.5254]
 converged: True
@@ -44,46 +43,57 @@ stderr:                              [0.0424 0.0495]
 true      (sigma_epsilon, sigma_eta): [1.0, 0.5]
 ```
 
-The fit uses BFGS. `tol` is the stopping threshold for the largest absolute
-gradient component of the **total weighted negative log likelihood** in the
-free parameters. It is not a bound on parameter error or a measure of how
-close the estimate is to the simulation truth. `max_iters` caps optimizer
-iterations.
+The estimated standard deviations are **0.914** and **0.525**. The
+first is about two estimated standard errors below the true value,
+while the second is half a standard error above it.
 
-We choose a fixed `tol=1e-6` for this lesson: the tighter package default
-`1e-8` can report nonconvergence on this series even though the estimates
-are identical at the four decimal places shown. The displayed accuracy is
-ample for comparing the much larger sampling variation below. Every fit
-uses the same settings; an unsuccessful fit is recorded without retrying
-at a looser tolerance.
+![A flat contribution from level shocks and a rising contribution from measurement noise produce the combined spectrum](../assets/examples/whittle-components.png)
 
-These are **standard deviations**, not variances. The observation-noise
-estimate is about two estimated standard errors below its true value; the
-state-noise estimate is about half a standard error above. A single simulation
-does not guarantee recovery within any particular interval.
+??? example "Compare the fitted spectrum with the known components"
 
-```python
-truth = np.array([sigma_epsilon_true, sigma_eta_true])
-print("estimation error / stderr:", np.round((result.theta - truth) / result.stderr, 2))
-assert result.converged
-assert np.all(np.isfinite(result.stderr))
-```
+    ```python
+    import matplotlib.pyplot as plt
+
+    assert result.converged
+    truth = np.array([sigma_epsilon_true, sigma_eta_true])
+    frequency = np.linspace(0, np.pi, 200)
+    scale = 2 * np.pi
+    gain = 2 * (1 - np.cos(frequency))
+    observation = gain * truth[0]**2 / scale
+    state = np.full_like(frequency, truth[1]**2 / scale)
+    fitted = (gain * result.theta[0]**2 + result.theta[1]**2) / scale
+
+    fig, ax = plt.subplots(figsize=(8, 3.8), layout="constrained")
+    ax.fill_between(frequency, 0, state, color="#2466a0", alpha=.5, label="Level shocks")
+    ax.fill_between(frequency, state, state + observation, color="#be5328",
+                    alpha=.25, label="Measurement noise")
+    ax.plot(frequency, state + observation, color="#2466a0", label="True total")
+    ax.plot(frequency, fitted, "--", color="#007569", lw=2, label="Fitted total")
+    ax.set(xlabel="Angular frequency (radians per observation)", ylabel="Spectral density",
+           xticks=[0, np.pi/2, np.pi], xticklabels=["0", "π/2", "π"], xlim=(0, np.pi), ylim=(0, None))
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.legend(fontsize=8)
+    plt.show()
+    ```
+
+At zero frequency, the measurement term vanishes. At π its multiplier
+is four. Underestimating measurement noise therefore has the largest
+visible effect on the right of the plot. The
+[four-point periodogram](maths/pdgm1.py) illustrates the `2π` scaling.
 
 ## See sampling variation across repeated series
 
-One series can give an unusually high or low estimate. Here each dot is a
-new fit, using 20 fixed seeds at each sample size. The dashed line is the
-simulation truth, not another estimate. Larger samples should generally
-concentrate the estimates, although a small experiment need not improve
-monotonically for every seed.
+Each dot is a separate fit. Use 20 fixed seeds at each sample size, with
+the same BFGS stopping rule throughout. The `tol=1e-6` threshold applies to
+the largest absolute component of the gradient of the total weighted negative
+log likelihood. It controls optimizer convergence. Increasing the sample
+size addresses a different question about statistical precision.
 
 ![Repeated noise-scale estimates at sample sizes 100, 500, and 2000](../assets/examples/whittle-sampling-variation.png)
 
 ??? example "Python code for this figure (run blocks in page order)"
 
     ```python
-    import matplotlib.pyplot as plt
-
     sample_sizes = [100, 500, 2000]
     estimates = np.empty((3, 20, 2))
     converged = np.empty((3, 20), dtype=bool)
@@ -105,10 +115,10 @@ monotonically for every seed.
     ):
         for i in range(3):
             good = converged[i]
-            axes[j].scatter(i + offsets[good], estimates[i, good, j], alpha=0.7, color="tab:blue", s=22)
+            axes[j].scatter(i + offsets[good], estimates[i, good, j], alpha=0.7, color="#007569", s=22)
             if (~good).any():
-                axes[j].scatter(i + offsets[~good], estimates[i, ~good, j], marker="x", color="red")
-        axes[j].axhline(truth[j], color="tab:orange", linestyle="--", label="True noise scale")
+                axes[j].scatter(i + offsets[~good], estimates[i, ~good, j], marker="x", color="#b33746")
+        axes[j].axhline(truth[j], color="#2466a0", linestyle="-", label="True noise scale")
         axes[j].set(
             xticks=range(3),
             xticklabels=sample_sizes,
@@ -122,26 +132,19 @@ monotonically for every seed.
     print("Converged fits per sample size:", converged.sum(axis=1))
     ```
 
-The spread of dots shows sampling variation that a single fitted result hides.
-Red crosses, if present, retain fits that did not converge rather than silently
-excluding them. Twenty repetitions illustrate the mechanism; they do not
-establish confidence-interval coverage.
+The spread of the dots shows how much estimates can vary with the sample.
+Red crosses mark fits that reached the stopping limit or failed to converge.
+Twenty repetitions give a visual comparison of precision. Estimating interval
+coverage would require a larger experiment.
 
-## Custom spectral densities
+The [Advanced Kalman filtering lesson](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/comparisons/time_series_models.ipynb#kalman)
+treats a latent state in the time domain. To compare the two likelihoods
+on the same data, see [the local-level comparison](ects/kalman1c.py).
 
-`whittle_estimation` takes an arbitrary `sdf_fn(lambda, theta)` — the
-built-in `whittle_local_level`/`whittle_local_linear_trend` are thin
-wrappers around it. The [`econometrics.whittle` API
-reference](../api/econometrics.md) has a full worked example fitting a
-4th-order Bloomfield exponential spectral density (Dzhaparidze, 1986) to
-a real 500-observation series, with an analytical Jacobian passed
-through for faster convergence — see the `whittle2.py` example there for
-the complete source.
+## Further examples
 
-## A real time series
-
-For a real-data application, see `whittle1.py` in the
-[econometrics examples](../api/econometrics.md). It fits the same model to
-the 71-observation "Purse" series from Harvey (1990), *Forecasting,
-Structural Time Series and the Kalman Filter*, pages 89–90, and reproduces
-the textbook results.
+- [Whittle estimation on the Purse series](ects/whittle1.py) fits this model
+  to the 71 observations reported in Harvey (1990), *Forecasting, Structural
+  Time Series and the Kalman Filter*, pages 89–90.
+- [A fourth-order Bloomfield model](ects/whittle2.py) passes a custom
+  spectral density and its analytical Jacobian to `whittle_estimation`.

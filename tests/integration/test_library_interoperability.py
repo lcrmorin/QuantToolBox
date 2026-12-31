@@ -53,7 +53,7 @@ def test_unrestricted_var_coefficients_residuals_and_covariance(p, trend):
 
 
 @pytest.mark.parametrize("p", [1, 2, 4])
-def test_var_missing_rows_require_joint_filter_before_lags_and_residual_reindexing(p):
+def test_var_drop_filters_before_lags_and_reindexes_residuals(p):
     y = _series()
     x = np.column_stack([np.ones(len(y)), np.arange(1, len(y) + 1)])
     y[[0, 17, 81], 0] = np.nan
@@ -153,10 +153,11 @@ def test_legacy_ewma_matches_seeded_pandas_mean_and_raw_second_moment(dt):
     assert_allclose(sigma, expected_sigma, atol=2e-12, equal_nan=True)
 
 
-def test_ewma_causal_seed_is_prefix_invariant_while_legacy_full_sample_seed_is_not():
+@pytest.mark.parametrize("initial_volatility", [0.0, 0.18])
+def test_ewma_fixed_seed_matches_pandas_and_is_prefix_invariant(initial_volatility):
     base = 100 * np.exp(np.cumsum(np.random.default_rng(8).normal(scale=0.01, size=60)))
     changed = base.copy()
-    changed[40:] *= np.exp(np.linspace(0.0, 1.0, 20))
+    changed[40:] *= np.exp(np.linspace(0.05, 1.0, 20))
     _, legacy_base = compute_ewma(base, lambda_mu=4)
     _, legacy_changed = compute_ewma(changed, lambda_mu=4)
     assert not np.isclose(legacy_base[0, 0], legacy_changed[0, 0])
@@ -164,8 +165,14 @@ def test_ewma_causal_seed_is_prefix_invariant_while_legacy_full_sample_seed_is_n
     estimates = []
     for prices in (base, changed):
         returns = pd.Series(prices).pct_change(fill_method=None).fillna(0)
-        estimates.append((returns.pow(2) * 260).ewm(alpha=4 / 260, adjust=False).mean())
-    assert_allclose(estimates[0].iloc[:40], estimates[1].iloc[:40])
+        second_moment = returns.pow(2) * 260
+        second_moment.iloc[0] = initial_volatility**2
+        expected = second_moment.ewm(alpha=4 / 260, adjust=False).mean().pow(0.5)
+        _, live = compute_ewma(prices, lambda_mu=4, initial_volatility=initial_volatility)
+        assert_allclose(live[:, 0], expected, atol=1e-12)
+        estimates.append(live)
+    assert_allclose(estimates[0][:40], estimates[1][:40])
+    assert not np.allclose(estimates[0][40:], estimates[1][40:])
 
 
 def test_sklearn_pipeline_parity_uses_training_only_scaler_and_centered_response():
@@ -228,6 +235,9 @@ def test_interoperability_page_runs_in_documented_order(tmp_path):
     result = json.loads(report.read_text())
     assert result["status"] == "passed"
     assert result["checks"]["var_max_coefficient_difference"] < 1e-10
+    assert result["checks"]["var_equations_lost_at_gap"] == 2
+    assert result["checks"]["ewma_live_prefix_change"] == 0
+    assert result["checks"]["ewma_full_sample_prefix_change"] > 0
     assert result["checks"]["rolling_max_difference"] < 1e-10
     assert result["checks"]["ewma_max_difference"] < 1e-10
     assert result["checks"]["pipeline_prediction_difference"] < 1e-8

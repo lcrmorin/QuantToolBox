@@ -27,6 +27,7 @@ import warnings
 from dataclasses import dataclass
 
 import numpy as np
+from scipy.linalg import cho_factor, cho_solve
 
 from quanttoolbox.config import ADMMConfig
 
@@ -238,6 +239,33 @@ def soft_threshold(v: np.ndarray, threshold: float) -> np.ndarray:
     return np.sign(v) * np.maximum(np.abs(v) - threshold, 0.0)
 
 
+def _initial_beta(y: np.ndarray, x: np.ndarray, beta_init: np.ndarray | None) -> np.ndarray:
+    if beta_init is not None and np.size(beta_init) == x.shape[1]:
+        return np.asarray(beta_init, dtype=float).flatten()
+    return np.linalg.lstsq(x, y, rcond=None)[0]
+
+
+def _coordinate_descent(y, x, l1_penalty, l2_penalty, beta_init, n_iters):
+    y = np.asarray(y, dtype=float).flatten()
+    x = np.asarray(x, dtype=float)
+    beta = _initial_beta(y, x, beta_init)
+    denominator = np.sum(x**2, axis=0) + l2_penalty
+    beta_path = np.empty((n_iters, x.shape[1]))
+    for it in range(n_iters):
+        beta_path[it] = beta
+        residual = y - x @ beta
+        for j, column in enumerate(x.T):
+            if denominator[j] == 0:
+                # A zero column cannot change any fitted value.
+                beta[j] = 0.0
+                continue
+            residual += column * beta[j]
+            score = column @ residual
+            beta[j] = np.sign(score) * max(abs(score) - l1_penalty, 0.0) / denominator[j]
+            residual -= column * beta[j]
+    return beta, beta_path
+
+
 def lasso_ccd(
     y: np.ndarray,
     x: np.ndarray,
@@ -249,32 +277,11 @@ def lasso_ccd(
 
     Minimizes ``0.5 * ||y - X @ beta||_2**2 + lambda_ * ||beta||_1``.
     No intercept is added and columns are not standardized automatically.
+    Iterations start from minimum-norm least squares unless beta_init is
+    provided. With duplicate columns the fitted values can be unique even
+    when the coefficients are not.
     """
-    y = np.asarray(y, dtype=float).flatten()
-    x = np.asarray(x, dtype=float)
-    n, p = x.shape
-
-    beta = (
-        np.linalg.inv(x.T @ x) @ (x.T @ y)
-        if beta_init is None or np.asarray(beta_init).shape[0] != p
-        else np.asarray(beta_init, dtype=float).copy()
-    )
-
-    beta_path = np.zeros((p, n_iters))
-    for it in range(n_iters):
-        beta_path[:, it] = beta
-        for j in range(p):
-            x_j = x[:, j]
-            x_minus_j = x.copy()
-            x_minus_j[:, j] = 0.0
-            v = x_j @ (y - x_minus_j @ beta)
-            denom = x_j @ x_j
-            if lambda_ > 0:
-                beta[j] = np.sign(v) * max(abs(v) - lambda_, 0.0) / denom
-            else:
-                beta[j] = v / denom
-
-    return beta, beta_path.T
+    return _coordinate_descent(y, x, lambda_, 0.0, beta_init, n_iters)
 
 
 @dataclass
@@ -427,13 +434,12 @@ def lasso_admm(
     xy = x.T @ y
     identity = np.eye(p)
 
-    beta = (
-        np.linalg.inv(xx) @ xy
-        if beta_init is None or np.asarray(beta_init).shape[0] != p
-        else np.asarray(beta_init, dtype=float).copy()
-    )
-
+    beta = _initial_beta(y, x, beta_init)
     varphi = config.varphi
+    if not np.isfinite(varphi) or varphi <= 0:
+        raise ValueError("ADMM varphi must be finite and positive")
+    # The fixed step makes the same system positive definite at every iteration.
+    factor = cho_factor(xx + varphi * identity)
     beta_prev = beta.copy()
     beta_bar = beta.copy()
     beta_bar_prev = beta_bar.copy()
@@ -447,7 +453,7 @@ def lasso_admm(
         beta_path[it] = beta
 
         v = beta_bar - u
-        beta = np.linalg.inv(xx + varphi * identity) @ (xy + varphi * v)
+        beta = cho_solve(factor, xy + varphi * v)
 
         v = beta + u
         beta_bar = soft_threshold(v, lambda_ / varphi)
@@ -492,7 +498,7 @@ def lasso_tau_constrained(
     y = np.asarray(y, dtype=float).flatten()
     x = np.asarray(x, dtype=float)
 
-    beta_ols = np.linalg.inv(x.T @ x) @ (x.T @ y)
+    beta_ols = np.linalg.lstsq(x, y, rcond=None)[0]
     if np.sum(np.abs(beta_ols)) <= tau:
         # unconstrained OLS already satisfies the budget
         df = int(np.sum(np.abs(beta_ols) >= 1e-10))
@@ -528,28 +534,4 @@ def elastic_net_ccd(
     Minimizes ``0.5 * ||y - X*beta||² + 0.5 * lambda_ * (1-alpha) * ||beta||²
     + lambda_ * alpha * ||beta||₁``. No intercept or automatic scaling is added.
     """
-    y = np.asarray(y, dtype=float).flatten()
-    x = np.asarray(x, dtype=float)
-    n, p = x.shape
-
-    beta = (
-        np.linalg.inv(x.T @ x) @ (x.T @ y)
-        if beta_init is None or np.asarray(beta_init).shape[0] != p
-        else np.asarray(beta_init, dtype=float).copy()
-    )
-
-    l1_penalty = lambda_ * alpha
-    l2_penalty = lambda_ * (1 - alpha)
-
-    beta_path = np.zeros((p, n_iters))
-    for it in range(n_iters):
-        beta_path[:, it] = beta
-        for j in range(p):
-            x_j = x[:, j]
-            x_minus_j = x.copy()
-            x_minus_j[:, j] = 0.0
-            v = x_j @ (y - x_minus_j @ beta)
-            denom = x_j @ x_j + l2_penalty
-            beta[j] = np.sign(v) * max(abs(v) - l1_penalty, 0.0) / denom
-
-    return beta, beta_path.T
+    return _coordinate_descent(y, x, lambda_ * alpha, lambda_ * (1 - alpha), beta_init, n_iters)

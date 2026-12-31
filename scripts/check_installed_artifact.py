@@ -46,7 +46,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="quanttoolbox-installed-") as temporary:
         directory = Path(temporary)
         environment = directory / "venv"
-        venv.EnvBuilder(with_pip=True, system_site_packages=True).create(environment)
+        venv.EnvBuilder(with_pip=True).create(environment)
         executable = environment / (
             "Scripts/python.exe" if sys.platform == "win32" else "bin/python"
         )
@@ -76,6 +76,8 @@ assert (path.parent / "py.typed").is_file()
 modules = sorted(m.name for m in pkgutil.walk_packages(quanttoolbox.__path__, "quanttoolbox."))
 for name in modules:
     importlib.import_module(name)
+from quanttoolbox.bond.pricing import bond_price
+assert np.isclose(bond_price(1, [105], 0.05, compounding="annual"), 100)
 from quanttoolbox.stats.distributions import bates_cdf
 from quanttoolbox.stats.regression.lasso import elastic_net_fit
 from quanttoolbox.stats.regression.ridge import ridge

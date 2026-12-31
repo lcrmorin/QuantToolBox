@@ -1,6 +1,7 @@
 """Tests for quanttoolbox.sustainable_finance.carbon."""
 
 import numpy as np
+import pytest
 from scipy.integrate import quad, trapezoid
 
 from quanttoolbox.sustainable_finance.carbon import (
@@ -50,6 +51,29 @@ def test_carbon_budget_method3_growth_rate_matches_numerical_integral():
 
     expected, _ = quad(ce, t0, t)
     assert np.isclose(carbon_budget(t0, t, ce_t0, r, method=3), expected)
+
+
+@pytest.mark.parametrize("method", [1, 2, 3])
+def test_constant_emissions_integrate_to_rectangle(method):
+    with np.errstate(all="raise"):
+        assert carbon_budget(2020, 2030, 36, 0, method) == 360
+        assert carbon_budget(2020, 2020, 36, 0, method) == 0
+
+
+@pytest.mark.parametrize("method", [2, 3])
+@pytest.mark.parametrize("rate", [-0.03, -1e-14, 1e-14, 1e-19])
+def test_small_rates_and_growth_against_quadrature(method, rate):
+    def flow(years):
+        return 36 * ((1 - rate) ** years if method == 2 else np.exp(-rate * years))
+
+    expected, _ = quad(flow, 0, 10)
+    assert carbon_budget(2020, 2030, 36, rate, method) == pytest.approx(expected, rel=1e-14)
+
+
+@pytest.mark.parametrize("method, rate", [(7, 0), (2, 1), (2, 1.01), (3, np.nan)])
+def test_invalid_budget_conventions_raise(method, rate):
+    with pytest.raises(ValueError):
+        carbon_budget(2020, 2030, 36, rate, method)
 
 
 def test_carbon_budget_linear_reduction_is_special_case_of_carbon_budget():

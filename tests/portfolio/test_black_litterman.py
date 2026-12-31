@@ -6,6 +6,21 @@ from quanttoolbox.portfolio.black_litterman import (
     black_litterman_moments,
     implied_risk_premia,
 )
+from quanttoolbox.portfolio.mean_variance import mvo_portfolio
+
+
+def test_return_weight_recovers_market_portfolio():
+    market = np.array([0.4, 0.3, 0.2, 0.1])
+    vol = np.array([0.15, 0.20, 0.25, 0.30])
+    corr = np.array(
+        [[1, 0.1, 0.4, 0.5], [0.1, 1, 0.7, 0.4], [0.4, 0.7, 1, 0.8], [0.5, 0.4, 0.8, 1]]
+    )
+    cov = np.outer(vol, vol) * corr
+    prior = implied_risk_premia(market, cov, 0.25)
+    np.testing.assert_allclose(prior.phi * prior.gamma, 1)
+    np.testing.assert_allclose(prior.pi, prior.phi * (cov @ market))
+    weights = mvo_portfolio(prior.pi, cov, gamma=prior.gamma).weights
+    np.testing.assert_allclose(weights, market, atol=1e-6)
 
 
 def test_implied_risk_premia_basic(rng):

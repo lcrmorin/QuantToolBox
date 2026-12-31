@@ -5,6 +5,23 @@ All notable changes to this project are documented here. Versions follow
 
 ## [Unreleased] — planned 0.4.0
 
+### Numerical examples and conventions
+
+- Specify ``compounding="annual"`` or ``compounding="continuous"`` in the bond
+  functions. Existing numeric conventions remain supported.
+- Clarify the return weight in portfolio optimization and its reciprocal in
+  reverse optimization. Show numerical examples for dated observations, tail
+  probabilities, constraint feasibility and alternative accumulation conventions.
+
+### Numerical reliability and dated data
+
+- Handle zero reduction rates, degenerate norm projections, collinear Lasso
+  features, SVM fits without a free support vector and invalid copula levels.
+- Allow a known initial volatility in EWMA and calendar-preserving lags in VARX.
+  The original conventions remain available for reproducing historical results.
+- Expose named DICE trajectory columns and illustrate the timing of portfolio
+  rebalancing and trading costs.
+
 ### Reusable course functions
 
 - Add public portfolio constraint diagnostics and checked LP weights, sharing the

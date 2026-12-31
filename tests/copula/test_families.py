@@ -350,25 +350,33 @@ def test_frank_level_curve_round_trips_through_frank_cdf_on_grid():
     assert np.allclose(c, t, atol=1e-8)
 
 
-def test_frank_level_curve_matches_notebook_chapter15a_values():
-    # HSF-Notebooks chapter 15a's 2x2 level-curve figure and validation pass.
-    theta_3 = np.array([-3, -1, 0.001, 4])
-    u1_3 = np.concatenate([[0.001], 0.01 + 0.01 * np.arange(98), [0.999]])
-    u1_3[10] = 0.1
+def test_frank_level_curve_masks_the_entire_infeasible_region():
+    theta = np.array([-3, -1, 0.001, 4])
+    u = np.concatenate([[0.001], 0.01 + 0.01 * np.arange(98), [0.999]])
+    u[10] = 0.1
+    v = frank_level_curve(u, 0.4, theta)
+    assert np.isnan(v).sum() == 160
+    assert np.isnan(v[u < 0.4]).all()
+    feasible = u >= 0.4
+    assert np.all((0.4 <= v[feasible]) & (v[feasible] <= 1))
+    np.testing.assert_allclose(frank_cdf(u[feasible, None], v[feasible], theta), 0.4)
+    legacy = frank_level_curve(u, 0.4, theta, raw=True)
+    assert np.isnan(legacy).sum() == 39
+    assert (legacy > 1).sum() == 121
 
-    # At t=0.4, exactly 39 of the 100 x 4 = 400 (u1, theta) grid points have
-    # no valid u2 in [0, 1] (u1 < t) and are correctly nan.
-    n_nan = np.sum(np.isnan(frank_level_curve(u1_3, 0.4, theta_3)))
-    assert n_nan == 39
 
-    # Every computed level curve satisfies C(u1, u2(u1)) = t, restricted to
-    # u1 >= t (its valid domain) -- checked directly against frank_cdf, as
-    # the notebook's own validation pass does.
-    check_u1 = np.array([0.65, 0.8, 0.95])  # >= max(t_levels) = 0.6
-    for t in (0.1, 0.2, 0.4, 0.6):
-        u2c = frank_level_curve(check_u1, t, theta_3)
-        c = frank_cdf(check_u1[:, None], u2c, theta_3[None, :])
-        assert np.allclose(c, t, atol=1e-8)
+def test_frank_curve_boundaries_and_extreme_parameters():
+    u = np.array([0.0, 0.3, 0.6, 1.0])
+    theta = np.array([-1000.0, -0.5, -1e-20, 0.0, 1e-20, 0.5, 1000.0])
+    with np.errstate(all="raise"):
+        v = frank_level_curve(u, 0.3, theta)
+        assert np.isnan(v[0]).all()
+        np.testing.assert_array_equal(v[1], 1)
+        np.testing.assert_array_equal(v[-1], 0.3)
+        np.testing.assert_array_equal(frank_level_curve(u, 0, theta), 0)
+        np.testing.assert_allclose(v[2, 2:5], 0.5)
+        np.testing.assert_allclose(frank_contour(0.6, 0.3, 0.0), 0.5)
+    np.testing.assert_allclose(frank_cdf(u[1:, None], v[1:], theta), 0.3, atol=1e-13)
 
 
 def test_logistic_gumbel_contour_round_trips():

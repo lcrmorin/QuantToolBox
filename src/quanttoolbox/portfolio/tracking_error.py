@@ -384,7 +384,7 @@ def te_target_portfolio(
     gamma_max: float = 100.0,
 ) -> list[TETargetResult]:
     """Target-matching tracking-error portfolios: for each value in
-    ``targets``, find the risk-aversion gamma whose ``te_portfolio``
+    ``targets``, find the return weight gamma whose ``te_portfolio``
     solution achieves that target active return (``problem="mu"``) or
     that target tracking error (``problem="sigma"``), via bisection on
     gamma.

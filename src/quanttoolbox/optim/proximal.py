@@ -35,34 +35,62 @@ def soft_thresholding(
 proximal_l1 = soft_thresholding  # alias, matches optim/proximal_L1.m
 
 
+def _check_radius(radius: float) -> None:
+    if np.ndim(radius) != 0 or not np.isfinite(radius) or radius < 0:
+        raise ValueError("Radius or penalty must be a finite nonnegative scalar")
+
+
+def _project_l2(v: np.ndarray, radius: float, center: np.ndarray | float = 0.0) -> np.ndarray:
+    """Scale before taking the norm to avoid squaring extreme magnitudes."""
+    displacement = v - center
+    scale = np.max(np.abs(displacement))
+    if scale == 0:
+        return v.copy()
+    direction = displacement / scale
+    limit = radius / np.linalg.norm(direction)
+    return v.copy() if scale <= limit else center + limit * direction
+
+
 def proximal_l2(v: np.ndarray, lambda_: float) -> np.ndarray:
-    """Proximal operator of the (scaled) L2 norm: shrinks v toward the
-    origin by at most lambda_ in Euclidean length.
-    """
+    """Shrink v toward the origin by at most lambda_ in Euclidean length."""
+    _check_radius(lambda_)
     v = np.asarray(v, dtype=float)
-    norm_v = float(np.linalg.norm(v))
-    return (1 - lambda_ / max(lambda_, norm_v)) * v
+    return v - _project_l2(v, lambda_)
+
+
+def _water_level(v: np.ndarray, budget: float) -> tuple[float, float]:
+    """Return the last level reached and the remaining cut per active entry."""
+    levels = np.sort(v)[::-1]
+    # Lower the largest k entries together until the next level is reached.
+    # A gap beyond float range already exceeds every finite budget.
+    with np.errstate(over="ignore"):
+        costs = np.cumsum((levels[:-1] - levels[1:]) * np.arange(1, levels.size))
+    index = np.searchsorted(costs, budget)
+    spent = costs[index - 1] if index else 0.0
+    return levels[index], (budget - spent) / (index + 1)
 
 
 def proximal_max(v: np.ndarray, lambda_: float) -> np.ndarray:
-    """Proximal operator of lambda * max(v): caps the largest entries of v
-    so that the total amount "shaved off" sums to lambda_ (used inside
-    proximal_Linfinity / projection_L1's simplex-style water-filling step).
+    """Cap the largest entries so that their total reduction is lambda_.
+
+    The maximum of a vector can be negative, so this cap may be below zero.
     """
-    v = np.asarray(v, dtype=float)
-    n = v.shape[0]
-    sorted_v = np.sort(v)[::-1]
-    c = (np.cumsum(sorted_v) - lambda_) / np.arange(1, n + 1)
-    mask = sorted_v > c
-    rk = np.where(mask)[0][-1]  # last index where condition holds
-    s = c[rk]
-    return np.minimum(v, s)
+    _check_radius(lambda_)
+    v = _projection_vector(v)
+    level, cut = _water_level(v, lambda_)
+    return np.minimum(v, level - cut)
 
 
 def proximal_linfinity(v: np.ndarray, lambda_: float) -> np.ndarray:
-    """Proximal operator of lambda * ||v||_infinity."""
-    v = np.asarray(v, dtype=float)
-    return np.sign(v) * proximal_max(np.abs(v), lambda_)
+    """Cap absolute values, reaching zero when lambda_ >= the L1 norm of v."""
+    v = _projection_vector(v)
+    _check_radius(lambda_)
+    magnitude = np.abs(v)
+    with np.errstate(over="ignore"):
+        if lambda_ >= magnitude.sum():
+            return np.zeros_like(v)
+    level, cut = _water_level(magnitude, lambda_)
+    return np.sign(v) * np.minimum(magnitude, max(0.0, level - cut))
 
 
 def proximal_bounds(v: np.ndarray, lb: np.ndarray | float, ub: np.ndarray | float) -> np.ndarray:

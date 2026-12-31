@@ -135,11 +135,21 @@ def simulate_multi_gbm(
 
 
 def compute_ewma(
-    prices: np.ndarray, lambda_mu: float, lambda_sigma: float | None = None, dt: float = 1.0 / 260
+    prices: np.ndarray,
+    lambda_mu: float,
+    lambda_sigma: float | None = None,
+    dt: float = 1.0 / 260,
+    *,
+    initial_volatility: float | np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Exponentially-weighted moving average mean and volatility of a
     return series (in the mean-reversion-rate parameterization: larger
     lambda means faster decay toward the new observation).
+
+    The default seeds volatility from the full sample for retrospective
+    analysis. For a live signal, pass an annualized initial_volatility
+    (one value or one per asset) known before observing the returns.
+    Zero is a causal cold start, with lower early volatility estimates.
     """
     from quanttoolbox.backtest.returns import price_to_return
 
@@ -154,7 +164,12 @@ def compute_ewma(
     r_daily = price_to_return(prices, 1)
 
     mu_t = np.zeros((n_rows, n_cols))
-    sigma0 = np.sqrt(1 / dt) * np.nanstd(r_daily, axis=0, ddof=1)
+    if initial_volatility is None:
+        sigma0 = np.sqrt(1 / dt) * np.nanstd(r_daily, axis=0, ddof=1)
+    else:
+        sigma0 = np.broadcast_to(np.asarray(initial_volatility, dtype=float), (n_cols,))
+        if not np.isfinite(sigma0).all() or (sigma0 < 0).any():
+            raise ValueError("initial_volatility must be finite and nonnegative")
     sigma2_t = np.zeros((n_rows, n_cols))
     sigma2_t[0, :] = sigma0**2
 

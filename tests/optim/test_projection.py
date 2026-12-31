@@ -1,6 +1,8 @@
 """Tests for quanttoolbox.optim.projection."""
 
 import numpy as np
+import pytest
+from numpy.testing import assert_allclose, assert_array_equal
 
 from quanttoolbox.optim.projection import (
     projection_box_l2,
@@ -8,6 +10,54 @@ from quanttoolbox.optim.projection import (
     projection_l2,
     projection_linfinity,
 )
+from quanttoolbox.optim.proximal import proximal_l2, proximal_linfinity, proximal_max
+
+
+@pytest.mark.parametrize("radius", [-1.0, np.nan, np.inf])
+def test_invalid_radius_or_penalty(radius):
+    for operator in (
+        projection_l1,
+        projection_l2,
+        projection_linfinity,
+        proximal_l2,
+        proximal_linfinity,
+        proximal_max,
+    ):
+        with pytest.raises(ValueError, match="nonnegative"):
+            operator([1.0], radius)
+
+
+@pytest.mark.parametrize("v", [np.zeros(2), np.array([3.0, -4.0])])
+def test_zero_radius_fixes_projections_and_zero_penalty_preserves_input(v):
+    for projection in (projection_l1, projection_l2, projection_linfinity):
+        assert_array_equal(projection(v, 0), np.zeros_like(v))
+    for prox in (proximal_l2, proximal_linfinity, proximal_max):
+        assert_array_equal(prox(v, 0), v)
+
+
+@pytest.mark.parametrize("method", [1, 2])
+def test_tiny_l1_budget_preserves_tied_coordinates(method):
+    projected = projection_l1([2.0, -2.0, 0.1], 1e-20, method=method)
+    assert_allclose(projected, [5e-21, -5e-21, 0.0], atol=0)
+
+
+@pytest.mark.parametrize("scale", [1e-200, 1.0, 1e200])
+def test_norm_projection_proximal_decomposition(scale):
+    v = np.array([3.0, -4.0]) * scale
+    assert_allclose(projection_l2(v, scale), np.array([0.6, -0.8]) * scale, atol=0)
+    assert_allclose(projection_l2(v, scale) + proximal_l2(v, scale), v, atol=0)
+    for radius in (0.25 * scale, 4 * scale, 7 * scale, 10 * scale):
+        prox = proximal_linfinity(v, radius)
+        projection = projection_l1(v, radius)
+        assert_allclose(projection + prox, v, atol=0)
+        assert np.all(prox * np.sign(v) >= 0)
+        assert_allclose(np.abs(projection).sum(), min(7 * scale, radius), atol=0)
+
+
+def test_infinity_prox_does_not_reverse_sign_beyond_l1_norm():
+    assert_array_equal(proximal_linfinity([1.0], 2.0), [0.0])
+    assert_array_equal(proximal_linfinity([-2.0, 1.0], 3.0), [0.0, 0.0])
+    assert_array_equal(proximal_max([1.0], 2.0), [-1.0])
 
 
 def test_projection_l1_within_ball_unchanged():

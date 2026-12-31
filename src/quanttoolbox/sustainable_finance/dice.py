@@ -9,6 +9,20 @@ from dataclasses import dataclass
 
 import numpy as np
 
+DICE2013_COLUMNS = (
+    "year",
+    "output",
+    "abatement",
+    "emissions",
+    "atmosphere_carbon",
+    "upper_carbon",
+    "lower_carbon",
+    "forcing",
+    "atmosphere_temperature",
+    "ocean_temperature",
+)
+"""Column names for the matrix returned by simulate_dice2013, in simulation order."""
+
 
 @dataclass(frozen=True)
 class Dice2013Calibration:
@@ -106,6 +120,7 @@ def dice2013_matrices(delta_t=5.0, *, emissions_unit="GtCO2", calibration=None):
 def simulate_dice2013(t0, t_end, delta_t, output, abatement, *, calibration=None):
     """Forward simulation under exogenous output and abatement callables.
 
+    Use DataFrame(result, columns=DICE2013_COLUMNS) for named access.
     Columns: year, output, abatement, emissions (GtCO2/year), atmospheric,
     upper and lower carbon (GtC), forcing, atmospheric and ocean temperature.
     At each date, emissions/forcing are recorded with the current state,
@@ -124,7 +139,7 @@ def simulate_dice2013(t0, t_end, delta_t, output, abatement, *, calibration=None
     state = np.array(p.initial_carbon, dtype=float)
     temp = np.array(p.initial_temperature, dtype=float)
     sigma, growth = p.sigma0, p.intensity_growth
-    result = np.empty((round(steps) + 1, 10))
+    result = np.empty((round(steps) + 1, len(DICE2013_COLUMNS)))
     for i in range(len(result)):
         t = t0 + i * delta_t
         y, mu = float(output(t)), float(abatement(t))

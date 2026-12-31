@@ -1,14 +1,24 @@
-# Examples
+# Numerical examples
 
-The guided pages include rendered plots and expandable code that creates them.
-Read the charts first; expand the code to reproduce them, running blocks in page order.
-Start with a guided example, then use the standalone scripts to investigate
-one assumption at a time. The collection includes guided pages and runnable scripts.
-The catalogue lists each Python file, its learning goal and the MATLAB source
-files it draws on. The [source catalogue](../migration_map.md) also covers
-package modules, combined examples and sources without a separate Python file.
+Choose a calculation and change one assumption. Each page contains the inputs,
+a plot and the Python that produces it. Run the blocks in order on that page.
+You can start any page in a fresh session.
 
-[Mixture fitting and epsilon-insensitive regression](library_fits.md) illustrates the general-use fitting APIs.
+<a id="choose-a-learning-path"></a>
+
+| Topic | Start here | Explore further |
+|---|---|---|
+| Numerical methods | [How small should a difference step be?](building_blocks.md) | [Annual amounts and flows](accumulation.md), [pulse responses](impulse_response.md), [time steps](time_steps.md), [input-output balances](climate_accounting.md) |
+| Regression and classification | [How do penalties affect a fit?](regression.md) | [Mixtures](library_fits.md), [classification margins](svm.md), [regression tolerances](svr.md) |
+| Time series | [What happens to a lag when a month is missing?](time_series.md) | [Spectral estimation](whittle.md), [volatility estimates available in real time](../library_interoperability.md#ewma-distinguish-historical-initialization-from-a-causal-estimate) |
+| Portfolio construction | [What changes when short sales are forbidden?](mean_variance.md) | [Feasible limits](constraints.md), [risk contributions](risk_budgeting.md), [investor views](black_litterman.md) |
+| Cash flows and credit | [How much does duration miss?](bond.md) | [Multiple rates of return](appraisal.md), [default counts](credit_counts.md) |
+| Backtesting | [Which close is available?](sessions.md) | [Drift, trading and fees](trading_costs.md) |
+
+Use returns and weights in decimals, with returns and covariance measured over
+the same horizon. The [HSF course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md)
+takes these tools into portfolio decisions, climate scenarios and credit risk.
+The [standalone catalogue](#standalone-catalogue) lists the original scripts by purpose.
 
 ## Set up and run
 
@@ -54,20 +64,6 @@ without saving them or opening windows.
 
 A successful exit is an execution check, not independent validation of a model.
 Read convergence flags and model diagnostics before interpreting estimates.
-
-## Choose a learning path
-
-| Path | Read first | Continue with |
-| --- | --- | --- |
-| Pricing and allocation | [Bonds](bond.md), then [mean-variance portfolios](mean_variance.md) | [Risk budgets](risk_budgeting.md), then [Black–Litterman](black_litterman.md) |
-| Numerical foundations | [Building blocks](building_blocks.md) | Matrix identities, constraint conversion, and finite differences below |
-| Statistical estimation | [Regression](regression.md) | Quantile regression, local-level Kalman models, then [Whittle estimation](whittle.md) |
-| Classification | [SVM geometry](svm.md) | Dual hard margins, soft margins, then SVM regression |
-| Backtesting | `backtest3.py` below | Funding round trip, rebalance schedules, then transaction costs |
-
-Use decimal returns and weights unless an output explicitly says percent.
-Keep return and covariance horizons consistent. For fitted models, distinguish
-training fit, numerical convergence, and performance on unseen observations.
 
 <a id="standalone-catalog"></a>
 
@@ -207,7 +203,3 @@ no corresponding MATLAB script.
 | [svm6.py](svm/svm6.py) | Loss functions in SVM regression | [`Examples/svm/svm6.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm6.m) |
 | [svm7.py](svm/svm7.py) | Dual formulations of regression losses | [`Examples/svm/svm7.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm7.m) |
 | [svm8.py](svm/svm8.py) | A larger simulated regression comparison | [`Examples/svm/svm8.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/svm/svm8.m) |
-
-[Input-output and climate scenarios](climate_accounting.md) traces consumption footprints and compares mitigation paths.
-
-[Reuse course calculations](course_functions.md): constrained carbon ceilings, inverse budgets, project appraisal, finite default counts and parameterized physical responses.

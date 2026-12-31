@@ -125,7 +125,9 @@ def svm_classification_dual(
     c=None (default): hard margin. loss="hinge" (default): standard
     soft-margin hinge loss (box-constrained dual, alpha in [0, c]).
     loss="squared_hinge": squared hinge loss (ridge-regularized dual,
-    alpha in [0, inf)).
+    alpha in [0, inf)). When no box-constrained coefficient is free,
+    the intercept is the midpoint of the admissible interval implied by
+    the margin inequalities. The free support index array is then empty.
     """
     if config is None:
         config = SVMConfig()
@@ -142,6 +144,11 @@ def svm_classification_dual(
 
     hard_margin = c is None or (isinstance(c, float) and np.isnan(c))
 
+    if not np.array_equal(np.unique(y), [-1.0, 1.0]):
+        raise ValueError("y must contain both labels -1 and +1, and no other labels")
+    if c is not None and not hard_margin and (not np.isfinite(c) or c <= 0):
+        raise ValueError("c must be a finite positive scalar")
+
     if hard_margin:
         lb, ub = np.zeros(n), None
     elif loss == "squared_hinge":
@@ -153,20 +160,40 @@ def svm_classification_dual(
         lb, ub = np.zeros(n), np.full(n, c)
 
     alpha = solve_qp(q, r, a_eq=a_eq, b_eq=b_eq, lb=lb, ub=ub)
-    alpha = np.where(alpha >= config.macheps, alpha, 0.0)
-
-    if not hard_margin and loss != "squared_hinge":
-        near_c = np.abs(alpha - c) <= config.macheps
-        alpha = np.where(near_c, c, alpha)
-        sv = np.where((alpha > 0) & (alpha < c))[0]
+    if ub is not None:
+        assert c is not None
+        # The QP solver's feasibility tolerance is larger than machine epsilon.
+        tol = min(0.25 * c, max(config.macheps, 1e-8))
+        alpha = np.where(alpha <= tol, 0.0, alpha)
+        alpha = np.where(alpha >= c - tol, c, alpha)
+        sv = np.flatnonzero((alpha > 0) & (alpha < c))
     else:
-        sv = np.where(alpha > 0)[0]
+        alpha = np.where(alpha >= config.macheps, alpha, 0.0)
+        sv = np.flatnonzero(alpha > 0)
 
-    beta = np.sum(alpha[:, None] * y[:, None] * x, axis=0)
-    beta0 = float(np.mean(y[sv] - x[sv] @ beta))
+    beta = ydx.T @ alpha
+    intercepts = y - x @ beta
+    if sv.size:
+        if not hard_margin and loss == "squared_hinge":
+            assert c is not None
+            intercepts -= y * alpha / (2 * c)
+        beta0 = float(np.mean(intercepts[sv]))
+    elif ub is not None:
+        # At alpha=0, y*score >= 1. At alpha=c the inequality reverses.
+        lower = (y > 0) == (alpha == 0)
+        if lower.all() or not lower.any():
+            raise RuntimeError("The dual solution does not bound the SVM intercept")
+        lo = intercepts[lower].max()
+        hi = intercepts[~lower].min()
+        if lo > hi + 1e-7:
+            raise RuntimeError("The dual solution has inconsistent SVM margin bounds")
+        beta0 = float((lo + hi) / 2)
+    else:
+        raise RuntimeError("The dual solution has no positive support coefficients")
     xi = np.maximum(0, 1 - y * (beta0 + x @ beta))
     xi = np.where(np.abs(xi) >= config.macheps, xi, 0.0)
-    margin = float(1.0 / (beta @ beta))
+    norm_sq = float(beta @ beta)
+    margin = 1.0 / norm_sq if norm_sq > 0 else np.inf
 
     return SVMClassificationResult(
         beta0=beta0, beta=beta, xi=xi, margin=margin, alpha=alpha, support_vectors=sv
@@ -222,7 +249,8 @@ def svm_classification_primal(
         beta0, beta = theta[0], theta[1 : k + 1]
         xi = theta[k + 1 :]
 
-    margin = float(1.0 / (beta @ beta))
+    norm_sq = float(beta @ beta)
+    margin = 1.0 / norm_sq if norm_sq > 0 else np.inf
     return SVMClassificationResult(beta0=float(beta0), beta=beta, xi=xi, margin=margin)
 
 

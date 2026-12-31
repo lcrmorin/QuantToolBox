@@ -53,6 +53,8 @@ def varx_estimate(
     sigma: np.ndarray | None = None,
     method: str = "ls",
     compute_cov: bool = True,
+    *,
+    missing: str = "drop",
 ) -> VARXResult:
     """One-step VARX(p) estimation: y_t = Phi_1 y_{t-1} + ... + Phi_p y_{t-p}
     + beta @ x_t + u_t, with optional linear restrictions on the stacked
@@ -63,6 +65,13 @@ def varx_estimate(
     (n_usable - K*p - L) degrees of freedom. method="ml": normalized by
     n_usable (and the returned theta additionally includes the vech of
     the Cholesky factor of Sigma).
+
+    With missing="drop" (the original convention), omit incomplete rows
+    before constructing lags. With missing="preserve", rows represent
+    equally spaced dates. An equation needs its current response and
+    regressors and all p preceding responses. A missing regressor alone
+    invalidates only its own equation. Include an explicit NaN row for
+    every unobserved date in the calendar.
     """
     y = np.asarray(y, dtype=float)
     n_obs, k = y.shape
@@ -87,23 +96,29 @@ def varx_estimate(
         sigma_mat = np.asarray(sigma, dtype=float)
 
     valid = ~np.isnan(y).any(axis=1) & ~np.isnan(x_arr).any(axis=1)
-    valid_idx = np.where(valid)[0]
-    y_v = y[valid]
-    x_v = x_arr[valid]
-    n_valid = y_v.shape[0]
-    n_usable = n_valid - p
+    if not isinstance(p, (int, np.integer)) or p < 0:
+        raise ValueError("p must be a nonnegative integer")
+    n_valid = int(valid.sum())
+    if missing == "drop":
+        timeline = np.flatnonzero(valid)
+    elif missing == "preserve":
+        timeline = np.arange(n_obs)
+    else:
+        raise ValueError("missing must be 'drop' or 'preserve'")
 
-    z = np.zeros((p * k, n_valid))
-    for i in range(1, p + 1):
-        w = np.full((n_valid, k), np.nan)
-        w[i:] = y_v[:-i]
-        z[(i - 1) * k : i * k, :] = w.T
-
-    if n_exog > 0:
-        z = np.vstack([z, x_v.T])
-
-    y_stacked = y_v[p:].T
-    z = z[:, p:]
+    # Keep the original row labels for residuals, even on a compressed timeline.
+    rows = timeline[p:]
+    design = [y[timeline[p - lag : len(timeline) - lag]] for lag in range(1, p + 1)]
+    if n_exog:
+        design.append(x_arr[rows])
+    z = np.column_stack(design) if design else np.empty((len(rows), 0))
+    keep = valid[rows] & ~np.isnan(z).any(axis=1)
+    rows = rows[keep]
+    n_usable = len(rows)
+    if n_usable == 0 or (method != "ml" and n_usable <= k * p + n_exog):
+        raise ValueError("insufficient usable observations for this lag order")
+    y_stacked = y[rows].T
+    z = z[keep].T
     vec_y = y_stacked.flatten(order="F")
 
     inv_sigma = np.linalg.pinv(sigma_mat)
@@ -125,7 +140,7 @@ def varx_estimate(
     u = y_stacked - bb @ z
 
     residuals = np.full((n_obs, k), np.nan)
-    residuals[valid_idx[p:]] = u.T
+    residuals[rows] = u.T
 
     sigma_hat = u @ u.T
     if method == "ml":
@@ -226,24 +241,30 @@ def varx_estimate_cml(
     restriction: tuple[np.ndarray, np.ndarray] | None = None,
     tol: float = 1e-8,
     max_iters: int = 100,
+    *,
+    missing: str = "drop",
 ) -> VARXResult:
     """Concentrated (iterated) maximum likelihood VARX estimation: alternate
     one-step ML estimation and re-estimating Sigma from the residuals
-    until det(Sigma) stabilizes.
+    until det(Sigma) stabilizes. See varx_estimate for the missing-row policy.
     """
     y_arr = np.asarray(y, dtype=float)
     k = y_arr.shape[1]
     sigma = np.eye(k)
 
     for _ in range(max_iters):
-        result = varx_estimate(y, x, p, restriction, sigma, method="ml", compute_cov=False)
+        result = varx_estimate(
+            y, x, p, restriction, sigma, method="ml", compute_cov=False, missing=missing
+        )
         new_sigma = result.sigma
         if abs(np.linalg.det(sigma) - np.linalg.det(new_sigma)) < tol:
             sigma = new_sigma
             break
         sigma = new_sigma
 
-    return varx_estimate(y, x, p, restriction, sigma, method="ml", compute_cov=True)
+    return varx_estimate(
+        y, x, p, restriction, sigma, method="ml", compute_cov=True, missing=missing
+    )
 
 
 @dataclass
@@ -253,10 +274,13 @@ class VARXOrderResult:
     optimal_p: np.ndarray  # (7,) optimal lag per criterion
 
 
-def varx_order(y: np.ndarray, x: np.ndarray | None, p_max: int | np.ndarray) -> VARXOrderResult:
+def varx_order(
+    y: np.ndarray, x: np.ndarray | None, p_max: int | np.ndarray, *, missing: str = "drop"
+) -> VARXOrderResult:
     """Select the VARX lag order by evaluating BIC, AICa (alpha=3), AICc,
     SIC, FPE, AIC, and HQ information criteria across p=0..p_max (or the
     explicit lag values in p_max, if given as an array).
+    See varx_estimate for the missing-row policy.
     """
     if np.isscalar(p_max):
         p_values = np.arange(0, int(p_max) + 1)
@@ -266,7 +290,7 @@ def varx_order(y: np.ndarray, x: np.ndarray | None, p_max: int | np.ndarray) -> 
     criteria = np.zeros((n_lags, 7))
 
     for i, p in enumerate(p_values):
-        result = varx_estimate(y, x, int(p), method="ml", compute_cov=False)
+        result = varx_estimate(y, x, int(p), method="ml", compute_cov=False, missing=missing)
         t = result.n_obs_usable
         k = result.k
         log_det_sigma = np.log(np.linalg.det(result.sigma))

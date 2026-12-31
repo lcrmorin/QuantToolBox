@@ -1,12 +1,14 @@
-# SVM classification (hard margin)
+# Which points determine the SVM boundary?
 
-Relate decision scores and support vectors to the distance from a decision
-boundary.
-The inputs are two raw features and labels -1/+1. This hard-margin example
-requires linear separability. Feature scaling changes the geometry.
+Fit a straight boundary to 15 points in two classes, labeled −1 and +1.
+Only three observations touch the margin. What changes if we move a
+single point across the boundary?
 
-Start with 15 points in two dimensions, belonging to two linearly separable
-classes.
+## Start with perfectly separable classes
+
+Use `svm_classification_primal` with `c=None` to request a hard margin.
+The two raw features have comparable scales here. Changing the scale of
+a feature changes the geometry.
 
 ```python
 import numpy as np
@@ -47,8 +49,6 @@ assert np.array_equal(np.sign(scores), y)
 print("support vector indices:", support_vectors)
 ```
 
-Output:
-
 ```text
 beta0: 2.415929
 beta: [-0.707965  0.247788]
@@ -58,11 +58,9 @@ support vector indices: [ 2  7 14]
 
 Three points lie on the margin boundaries. The others lie beyond the margin
 band and have signed scores greater than one. The distance from the decision
-line to either margin line is `1 / ||beta||`; the full band width is twice that.
+line to either margin line is `1 / ||beta||`. The full width is about **2.6664**.
 The legacy `result.margin` field returns `1 / (beta @ beta)`, the **square** of
 the geometric half-margin, so we calculate the distance explicitly above.
-
-## Draw the geometry
 
 ![Decision boundary, margin lines, and three circled support vectors](../assets/examples/svm-geometry.png)
 
@@ -72,7 +70,7 @@ the geometric half-margin, so we calculate the distance explicitly above.
     import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots(figsize=(8, 4.5))
-    for label, color in [(1, "tab:blue"), (-1, "tab:orange")]:
+    for label, color in [(1, "#2466a0"), (-1, "#be5328")]:
         mask = y == label
         ax.scatter(x[mask, 0], x[mask, 1], color=color, label=f"class {label:+d}")
     ax.scatter(
@@ -86,7 +84,7 @@ the geometric half-margin, so we calculate the distance explicitly above.
     x1 = np.linspace(0, 10, 200)
     for score, style in [(0, "-"), (-1, "--"), (1, "--")]:
         x2 = (score - result.beta0 - result.beta[0] * x1) / result.beta[1]
-        ax.plot(x1, x2, style, color="gray", label="decision boundary" if score == 0 else None)
+        ax.plot(x1, x2, style, color="#007569", label="decision boundary" if score == 0 else None)
     ax.set(
         xlabel="Feature 1",
         ylabel="Feature 2",
@@ -100,17 +98,18 @@ the geometric half-margin, so we calculate the distance explicitly above.
     plt.show()
     ```
 
-## Soft margins: compare penalties on the same data
+## Does a larger penalty correct the moved point?
 
 Move one positive point into the other class's region, then keep that dataset
 fixed. Each panel changes only `c`. Circles mark observations inside the
-margin or misclassified; the title distinguishes those two cases.
+margin or on the wrong side of the boundary. Misclassified points count
+toward both totals.
 
 For this ordinary soft-margin problem, use the library-backed
 `svm_classification` API and install `quanttoolbox[sklearn]`. Its objective is
-`0.5 * (beta @ beta) + c * sum(hinge_slacks)`; `c` multiplies the summed loss.
-It uses a free intercept and leaves feature scaling to the caller. The hard-margin
-lesson above deliberately keeps the explicit QP formulation.
+`0.5 * (beta @ beta) + c * sum(hinge_slacks)`. Increasing `c` places more
+weight on the sum of margin violations.
+It uses a free intercept and leaves feature scaling to the caller.
 
 ![Soft-margin boundaries on a fixed contaminated dataset for three penalty strengths](../assets/examples/svm-soft-margins.png)
 
@@ -129,12 +128,12 @@ lesson above deliberately keeps the explicit QP formulation.
         violations = signed < 1 - 1e-5
         errors = signed < 0
         grid_scores = soft.beta0 + soft.beta[0] * xx + soft.beta[1] * yy
-        ax.contour(xx, yy, grid_scores, levels=[-1, 0, 1], colors="gray", linestyles=["--", "-", "--"])
-        for label, color in [(1, "tab:blue"), (-1, "tab:orange")]:
+        ax.contour(xx, yy, grid_scores, levels=[-1, 0, 1], colors=["0.6", "#007569", "0.6"], linestyles=["--", "-", "--"])
+        for label, color in [(1, "#2466a0"), (-1, "#be5328")]:
             mask = y == label
             ax.scatter(x_soft[mask, 0], x_soft[mask, 1], color=color, label=f"class {label:+d}")
         ax.scatter(
-            x_soft[violations, 0], x_soft[violations, 1], s=110, facecolors="none", edgecolors="black"
+            x_soft[violations, 0], x_soft[violations, 1], s=110, facecolors="none", edgecolors="#b33746"
         )
         ax.annotate(
             "moved point", (7, 4), xytext=(5.2, 0.9), fontsize=8, arrowprops={"arrowstyle": "->"}
@@ -143,7 +142,7 @@ lesson above deliberately keeps the explicit QP formulation.
             xlabel="Feature 1",
             xlim=(0, 10),
             ylim=(0, 8),
-            title=f"C={penalty:g}: {errors.sum()} errors\n{violations.sum()} margin violations",
+            title=f"C = {penalty:g}  ·  errors {errors.sum()}\nMargin violations {violations.sum()}",
         )
         ax.set_aspect("equal", adjustable="box")
     axes[0].set_ylabel("Feature 2")
@@ -151,6 +150,28 @@ lesson above deliberately keeps the explicit QP formulation.
     plt.show()
     ```
 
-A larger `c` makes violations more expensive, but does not guarantee that every
-point can be classified correctly. A point can be correctly classified and
-still lie inside the margin: its signed score is between zero and one.
+Increasing `c` from 0.01 to 10 cuts the number of margin violations from
+**14 to 1**. The moved point remains misclassified in all three panels.
+Correctly classified points can still lie inside the margin when their
+signed scores fall between zero and one.
+
+## Change a decision without refitting
+
+Take the left panel's fit and change only the threshold for assigning +1.
+The threshold acts on a decision score, whose units depend on the fit.
+
+```python
+fixed = svm_classification(y, x_soft, c=.01)
+scores = fixed.beta0 + x_soft @ fixed.beta
+for threshold in (0, .5):
+    predicted = np.where(scores >= threshold, 1, -1)
+    print(threshold, np.count_nonzero(predicted == 1))
+```
+
+Raising the threshold from 0 to 0.5 reduces the number of positive
+predictions from six to four. The coefficients stay fixed. Each panel above
+solved a different optimization problem.
+
+The [classification lesson](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/15d_svm_margins_and_duality.ipynb#svm-geometry)
+connects these margins to the dual problem. For a continuous response, see
+[support-vector regression](svr.md).

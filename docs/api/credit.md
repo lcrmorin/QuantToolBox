@@ -1,5 +1,7 @@
 # `quanttoolbox.credit`
 
+[Default counts and tail risk](../examples/credit_counts.md)
+
 ## `credit.structural`
 
 !!! info "Python alternatives"

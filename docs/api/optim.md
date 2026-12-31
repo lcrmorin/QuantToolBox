@@ -1,5 +1,7 @@
 # `quanttoolbox.optim`
 
+[Tightening a portfolio constraint](../examples/constraints.md)
+
 ## `optim.proximal` / `optim.projection`
 
 !!! info "Python alternatives"

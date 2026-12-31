@@ -10,17 +10,20 @@ import numpy as np
 @dataclass
 class ImpliedRiskPremia:
     pi: np.ndarray  # implied excess returns
-    phi: float  # market price of risk
-    gamma: float  # implied risk-aversion coefficient
+    phi: float  # variance penalty (Sharpe ratio / volatility)
+    gamma: float  # return weight (volatility / Sharpe ratio)
 
 
 def implied_risk_premia(
     x: np.ndarray, cov_matrix: np.ndarray, sharpe_ratio: float
 ) -> ImpliedRiskPremia:
-    """Back out the implied excess-return vector (and risk-aversion
-    parameters) consistent with a given market-cap-weighted portfolio x
-    achieving Sharpe ratio sharpe_ratio -- the standard first step of the
-    Black-Litterman framework's equilibrium prior.
+    """Recover the excess returns implied by a portfolio and its Sharpe ratio.
+
+    For positive volatility and Sharpe ratio, ``phi`` is the risk aversion
+    multiplying half the variance. Its reciprocal ``gamma`` is the return
+    weight in ``mvo_portfolio``. With no constraints beyond full investment,
+    using that weight and the implied returns recovers the original portfolio
+    for a positive definite covariance matrix.
     """
     x = np.asarray(x, dtype=float).flatten()
     cov_matrix = np.asarray(cov_matrix, dtype=float)

@@ -719,52 +719,69 @@ def sloane_cdf(
 def frank_contour(
     u1: np.ndarray | float, alpha: np.ndarray | float, theta: np.ndarray | float
 ) -> np.ndarray:
-    """`u2` such that the Frank copula's CDF equals `alpha` along the
-    curve through `u1` -- a level-set/contour curve used for plotting.
-    Returns `nan` where the contour has no (real-valued, in-``[0,1]``)
-    solution.
+    """Invert the bivariate Frank CDF in the second coordinate, elementwise.
+
+    Return NaN where the requested level exceeds the first coordinate.
+    At level zero, choose the smallest possible second coordinate (zero).
+    A zero parameter gives the independence copula.
     """
-    u1 = np.asarray(u1, dtype=float)
-    alpha = np.asarray(alpha, dtype=float)
-    theta = np.asarray(theta, dtype=float)
+    u, level, th = _bivariate_inputs(u1, alpha, theta)
+    result = np.full(u.shape, np.nan)
+    result[level == 0] = 0.0
+    result[(u == level) & (u > 0)] = 1.0
+    result[u == 1] = level[u == 1]
 
-    u2 = (
-        -np.log(
-            1.0
-            + (np.exp(-alpha * theta) - 1.0) * (np.exp(-theta) - 1.0) / (np.exp(-theta * u1) - 1.0)
+    interior = (level > 0) & (level < u) & (u < 1)
+    near_zero = interior & (np.abs(th) < 1e-8)
+    ratio = level[near_zero] / u[near_zero]
+    result[near_zero] = ratio * (1 - 0.5 * th[near_zero] * (1 - u[near_zero]) * (1 - ratio))
+    small = interior & ~near_zero & (np.abs(th) < 1)
+    x, a, p = u[small], level[small], th[small]
+    ratio = (a / x) * exprel(-p * a) / exprel(-p * x)
+    result[small] = -np.log1p(ratio * np.expm1(-p)) / p
+
+    # For strong dependence use a sum of positive terms in log space.
+    # This avoids overflow for negative theta and cancellation for positive theta.
+    positive = interior & (th >= 1)
+    x, a, p = u[positive], level[positive], th[positive]
+    with np.errstate(under="ignore"):
+        result[positive] = (
+            a
+            + (
+                np.log(-np.expm1(-p * x))
+                - np.log(-np.expm1(-p * (x - a)) + np.exp(-p * (1 - a)) * -np.expm1(-p * a))
+            )
+            / p
         )
-        / theta
-    )
-    u2 = np.where(np.abs(np.imag(u2)) > 0.01, np.nan, np.real(u2))
-    return np.where((u2 < 0.0) | (u2 > 1.0), np.nan, u2)
+        negative = interior & (th <= -1)
+        x, a, p = u[negative], level[negative], -th[negative]
+        log_ratio = np.log(-np.expm1(-p * a)) - np.log(-np.expm1(-p * x))
+        result[negative] = (
+            np.logaddexp(0.0, p * (1 - (x - a)) + log_ratio + np.log(-np.expm1(-p))) / p
+        )
+
+    # Round-off at a valid coordinate can slightly exceed the unit interval.
+    return np.clip(result, level, 1.0)
 
 
-def frank_level_curve(u1: np.ndarray, t: np.ndarray | float, theta: np.ndarray) -> np.ndarray:
-    """``u2(u1)`` such that the Frank copula ``C(u1, u2; theta) = t``,
-    from the closed-form inversion of the Frank copula CDF, evaluated on
-    the outer-product grid of `u1` (rows) against `theta` (columns) --
-    `theta` may be a vector of scenarios, broadcasting against `u1` in
-    one call, unlike `frank_contour` above which broadcasts `u1` and
-    `theta` elementwise. Since any copula satisfies ``C(u1, u2) <=
-    min(u1, u2) <= u1`` (its value at ``u2 = 1`` is exactly `u1`, its
-    maximum over `u2`), a solution ``u2`` in ``[0, 1]`` only exists for
-    ``u1 >= t``; below that the log argument goes negative and this
-    returns `nan` for `theta > 0` (matching the level curve's true
-    domain) -- but, unlike `frank_contour`, does *not* additionally
-    clamp results outside ``[0, 1]`` to `nan`, so for `theta < 0` (or
-    `theta` near ``0``) and ``u1 < t`` it can return an out-of-domain
-    value greater than ``1`` rather than `nan`; this is carried over
-    unchanged from the source notebook, which only exercises `u1 >= t`.
+def frank_level_curve(
+    u1: np.ndarray, t: np.ndarray | float, theta: np.ndarray, *, raw: bool = False
+) -> np.ndarray:
+    """Trace C(u1, u2; theta) = t on a grid of coordinates and scenarios.
 
-    This is the same closed-form as `frank_contour` immediately above
-    (`copula/contourCopulaFrank.m`) -- not re-derived here -- reshaped
-    for grid evaluation over a vector `theta` and without `frank_contour`'s
-    extra domain clamp, matching the source notebook's own
-    implementation exactly. Promoted from HSF-Notebooks chapter 15a.
+    Each row corresponds to a value of u1 and each column to a value
+    of theta. The level t broadcasts against this grid. By default,
+    points with u1 < t have no solution in the unit square and return
+    NaN. See frank_contour for elementwise inversion.
+
+    raw=True reproduces the original unchecked algebraic expression for
+    legacy comparisons. It can return values above one outside the domain
+    and is undefined for the independence parameter.
     """
     u1 = np.asarray(u1, dtype=float)[:, None]
     theta = np.asarray(theta, dtype=float)[None, :]
-    num = (np.exp(-theta * t) - 1.0) * (np.exp(-theta) - 1.0)
-    denom = np.exp(-theta * u1) - 1.0
-    with np.errstate(invalid="ignore"):
-        return -1.0 / theta * np.log(1.0 + num / denom)
+    if not raw:
+        return frank_contour(u1, t, theta)
+    with np.errstate(invalid="ignore", divide="ignore", over="ignore", under="ignore"):
+        num = (np.exp(-theta * t) - 1.0) * (np.exp(-theta) - 1.0)
+        return -1.0 / theta * np.log(1.0 + num / (np.exp(-theta * u1) - 1.0))

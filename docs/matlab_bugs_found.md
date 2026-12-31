@@ -1,378 +1,134 @@
-# Bugs found in the original MATLAB source
+# MATLAB source corrections
 
-While porting QuantToolBox to Python, every numeric routine was tested
-against an independent source of truth where one was available: known
-analytical solutions, Monte Carlo simulation, algebraic identities that
-must hold exactly, or agreement with established libraries (scipy,
-statsmodels, scikit-learn). That process surfaced several genuine defects
-in the **original MATLAB code** — not porting mistakes, but bugs that
-were already present in the source being translated. This document
-records each one: what it is, how it was found, what its practical impact
-would have been, and how the Python port handles it.
+When a Python result differs from the original, first check whether both calculations answer the same question. The cases below give the affected inputs, the consequence and the behavior to expect in QuantToolBox. The [source catalogue](migration_map.md) maps the rest of the library.
 
-See [implementation conventions](migration_map.md#notes-for-translators) for
-array ordering, indexing and normalization differences.
-
----
-
-## 1. Whittle estimation: analytical Jacobian is missing a `1/(2π)` factor
-
-**Files:** `ects/whittle_local_level.m` (`local_level_sdf_jacobian`),
-`ects/whittle_local_linear_trend.m` (`local_linear_trend_sdf_jacobian`)
-
-**The bug:** `local_level_sdf.m` defines the spectral density as
-
-```
-sdf = (2*(1-cos(lambda))*sigma1^2 + sigma2^2) / (2*pi)
-```
-
-i.e. the raw quadratic form scaled by `1/(2π)`. But its companion
-Jacobian function differentiates the *unscaled* quadratic form only:
-
-```
-J1 = 4*(1-cos(lambda))*sigma1
-J2 = 2*sigma2
-```
-
-The true derivative of `sdf` with respect to `sigma1`/`sigma2` is `J1/(2π)`
-and `J2/(2π)` — the Jacobian function silently omits the `1/(2π)` factor
-that the function it's supposed to be differentiating actually has. The
-same inconsistency is repeated in the local-linear-trend variant.
-
-**How it was found:** the Python port's Whittle MLE, using the analytical
-gradient exactly as translated from MATLAB, converged to noticeably
-worse-fitting parameter estimates than the same optimization using a
-plain numerical (finite-difference) gradient — a strong signal that the
-analytical gradient was wrong. Directly comparing the two gradients at
-the same point confirmed it: they differed by a factor of almost exactly
-`2π` (6.283...) at every point checked, which is exactly what an omitted
-`1/(2π)` scaling factor would produce.
-
-**Practical impact:** supplying this incorrectly scaled analytical Jacobian to
-`fminunc`/`fmincon` can alter steps, line searches and stopping decisions. Scaling
-a gradient preserves its zeros but does not guarantee that an optimizer reaches
-the correct solution, or converges at all. The original observation of slower,
-less stable fitting is a diagnostic finding, not an eventual-convergence
-promise. Scoring updates also receive steps of the wrong magnitude when their
-gradient and curvature scaling are inconsistent.
-
-**Fix in the Python port:** `quanttoolbox.econometrics.whittle`'s
-`_local_level_sdf_jacobian` and `_local_linear_trend_sdf_jacobian`
-include the missing `1/(2*pi)` factor, with the derivation documented
-inline. Verified with a regression test
-(`test_whittle_local_level_analytical_gradient_matches_numerical`) that
-directly asserts the analytical and numerical gradients agree to within
-`1e-4`, so this can't silently regress.
-
----
-
-## 2. `simulate_multi_gbm.m` ignores its own correlation parameter
-
-**File:** `maths/simulate_multi_gbm.m`
-
-**The bug:** the function signature is
-`simulate_multi_gbm(x0, mu, sigma, rho, t, nS)`, explicitly taking a
-correlation parameter `rho` — but the function body is byte-identical to
-`simulate_gbm.m` (the *single-asset*, uncorrelated simulator). `rho` is
-accepted as an argument and then never referenced anywhere in the
-function body.
-
-**How it was found:** while reading the source ahead of porting, simply
-diffing `simulate_multi_gbm.m` against `simulate_gbm.m` showed they were
-character-for-character identical apart from the function name — an
-unusual thing to happen by coincidence, and a giveaway that this was an
-abandoned or unfinished implementation rather than an intentional
-simplification.
-
-**Practical impact:** any caller of `simulate_multi_gbm` in the original
-codebase expecting correlated multi-asset paths would silently get
-**independent** single-asset-style paths instead (broadcast across
-whatever the actual multi-dimensional inputs were, ignoring cross-asset
-correlation entirely). This is the kind of bug that's easy to miss
-downstream, since the output still "looks like" a plausible simulation —
-it just has the wrong joint distribution.
-
-**Fix in the Python port:**
-`quanttoolbox.maths.simulation.simulate_multi_gbm` is a genuine
-N-asset correlated simulator, implemented via Cholesky decomposition of
-the correlation matrix (the mathematically standard approach, and what
-the original's signature/docstring evidently intended). This is a
-deliberate *departure* from faithfully reproducing the original's
-behavior, documented explicitly in the module docstring, since faithfully
-reproducing a bug that discards the function's one documented purpose
-would be pointless. Verified with a test that simulates a 3-asset system
-and checks the empirical correlation matrix of the simulated returns
-matches the target correlation matrix to within Monte Carlo sampling
-error.
-
----
-
-## 3. Newton's method has no positivity floor, and can diverge
-
-**Files:** `crb/compute_rb_sd_admm_newton.m`,
-`rpb/compute_rb_sd_newton.m` (the same Newton core is used, with minor
-variations, in both the unconstrained and ADMM-embedded risk-budgeting
-solvers)
-
-**The bug:** the risk-budgeting Lagrangian's gradient and Hessian both
-contain a `b ./ x` term (and `b ./ (x.*x)` in the Hessian), which is only
-mathematically valid for `x > 0` — weights are supposed to stay strictly
-positive near the solution. The only safeguard the original code has is
-`RB_Newton_Correction`, which — when enabled — does
-`x = min(x, RB_Newton_xMax)`, an **upper** cap only. Nothing in the
-original prevents a Newton step from driving `x` negative, at which point
-`b ./ x` and `b ./ (x.*x)` become numerically unstable (large, sign-flipped,
-or in degenerate cases divide-by-zero), and the iteration can diverge
-rather than converge.
-
-**How it was found:** while testing the Python port's risk-budgeting
-target-matching frontier (which evaluates the box-constrained solver at
-extreme risk-aversion values as part of finding the achievable target
-range), a call with a high risk-aversion parameter hung for minutes
-instead of returning. Tracing it down: Newton's method was diverging to
-large negative weight values, and since nothing detected the divergence,
-both the inner ADMM loop and the outer bisection search kept running to
-their full iteration budgets on a broken, non-converging state — up to
-tens of millions of wasted Newton steps in the worst case.
-
-**Practical impact:** in the original MATLAB toolbox, this would manifest
-as the risk-budgeting solver silently failing to converge (or converging
-to a nonsensical negative-weight "solution") for sufficiently extreme
-risk-aversion parameters or unusual covariance structures, rather than
-detecting the problem and reporting it. Since the failure mode is
-divergence rather than an outright crash, it's the kind of thing that
-could produce a bad optimization result without an obvious error message
-— particularly risky in a portfolio-construction context.
-
-**Fix in the Python port:** every Newton iteration in
-`quanttoolbox.portfolio.risk_budgeting._solve_newton` clips `x` to a
-small positive floor (`x = max(x, 1e-8)`) before evaluating the gradient
-and Hessian, which is a minimal, standard safeguard for exactly this kind
-of update rule. Verified directly: the specific input that previously
-hung now completes in about a second and converges to a sensible,
-strictly positive solution; a full run of the existing test suite (244
-tests at the time) showed zero regressions from adding the floor.
-
----
-
-## 4. Dead code path: `RB_lagrangian` global is never assigned before use
-
-**Files:** `mixture/mixture_compute_rb_var.m`,
-`mixture/mixture_compute_rb_es.m` (the `RB_algorithm != 1` / "algorithm
-2" branch in each)
-
-**The bug:** both functions offer two solver algorithms, selected by the
-`RB_algorithm` global: algorithm 1 uses `fmincon` to directly minimize
-risk-contribution deviations, while algorithm 2 uses `fminunc` on a
-log-barrier-penalized objective that references `global RB_lagrangian`
-inside its objective/gradient function
-(`local_mixture_compute_rb_var2`/`local_mixture_compute_rb_es2`).
-Searching the entire codebase, `RB_lagrangian` is declared as a global in
-several places but **never assigned a value anywhere** before algorithm 2
-would use it. Calling algorithm 2 would use whatever stale or default
-value MATLAB gives an unset global (typically empty), which would error
-or silently produce nonsense inside the log-barrier term
-`lagrangian * sum(b .* log(x))`.
-
-**How it was found:** while reading through the mixture risk-budgeting
-code to plan the Python port, tracing every assignment site of
-`RB_lagrangian` across the codebase turned up none — a `grep`-style
-search for `RB_lagrangian =` (as opposed to `global RB_lagrangian` or
-uses of the variable) returns no results anywhere in the source tree.
-
-**Practical impact:** the `RB_algorithm == 1` branch (the default) works
-fine and is presumably what the original toolbox's users actually
-exercised; the `RB_algorithm != 1` branch appears to be genuinely
-unreachable/broken code that was never completed or never tested.
-
-**Fix in the Python port:**
-`quanttoolbox.mixtures.gaussian_mixture.mixture_compute_rb_var`/
-`mixture_compute_rb_es` implement only the working algorithm (the
-`fmincon`-equivalent minimization via `scipy.optimize.minimize` with
-SLSQP), matching the original's functional default. The broken algorithm-2
-branch is not ported, and this is called out explicitly in the module
-docstring so it's clear the omission is intentional rather than an
-oversight.
-
----
-
-## 5. Corner-case false-early-termination in the Dykstra projection loop
-
-**File:** `optim/proximal_linear_constraints.m` (and the equivalent
-pattern in `proximal_inequality.m`, `proximal_turnover.m`)
-
-**The bug:** the loop's convergence check is exact floating-point
-equality: `if x1 == x4 break end`. Dykstra's alternating-projection
-algorithm can, for constraint sets that meet at a sharp corner (e.g. a
-budget constraint intersecting a box constraint at a vertex), pass
-through a **temporary plateau** — several consecutive iterations where
-the iterate doesn't move at all in floating-point terms — before
-continuing to converge toward the true intersection point. An exact
-equality check can't distinguish "converged" from "stuck on a plateau
-that will resume moving a few iterations later," and will exit at the
-first plateau it hits.
-
-**How it was found:** while testing the general linear-constrained
-risk-budgeting solver (which uses this same Dykstra pattern) against a
-symmetric two-asset equality constraint, the solver returned an
-infeasible result — the equality constraint was violated. Manually
-tracing the iteration sequence by hand showed the true fixed point was
-still 15–20 iterations away, but the loop had exited early because the
-iterate happened to repeat bit-for-bit for two consecutive steps before
-resuming its (very slow, corner-geometry-driven) convergence.
-
-**Practical impact:** for symmetric/corner-case inputs, the original
-MATLAB's proximal-projection-based constrained solvers could return an
-answer that looks converged (no error raised) but doesn't actually
-satisfy the constraints it was supposed to enforce — a silent
-correctness bug rather than a crash, which is the more dangerous kind.
-
-**Historical port decision (superseded by the 2026-12-20 correction below):** this was **not fixed** — the same exact
-floating-point equality check (via `np.allclose`, which has the same
-plateau-blindness) is used in
-`quanttoolbox.optim.proximal.proximal_linear_constraints`, to stay
-faithful to the original's iteration structure. Instead, the limitation
-is documented explicitly in the function's docstring, with a concrete
-recommendation (increase `max_iters`, perturb the starting point, or
-verify constraint satisfaction directly) for anyone who hits it. This was
-a deliberate choice: silently "fixing" convergence-detection logic can
-change *which* fixed point a general iterative algorithm reports for
-other, non-corner-case inputs too, and doing that safely would need much
-more careful analysis than local pattern-matching. Flagging the known
-failure mode clearly seemed like the more honest and lower-risk option
-than a quick patch. A related, deliberate robustness improvement was
-made one level up: `portfolio.risk_budgeting.solve_constrained`'s outer
-lambda-bisection now auto-expands its search bracket if the default
-window doesn't contain a sign change, since that specific failure mode
-(as opposed to this one) was straightforward to detect and fix safely.
-
----
-
-### Python correction — 2026-12-20
-
-The historical reproduction above is retained. The Python projection routines now
-require feasibility, correction-state normal-cone residuals and a conservative
-primal-dual gap; a repeated iterate alone is insufficient. Individual inequalities
-are projected as exact halfspaces. Upper-only bounds, zero-radius constraints and
-failed inner projections are handled explicitly. Risk budgeting propagates failed
-projections rather than consuming them as valid portfolios.
-
-The symmetric regression `v=[2,-1,2]`, `sum(x)=1`, `0<=x<=1` returns
-`[0.5,0,0.5]`, rather than the falsely successful `[1,0,1]`. Independent
-convex-program comparisons and failure cases are maintained in
-`tests/optim/test_projection_regressions.py`. Nearly tangential sets can still
-exhaust iterations; that is an explicit failure, not a certified projection.
-
-## 6. `test_mvo3.m` silently returns wrong portfolios by skipping `init_global`
-
-**File:** `Examples/rpb/test_mvo3.m`
-
-**The bug:** every other example in this cluster (`test_mvo2.m`, `test_bl3.m`
-through `test_bl6.m`, ...) starts with `clear; clc; init_global;` before
-calling `compute_mvo_portfolio`'s mu-problem/sigma-problem (target-matching)
-branches. `test_mvo3.m` is the one exception: it has `clear; clc;` but never
-calls `init_global`. `init_global.m` is what sets the global
-`BISECTION_Tol` that `optim/bisection.m`'s convergence loop depends on:
-
-```
-while max(abs(a-b)) > BISECTION_Tol
-    ...
-end
-```
-
-With `BISECTION_Tol` undefined, this comparison evaluates against an empty
-value, and both MATLAB and Octave treat `while <empty>` as false — so the
-loop runs **zero iterations** and `bisection` silently returns the raw
-bracket midpoint `(a+b)/2` (0 and 10 are `compute_mvo_portfolio.m`'s
-hard-coded bisection bounds, so this is always exactly `5.0`) for *every*
-target, regardless of what the target actually is.
-`compute_mvo_portfolio` still reports `retcode=1` (success) for this
-result, since the QP solve at that bogus gamma succeeds fine — only the
-gamma value itself is wrong.
-
-**How it was found:** while translating `test_mvo3.m` and cross-checking it
-against Octave, every one of its six sigma-problem calls (two volatility
-targets × three weight-bound configurations) returned `gamma=5.0` and a
-volatility nowhere near the requested target, even though the identical
-`compute_mvo_portfolio` call with the identical targets and bounds, made
-from `test_mvo2.m`'s sigma-problem section, converges correctly. Manually
-tracing the call showed the underlying objective function
-(`compute_mvo_portfolio_volatility`) was being evaluated correctly at every
-point tried (a real sign change exists between the bracket endpoints), but
-`bisection`'s loop simply never ran. Instrumenting `bisection.m` directly
-isolated it to `BISECTION_Tol` being unset in exactly this one call path.
-
-**Practical impact:** running `test_mvo3.m` by itself in a fresh MATLAB or
-Octave session reproduces this every time and produces a *complete* table
-of wrong numbers — every reported volatility target is silently missed
-across all three weight-bound configurations, with no error or warning of
-any kind. It happens to "accidentally" work if `test_mvo2.m` (or any other
-script that calls `init_global`) was run earlier in the same session,
-because MATLAB's `clear` (unlike `clear all` or `clear -global`) does not
-clear global variables — so whether this script produces correct output
-depends entirely on execution history, not on anything in the script
-itself. This is exactly the kind of bug that's easy to miss in practice: a
-book/course-notes author testing examples interactively, one after another
-in the same session, would very likely never observe it.
-
-**Fix in the Python port:** not applicable to the library itself --
-`quanttoolbox.optim.bisection.bisection` always has a well-defined default
-tolerance (`BisectionConfig.tol`), so this failure mode can't occur in the
-Python port regardless of call order. The example translation,
-`docs/examples/rpb/test_mvo3.py`, produces the *correct* target-matching
-numbers throughout (i.e. what `test_mvo3.m` would produce if it called
-`init_global` like its neighbors do) rather than faithfully reproducing the
-wrong ones, with this bug documented directly in its docstring.
-
----
-
-## 7. `pdfCopulaGumbel3.m` does not match the derivative of its own CDF
-
-**Files:** `copula/cdfCopulaGumbel3.m`, `copula/pdfCopulaGumbel3.m`
-
-**The bug:** `cdfCopulaGumbel3.m` implements a 3-variable nested
-(hierarchical) Gumbel copula CDF: `(u1, u2)` coupled at strength `theta2`
-first, then combined with `u3` at strength `theta1`. `pdfCopulaGumbel3.m`
-is supposed to be its density, i.e. `d³C / du1 du2 du3` — but evaluating
-both independently at `theta1=1.5, theta2=3.0, u=(0.3, 0.5, 0.7)` gives
-different numbers: the shipped PDF formula evaluates to ≈1.0064, while the
-true third mixed partial derivative of the CDF is ≈1.2096.
-
-**How it was found:** two independent methods to compute the true
-derivative were used and cross-checked against each other before
-concluding the shipped formula was wrong: (1) a 3-D central finite
-difference of `cdfCopulaGumbel3.m`'s own formula (`h=1e-4`), which gave
-≈1.2096330881394832; (2) exact symbolic differentiation via `sympy`
-(`pip install sympy`), which gave ≈1.2096324660456708 — agreeing with the
-finite-difference result to 6 significant figures, and disagreeing with
-the original formula's ≈1.0063584118923428 by roughly 20%.
-
-**Practical impact:** any use of `pdfCopulaGumbel3.m` in the original
-toolbox — likelihood-based estimation of the nested Gumbel copula's
-parameters, or density evaluation for this specific 3-variable family —
-would silently use a wrong density. Since the two disagree by a
-non-trivial relative amount (not a rounding-level discrepancy) and the
-CDF itself is verified correct, this looks like a genuine algebra error
-in deriving the PDF from the CDF, not a translation or transcription slip.
-
-**Fix in the Python port:** `quanttoolbox.copula.families.nested_gumbel_cdf`
-ports the (verified-correct) CDF; no corresponding PDF function is
-provided. Independently re-deriving a replacement PDF by hand would risk
-introducing a *different* subtle error in a rarely-used trivariate
-extension, so the safer choice was to ship the CDF only and document the
-finding, rather than either propagate the original's wrong formula or gamble
-on an unverified from-scratch derivation.
-
----
+The source links point to the [original toolbox and examples](https://github.com/lcrmorin/hfs-archive/tree/1023b2e3d2c946150b70d990823ceea89faebb6f) and the [167 companion functions](https://github.com/lcrmorin/QuantToolBox/tree/0b44478ef71ec342f95918574c67659ce866fc9f/reference/hsf_toolbox_matlab) kept in this repository. The findings use the formulas and control flow in those revisions, together with independent calculations and Python regression tests. The original files are unchanged.
 
 ## Summary table
 
-| # | Location | Nature | Fixed in port? |
-|---|---|---|---|
-| 1 | `whittle_local_level.m` / `whittle_local_linear_trend.m` Jacobians | Missing `1/(2π)` scaling factor | ✅ Yes |
-| 2 | `simulate_multi_gbm.m` | Unused parameter / incomplete implementation | ✅ Yes (reimplemented properly) |
-| 3 | `compute_rb_sd_admm_newton.m` / Newton core | No positivity floor, can diverge | ✅ Yes |
-| 4 | `mixture_compute_rb_{var,es}.m` algorithm-2 branch | Dead code (unset global) | ✅ Yes (branch not ported, documented) |
-| 5 | `proximal_linear_constraints.m` | Exact-equality convergence check can false-exit on a plateau | ✅ Python fixed 2026-12-20; historical reproduction retained |
-| 6 | `Examples/rpb/test_mvo3.m` | Missing `init_global` call leaves `BISECTION_Tol` unset, silently breaking all bisection-based target-matching | N/A (example script, not library code) — translation produces the correct numbers, bug documented |
-| 7 | `pdfCopulaGumbel3.m` | Shipped PDF formula doesn't match `d³C/du1du2du3` of its own CDF (verified via finite difference + `sympy`) | ⚠️ Not fixed — PDF not ported at all, documented |
+| Case | What can go wrong | Python behavior |
+|---|---|---|
+| [1. Whittle estimation](#whittle) | The Jacobian disagrees with the spectral density | Differentiate the scaled density |
+| [2. Multi-asset simulation](#gbm) | Changing the correlation parameter has no effect | Apply the supplied correlation matrix |
+| [3. Risk budgeting](#newton) | Incorrect curvature or a step outside the positive domain | Correct the Hessian and protect the next evaluation |
+| [4. Mixture risk budgets](#mixture) | The selector and log-barrier gradient are inconsistent | Use the constrained method only |
+| [5. Constrained projection](#dykstra) | A repeated iterate can still be infeasible | Check feasibility and optimality, return a failure status when necessary |
+| [6. Portfolio targets](#targets) | An unset tolerance can return the same midpoint for different targets | Supply the tolerance explicitly |
+| [7. Nested Gumbel copula](#gumbel) | The density disagrees with the CDF | Provide the CDF only |
+| [8. Carbon budgets](#carbon) | A constant path produces an indeterminate closed form, or an interval contains no knot | Evaluate the limit and interpolate the two endpoints |
+| [9. Zero radii and penalties](#zero-radius) | A threshold index is empty or the formula divides by zero | Apply the boundary value directly |
+| [10. Lasso](#lasso) | Duplicate or zero columns invalidate an update | Initialize by least squares and handle zero columns |
+| [11. Hinge-loss SVM](#svm) | An empty set of free support vectors leaves the intercept undefined | Use the admissible intercept interval |
+
+For timing, missing observations and contour conventions, see [modeling choices](#conventions).
+
+<a id="whittle"></a>
+
+## 1. Whittle estimation
+
+The [local-level model](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/ects/whittle_local_level.m#L28-L49) and [local linear trend](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/ects/whittle_local_linear_trend.m#L29-L60) divide the spectral density by `2π`. Their analytical derivatives omit that divisor. Taking the absolute value of a signed scale parameter also loses the derivative’s sign for negative trial values.
+
+For example, the derivative of `σ²/(2π)` is `2σ/(2π)`. Multiplying a gradient by a constant leaves its zeros unchanged but can change the optimizer’s steps and stopping decisions. Both Python Jacobians use the signed parameter and the divisor. `tests/econometrics/test_whittle.py` compares the local-level gradient with finite differences and checks parameter recovery for both models.
+
+<a id="gbm"></a>
+
+## 2. Multi-asset geometric Brownian motion
+
+[simulate_multi_gbm.m](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/maths/simulate_multi_gbm.m#L1-L22) accepts `rho` in the signature and never uses it. Two different input correlations therefore cannot control the simulated dependence. `simulate_multi_gbm` applies a Cholesky factor to the shocks. `tests/maths/test_simulation.py` compares a three-asset sample correlation matrix with its target.
+
+<a id="newton"></a>
+
+## 3. Newton steps for risk budgeting
+
+The [unconstrained solver](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/rpb/compute_rb_sd_newton.m#L43-L55) and [ADMM subproblem](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/crb/compute_rb_sd_admm_newton.m#L31-L42) cap large weights but can evaluate the log-barrier derivatives at nonpositive weights. The outer-product term of the volatility Hessian also lacks one division by volatility.
+
+For `σ = √(xᵀΣx) > 0` and `v = Σx`, the Hessian is `Σ/σ − vvᵀ/σ³`. With one asset, unit variance and a positive weight, volatility is linear and its curvature must be zero. At `x = 2` the source formula gives −0.5 before multiplying by the risk coefficient.
+
+`portfolio/risk_budgeting.py` applies the extra divisor and floors the weights at `1e-8` before evaluating derivatives. The floor protects that evaluation. Convergence still depends on the inputs and iteration limit. `tests/portfolio/test_risk_budgeting.py` compares Newton and coordinate descent and checks the resulting risk contributions.
+
+<a id="mixture"></a>
+
+## 4. Gaussian-mixture risk budgets
+
+[init_global.m](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/init_global.m#L96-L100) **does initialize `RB_lagrangian` to 1.0**. It sets `RB_Algorithm`, while the [VaR solver](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/mixture/mixture_compute_rb_var.m#L15-L53) and [expected shortfall solver](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/mixture/mixture_compute_rb_es.m#L15-L43) read `RB_algorithm`. MATLAB distinguishes those names. Running the initializer alone leaves the selector read by the solvers unset.
+
+The alternative [VaR gradient](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/mixture/mixture_compute_rb_var.m#L116-L124) and [ES gradient](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/mixture/mixture_compute_rb_es.m#L115-L123) use `b/log(x)` where differentiating `b log(x)` gives `b/x`. The transformation from the raw argument to `1e-5 + abs(raw)` also requires a sign factor away from zero.
+
+Python implements the constrained contribution-matching method with SLSQP. It omits the alternate unconstrained branch. `tests/mixtures/test_gaussian_mixture.py` checks equal contributions under equal budgets for both risk measures.
+
+<a id="dykstra"></a>
+
+## 5. Constrained projection
+
+[Linear constraints](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/optim/proximal_linear_constraints.m#L8-L46), [inequalities](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/optim/proximal_inequality.m#L14-L32) and [turnover](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/optim/proximal_turnover.m#L17-L50) stop on identical successive iterates. Dykstra’s correction vectors may still be changing. When projecting `[2, −1, 2]` onto weights in `[0, 1]` that sum to one, `[1, 0, 1]` can repeat even though its weights sum to two. The closest feasible point is `[0.5, 0, 0.5]`.
+
+The linear and turnover routines also skip upper-only bounds when the lower bound is empty. A zero inequality normal gives a zero denominator. The [alternate turnover QP](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/optim/proximal_turnover.m#L63-L81) refers to `x_lasso`, `C` and `D` in branches where they are undefined.
+
+Python handles one-sided bounds and zero rows explicitly, then checks feasibility, normal-cone residuals and the primal-dual gap. `proximal_linear_constraints` and `proximal_turnover` return status `0` on convergence and `-1` on infeasibility or iteration exhaustion. **Discard a failed candidate.** Nearly tangent constraints may still exhaust the iteration budget. See the independent projection comparisons in `tests/optim/test_projection_regressions.py`.
+
+<a id="targets"></a>
+
+## 6. Portfolio targets in a fresh session
+
+[test_mvo3.m](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/Examples/rpb/test_mvo3.m#L6-L27) skips the [initialization of `BISECTION_Tol`](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/init_global.m#L46-L47). With that global empty, a bracketed interior target can skip the [bisection loop](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/optim/bisection.m#L3-L41). The [volatility search](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/rpb/compute_mvo_portfolio.m#L120-L130) starts at `[0, 10]` and then returns a midpoint of 5. A successful quadratic solve at that value says nothing about whether the target was reached. Earlier initialization in the same session can hide the problem.
+
+The [Python example](examples/rpb/test_mvo3.py) uses a configured tolerance. `tests/portfolio/test_mean_variance.py` checks volatility and return targets, including bounded portfolios.
+
+<a id="gumbel"></a>
+
+## 7. Nested Gumbel density
+
+At `u = (0.3, 0.5, 0.7)` and `(θ₁, θ₂) = (1.5, 3)`, the [three-variable PDF](https://github.com/lcrmorin/QuantToolBox/blob/0b44478ef71ec342f95918574c67659ce866fc9f/reference/hsf_toolbox_matlab/copula/pdfCopulaGumbel3.m#L1-L18) gives 1.0063584. The third mixed derivative of the [CDF](https://github.com/lcrmorin/QuantToolBox/blob/0b44478ef71ec342f95918574c67659ce866fc9f/reference/hsf_toolbox_matlab/copula/cdfCopulaGumbel3.m#L1-L6) is about 1.2096325 by symbolic differentiation and 1.2096331 by central differences with step `1e-4`. The supplied density is about 16.8% below the derivative at this point.
+
+`nested_gumbel_cdf` is available. The package omits the disputed density. The reduction identities in `tests/copula/test_families.py` check the CDF only.
+
+<a id="carbon"></a>
+
+## 8. Carbon budgets
+
+[carbon_budget_Reduction.m](https://github.com/lcrmorin/QuantToolBox/blob/0b44478ef71ec342f95918574c67659ce866fc9f/reference/hsf_toolbox_matlab/hsf/carbon_budget_Reduction.m#L3-L12) gives `0/0` in the analytical output `CB1` for zero compound or exponential reduction. [carbon_budget_compound_reduction.m](https://github.com/lcrmorin/QuantToolBox/blob/0b44478ef71ec342f95918574c67659ce866fc9f/reference/hsf_toolbox_matlab/hsf/carbon_budget_compound_reduction.m#L3-L11) has the corresponding singularity in `CB2` when the combined growth factor is one. The numerical integrals remain well defined. A flat annual flow of 100 over ten years integrates to 1,000. Python evaluates the continuous limit using `exprel`.
+
+[carbon_budget_piecewise.m](https://github.com/lcrmorin/QuantToolBox/blob/0b44478ef71ec342f95918574c67659ce866fc9f/reference/hsf_toolbox_matlab/hsf/carbon_budget_piecewise.m#L3-L19) filters the knots to the requested interval, then indexes the first remaining knot. If both endpoints lie strictly between the same two knots, the filtered array is empty. Python inserts the interpolated endpoints. A line from `(0, 2)` to `(10, 12)` has heights 4 and 6 at years 2 and 4, so the area is 10.
+
+```pycon
+>>> from quanttoolbox.sustainable_finance.carbon import carbon_budget, carbon_budget_piecewise
+>>> float(carbon_budget(2020, 2030, 100, 0, method=2))
+1000.0
+>>> carbon_budget_piecewise(2, 4, [0, 10], [2, 12])
+10.0
+
+```
+
+`tests/sustainable_finance/test_carbon.py` checks constant and near-zero rates against independent integration. An inclusive annual sum counts eleven observations from 2020 through 2030. That convention is selected explicitly with `discrete=True` in `carbon_budget_compound_reduction`.
+
+<a id="zero-radius"></a>
+
+## 9. Zero radii and zero penalties
+
+For a nonzero vector and radius zero, [projection_L1.m](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/optim/projection_L1.m#L7-L19) can select an empty active set. At zero penalty [proximal_max.m](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/optim/proximal_max.m#L3-L9) can try to read index zero. With both the vector and penalty zero, [proximal_L2.m](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/optim/proximal_L2.m#L1-L5) divides by zero, which also affects [projection_L2.m](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/optim/projection_L2.m#L1-L3).
+
+A ball of radius zero contains only its center. A penalty of zero leaves the input unchanged. `tests/optim/test_projection.py` checks both limits.
+
+<a id="lasso"></a>
+
+## 10. Lasso with duplicate or zero columns
+
+[Coordinate descent](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/stats/regLassoCCD.m#L13-L30) and [ADMM](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/stats/regLassoADMM.m#L23-L30) can initialize the coefficients with an explicit inverse of `XᵀX`. Duplicated predictors make this matrix singular. Coordinate descent also divides by the squared column norm, which vanishes for an all-zero predictor.
+
+Python initializes with least squares and assigns zero to an uninformative coordinate with zero denominator. When several coefficient vectors solve the same problem, compare predictions and objective values. See `test_lasso_rank_deficient_and_zero_columns` in `tests/stats/test_regression_lasso.py`.
+
+<a id="svm"></a>
+
+## 11. Hinge-loss SVM without a free support vector
+
+The [dual classifier](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/svm/svm_classification_dual.m#L53-L70) estimates its intercept by averaging over `0 < αᵢ < C`. With `x = (−1, 1)`, classes `(−1, 1)` and `C = 0.1`, both multipliers equal the upper bound. The mean is empty.
+
+Python derives the interval allowed by the optimality conditions and uses its midpoint. Here the interval is `[−0.8, 0.8]`, so the intercept is zero. `tests/svm/test_svm.py` checks this case, shifted data and the interval implied by non-support points. Squared hinge has a different slack condition and is tested separately.
+
+<a id="conventions"></a>
+
+## Modeling choices
+
+- **EWMA.** [Historical initialization](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/maths/compute_ewma.m#L17-L23) uses the full sample. For a live decision, pass `initial_volatility` known at inception. A later price shock must leave earlier estimates unchanged.
+- **VARX.** [Packing complete rows before forming lags](https://github.com/lcrmorin/hfs-archive/blob/1023b2e3d2c946150b70d990823ceea89faebb6f/QuantToolbox/ects/varx_constrained_estimation_onestep.m#L61-L76) makes successive observations adjacent. To preserve calendar lags, include missing months as rows and pass `missing="preserve"`. Both timing choices have regression tests in `tests/integration/test_course_timing.py`.
+- **Frank contours.** [contourCopulaFrank.m](https://github.com/lcrmorin/QuantToolBox/blob/0b44478ef71ec342f95918574c67659ce866fc9f/reference/hsf_toolbox_matlab/copula/contourCopulaFrank.m#L1-L8) already masks invalid coordinates. Python’s `frank_level_curve` does so by default. `raw=True` exposes unchecked algebra for comparisons and can give values outside the unit interval.

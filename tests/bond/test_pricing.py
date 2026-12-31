@@ -15,6 +15,52 @@ from quanttoolbox.bond.pricing import (
 from quanttoolbox.config import BisectionConfig
 
 
+@pytest.mark.parametrize("method,compounding", [(1, "continuous"), (2, "annual")])
+@pytest.mark.parametrize(
+    "function,value",
+    [(bond_price, 0.037), (bond_ytm, 105.51), (bond_duration, 0.037), (bond_convexity, 0.037)],
+)
+def test_named_and_numeric_compounding_agree(method, compounding, function, value):
+    args = (np.arange(1, 6), [5, 5, 5, 5, 105], value)
+    expected = function(*args, method=method)
+    assert function(*args, compounding=compounding) == expected
+    assert function(*args, method=method, compounding=compounding) == expected
+    if method == 1:
+        assert function(*args) == expected
+    with pytest.raises(ValueError, match="conflicting"):
+        function(*args, method=3 - method, compounding=compounding)
+
+
+@pytest.mark.parametrize(
+    "function", [bond_price, bond_ytm, bond_duration, bond_convexity, coupon_yield]
+)
+def test_invalid_compounding_does_not_silently_change_the_convention(function):
+    with pytest.raises(ValueError, match="compounding"):
+        function([1, 2], [5, 105], 0.05, compounding="quarterly")
+
+
+def test_equivalent_yields_preserve_prices_and_payment_times():
+    times, flows = np.arange(1, 6), [5, 5, 5, 5, 105]
+    continuous = 0.037
+    annual = np.expm1(continuous)
+    expected = sum(cf / (1 + annual) ** t for t, cf in zip(times, flows, strict=True))
+    assert expected == pytest.approx(105.51453827)
+    price = bond_price(times, flows, annual, compounding="annual")
+    assert price == pytest.approx(expected)
+    assert bond_price(times, flows, continuous) == pytest.approx(price)
+    assert coupon_yield(times, flows, annual, compounding="annual") == pytest.approx(5 / price)
+    config = BisectionConfig(tol=1e-12)
+    recovered = bond_ytm(times, flows, price, config, compounding="annual")
+    assert recovered == pytest.approx(annual, abs=1e-11)
+    weighted_time = bond_duration(times, flows, continuous)
+    assert bond_duration(
+        times, flows, annual, compounding="annual", modified=False
+    ) == pytest.approx(weighted_time)
+    assert bond_duration(times, flows, annual, compounding="annual") == pytest.approx(
+        weighted_time / (1 + annual)
+    )
+
+
 def test_bond_price_zero_coupon_continuous_matches_closed_form():
     price = bond_price(5.0, [100.0], rate=0.05, method=1)
     assert np.isclose(price, 100.0 * np.exp(-0.05 * 5.0))
