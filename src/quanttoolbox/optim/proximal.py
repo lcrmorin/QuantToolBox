@@ -67,7 +67,7 @@ def _water_level(v: np.ndarray, budget: float) -> tuple[float, float]:
         costs = np.cumsum((levels[:-1] - levels[1:]) * np.arange(1, levels.size))
     index = np.searchsorted(costs, budget)
     spent = costs[index - 1] if index else 0.0
-    return levels[index], (budget - spent) / (index + 1)
+    return float(levels[index]), float((budget - spent) / (index + 1))
 
 
 def proximal_max(v: np.ndarray, lambda_: float) -> np.ndarray:
