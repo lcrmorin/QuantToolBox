@@ -46,6 +46,8 @@ and one loss of 5%. Their sample standard deviation is **3.46% per month**.
 In **July** the window covers May, June and July, so the loss drops out.
 The three elevated readings all reflect the same past loss.
 
-Next, [trace a shock through a model](impulse_response.md). The pre-course
+Here a loss stays in the statistic until it leaves the window. What if
+the shock itself lasts? [Trace its effect through a model](impulse_response.md).
+The pre-course
 [rolling statistics lesson](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/comparisons/rolling_statistics.ipynb#rolling-statistics)
 shows how to construct and align the windows.

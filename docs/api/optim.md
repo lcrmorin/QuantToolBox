@@ -6,34 +6,34 @@ See [projections and penalties](../examples/projections.md),
 
 ## `optim.proximal` / `optim.projection`
 
-!!! info "Python alternatives"
-    **Keep** — [`pyproximal`](https://github.com/PyLops/pyproximal) covers some overlapping norm/constraint proximal operators, but is oriented toward signal-processing/inverse-problems use cases, not portfolio constraints (turnover, combined Dykstra-projected linear+box systems). No strong off-the-shelf equivalent for this exact operator set.
+Use the projection functions for norm, box, turnover and linear constraints.
+Dykstra's algorithm combines projections when several constraints apply.
 
 ::: quanttoolbox.optim.proximal
 
 ::: quanttoolbox.optim.projection
 
-### Examples
+<a id="examples"></a>
 
-??? example "Proximal projection under bounds, (in)equalities, and combined constraints — optim/proximal1.py"
+### Combining constraints
+
+??? example "Projection onto intersecting constraints — optim/proximal1.py"
     ```python
     --8<-- "examples/optim/proximal1.py"
     ```
 
-??? example "Proximal-L1 vs. two L1-ball-projection turnover algorithms — optim/prox_turnover1.py"
+??? example "Penalty versus turnover budget — optim/prox_turnover1.py"
     ```python
     --8<-- "examples/optim/prox_turnover1.py"
     ```
 
 ## `optim.quadprog` (`solve_qp`, `ReusableQP`)
 
-!!! info "Python alternatives"
-    **Implemented**: `solve_qp` delegates optimization to CVXPY. `ReusableQP`
-    uses [CVXPY parameters and DPP](https://www.cvxpy.org/tutorial/dpp/index.html)
-    to reuse compilation when the matrices stay fixed. Its `solve` method can
-    change the linear objective, constraint right-hand sides and existing bounds.
-    Solver warm starts are enabled by default; `warm_start=False` retains
-    compilation reuse while disabling solver-state reuse.
+Use `solve_qp` for one quadratic program. For a sequence with fixed
+matrices, `ReusableQP` uses [CVXPY parameters](https://www.cvxpy.org/tutorial/dpp/index.html)
+to reuse compilation. Each call to `solve` can change the linear objective,
+constraint right-hand sides and existing bounds. Warm starts are on by
+default. Set `warm_start=False` to reuse compilation with fresh solver state.
 
 ### Repeated allocations with the same covariance and constraint rows
 
@@ -58,82 +58,104 @@ print(weights, problem.last_info)
 weights_at_original_cap = problem.solve(mu)
 ```
 
-Construction copies the matrices, default vectors and any fixed ridge, L1 or
-turnover terms. Covariance and matrix ridge weights must be positive semidefinite:
-negative eigenvalues larger than a machine-precision allowance are rejected;
-those within `10 * machine_epsilon * n * spectral_radius` are explicitly projected
-to zero. To change a matrix, penalty, turnover budget or which bound
-entries are finite, construct a new object. There is no global cache, and each
-worker should have its own instance. This API is useful for a frontier or target
-sweep; high-level portfolio functions continue to use the one-off interface.
+Construction copies the matrices, default vectors and any fixed ridge, L1
+or turnover terms. Covariance and matrix ridge weights must be positive
+semidefinite. Negative eigenvalues with magnitude at most
+`10 * machine_epsilon * n * spectral_radius` are projected to zero.
+Larger violations are rejected.
 
-Invalid updates raise `ValueError` before changing parameters. Solver failures,
-infeasibility and unboundedness raise `RuntimeError`; an earlier solution is
-never returned. `last_info` reports the latest attempted solver, status,
-objective and independently calculated constraint violation. The default
-absolute feasibility tolerance is `1e-7` in the supplied constraint units.
-An OSQP result that fails this check triggers the CLARABEL fallback. These
-checks complement solver optimality status; they do not prove optimality alone.
+Construct a new object for a different matrix, penalty, turnover budget
+or pattern of finite bounds. Give each worker its own instance.
+`mvo_portfolio` and `te_portfolio` call `solve_qp` for individual allocations.
+Their [frontiers and target searches](portfolio.md#portfoliomean_variance)
+reuse a problem within each call while the structure stays fixed.
+
+Invalid updates clear `last_info` and raise `ValueError` before parameters
+change. Solver failures, infeasibility and unboundedness raise `RuntimeError`.
+A failed solve never returns an earlier solution. After a solver attempt,
+`last_info` reports the solver, status, objective and independently
+calculated constraint violation.
+The default absolute feasibility tolerance is `1e-7` in the supplied constraint
+units. An OSQP result that fails this check triggers a CLARABEL fallback.
+Check both feasibility and solver status before using the result.
 
 ::: quanttoolbox.optim.quadprog
 
-### Examples
+<a id="examples_1"></a>
 
-??? example "Tightening a portfolio's carbon cap with a reusable QP — optim/reusable_qp.py"
+### Varying a constraint while keeping the matrices fixed
+
+??? example "Reusing a portfolio QP as the carbon cap changes — optim/reusable_qp.py"
     ```python
     --8<-- "examples/optim/reusable_qp.py"
     ```
 
-??? example "Mean-variance optimization plus ridge/lasso-penalized portfolios — rpb/test_lasso1.py"
-    ```python
-    --8<-- "examples/rpb/test_lasso1.py"
-    ```
-
-??? example "Mixed ridge+lasso penalties toward two different target vectors — rpb/test_lasso5.py"
-    ```python
-    --8<-- "examples/rpb/test_lasso5.py"
-    ```
-
-??? example "Ridge, lasso, and mixed-norm penalized portfolios — rpb/test_lasso3.py"
-    ```python
-    --8<-- "examples/rpb/test_lasso3.py"
-    ```
-
 ## `optim.bisection`
 
-!!! info "Python alternatives"
-    **Compare**: `scipy.optimize.brentq` provides a compiled scalar bracketing solver, while [`scipy.optimize.elementwise.find_root`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.elementwise.find_root.html) supports broadcast arrays and per-element status. Keep the current API until supported SciPy versions, tolerance/failure semantics and stateful `bisection2` evaluation have been compared. Array broadcasting alone is no longer a missing SciPy capability.
+Supply a continuous function and one or more sign-changing brackets.
+`bisection` returns exact endpoint roots and tests the absolute bracket
+width against `BisectionConfig.tol`. An unbracketed root, nonfinite
+evaluation or exhausted iteration budget yields NaN for the affected
+element. The [root-finding example](../examples/interpolation.md)
+separates this tolerance from interpolation error.
 
-The [root-finding example](../examples/interpolation.md) separates
-the bisection tolerance from the error in the interpolated curve.
+`bisection2` carries state between calls to `f(x, z)`, which returns
+`(y, next_z)`. When any roots succeed, a final evaluation uses those roots
+and the original lower bounds for failed elements. Ignore the corresponding
+state for failed elements. See the [comparison with SciPy's elementwise solver](../library_alternatives.md#optimization-optim)
+for differences in failure reporting and state handling.
 
-::: quanttoolbox.optim.bisection
+<a id="linear-equality-constraints"></a>
 
-### Examples
+<a id="examples_2"></a>
 
-??? example "Explicit-to-implicit conversion for three simultaneous restrictions — optim/explicit3.py"
-    ```python
-    --8<-- "examples/optim/explicit3.py"
-    ```
+### Converting between explicit and implicit equalities
 
-??? example "Explicit/implicit constraint round-trip, plus a design() demo — optim/explicit2.py"
+An equality can also reduce the number of variables. Fix the first
+coordinate of an eight-dimensional vector at 1. The constraint `C @ x = c`
+leaves seven free coordinates in `x = R @ u + offset`.
+
+```python
+import numpy as np
+from quanttoolbox.optim.bisection import explicit_to_implicit, implicit_to_explicit
+
+C = np.eye(1, 8)
+c = np.array([1.])
+R, offset = explicit_to_implicit(C, c)
+x = R @ np.arange(7.) + offset
+C2, c2 = implicit_to_explicit(R, offset)
+np.testing.assert_allclose(C @ x, c)
+np.testing.assert_allclose(C2 @ x, c2)
+```
+
+Different bases can describe the same set of points. Compare the residuals
+in the two equations to check that the reconstructed vector satisfies both.
+
+??? example "Equality constraints as free coordinates — optim/explicit2.py"
     ```python
     --8<-- "examples/optim/explicit2.py"
     ```
 
+??? example "Fixing selected coefficients at zero — optim/explicit3.py"
+    ```python
+    --8<-- "examples/optim/explicit3.py"
+    ```
+
+::: quanttoolbox.optim.bisection
+
 ## `optim.l1_minimize`
 
-Minimize a smooth approximation to an L1 objective under linear constraints.
+`solve_l1_linear_program` uses an exact linear program to minimize a
+weighted sum of absolute deviations from a reference allocation.
+`minimize_l1_objective` applies SLSQP directly to the nonsmooth objective.
 
 ::: quanttoolbox.optim.l1_minimize
 
 ### Exact transformed-L1 objectives
 
-`solve_l1_linear_program` minimizes a weighted sum of absolute linear exposures
-around a reference allocation. Rectangular exposure operators, duration equality,
-carbon caps and box bounds can be combined. Its epigraph LP supplies a global
-optimum when successful; `minimize_l1_objective` remains the direct SLSQP
-comparison. Always inspect the returned `success` and constraint residuals.
+Combine rectangular exposure operators, duration equality, carbon caps
+and box bounds. Inspect `success` and constraint residuals before using
+the solution.
 
 ```python
 import numpy as np

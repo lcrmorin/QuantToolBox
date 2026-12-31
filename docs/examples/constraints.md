@@ -4,10 +4,39 @@ Three assets have scores of 1, 5 and 10. A benchmark holds 30%, 40% and
 30%, so its weighted score is **5.30**. Can we lower that score by 15%?
 What about 20%? How much tracking error would we have to accept?
 
+## Minimize total risk or active risk?
+
+Portfolio volatility measures fluctuations in the portfolio return.
+Tracking error measures fluctuations in the difference between that
+return and the benchmark return. This difference is the **active return**.
+
+Suppose annual volatilities are 30%, 15% and 20%, with zero correlations.
+First allow any fully invested portfolio, including the benchmark.
+
+```python
+import numpy as np
+from quanttoolbox.portfolio.mean_variance import minvar_portfolio
+from quanttoolbox.portfolio.tracking_error import minimum_te_portfolio
+
+benchmark = np.array([0.3, 0.4, 0.3])
+cov = np.diag(np.array([0.30, 0.15, 0.20])**2)
+minvar = minvar_portfolio(cov)
+te = minimum_te_portfolio(benchmark, cov)
+print(f"Minimum volatility {minvar.volatility:.2%}")
+print(f"Benchmark volatility {np.sqrt(benchmark @ cov @ benchmark):.2%}")
+print(f"Minimum tracking error {te.tracking_error:.2%}")
+np.testing.assert_allclose(te.weights, benchmark, atol=1e-6)
+```
+
+Holding the benchmark gives **zero tracking error** even though its
+volatility is 12.37%. The minimum-variance portfolio reduces volatility
+to 11.14% by moving away from the benchmark.
+
 ## Find the boundary before fitting a portfolio
 
 Keep all weights nonnegative, invest the entire budget, cap asset 1 at 40%
-and hold asset 3 at exactly 20%. The remaining 80% goes to assets 1 and 2.
+and hold asset 3 at exactly 20%. The benchmark is now infeasible.
+The remaining 80% goes to assets 1 and 2.
 Each percentage point moved from asset 2 to asset 1 lowers the score by
 0.04. At the limit the weights are 40%, 40% and 20%.
 
@@ -16,10 +45,8 @@ score. Supplying equalities replaces the default budget constraint, so the
 first row below explicitly sums the weights to one.
 
 ```python
-import numpy as np
 from quanttoolbox.portfolio.carbon import maximum_ci_reduction
 
-benchmark = np.array([0.3, 0.4, 0.3])
 score = np.array([1., 5., 10.])
 rules = dict(
     a_eq=np.array([[1., 1., 1.], [0., 0., 1.]]),
@@ -59,11 +86,11 @@ below the attainable minimum. Changing the objective cannot make 4.24 feasible.
 
 ## Tighten one bound and measure tracking error
 
-Suppose annual volatilities are 30%, 15% and 20%, with zero correlations.
-Tracking error measures the volatility of portfolio returns relative to
-the benchmark. For weights `w` and benchmark `b`, minimize half the active
-variance `(w - b) @ cov @ (w - b) / 2`. Expanding this expression gives
-the linear term `cov @ b` for `ReusableQP`. The constant drops out.
+For weights `w` and benchmark `b`, minimize half the active variance,
+`0.5 * (w - b) @ cov @ (w - b)`. Expanding and dropping the constant
+`0.5 * b @ cov @ b` leaves `0.5 * w @ cov @ w - (cov @ b) @ w`.
+`ReusableQP` **subtracts** the linear term, so pass `cov @ b` to `solve`
+without negating it.
 
 Keep the covariance and constraint rows fixed. Each solve changes only
 the upper limit on the weighted score.
@@ -71,7 +98,6 @@ the upper limit on the weighted score.
 ```python
 from quanttoolbox.optim.quadprog import ReusableQP
 
-cov = np.diag(np.array([0.30, 0.15, 0.20])**2)
 problem = ReusableQP(cov, c_ineq=score[None, :], d_ineq=np.array([base]), **rules)
 cuts = np.linspace(0, limit.reduction, 81)
 caps = base * (1 - cuts)
@@ -114,6 +140,7 @@ reduces the score by 10.94%. Beyond that point, every tighter cap forces
 more weight into the most volatile asset. Tracking error reaches 3.61%
 at the boundary.
 
+For a penalty on deviations from a target, see [sector exposures and carry](../api/bond.md#sector-risk).
 For the optimization method, see [repeated solves](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/comparisons/portfolio_optimization.ipynb#solver-reuse).
 [Chapter 11](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/11abc_tracking_error_objectives_and_optimization.ipynb)
 applies tracking error to a larger portfolio.

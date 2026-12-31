@@ -1,48 +1,41 @@
 # `quanttoolbox.dates`
 
-[Month ends and missing prices](../examples/sessions.md)
-
-!!! info "Python alternatives"
-    - `convert.py`: pandas has no built-in Excel-serial-date conversion — **keep** this wrapper.
-    - `rebalancing.py`: named exchange calendars use the optional [`pandas_market_calendars`](https://github.com/rsheftel/pandas_market_calendars) provider. An explicit session index needs no extra dependency. Existing weekday defaults and nearest-on-or-before selection remain available.
-
 ## `dates.convert`
+
+<a id="date-formats"></a>
+
+<a id="examples"></a>
+
+### Spreadsheet serials and calendar dates
+
+The same closing date can arrive as an eight-digit integer or as a
+spreadsheet serial number. Convert the inputs to calendar dates before
+matching them to a session.
+
+```python
+from quanttoolbox.dates.convert import datetime_to_excel, parse_date_serial, to_yyyymmdd
+
+encoded = [20250129, 20250130, 20250131]
+dates = parse_date_serial(encoded)
+serials = datetime_to_excel(dates)
+print(serials, to_yyyymmdd(dates))
+assert parse_date_serial(serials).equals(dates)
+```
 
 ::: quanttoolbox.dates.convert
 
-### Examples
-
-??? example "Flat transaction cost under a realistic rebalancing schedule — backtest/backtest5.py"
-    ```python
-    --8<-- "examples/backtest/backtest5.py"
-    ```
-
-??? example "Maximum drawdown in relative mode — backtest/mdd1.py"
-    ```python
-    --8<-- "examples/backtest/mdd1.py"
-    ```
-
-??? example "Per-asset bid/ask transaction costs vs. turnover — backtest/backtest4.py"
-    ```python
-    --8<-- "examples/backtest/backtest4.py"
-    ```
-
-??? example "Three rebalancing schedules on a small backtest — backtest/backtest2.py"
-    ```python
-    --8<-- "examples/backtest/backtest2.py"
-    ```
-
 ## `dates.rebalancing`
 
-::: quanttoolbox.dates.rebalancing
+[Month ends and missing prices](../examples/sessions.md) illustrates how
+the choice of eligible dates affects a backtest.
 
 ### Exchange sessions and missing observations
 
-Install `pip install "quanttoolbox[calendars]"` to use a named calendar.
+Install `quanttoolbox[calendars]` to use a named exchange through
+`pandas_market_calendars`.
 The provider supplies holiday rules through its
 [`valid_days` interface](https://pandas-market-calendars.readthedocs.io/en/latest/usage.html#exchange-open-valid-business-days).
-For example, Good Friday fell on March 30 in 2018, just before a Saturday
-quarter end:
+Good Friday fell on March 30 in 2018, just before a Saturday quarter end.
 
 ```python
 import pandas as pd
@@ -62,10 +55,13 @@ print(rebalance_dates.strftime("%Y-%m-%d").tolist())  # ['2018-03-29']
 ```
 
 To avoid a provider dependency, pass `sessions=` instead of `calendar=`.
-The supplied index is the complete allowed set for the requested interval;
-its labels may come from another provider or a curated exchange schedule:
+Supply the full set of eligible dates for the interval. This example omits
+the March 29 price even though the exchange was open.
 
 ```python
+import pandas as pd
+from quanttoolbox.dates.rebalancing import quarterly_rebalancing
+
 valid_sessions = pd.DatetimeIndex(["2018-03-26", "2018-03-27", "2018-03-28", "2018-03-29"])
 observations = pd.DatetimeIndex(["2018-03-30", "2018-03-26", "2018-03-28"])
 mask, rebalance_dates = quarterly_rebalancing(observations, sessions=valid_sessions)
@@ -73,42 +69,31 @@ print(mask.tolist())  # [False, False, True], in the original input order
 print(rebalance_dates.strftime("%Y-%m-%d").tolist())  # ['2018-03-28']
 ```
 
-The calendar does not invent the missing March 29 observation. Selection rolls
-back to the latest eligible observation; it never moves forward. Duplicate
-input labels retain their positions in the mask, while selected dates are
-sorted and unique. The original last-partial-period behavior remains: a target
-beyond the final observation snaps back to that observation.
+Selection rolls back to the latest eligible observation on or before the
+target, including in an incomplete final period. March 28 is the last
+eligible date with a quote. Duplicates retain their positions in the mask.
+The selected dates are sorted and unique.
 
-Without either calendar option, trading-date generation still returns all days
-or Monday–Friday when `business_days_only=True`; month-end rebalancing still
-uses weekday rollback. With a calendar option, session membership replaces that
-weekday rule, so a supplied seven-day market can include weekends.
+Without a calendar, `generate_trading_dates` returns all days by default
+or weekdays with `business_days_only=True`. Month-end rebalancing rolls
+back to a weekday. An explicit session list replaces this rule and can
+include weekends.
 
-These are **daily session labels**, not exchange-open timestamps. Labels must
-be at midnight. A timezone is preserved without shifting the displayed date;
-UTC calendar labels are therefore not converted into the preceding New York
-date. Early-close dates count as sessions, but intraday hours and execution
-timing are outside this interface. Pin the provider version or retain the
-explicit session list when reproducing a historical backtest.
+Supply daily labels at midnight. A timezone is preserved without shifting
+the displayed date, so a UTC label keeps its date for a New York exchange.
+Early closes count as sessions. For reproducible backtests, save the session
+list or pin the provider version.
 
-### Examples
+::: quanttoolbox.dates.rebalancing
 
-??? example "Flat transaction cost under a realistic rebalancing schedule — backtest/backtest5.py"
-    ```python
-    --8<-- "examples/backtest/backtest5.py"
-    ```
+<a id="examples_1"></a>
 
-??? example "Maximum drawdown in relative mode — backtest/mdd1.py"
-    ```python
-    --8<-- "examples/backtest/mdd1.py"
-    ```
+### Choosing a schedule
 
-??? example "Per-asset bid/ask transaction costs vs. turnover — backtest/backtest4.py"
-    ```python
-    --8<-- "examples/backtest/backtest4.py"
-    ```
-
-??? example "Three rebalancing schedules on a small backtest — backtest/backtest2.py"
+??? example "Rebalancing dates and missing prices — backtest/backtest2.py"
     ```python
     --8<-- "examples/backtest/backtest2.py"
     ```
+
+See [transaction costs and turnover](backtest.md#trading-costs) for the
+effect of rebalancing on net performance.

@@ -2,38 +2,41 @@
 
 ## `sustainable_finance.risk`
 
-!!! info "Python alternatives"
-    The quadratic-form helpers describe sector-level risk targets, while `bond_portfolio_metrics` aggregates modified duration and DTS. The library comparison found no direct general-purpose replacement for this combination; see [Library alternatives](../library_alternatives.md).
+Use quadratic forms to penalize deviations from sector targets.
+`bond_portfolio_metrics` aggregates modified duration and duration times
+spread. See the [three-bond calculation](bond.md#sector-risk).
 
 ::: quanttoolbox.sustainable_finance.risk
 
 ## `sustainable_finance.carbon`
 
-!!! info "Python alternatives"
-    These functions integrate emissions along linear, compound-decline, piecewise-linear, and GDP-adjusted paths. Their closed forms are checked against `scipy.integrate.quad` in the tests.
-
-[Annual sums and integrals](../examples/accumulation.md) use the same path.
+Integrate emissions over `[t0, t]` for linear, compound-decline,
+piecewise-linear or GDP-adjusted paths. An annual series covering the same
+interval can include both endpoints. See [annual sums and integrals](../examples/accumulation.md).
 
 ::: quanttoolbox.sustainable_finance.carbon
 
 ## `sustainable_finance.esg`
 
-!!! info "Python alternatives"
-    The portfolio functions implement Roncalli's implied-ESG-beta minimum-variance tilt and the ESG-efficient frontier of Pedersen, Fitzgibbons and Pomorski (2021). CDP data loading and dataset-specific filtering are outside this module's scope.
+The portfolio functions implement Roncalli's implied-ESG-beta
+minimum-variance tilt and the ESG-efficient frontier of Pedersen,
+Fitzgibbons and Pomorski (2021). Express the target portfolio score
+and asset scores on the same scale. See [score transformations](stats.md#statsscoring).
 
 ::: quanttoolbox.sustainable_finance.esg
 
 ## `sustainable_finance.climate`
 
-!!! info "Python alternatives"
-    These historical climate functions retain their fixed conventions for compatibility. Use the explicit course calibration in `sustainable_finance.dice` for the DICE-2013R lesson; the two interfaces have different output columns and time-step conventions.
+These carbon-cycle and temperature functions use fixed physical constants
+and initial conditions for 2015. The [DICE-2013R calibration](#sustainable_financedice)
+has its own time-step conventions and output columns.
 
 ::: quanttoolbox.sustainable_finance.climate
 
 ## `sustainable_finance.ecology`
 
-!!! info "Python alternatives"
-    The ecology functions cover species-area relationships, abundance histograms, Preston octave classes, and Hurlbert rarefaction. These are specialized biodiversity measures.
+Compare species-area relationships, abundance histograms, Preston octave
+classes and Hurlbert rarefaction.
 
 ### Sampling units
 
@@ -52,8 +55,8 @@ print(estimate)  # 3 observed species plus a correction of 1/3
 
 ## `sustainable_finance.entropy`
 
-!!! info "Python alternatives"
-    The module provides Shannon entropy and mutual-information decomposition, plus the Israel-Rosenthal-Wei (2001) generator-repair method used for rating migration.
+Compute Shannon entropy and mutual information, or repair a rating migration
+generator using the Israel–Rosenthal–Wei (2001) method.
 
 ::: quanttoolbox.sustainable_finance.entropy
 
@@ -83,37 +86,40 @@ Demand, compensating variation and equivalent variation for Cobb–Douglas prefe
 
 ## `sustainable_finance.eeio`
 
-Trace final demand through an input-output network, separate direct and indirect
-intensity, and compare carbon-tax pass-through scenarios. Sector orientation and
-units are explicit; zero-output sectors require an explicit preprocessing choice.
-
-See [a one-sector balance](../examples/climate_accounting.md).
+Rows of the transactions table supply the sectors in its columns.
+Give emissions by pollutant and sector, and final demand by sector and
+destination. Monetary quantities need a common currency and price basis.
+Output must be positive in each sector. Resolve zero-output sectors before
+computing intensities. See [a one-sector balance](../examples/climate_accounting.md).
 
 ::: quanttoolbox.sustainable_finance.eeio
 
 ## `sustainable_finance.dice`
 
-Use a named, configurable DICE-2013R course calibration. Economic output and
-abatement are supplied paths, not optimized controls. Annual and five-year Euler
-steps share the same physical coefficients and elapsed-year conventions.
+Supply economic output and abatement paths for the configurable DICE-2013R
+course calibration. These paths remain fixed during simulation. Annual
+and five-year Euler steps share the same physical coefficients and measure
+elapsed time in years. Compare [one-year and five-year steps](../examples/time_steps.md).
 
 ::: quanttoolbox.sustainable_finance.dice
 
-Compare [one-year and five-year steps](../examples/time_steps.md).
-
 ## `sustainable_finance.appraisal`
 
-Appraise equally spaced cost and benefit schedules with explicit IRR outcomes.
+Use equally spaced costs and benefits. `benefit_cost_ratio` divides the
+present value of benefits by the present value of costs.
+`net_profitability_index` divides net present value by the initial gross
+cost. A zero denominator gives NaN for that measure.
 
-See [multiple internal rates of return](../examples/appraisal.md).
+`irr` is populated only for a unique finite real rate above −1. Inspect
+`irr_status` and `irr_candidates` when rates are multiple, absent or
+indeterminate. See [multiple internal rates of return](../examples/appraisal.md).
 
 ::: quanttoolbox.sustainable_finance.appraisal
 
 ## `sustainable_finance.atmosphere`
 
-Specify atmospheric pool fractions, lifetimes and efficiencies; evaluate pulse
-responses, decay rates and analytic forcing integrals.
+Specify pool fractions, lifetimes and efficiencies to evaluate pulse
+responses, decay rates and analytic forcing integrals. See
+[pulse response and integrated forcing](../examples/impulse_response.md).
 
 ::: quanttoolbox.sustainable_finance.atmosphere
-
-See [pulse response and integrated forcing](../examples/impulse_response.md).

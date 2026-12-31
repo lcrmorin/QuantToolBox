@@ -1,18 +1,27 @@
 # How does a penalty differ from a hard limit?
 
-Start at `v = (1.4, 0.8)`. A **projection** finds the closest point
-whose norm is at most 1. A **penalty** trades distance from the starting
-point against the size of the norm. What happens when we set the penalty
-coefficient to 1 as well?
-
-![For each norm the blue projection sits on the boundary of the shaded region. The orange point minimizes the penalized objective.](../assets/examples/norm-projections.png)
+Start at `v = (1.4, 0.8)`. A **projection** finds the closest point in
+Euclidean distance among all points that satisfy a hard limit. A **penalty**
+charges for size and lets the solution trade that cost against distance
+from `v`. What happens when we use 1 for both the limit and the penalty
+coefficient?
 
 ## Compare three constraints
 
-The L1 limit caps the sum of absolute coordinates, the L2 limit caps
-distance from the origin, and the maximum norm caps each coordinate
-separately. For each norm the penalized objective is
+- **L1** limits the sum of absolute coordinates to 1.
+- **L2** limits the Euclidean distance from the origin to 1.
+- **Maximum norm** limits the absolute value of each coordinate to 1.
+
+For each norm, compare the projection with the point that minimizes
 `0.5 * sum((x - v)**2) + penalty * norm(x)`.
+
+![For each norm the blue projection sits on the boundary of the shaded region. The orange point minimizes the penalized objective.](../assets/examples/norm-projections.png)
+
+In the L1 panel, the projection subtracts 0.6 from both coordinates.
+The result **(0.8, 0.2)** uses the full budget of 1. The penalty shrinks
+each positive coordinate by 1, stopping at zero. That gives **(0.4, 0)**
+and uses only 0.4. Setting the penalty to 1 does not enforce a budget of 1.
+For a [fixed trading budget](mean_variance.md#turnover), impose the limit directly.
 
 ```python
 import numpy as np
@@ -60,29 +69,6 @@ for name, order, project, prox in methods:
     plt.show()
     ```
 
-For L1, the projection subtracts 0.6 from both coordinates, leaving
-**(0.8, 0.2)**. Soft thresholding subtracts 1 from each positive
-coordinate and stops at zero, leaving **(0.4, 0)**. The points depend on
-different inputs. A portfolio manager with a [fixed trading budget](mean_variance.md#turnover)
-can impose that limit directly.
+<a id="linear-equality-constraints"></a>
 
-## Linear equality constraints
-
-An equality can also reduce the number of variables. Fix the first
-coordinate of an eight-dimensional vector at 1. The constraint `C @ x = c`
-leaves seven free coordinates in `x = R @ u + offset`.
-
-```python
-from quanttoolbox.optim.bisection import explicit_to_implicit, implicit_to_explicit
-
-C = np.eye(1, 8)
-c = np.array([1.])
-R, offset = explicit_to_implicit(C, c)
-x = R @ np.arange(7.) + offset
-C2, c2 = implicit_to_explicit(R, offset)
-np.testing.assert_allclose(C @ x, c)
-np.testing.assert_allclose(C2 @ x, c2)
-```
-
-Different bases can describe the same set of points. Compare the residuals
-in the two equations to check that the reconstructed vector satisfies both.
+For a constraint that fixes one coordinate, see [linear equality constraints](../api/optim.md#linear-equality-constraints).

@@ -17,39 +17,19 @@ These pages follow the unreleased `main` branch. Install that source version to
 run the current Lasso, ElasticNet and SVM examples and reusable QP solver:
 
 ```bash
-python -m pip install "quanttoolbox[sklearn,viz] @ git+https://github.com/lcrmorin/QuantToolBox.git@main"
+python -m pip install "quanttoolbox[sklearn,viz,calendars] @ git+https://github.com/lcrmorin/QuantToolBox.git@main"
 ```
 
-The `sklearn` extra supplies the general-use estimators and `viz` supplies
-plotting. For an editable checkout, follow the
+The `sklearn` extra supplies the general-use estimators, `viz` supplies
+plotting and `calendars` adds exchange holidays. For an editable checkout, follow the
 [example setup](examples/index.md#set-up-and-run).
 
-PyPI releases are published separately. This installs the published release,
-which does not include the new development APIs:
+For the latest published release, use the command below. Some features
+shown here may require the source version.
 
 ```bash
 pip install quanttoolbox
 ```
-
-## What's here
-
-- **[Examples](examples/index.md)** — worked examples with plots and numerical results.
-- **[API reference](api/index.md)** — functions, parameters, and return values.
-- **[Source catalogue](migration_map.md)** — source files, Python implementations,
-  and coverage notes.
-- **[MATLAB source corrections](matlab_bugs_found.md)** — original formulas, counterexamples and the corresponding Python behavior.
-- **[Library alternatives](library_alternatives.md)** — when to use the toolbox
-  and when an established Python library is a better fit.
-- **[Library interoperability](library_interoperability.md)** — runnable recipes
-  with explicit penalty, alignment and covariance conventions.
-- **[Technical pre-course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/PRECOURSE.md)** —
-  Main and Advanced lessons combining methods and worked examples, covering the
-  linear models, classifiers and numerical methods used in the HSF course.
-- **[Development and release](release_preparation.md)** — local setup, checks and publication instructions.
-
-The package builds on Thierry Roncalli's QuantToolBox and *Handbook of
-Sustainable Finance* materials. Several portfolio lessons use examples from his
-*Introduction to Risk Parity and Budgeting*. The catalogue records their sources.
 
 ## Quick example
 
@@ -72,3 +52,20 @@ print(f"Volatility = {np.sqrt(w @ cov @ w):.2%}")
 The expected annual return is **6%** and the volatility is **11.18%**.
 See [how the weights change both figures](examples/basics_portfolio.md)
 or [how much risk each asset contributes](examples/risk_budgeting.md).
+
+## What's here
+
+- [Worked examples](examples/index.md) explain the calculations and plots.
+  The [script catalogue](examples/scripts.md) lists standalone programs.
+- The [API reference](api/index.md) gives input conventions and return values.
+- [Interoperability recipes](library_interoperability.md) show how to match results
+  across libraries. [Library alternatives](library_alternatives.md) explains
+  which functions use each library.
+- The [technical pre-course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/PRECOURSE.md)
+  develops the algorithms behind the examples.
+- [Development and release](release_preparation.md) covers testing and publication.
+
+The package builds on Thierry Roncalli's QuantToolBox, *Handbook of Sustainable
+Finance* and *Introduction to Risk Parity and Budgeting*. The [source catalogue](migration_map.md)
+maps the original files to Python. [MATLAB source corrections](matlab_bugs_found.md)
+explains where results differ and why.

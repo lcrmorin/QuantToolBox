@@ -40,7 +40,7 @@ probability = logit.predict([[1, 4]])[0]
 print(f"Chance of exceeding 30 minutes at 4 km = {probability:.1%}")
 ```
 
-![Mean delivery time rises five minutes per kilometre. The fitted probability of a delay follows an S-shaped curve through the five observed fractions.](../assets/examples/basics-regression.png)
+![Mean delivery time rises five minutes per kilometre. At 4 km the logistic curve estimates an 83% chance of delay, above the observed 75%.](../assets/examples/basics-regression.png)
 
 ??? example "Plot the fitted means and probabilities"
 
@@ -75,8 +75,9 @@ At 4 km, **75%** of the deliveries were late. The logistic curve uses all
 80% would trigger an alert, while 90% would not. These are fitted values
 for a small invented sample. To assess the warning rule, test it on new trips.
 
-Next, see [how penalties change a fit with several predictors](regression.md)
-or [how an SVM separates two classes](svm.md). The pre-course develops
+Next, explore [coefficient shrinkage](regression.md),
+[the effect of an outlier](robust_regression.md) or
+[how an SVM separates two classes](svm.md). The pre-course develops
 [least squares](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/00a_linear_models.ipynb#least-squares)
 and [classification](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/15d_svm_margins_and_duality.ipynb#application)
 in more detail.

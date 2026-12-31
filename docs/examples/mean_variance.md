@@ -19,7 +19,7 @@ the correlation matrix from its lower triangle, entered row by row.
 import numpy as np
 from quanttoolbox.linalg.special_matrices import xpnd
 from quanttoolbox.stats.moments import corr_to_cov
-from quanttoolbox.portfolio.mean_variance import mvo_portfolio, minvar_portfolio
+from quanttoolbox.portfolio.mean_variance import mvo_portfolio
 
 mu = np.array([0.05, 0.06, 0.08, 0.06])
 sigma = np.array([0.15, 0.20, 0.25, 0.30])
@@ -79,20 +79,24 @@ to 19.62%. Simply setting a negative holding to zero would miss this change.
 constraints. The dots mark the two portfolios in the table. The chart on
 the right follows the long-only weights as the return weight increases.
 
+```python
+from quanttoolbox.portfolio.mean_variance import mvo_frontier
+
+gammas = np.linspace(0, 1, 61)
+signed = mvo_frontier(mu, cov_matrix, gammas)
+positive = mvo_frontier(mu, cov_matrix, gammas, lb=0., ub=1.)
+weights = np.array([p.weights for p in positive])
+np.testing.assert_allclose(signed[30].weights, mvo.weights, atol=1e-6)
+np.testing.assert_allclose(weights[30], long_only.weights, atol=1e-6)
+```
+
 ![Annual return and volatility rise with gamma. Long-only weights change slope when holdings reach zero.](../assets/examples/mean-variance-frontier.png)
 
 ??? example "Trace both frontiers and the long-only weights"
 
     ```python
     import matplotlib.pyplot as plt
-    from quanttoolbox.portfolio.mean_variance import mvo_frontier
 
-    gammas = np.linspace(0, 1, 61)
-    signed = mvo_frontier(mu, cov_matrix, gammas)
-    positive = mvo_frontier(mu, cov_matrix, gammas, lb=0., ub=1.)
-    weights = np.array([p.weights for p in positive])
-    np.testing.assert_allclose(signed[30].weights, mvo.weights, atol=1e-6)
-    np.testing.assert_allclose(weights[30], long_only.weights, atol=1e-6)
     fig, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
     for portfolios, label, color in [
         (signed, "Shorts allowed", "#2466a0"), (positive, "Long only", "#007569"),
@@ -123,30 +127,16 @@ variance. The long-only portfolio starts at a higher volatility. As
 `gamma` rises, asset 3 eventually receives the largest long-only weight.
 These are model expectations for a fixed set of inputs.
 
-## Minimize total risk or active risk?
+<a id="minimize-total-risk-or-active-risk"></a>
 
-Minimum variance measures fluctuations in the portfolio itself.
-Minimum tracking error measures fluctuations in its return **relative to
-a benchmark**. If the benchmark is feasible, holding it exactly gives zero
-tracking error even when its own volatility is substantial.
-
-```python
-from quanttoolbox.portfolio.tracking_error import minimum_te_portfolio
-
-minvar = minvar_portfolio(cov_matrix)
-benchmark = np.full(4, 0.25)
-te = minimum_te_portfolio(benchmark, cov_matrix)
-print(f"Minimum volatility {minvar.volatility:.2%}")
-print(f"Benchmark volatility {np.sqrt(benchmark @ cov_matrix @ benchmark):.2%}")
-print(f"Minimum tracking error {te.tracking_error:.2%}")
-np.testing.assert_allclose(te.weights, benchmark, atol=1e-6)
-```
+To see what changes when the objective is to stay close to a benchmark,
+compare [total risk and active risk](constraints.md#minimize-total-risk-or-active-risk).
 
 <a id="turnover"></a>
 
 ## What if we can only trade a quarter of the portfolio?
 
-Start from the equal-weight benchmark. Keep the budget constraint, allow
+Start with 25% in each asset. Keep the budget constraint, allow
 short sales and set `gamma=1`. Selling 25% of the portfolio and reinvesting
 the proceeds changes the weights by 50% in total absolute value. The
 turnover limit in `solve_qp` counts both sides of each trade.
@@ -154,6 +144,7 @@ turnover limit in `solve_qp` counts both sides of each trade.
 ```python
 from quanttoolbox.optim.quadprog import solve_qp
 
+benchmark = np.full(4, 0.25)
 free = solve_qp(cov_matrix, mu, default_budget_constraint=True)
 limited = solve_qp(cov_matrix, mu, default_budget_constraint=True,
                    turnover=(benchmark, 0.50))

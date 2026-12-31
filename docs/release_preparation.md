@@ -1,7 +1,7 @@
 # Development and release
 
 The next planned release is 0.4.0. Work in a source checkout when using unreleased
-APIs; publishing documentation does not publish a Python package.
+APIs. Documentation and PyPI releases are published separately.
 
 ## Local setup
 
@@ -25,9 +25,10 @@ python scripts/check_examples.py
 python scripts/check_library_interoperability.py --report .artifacts/interoperability.json
 ```
 
-The example checker runs each [script](examples/scripts.md) and [worked example](examples/index.md)
-in a fresh process using the checkout’s `src/` directory. Python blocks on a page
-run in reading order. To regenerate the figures in `docs/assets/examples/` from
+The example checker runs each [script](examples/scripts.md), [worked example](examples/index.md),
+home page example and [API recipe](api/index.md) in a fresh process using
+the checkout’s `src/` directory. Python blocks on a page run in reading order.
+Scripts included in the reference run once as standalone files. To regenerate the figures in `docs/assets/examples/` from
 the displayed code, use the following command.
 
 ```sh
@@ -38,6 +39,13 @@ By default, the checker renders figures in memory and writes output, warnings,
 status, source hashes, dependency versions and timings to
 `.artifacts/examples-execution.json`. Use a different `--report` path to keep
 an earlier run. Inspect convergence flags and model diagnostics separately.
+
+Use a fresh report path for the [interoperability recipes](library_interoperability.md).
+Their checker refuses to overwrite an existing report. Add `--render-plots`
+to its command to regenerate the figures. The integration tests cover
+training-fold preprocessing, VAR lag orders 0, 1, 2 and 4, deterministic terms,
+covariance normalization, missing observations, window boundaries and the
+effect of later observations on earlier EWMA estimates.
 
 The reusable numerical comparison runner is
 `scripts/benchmarks/compare_numerics.py`; its optional dependencies are in the
@@ -66,18 +74,19 @@ successful PyPI upload. Create a tag only when publication is intended.
 
 ## Compatibility
 
-- Named CCD, ADMM and primal/dual teaching algorithms remain distinct from the
-  optional library-backed estimators. Penalty, intercept and scaling conventions
-  are explicit in [interoperability recipes](library_interoperability.md).
-- Reusable portfolio solvers retain fixed structure only; failed solves do not
-  return a previous portfolio. Feasibility is checked in original constraint units.
-- Discrete carbon budgets include both endpoint years and require integer years.
-  Continuous integration is a different convention. Compound reduction rates
-  lie in [0,1), initial cuts in [0,1], and emissions are nonnegative.
-- Project appraisal reports absent or multiple IRRs. Conditional transition
-  probabilities retain omitted tail mass when a finite cutoff is requested.
-- The explicit DICE course engine is separate from the historical climate API.
-  Model calibration, units and time steps must match the intended lesson.
+- Verify [penalty scaling and intercepts](library_interoperability.md#match-the-statistical-model-before-the-function-name)
+  for library-backed fits. Keep the named CCD, ADMM and primal and dual solvers
+  available for teaching.
+- Check [reusable solvers](api/optim.md) in the original constraint units.
+  Reuse requires a fixed problem structure. A failed solve must never return
+  a previous portfolio.
+- Check [carbon budgets](api/sustainable_finance.md) for both endpoint years
+  in discrete sums, valid rates and nonnegative emissions.
+- Check that [project appraisal](api/sustainable_finance.md#sustainable_financeappraisal) reports absent or multiple IRRs.
+- Check that [conditional credit probabilities](api/credit.md) preserve
+  omitted tail mass under finite truncation.
+- Verify [DICE](api/sustainable_finance.md) calibration, units and time steps
+  separately from the historical climate API.
 
 See the [changelog](https://github.com/lcrmorin/QuantToolBox/blob/main/CHANGELOG.md)
 for other changes affecting invalid inputs, numerical failures and inference.

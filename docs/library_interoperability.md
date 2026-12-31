@@ -1,31 +1,19 @@
 # Using standard libraries alongside the toolbox
 
-Use the toolbox for its financial conventions and specialized models. Use
-scikit-learn directly when you need preprocessing, cross-validation or a prediction
-pipeline, and statsmodels for ordinary VAR forecasting and diagnostics. The examples
-below show where results agree and where an apparently similar call means something
-different. Explicit CCD, ADMM and primal/dual algorithms remain available for teaching.
+To compare fits, start with the same observations and match the loss,
+scaling and treatment of missing values. These recipes show how to do
+that for scikit-learn pipelines, statsmodels forecasts, pandas windows
+and SciPy distributions.
 
-## Learning the methods and applying them
+<a id="learning-the-methods-and-applying-them"></a>
+<a id="technical-lessons"></a>
 
-The [HSF technical pre-course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/PRECOURSE.md)
-combines methods, algorithm explanations and worked library examples in each
-lesson. The [main course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md#main-hsf-course)
-applies those techniques to financial and environmental questions. Its lessons
-use named parts for related applications and end with review exercises and
-suggested answers.
-
-[Regularization](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/00a_linear_models.ipynb#regularization)
-connects coefficient paths and CCD/ADMM convergence to model selection.
-[Classification](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/15d_svm_margins_and_duality.ipynb)
-connects logistic probabilities and SVM margins to a held-out evaluation.
-The recipes below focus on matching conventions between library calls.
+For the underlying algorithms, see the [HSF technical pre-course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/PRECOURSE.md).
 
 ## Running the recipes
 
 Install the source checkout with `python -m pip install -e ".[sklearn,viz]"`.
-Run the Python blocks in page order. All inputs are small synthetic examples;
-the checks compare implementations, not forecasting performance on real data.
+Run the Python blocks in page order. The synthetic data let us isolate the effect of each convention.
 
 ```python
 import numpy as np
@@ -44,9 +32,9 @@ rng = np.random.default_rng(20261221)
 | Intercept and scaling | `lasso_fit` adds neither | Fit preprocessing on the training rows. sklearn estimators usually fit an intercept by default. |
 | ElasticNet penalty | `lambda_` is the overall penalty; the toolbox mixing parameter is `alpha` | sklearn names these `alpha=lambda_/n_train` and `l1_ratio`, respectively. Pure ridge and zero-penalty limits need their own solver. |
 | Ridge outputs | Coefficients, effective degrees of freedom and a complexity summary; a separate helper targets an L2 budget | sklearn `Ridge` provides an estimator interface. Its coefficient fit is a useful reference, but it does not supply the same result tuple or budget search. |
-| Missing regression values | General-use toolbox fits reject nonfinite inputs | Choose rejection or imputation explicitly; put learned imputation inside a training pipeline. |
-| Convergence | A failed library-backed toolbox fit raises `RuntimeError` | sklearn can issue `ConvergenceWarning`; treat it as an error when comparing fits. |
-| Data order | Toolbox regression calls take `(y, x, ...)` | sklearn and statsmodels generally take `(X, y)` or use different model constructors. |
+| Missing regression values | `lasso_fit` and `elastic_net_fit` require finite inputs | Choose rejection or imputation explicitly; put learned imputation inside a training pipeline. |
+| Convergence | `lasso_fit` raises `RuntimeError` on failure to converge | sklearn can issue `ConvergenceWarning`; treat it as an error when comparing fits. |
+| Data order | Toolbox regression calls take `(y, x, ...)` | Use `fit(X, y)` in scikit-learn and `OLS(y, X)` in statsmodels. |
 
 An equal penalty number is not necessarily an equal penalty. Standardizing columns
 also changes what a coefficient penalty means. These choices must match before
@@ -224,63 +212,11 @@ checks["rolling_max_difference"] = float(
 | `method=1` | Convert prices to adjacent simple returns first, without filling gaps. Volatility returns one fewer row. Correlation retains the original array length and leaves its last row NaN; result row numbers otherwise refer to the shortened return array. |
 | Correlation `method=2` | Within each window, remove jointly missing prices first, then calculate returns. A return can span several original rows. This differs from a global `pct_change()` followed by rolling correlation. |
 
-These are compatibility rules for the current API. The unusual window naming and
-`method=1` output alignment should be resolved through an explicit API change,
-not an unnoticed backend substitution. The focused comparisons cover the standard
-modes and the within-window gap convention.
-
 Rolling correlation still uses centered calculations in the toolbox. In the
 recorded pandas 2.2.2 and 3.0.5 comparison, `x = 1e9 + arange(12)` and
 `y = 2e9 + 2*arange(12)` produced pandas rolling correlations of zero and even
 −64 for five-row windows, although the exact answer is one. The local calculation
-retains that answer. Matching ordinary random-data examples alone was insufficient
-to justify this replacement.
-
-## Positive distributions: keep parameter conventions
-
-For the inverse Gaussian, the toolbox uses mean `mu` and shape `lam`. SciPy uses
-shape `mu/lam` and scale `lam`; this mapping is documented in
-[SciPy's inverse-Gaussian reference](https://docs.scipy.org/doc/scipy-1.15.0/reference/generated/scipy.stats.invgauss.html).
-Increasing `lam` at fixed mean concentrates the distribution: its variance is
-`mu**3/lam`. The plot shows both the density and the resulting sharper CDF.
-
-```python
-import matplotlib.pyplot as plt
-from quanttoolbox.stats.distributions import inverse_gaussian_cdf, inverse_gaussian_pdf
-
-grid = np.linspace(0.5, 1.5, 500)
-fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
-for shape, color in [(2, "#2466a0"), (20, "#be5328"), (1000, "#007569")]:
-    density = inverse_gaussian_pdf(grid, mu=1, lam=shape)
-    probability = inverse_gaussian_cdf(grid, mu=1, lam=shape)
-    assert np.isfinite(density).all() and np.isfinite(probability).all()
-    assert np.all(np.diff(probability) >= 0)
-    axes[0].plot(grid, density, color=color, label=f"shape = {shape}")
-    axes[1].plot(grid, probability, color=color, label=f"shape = {shape}")
-for ax in axes:
-    ax.axvline(1, color="0.5", linestyle="--", linewidth=1)
-    ax.set_xlabel("Observation")
-    ax.legend()
-axes[0].set(title="Density concentrates around the mean", ylabel="Density")
-axes[1].set(title="CDF becomes steeper", ylabel="Cumulative probability", ylim=(0, 1))
-fig.tight_layout()
-plt.show()
-checks["concentrated_inverse_gaussian_cdf_at_mean"] = float(inverse_gaussian_cdf(1, 1, 1000))
-```
-
-![Inverse-Gaussian density and cumulative probability at three concentration levels](assets/examples/library-interoperability-inverse-gaussian.png)
-
-The former direct CDF formula multiplied a tiny normal probability by
-`exp(2*lam/mu)`, which overflowed for the most concentrated curve. SciPy's
-implementation avoids that product. Both CDF and density now handle nonpositive
-observations and infinite support endpoints explicitly through the backend.
-
-Lognormal functions retain `log(X) ~ N(mu, sigma**2)`. They use SciPy's normal
-CDF and log-density after transforming the observation, so even finite `mu`
-values whose exponential cannot be represented remain usable. The PDF includes
-the change-of-variable factor `1/x`; it is zero for nonpositive observations.
-Sample skewness and raw kurtosis similarly use SciPy, retaining column-wise NaN
-omission and `bias=True`; kurtosis uses `fisher=False`, so normal kurtosis is three.
+retains that answer.
 
 ## EWMA: distinguish historical initialization from a causal estimate
 
@@ -297,6 +233,7 @@ inputs, with the same initial conditions. It is not `ewm.std()`. This recipe
 requires positive `lambda_mu * dt` and `lambda_sigma * dt` no larger than one.
 
 ```python
+import matplotlib.pyplot as plt
 from quanttoolbox.maths.simulation import compute_ewma
 
 prices = 100 * np.exp(np.cumsum(rng.normal(scale=0.01, size=(100, 1)), axis=0))
@@ -376,21 +313,55 @@ row `t` can earn a subsequent return only.
 See the [rolling statistics lesson](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/comparisons/rolling_statistics.ipynb#rolling-statistics)
 for how missing prices and timing affect the inputs.
 
-## Reproduce the checks
+## Positive distributions: keep parameter conventions
 
-Run `python scripts/check_library_interoperability.py --report /tmp/interop-check.json`
-from a checkout; add `--render-plots` to refresh the figures from this page's code.
-The runner refuses to overwrite an existing report. Focused tests in
-`tests/integration/test_library_interoperability.py` compare VAR orders 0, 1, 2
-and 4, deterministic terms, missing-row alignment, covariance normalization,
-rolling boundaries, paired missingness and EWMA prefix behavior. They also check
-that cross-validation fits preprocessing only on each training fold.
+For the inverse Gaussian, the toolbox uses mean `mu` and shape `lam`. SciPy uses
+shape `mu/lam` and scale `lam`; this mapping is documented in
+[SciPy's inverse-Gaussian reference](https://docs.scipy.org/doc/scipy-1.15.0/reference/generated/scipy.stats.invgauss.html).
+Increasing `lam` at fixed mean concentrates the distribution: its variance is
+`mu**3/lam`. The plot shows both the density and the resulting sharper CDF.
 
-These comparisons support direct-library recipes. They do not establish full
-interchangeability with the toolbox's restricted VARX result, specialized rolling
-modes or legacy EWMA initialization. The existing APIs retain those conventions.
+```python
+from quanttoolbox.stats.distributions import inverse_gaussian_cdf, inverse_gaussian_pdf
 
+grid = np.linspace(0.5, 1.5, 500)
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
+for shape, color in [(2, "#2466a0"), (20, "#be5328"), (1000, "#007569")]:
+    density = inverse_gaussian_pdf(grid, mu=1, lam=shape)
+    probability = inverse_gaussian_cdf(grid, mu=1, lam=shape)
+    assert np.isfinite(density).all() and np.isfinite(probability).all()
+    assert np.all(np.diff(probability) >= 0)
+    axes[0].plot(grid, density, color=color, label=f"shape = {shape}")
+    axes[1].plot(grid, probability, color=color, label=f"shape = {shape}")
+for ax in axes:
+    ax.axvline(1, color="0.5", linestyle="--", linewidth=1)
+    ax.set_xlabel("Observation")
+    ax.legend()
+axes[0].set(title="Density concentrates around the mean", ylabel="Density")
+axes[1].set(title="CDF becomes steeper", ylabel="Cumulative probability", ylim=(0, 1))
+fig.tight_layout()
+plt.show()
+checks["concentrated_inverse_gaussian_cdf_at_mean"] = float(inverse_gaussian_cdf(1, 1, 1000))
+```
 
-## Technical lessons
+![Inverse-Gaussian density and cumulative probability at three concentration levels](assets/examples/library-interoperability-inverse-gaussian.png)
 
-The [advanced comparison sequence](https://github.com/lcrmorin/HSF-Notebooks/blob/main/COMPARISONS.md) builds the algorithms before comparing libraries. It covers fourteen areas, including fixed-scale robust fitting, constrained estimators, state-space timing, numerical methods and portfolio objectives. General mixture/SVR fitting and spline delegation are documented in the [replacement tracker](library_alternatives.md#completed-technical-comparisons).
+The former direct CDF formula multiplied a tiny normal probability by
+`exp(2*lam/mu)`, which overflowed for the most concentrated curve. SciPy's
+implementation avoids that product. Both CDF and density now handle nonpositive
+observations and infinite support endpoints explicitly through the backend.
+
+Lognormal functions retain `log(X) ~ N(mu, sigma**2)`. They use SciPy's normal
+CDF and log-density after transforming the observation, so even finite `mu`
+values whose exponential cannot be represented remain usable. The PDF includes
+the change-of-variable factor `1/x`; it is zero for nonpositive observations.
+
+<a id="reproduce-the-checks"></a>
+
+## Scope of the comparisons
+
+The recipes reproduce the specified fits. Restricted VARX models, rolling
+windows with gaps and the historical EWMA initialization each have their
+own conventions. See [library alternatives](library_alternatives.md) for
+the choices by method and [development checks](release_preparation.md#checks)
+to rerun these comparisons.

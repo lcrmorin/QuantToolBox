@@ -36,6 +36,9 @@ variables observed at the same time. For models with lagged variables, see
 
 ### Robust and quantile regression
 
+Start by [changing one observation](robust_regression.md) to compare least
+squares, Huber and least absolute deviations.
+
 | Task | Python script | MATLAB source |
 |---|---|---|
 | OLS, median, LAD, and Huber regression | [robust2.py](ects/robust2.py) | [`Examples/ects/robust2.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/robust2.m) |
@@ -212,6 +215,9 @@ Start by [estimating the slope of a curve](building_blocks.md).
 | Reshaping and symmetric reconstruction | [reshape1.py](matrix/reshape1.py) | [`Examples/matrix/reshape1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/reshape1.m)<br>[`Examples/matrix/vec1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/vec1.m)<br>[`Examples/matrix/vech1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/vech1.m) |
 
 ### Constraints and projections
+
+See [linear equality constraints](../api/optim.md#linear-equality-constraints)
+for an example that eliminates one variable.
 
 | Task | Python script | MATLAB source |
 |---|---|---|

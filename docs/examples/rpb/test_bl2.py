@@ -1,16 +1,9 @@
 """How views change portfolio weights.
 
-Learning goal
--------------
-Vary view returns, uncertainty, and prior scaling while keeping the return-reward gamma
-fixed. Omega contains variances; a larger Omega means weaker views.
-
-Six scenarios vary the views, their uncertainty, and tau. Each posterior
-mean is used in a mean-variance portfolio with a fixed return reward.
-
-Try it
-------
-Increase only one view variance and compare the posterior portfolio with the benchmark.
+Compare the market allocation with five portfolios based on forecasts.
+Vary the forecasts, their uncertainty and the prior scaling tau while
+holding the return reward gamma fixed. Omega contains variances, so
+raising a view's variance reduces its influence on the portfolio.
 """
 
 import numpy as np

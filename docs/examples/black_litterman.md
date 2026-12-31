@@ -45,9 +45,9 @@ np.testing.assert_allclose(recovered.weights, x, atol=1e-6)
 ```
 
 Asset 1's implied premium is 2.47%, so its total expected return is
-**5.47%**. The round trip uses `irp.gamma`, the market volatility divided
-by its Sharpe ratio, as the weight on return. Here it is about 0.614.
-The reciprocal, `irp.phi`, is about 1.629.
+**5.47%**. To recover the market portfolio, use
+[`irp.gamma`](../api/portfolio.md#implied-returns) as the weight on
+return. Dividing the market volatility by the Sharpe ratio gives about 0.614.
 
 <a id="blend-two-views-with-the-prior"></a>
 
@@ -91,6 +91,17 @@ The horizontal axis multiplies the error variance of the spread forecast
 alone. Moving right increases uncertainty. Each dot marks the initial estimate
 from the table. The left panel magnifies a change of only a few basis points.
 
+```python
+factors = np.logspace(-3, 3, 101)
+view_returns = []
+for factor in factors:
+    uncertainty = Omega.copy()
+    uncertainty[1, 1] *= factor
+    posterior = black_litterman_moments(mu_tilde, gamma_matrix, P, Q, uncertainty)
+    view_returns.append(P @ posterior.mu_bar)
+view_returns = np.array(view_returns)
+```
+
 ![As the spread forecast loses precision, the posterior spread falls and asset 1's posterior return rises slightly](../assets/examples/black-litterman-confidence.png)
 
 ??? example "Vary the spread forecast variance over six orders of magnitude"
@@ -98,14 +109,6 @@ from the table. The left panel magnifies a change of only a few basis points.
     ```python
     import matplotlib.pyplot as plt
 
-    factors = np.logspace(-3, 3, 101)
-    view_returns = []
-    for factor in factors:
-        uncertainty = Omega.copy()
-        uncertainty[1, 1] *= factor
-        posterior = black_litterman_moments(mu_tilde, gamma_matrix, P, Q, uncertainty)
-        view_returns.append(P @ posterior.mu_bar)
-    view_returns = np.array(view_returns)
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.7), layout="constrained")
     for j, ax in enumerate(axes):
         ax.semilogx(factors, 100*view_returns[:, j], color="#007569", lw=2, label="Posterior")
@@ -134,4 +137,22 @@ weak = black_litterman_moments(mu_tilde, gamma_matrix, P, Q, 1e6 * Omega)
 np.testing.assert_allclose(weak.mu_bar, mu_tilde, atol=1e-6)
 ```
 
+## How do the forecasts change the allocation?
+
+Return to the original forecast errors of 10 and 5 percentage points.
+Keep the covariance and the weight on return fixed. Use the updated
+returns to find a fully invested portfolio with no short sales.
+
+```python
+updated = mvo_portfolio(bl.mu_bar, cov_matrix, gamma=irp.gamma, lb=0.0, ub=1.0)
+print("Market weights (%)", (100 * x).round(2))
+print("Updated weights (%)", (100 * updated.weights).round(2))
+```
+
+The forecast favors asset 2 relative to asset 3. Asset 2 rises from
+**30% to 51.56%** of the portfolio, while asset 3 falls from 20% to
+5.46%. Asset 1's lower expected return reduces its weight to 33.41%.
+
 For the derivation, see [reverse optimization in Chapter 3](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/03a_esg_risk_and_factors.ipynb).
+See [`rpb/test_bl2.py`](rpb/test_bl2.py) for the portfolio weights under
+five forecast scenarios.

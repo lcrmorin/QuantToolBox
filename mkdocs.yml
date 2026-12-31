@@ -60,9 +60,10 @@ nav:
       - Statistical learning:
           - Linear and logistic regression: examples/basics_regression.md
           - Ridge, Lasso and elastic net: examples/regression.md
+          - Robust regression: examples/robust_regression.md
           - Support vector machines: examples/svm.md
           - Gaussian mixtures: examples/library_fits.md
-          - Copulas and tail dependence: examples/copulas.md
+          - Copulas and joint extremes: examples/copulas.md
       - Portfolio optimization:
           - Portfolio return and risk: examples/basics_portfolio.md
           - Mean–variance optimization: examples/mean_variance.md
@@ -87,6 +88,10 @@ nav:
           - Sums and integrals: examples/accumulation.md
           - Linear systems and input–output models: examples/climate_accounting.md
           - Projections and penalties: examples/projections.md
+      - Example scripts: examples/scripts.md
+  - Using other libraries:
+      - Interoperability recipes: library_interoperability.md
+      - Library alternatives: library_alternatives.md
   - API Reference:
       - Overview: api/index.md
       - backtest: api/backtest.md
@@ -107,8 +112,5 @@ nav:
       - viz: api/viz.md
   - Sources and maintenance:
       - Source catalogue: migration_map.md
-      - Example scripts: examples/scripts.md
       - MATLAB source corrections: matlab_bugs_found.md
-      - Library alternatives: library_alternatives.md
-      - Library interoperability: library_interoperability.md
       - Development and release: release_preparation.md

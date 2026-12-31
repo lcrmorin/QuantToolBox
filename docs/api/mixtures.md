@@ -2,19 +2,19 @@
 
 ## `mixtures.gaussian_mixture`
 
-!!! info "Python alternatives"
-    `gaussian_mixture_fit` delegates ordinary two-component fitting to sklearn,
-    with multiple initializations, covariance regularization and explicit
-    convergence failures. Components are sorted by their first mean coordinate.
-    `estimate_em_mixture` retains explicit EM and externally fixed mixing weights.
-    Both return parameters usable by the mixture-risk functions.
-    See the [fitting example](../examples/library_fits.md).
+`gaussian_mixture_fit` fits two components with scikit-learn, using multiple
+initializations and covariance regularization. It reports convergence
+failures and sorts the fitted components by their first mean coordinate.
+For explicit EM iterations or externally fixed mixing weights, use
+`estimate_em_mixture`. Both fits supply parameters for the mixture-risk
+functions. See [estimating component probabilities](../examples/library_fits.md).
 
 ::: quanttoolbox.mixtures.gaussian_mixture
 
 ## `mixtures.jump_diffusion`
 
-!!! info "Python alternatives"
-    **Keep** — jump-diffusion-specific risk measures with no general-purpose equivalent.
+Given a jump model, compute portfolio and asset densities, skewness,
+value at risk and expected shortfall. The module also estimates conditional
+jump probabilities and decomposes portfolio risk into contributions.
 
 ::: quanttoolbox.mixtures.jump_diffusion

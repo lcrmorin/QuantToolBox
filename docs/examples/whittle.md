@@ -24,7 +24,8 @@ from quanttoolbox.econometrics.whittle import whittle_local_level
 # Simulate a local-level series with known standard deviations
 rng = np.random.default_rng(0)
 n = 500
-sigma_epsilon_true, sigma_eta_true = 1.0, 0.5
+truth = np.array([1.0, 0.5])
+sigma_epsilon_true, sigma_eta_true = truth
 mu = np.cumsum(sigma_eta_true * rng.standard_normal(n))
 y = mu + sigma_epsilon_true * rng.standard_normal(n)
 
@@ -33,7 +34,7 @@ result = whittle_local_level(y, sv=np.array([1.0, 1.0]), config=fit_config)
 print("estimated (sigma_epsilon, sigma_eta):", np.round(result.theta, 4))
 print("converged:", result.converged)
 print("stderr:                             ", np.round(result.stderr, 4))
-print("true      (sigma_epsilon, sigma_eta):", [sigma_epsilon_true, sigma_eta_true])
+print("true      (sigma_epsilon, sigma_eta):", truth.tolist())
 ```
 
 ```text
@@ -55,7 +56,6 @@ while the second is half a standard error above it.
     import matplotlib.pyplot as plt
 
     assert result.converged
-    truth = np.array([sigma_epsilon_true, sigma_eta_true])
     frequency = np.linspace(0, np.pi, 200)
     scale = 2 * np.pi
     gain = 2 * (1 - np.cos(frequency))
@@ -83,17 +83,18 @@ visible effect on the right of the plot. The
 
 ## See sampling variation across repeated series
 
-Each dot is a separate fit. Use 20 fixed seeds at each sample size, with
-the same BFGS stopping rule throughout. The `tol=1e-6` threshold applies to
-the largest absolute component of the gradient of the total weighted negative
-log likelihood. It controls optimizer convergence. Increasing the sample
-size addresses a different question about statistical precision.
+Each dot is a separate fit. Use 20 fixed seeds at each sample size,
+keeping the [optimizer’s stopping rule](../api/econometrics.md#whittle-convergence)
+fixed. A converged fit can still miss the true noise scales. How much
+closer do the estimates cluster as the series gets longer?
 
 ![Repeated noise-scale estimates at sample sizes 100, 500, and 2000](../assets/examples/whittle-sampling-variation.png)
 
-??? example "Python code for this figure (run blocks in page order)"
+??? example "Fit and plot 20 series at each sample size"
 
     ```python
+    import matplotlib.pyplot as plt
+
     sample_sizes = [100, 500, 2000]
     estimates = np.empty((3, 20, 2))
     converged = np.empty((3, 20), dtype=bool)
@@ -133,9 +134,10 @@ size addresses a different question about statistical precision.
     ```
 
 The spread of the dots shows how much estimates can vary with the sample.
-Red crosses mark fits that reached the stopping limit or failed to converge.
-Twenty repetitions give a visual comparison of precision. Estimating interval
-coverage would require a larger experiment.
+Red crosses mark fits that did not meet the convergence criterion. Their
+number can vary slightly across library versions, even with fixed seeds.
+Twenty repetitions give a visual comparison of precision. Estimating
+interval coverage would require a larger experiment.
 
 The [Advanced Kalman filtering lesson](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/comparisons/time_series_models.ipynb#kalman)
 treats a latent state in the time domain. To compare the two likelihoods

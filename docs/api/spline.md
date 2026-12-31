@@ -1,15 +1,17 @@
 # `quanttoolbox.spline`
 
-!!! info "Python alternatives"
-    The fitting routine uses SciPy's natural `CubicSpline` and `make_smoothing_spline`,
-    with mean-one weights and `lambda=(1-p)/p`. The linear endpoint and small
-    two-to-four-knot cases remain explicit. The coefficient object, linear
-    extrapolation, derivatives, integration and inversion keep their toolbox
-    conventions. The residual-budget parameter `s` of other spline APIs is not `p`.
+## `spline.spline`
 
+Supply strictly increasing knots and positive weights. The fit normalizes
+weights to mean one. At `p=0` the fit is a least-squares line. At `p=1`
+the natural cubic spline interpolates the data. For intermediate settings
+the smoothing penalty is `lambda = (1-p)/p`. A residual budget `s` in
+another spline interface has a different meaning.
+
+Two knots give a line. Three or four knots use a small explicit system
+for smoothing. Outside the knot range, extrapolation is linear. Use the
+same fitted coefficients for derivatives, integration and inversion.
 Compare [linear interpolation and a cubic spline](../examples/interpolation.md)
 at the same target value.
-
-## `spline.spline`
 
 ::: quanttoolbox.spline.spline

@@ -5,23 +5,30 @@ while holding Kendall’s tau fixed.
 
 ## `copula.families`
 
-!!! info "Python alternatives"
-    `statsmodels.distributions.copula.api` covers several common copula families. The toolbox also supports parameters that vary by observation and additional families. Gaussian and Student-t probabilities reuse SciPy-backed distribution helpers; the closed-form Clayton, Frank, and Gumbel calculations have been checked against statsmodels.
+The family determines which probabilities and densities are available.
+Several families accept a parameter per observation. The Fréchet lower
+bound defines a copula in two dimensions only.
 
-    No PDF is available here for AMH, Husler-Reiss, Marshall-Olkin, FGM, Sloane, or nested Gumbel. The nested Gumbel CDF is provided, but the source PDF formula failed both symbolic and finite-difference checks. See [the documented source error](../matlab_bugs_found.md) for details.
+The toolbox provides no PDF for AMH, Hüsler–Reiss, Marshall–Olkin, FGM,
+Sloane or nested Gumbel. For nested Gumbel, use `nested_gumbel_cdf`.
+The [density correction](../matlab_bugs_found.md#gumbel) shows why the
+original expression disagrees with that CDF.
 
 ::: quanttoolbox.copula.families
 
 ## `copula.dependence`
 
-!!! info "Python alternatives"
-    Kendall's tau and Spearman's rho are available for the supported families. `spearman_rho_numeric` integrates any suitable copula CDF with `scipy.integrate.dblquad`; Clayton and Gumbel use this numerical calculation. Frank and Gaussian Spearman correlations use closed forms. The empirical dependogram uses marginal ranks.
+Compute Kendall's tau or Spearman's rho for a supported family.
+`spearman_rho_numeric` integrates a supplied copula CDF. Clayton and
+Gumbel use this calculation, while Frank and Gaussian use closed forms.
+The empirical dependogram uses marginal ranks.
 
 ::: quanttoolbox.copula.dependence
 
 ## `copula.simulate`
 
-!!! info "Python alternatives"
-    `simulate_from_conditional_cdf` draws uniform pairs and inverts a supplied conditional CDF by bisection. AMH and Frank use closed-form inversions; Gaussian and Student-t simulation use Cholesky factors. This generic conditional-inversion interface is useful when a family has no dedicated sampler.
+`simulate_from_conditional_cdf` draws uniform pairs and inverts a supplied
+conditional CDF by bisection. The AMH and Frank samplers use closed-form
+inversions. Gaussian and Student-t samplers use Cholesky factors.
 
 ::: quanttoolbox.copula.simulate

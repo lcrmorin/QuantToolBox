@@ -104,9 +104,9 @@ from zero) touch those lines and determine the boundary.
     plt.show()
     ```
 
-The full width is **2.6664**. Each margin line lies `1 / ||beta||` from
-the decision boundary. The field `result.margin` stores the square of
-that distance, so the code uses the coefficients to calculate the width.
+Each margin line lies `1 / ||beta||` from the decision boundary. Doubling
+that distance gives a [full margin width](../api/svm.md#margin-width)
+of **2.6664**.
 
 ### Does a larger penalty correct the moved point?
 
@@ -191,19 +191,18 @@ predictions from **six to four**. The coefficients stay fixed. A score of
 
 ## Regression
 
-What if the courier wants a delivery time in minutes? In **support vector
-regression (SVR)** the line gives the prediction itself. A band
-extends `epsilon` units above and below it. Only the part of an error
-outside this band contributes to the loss.
+A courier might want to predict a delivery time in minutes. In **support
+vector regression (SVR)** the line gives that prediction and `epsilon` sets
+the tolerance on either side. Only the part of an error outside the band
+contributes to the loss.
 
-A prediction misses its target by 0.30. With a tolerance of 0.05, the
-loss counts 0.25. With a tolerance of 0.25, it counts only 0.05. How
-much does the fitted line move when every observation gets this extra room?
+To isolate this effect, switch to a simulated line with unitless inputs
+and responses that can be negative. If a prediction misses its target by
+0.30, a tolerance of 0.05 leaves an excess of 0.25. A tolerance of 0.25
+leaves just 0.05.
 
-To isolate the effect of the tolerance, use a separate sample of 45 simulated
-points and add one unit to four of the responses. Fit the sample twice with
-`svm_regression`, keeping `c=0.8` fixed. Each value in `fit.xi` measures how
-far an observation falls outside the tolerance band.
+Fit the same 45 points twice with `c=0.8`. Four responses have an extra
+unit added. Each entry in `fit.xi` measures the excess error for one point.
 
 ```python
 import numpy as np

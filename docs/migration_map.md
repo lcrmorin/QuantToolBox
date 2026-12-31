@@ -100,6 +100,29 @@ no MATLAB function exists, the Python lesson is listed as the source.
 | [`HSF/10. Transition Risk/chap10_externality5a.m`](https://github.com/lcrmorin/hfs-archive/blob/main/HSF/10.%20Transition%20Risk/chap10_externality5a.m)<br>[`HSF/10. Transition Risk/chap10_externality5b.m`](https://github.com/lcrmorin/hfs-archive/blob/main/HSF/10.%20Transition%20Risk/chap10_externality5b.m)<br>[`HSF/10. Transition Risk/chap10_externality5d.m`](https://github.com/lcrmorin/hfs-archive/blob/main/HSF/10.%20Transition%20Risk/chap10_externality5d.m) | [10cde_externalities_and_environmental_policy.ipynb](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/10cde_externalities_and_environmental_policy.ipynb) | [`src/quanttoolbox/sustainable_finance/policy.py`](https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/sustainable_finance/policy.py) | Combined price-versus-quantity policy examples. |
 | [`HSF/16. Exercise Solution/chap16_chap10_exercise1a.m`](https://github.com/lcrmorin/hfs-archive/blob/main/HSF/16.%20Exercise%20Solution/chap16_chap10_exercise1a.m)<br>[`HSF/16. Exercise Solution/chap16_chap10_exercise1b.m`](https://github.com/lcrmorin/hfs-archive/blob/main/HSF/16.%20Exercise%20Solution/chap16_chap10_exercise1b.m) | [16e_chap10_transition_risk_welfare.ipynb](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/16e_chap10_transition_risk_welfare.ipynb) | [`src/quanttoolbox/sustainable_finance/welfare.py`](https://github.com/lcrmorin/QuantToolBox/blob/main/src/quanttoolbox/sustainable_finance/welfare.py) | Combined Cobb–Douglas demand and welfare calculations. |
 
+<a id="course-derived-apis"></a>
+
+### Functions used across lessons
+
+| Calculation | Public interface | Course application |
+|---|---|---|
+| Portfolio residuals and accepted LP weights | `portfolio.tracking_error.portfolio_constraint_diagnostics`, `checked_lp_weights` | Net-zero portfolio constraints |
+| Maximum feasible carbon reduction | `portfolio.carbon.maximum_ci_reduction` | Equity and bond overlays |
+| Annual reduction for a target budget | `sustainable_finance.carbon.reduction_rate_for_budget` | Net-zero pathways |
+| Finite homogeneous default counts | `credit.vasicek.finite_default_pmf` | Portfolio default distributions |
+| Conditional rating transitions | `credit.vasicek.conditional_transition_probabilities` | Climate-factor rating scenarios |
+| Generator transition curves and selected destinations | `credit.markov_chain.transition_curves`, `group_migration` | Ratings and transitions |
+| Cost/benefit appraisal | `sustainable_finance.appraisal.project_appraisal` | Project appraisal |
+| Incidence-based richness | `sustainable_finance.ecology.chao2_bias_corrected` | Biodiversity abundance |
+| Atmospheric response and pulse forcing | `sustainable_finance.atmosphere` | Warming potentials and forcing |
+
+Input-output footprints, carbon tiers and tax incidence use
+`sustainable_finance.eeio`. The explicit DICE-2013R course calibration uses
+`sustainable_finance.dice`, separately from the historical `climate` API.
+Constrained absolute-deviation objectives use `optim.l1_minimize.solve_l1_linear_program`.
+See [worked examples](examples/index.md) and
+[input-output accounting](examples/climate_accounting.md).
+
 ## Not ported
 
 The following utilities are covered by standard libraries and do not need
@@ -126,13 +149,8 @@ are relative to this repository. A test file means the behavior is checked in
 tests without a separate worked example.
 
 The 11 introductory MATLAB lessons in `tutorial/` are outside the package scope.
-The [lesson catalogue](https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md)
-groups shared techniques in the pre-course and keeps one applied notebook per
-main-course lesson. The source-to-destination mappings above retain the existing
-application filenames; each lesson links to the relevant technical prerequisites.
-
-The [numerical-foundations tutorial](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/00_tutorial.ipynb#methods)
-covers introductory Python and NumPy.
+See the [course catalogue](https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md)
+for the Python lessons.
 
 **Included?** records whether the example belongs in the package coverage count.
 **Status:** ✅ covered; — excluded. The `selectLasso` use case is covered by
@@ -162,7 +180,7 @@ or spreadsheet I/O.
 |---|---|---|---|---|
 | [`Examples/dates/date1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/dates/date1.m) | No standalone file | No | — | Excel I/O only, no numeric core to keep |
 | [`Examples/dates/date2.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/dates/date2.m) | No standalone file | No | — | Excel I/O only |
-| [`Examples/dates/date3.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/dates/date3.m) | [`docs/examples/sessions.md`](examples/sessions.md#check-the-date-format) | Yes | ✅ | Round trip between YYYYMMDD, calendar dates and spreadsheet serials |
+| [`Examples/dates/date3.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/dates/date3.m) | [`docs/api/dates.md`](api/dates.md#date-formats) | Yes | ✅ | Round trip between YYYYMMDD, calendar dates and spreadsheet serials |
 | [`Examples/dates/date4.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/dates/date4.m) | [`docs/examples/sessions.md`](examples/sessions.md) | Yes | ✅ | Generate weekdays and select an eligible trading session |
 | [`Examples/dates/rebalancing_dates.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/dates/rebalancing_dates.m) | [`tests/dates/test_rebalancing.py`](https://github.com/lcrmorin/QuantToolBox/blob/main/tests/dates/test_rebalancing.py) | Yes | ✅ | Reads a MATLAB `.mat`/`datetime` file; underlying functions covered by the test suite with synthetic data instead |
 
@@ -188,11 +206,11 @@ or spreadsheet I/O.
 | [`Examples/ects/ml2.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/ml2.m) | [`docs/examples/ects/ml2.py`](examples/ects/ml2.py) | Yes | ✅ | OLS vs. Gaussian-MLE covariance, Hessian/OPG/HC estimators |
 | [`Examples/ects/ml3.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/ml3.m) | [`docs/examples/ects/ml3.py`](examples/ects/ml3.py) | Yes | ✅ | Beta-distribution MLE (LGD modeling), Hessian/OPG/HC covariance |
 | [`Examples/ects/ml4.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/ml4.m) | [`docs/examples/ects/ml4.py`](examples/ects/ml4.py) | Yes | ✅ | Numerical vs. analytical Jacobian/Hessian, all 3 covariance estimators |
-| [`Examples/ects/ols1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/ols1.m) | [`docs/examples/regression.md`](examples/regression.md) | Yes | ✅ | See `examples/regression.md` |
+| [`Examples/ects/ols1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/ols1.m) | [`docs/examples/robust_regression.md`](examples/robust_regression.md) | Yes | ✅ | OLS fit on the original observations |
 | [`Examples/ects/panel1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/panel1.m) | [`docs/examples/ects/panel1.py`](examples/ects/panel1.py) | Yes | ✅ | Local-level Kalman filter example (Harvey 1990), not panel data despite the filename |
 | [`Examples/ects/quantile1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/quantile1.m) | [`docs/examples/ects/quantile1.py`](examples/ects/quantile1.py) | Yes | ✅ | Pinball-loss minimization vs. sorted-sample quantile vs. true Normal quantile |
 | [`Examples/ects/quantile2.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/quantile2.m) | [`docs/examples/ects/quantile2.py`](examples/ects/quantile2.py) | Yes | ✅ | Monte Carlo OLS vs. LAD under heteroskedastic noise |
-| [`Examples/ects/robust1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/robust1.m) | [`docs/examples/regression.md`](examples/regression.md) | Yes | ✅ | See `examples/regression.md` |
+| [`Examples/ects/robust1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/robust1.m) | [`docs/examples/robust_regression.md`](examples/robust_regression.md) | Yes | ✅ | Response and predictor outliers |
 | [`Examples/ects/robust2.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/robust2.m) | [`docs/examples/ects/robust2.py`](examples/ects/robust2.py) | Yes | ✅ | OLS/median/LAD/Huber regression |
 | [`Examples/ects/robust3.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/robust3.m) | [`docs/examples/ects/robust3.py`](examples/ects/robust3.py) | Yes | ✅ | OLS/median/LAD, plus quantile regression via IRLS and the exact LP formulation |
 | [`Examples/ects/varx1a.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/ects/varx1a.m) | [`docs/examples/ects/varx1a.py`](examples/ects/varx1a.py) | Yes | ✅ | VAR(2) on Lutkepohl data via `varx_estimate(..., method="ls")` |
@@ -243,7 +261,7 @@ or spreadsheet I/O.
 | MATLAB source file | Python destination file | Included? | Status | Notes |
 |---|---|---|---|---|
 | [`Examples/optim/bisection1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/bisection1.m) | [`docs/examples/interpolation.md`](examples/interpolation.md) | Yes | ✅ | Bracket a target and compare the fit error with the root tolerance |
-| [`Examples/optim/explicit1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/explicit1.m) | [`docs/examples/projections.md`](examples/projections.md#linear-equality-constraints) | Yes | ✅ | Fix one coordinate and recover the same feasible set |
+| [`Examples/optim/explicit1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/explicit1.m) | [`docs/api/optim.md`](api/optim.md#linear-equality-constraints) | Yes | ✅ | Fix one coordinate and recover the same feasible set |
 | [`Examples/optim/explicit2.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/explicit2.m) | [`docs/examples/optim/explicit2.py`](examples/optim/explicit2.py) | Yes | ✅ | Explicit/implicit round-trip for one constraint |
 | [`Examples/optim/explicit3.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/explicit3.m) | [`docs/examples/optim/explicit3.py`](examples/optim/explicit3.py) | Yes | ✅ | Explicit-to-implicit for 3 simultaneous zero-restrictions |
 | [`Examples/optim/prox_L1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/prox_L1.m) | [`docs/examples/projections.md`](examples/projections.md) | Yes | ✅ | Soft thresholding and projection onto an L1 ball |
@@ -366,35 +384,10 @@ Coverage does not imply a separate Python file for every original script.
 - Source corrections are checked against mathematical identities or independent
   implementations; see [documented corrections](matlab_bugs_found.md).
 
-## Course-derived APIs
-
-These functions serve the companion HSF lessons. The notebooks keep explicit
-teaching implementations, comparisons, data loading and plotting.
-
-| Calculation | Public interface | Course application |
-|---|---|---|
-| Portfolio residuals and accepted LP weights | `portfolio.tracking_error.portfolio_constraint_diagnostics`, `checked_lp_weights` | Net-zero portfolio constraints |
-| Maximum feasible carbon reduction | `portfolio.carbon.maximum_ci_reduction` | Equity and bond overlays |
-| Annual reduction for a target budget | `sustainable_finance.carbon.reduction_rate_for_budget` | Net-zero pathways |
-| Finite homogeneous default counts | `credit.vasicek.finite_default_pmf` | Portfolio default distributions |
-| Conditional rating transitions | `credit.vasicek.conditional_transition_probabilities` | Climate-factor rating scenarios |
-| Generator transition curves and selected destinations | `credit.markov_chain.transition_curves`, `group_migration` | Ratings and transitions |
-| Cost/benefit appraisal | `sustainable_finance.appraisal.project_appraisal` | Project appraisal |
-| Incidence-based richness | `sustainable_finance.ecology.chao2_bias_corrected` | Biodiversity abundance |
-| Atmospheric response and pulse forcing | `sustainable_finance.atmosphere` | Warming potentials and forcing |
-
-Input-output footprints, carbon tiers and tax incidence use
-`sustainable_finance.eeio`. The explicit DICE-2013R course calibration uses
-`sustainable_finance.dice`, separately from the historical `climate` API.
-Constrained absolute-deviation objectives use `optim.l1_minimize.solve_l1_linear_program`.
-See [worked examples](examples/index.md) and
-[input-output accounting](examples/climate_accounting.md).
-
 <a id="current-package-work-plan-2026-12-20"></a>
 
 ## Maintenance
 
 Use the [development and release guide](release_preparation.md) for supported
 dependencies and verification commands. [Library alternatives](library_alternatives.md)
-records current numerical engines and compatibility boundaries. Upstream
-proposals and empirical research belong to their separate projects.
+records current numerical engines and compatibility boundaries.

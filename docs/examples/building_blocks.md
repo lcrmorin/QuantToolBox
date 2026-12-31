@@ -105,6 +105,4 @@ For the derivation and a comparison with SciPy, see
 <a id="vecvechxpnd"></a>
 
 For another source of approximation error, see
-[interpolation and bisection](interpolation.md). The examples on
-[linear constraints](projections.md#linear-equality-constraints) and
-[matrix storage](matrix/reshape1.py) illustrate how to represent the variables.
+[interpolation and bisection](interpolation.md).

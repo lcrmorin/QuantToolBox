@@ -1,6 +1,6 @@
-"""Run all standalone examples and guided-page Python blocks in fresh processes.
+"""Run standalone scripts and the Python examples on the home, guide and API pages.
 
-Run from the repository root with the package and its docs/viz dependencies
+Run from the repository root with the package and its viz, sklearn and calendars extras
 installed: ``python scripts/check_examples.py``. No figures are displayed.
 Add ``--render-plots --pattern "*.md"`` to regenerate the guided-page images
 from the same Python blocks readers run, in their documented order.
@@ -29,6 +29,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def python_blocks(path: Path) -> list[str]:
+    """Collect page code in order, skipping standalone scripts included by MkDocs."""
+    blocks = re.findall(r"```python\s*\n(.*?)```", path.read_text(), re.S)
+    return [
+        textwrap.dedent(block)
+        for block in blocks
+        if not re.fullmatch(r'--8<-- "examples/[^"]+\.py"', block.strip())
+    ]
+
+
 def run_example(path, timeout, render_plots=False):
     start = time.monotonic()
     env = os.environ.copy()
@@ -38,9 +48,8 @@ def run_example(path, timeout, render_plots=False):
     env["OPENBLAS_NUM_THREADS"] = "1"
     env["OMP_NUM_THREADS"] = "1"
     if path.suffix == ".md":
-        blocks = re.findall(r"```python\s*\n(.*?)```", path.read_text(), re.S)
-        code = "\n\n".join(textwrap.dedent(block) for block in blocks)
-        if render_plots:
+        code = "\n\n".join(python_blocks(path))
+        if render_plots and path.is_relative_to(ROOT / "docs/examples"):
             images = re.findall(
                 r"!\[[^\]]*\]\((\.\./assets/examples/[^)]+\.png)\)", path.read_text()
             )
@@ -95,10 +104,13 @@ def main():
     parser.add_argument("--pattern", default="*", help="Match filenames, e.g. 'svm*'")
     parser.add_argument("--report", type=Path, default=ROOT / ".artifacts/examples-execution.json")
     args = parser.parse_args()
+    docs = ROOT / "docs"
+    # The interoperability page has its own runner and report.
+    candidates = [docs / "index.md", *(docs / "api").glob("*.md"), *(docs / "examples").rglob("*")]
     paths = sorted(
         p
-        for p in (ROOT / "docs/examples").rglob(args.pattern)
-        if p.suffix == ".py" or (p.suffix == ".md" and "```python" in p.read_text())
+        for p in candidates
+        if p.match(args.pattern) and (p.suffix == ".py" or (p.suffix == ".md" and python_blocks(p)))
     )
     if not paths or args.jobs < 1 or args.timeout < 1:
         parser.error("Select at least one example and positive jobs/timeout")

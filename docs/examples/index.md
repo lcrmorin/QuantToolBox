@@ -5,8 +5,9 @@
 <a id="standalone-catalogue"></a>
 <a id="standalone-catalog"></a>
 
-Each example runs on its own. Choose a topic below, or start with
-[numerical methods](#numerical-methods) to explore how approximations work.
+Each example runs on its own. Choose a task in statistical learning,
+portfolio optimization, time series or finance. For the calculations
+behind these tasks, go straight to [numerical methods](#numerical-methods).
 You can also [browse the Python scripts](scripts.md) or
 [set up the examples locally](#set-up-and-run).
 
@@ -26,9 +27,10 @@ two examples explore group membership and dependence between variables.
 
 - [Linear and logistic regression](basics_regression.md) — How long will a delivery take, and how likely is it to be late?
 - [Ridge, Lasso and elastic net](regression.md) — Which coefficients shrink, and which disappear?
+- [Robust regression](robust_regression.md) — How much can one unusual response or predictor move a fitted line?
 - [Support vector machines](svm.md) — Which observations shape the classification boundary and the regression line?
 - [Gaussian mixtures](library_fits.md) — How does overlap affect the probability of belonging to each group?
-- [Copulas and tail dependence](copulas.md) — Can two models with the same rank correlation give different probabilities of extremes?
+- [Copulas and joint extremes](copulas.md) — If one variable falls in its bottom 5%, how likely is the other to do the same?
 
 See also [robust and quantile regression](scripts.md#robust-and-quantile-regression),
 [systems of equations](scripts.md#regression-systems) and
@@ -41,7 +43,8 @@ See also [robust and quantile regression](scripts.md#robust-and-quantile-regress
 
 What happens when you move money from one asset to another? Calculate
 return and risk for a fixed mix first. Then let a solver choose the weights
-and see how constraints, risk budgets and forecasts affect the allocation.
+and compare the effects of constraints and risk budgets. The final example
+combines a forecast with market expectations before choosing new weights.
 
 - [Portfolio return and risk](basics_portfolio.md) — How do the weights of two assets affect return and volatility?
 - [Mean–variance optimization](mean_variance.md) — How do portfolio weights change when short sales are forbidden?
@@ -55,9 +58,10 @@ See also [turnover limits and regularization](scripts.md#turnover-and-regulariza
 
 ## Time series
 
-A rolling statistic summarizes recent observations. Compare the effect
-of a loss in a moving window with the way a model responds to a shock.
-The last two examples estimate models from observations with gaps or noise.
+A rolling statistic summarizes recent observations. For an impulse response
+or a DICE simulation, we specify how a shock or a time step changes the system.
+In the VAR and Whittle examples, we estimate the model from observations
+with gaps or noise.
 
 - [Rolling volatility](basics_rolling.md) — Why does one loss affect three months of volatility estimates?
 - <a id="ecological-and-atmospheric-calculations"></a>[Impulse responses](impulse_response.md) — How much of a one-time shock persists?
@@ -103,8 +107,9 @@ solve a system of equations and impose constraints.
 - [Linear systems and input–output models](climate_accounting.md) — How much gross output does a unit of final demand require?
 - [Projections and penalties](projections.md) — How does a hard limit differ from a penalty?
 
-See also [matrix operations](scripts.md#matrix-operations) and
-[linear constraints](scripts.md#constraints-and-projections).
+See also [matrix operations](scripts.md#matrix-operations),
+[linear constraints](scripts.md#constraints-and-projections) and
+[time stepping](time_steps.md).
 
 ## Set up and run
 
@@ -112,7 +117,7 @@ The examples use the current `main` branch. Follow the [installation instruction
 or install the package from the root of a local checkout.
 
 ```sh
-python -m pip install -e ".[viz,sklearn]"
+python -m pip install -e ".[viz,sklearn,calendars]"
 ```
 
 Run the code blocks on each page in order in a fresh Python session.
@@ -122,20 +127,6 @@ To run a [standalone script](scripts.md), pass its path to Python.
 python docs/examples/backtest/backtest3.py
 ```
 
-### Save a figure
+<a id="save-a-figure"></a>
 
-To save a chart in several formats, keep the Matplotlib figure as `fig`.
-For example, after creating the [copula chart](copulas.md), run these
-commands in the same Python session.
-
-```pycon
->>> from quanttoolbox.viz.export import save_graphic
->>> paths = save_graphic(fig, "tail-probabilities", output_dir="figures",
-...                      formats=("png", "pdf"), resolutions=(200,))
->>> print(*paths, sep="\n")
-figures/png-200dpi/tail-probabilities.png
-figures/pdf-200dpi/tail-probabilities.pdf
-```
-
-Choose a different name to keep a previous export. See the
-[figure export reference](../api/viz.md) for all available settings.
+To keep a plot, see [how to save a figure in several formats](../api/viz.md#save-a-figure).

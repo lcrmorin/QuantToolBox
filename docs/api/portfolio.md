@@ -1,112 +1,152 @@
 # `quanttoolbox.portfolio`
 
-[Return weights and short selling](../examples/mean_variance.md)
-
 ## `portfolio.risk_budgeting`
 
-!!! info "Python alternatives"
-    [`riskparityportfolio`](https://github.com/mirca/riskparityportfolio) covers basic risk parity. This module also supports box and general linear constraints, Gaussian VaR and ES risk budgets, and return or volatility targets. Choose the interface that covers the constraints and risk measure needed.
+[Risk budgeting](../examples/risk_budgeting.md) allocates contributions
+to total risk. Choose the risk measure and target shares separately from
+the weight bounds. The module also supports linear constraints, Gaussian
+value at risk and expected shortfall budgets, and return or volatility
+targets.
 
 ::: quanttoolbox.portfolio.risk_budgeting
 
-### Examples
+<a id="examples"></a>
 
-??? example "Equal risk contribution and box-constrained risk budgeting — rpb/test_box1.py"
-    ```python
-    --8<-- "examples/rpb/test_box1.py"
-    ```
+### Target contributions and bounds
 
-??? example "Risk budgeting toward unequal target budgets — rpb/test_erc3.py"
-    ```python
-    --8<-- "examples/rpb/test_erc3.py"
-    ```
-
-??? example "Risk contribution decomposition and equal-budget risk budgeting — rpb/test_erc2.py"
+??? example "Capital weights versus risk budgets — rpb/test_erc2.py"
     ```python
     --8<-- "examples/rpb/test_erc2.py"
     ```
 
-## `portfolio.mean_variance`, `portfolio.black_litterman`, `portfolio.tracking_error`
+??? example "Unequal risk-contribution targets — rpb/test_erc3.py"
+    ```python
+    --8<-- "examples/rpb/test_erc3.py"
+    ```
 
-[Combining forecasts with market-implied returns](../examples/black_litterman.md)
-shows how confidence in each forecast affects the Black–Litterman estimates.
+??? example "Risk budgets under allocation limits — rpb/test_box1.py"
+    ```python
+    --8<-- "examples/rpb/test_box1.py"
+    ```
 
-!!! info "Python alternatives"
-    [`PyPortfolioOpt`](https://github.com/robertmartin8/PyPortfolioOpt) covers mean-variance, Black-Litterman, CVaR, and discrete allocation. The toolbox uses a shared QP interface and supports ridge and lasso penalties alongside its other portfolio functions. See [Library alternatives](../library_alternatives.md) for the comparison.
+<a id="portfoliomean_variance-portfolioblack_litterman-portfoliotracking_error"></a>
+
+## `portfolio.mean_variance`
+
+`mvo_portfolio` minimizes half the portfolio variance minus `gamma`
+times expected return, plus any penalties. With no penalties,
+`gamma=0` gives the minimum-variance portfolio. See
+[return weights and short selling](../examples/mean_variance.md).
+
+Use `mvo_frontier` for a grid of return weights or `mvo_target_portfolio`
+to seek a particular return or volatility. The [quadratic solver](optim.md)
+handles constraints and repeated solves.
 
 ::: quanttoolbox.portfolio.mean_variance
 
-::: quanttoolbox.portfolio.black_litterman
+<a id="examples_1"></a>
 
-::: quanttoolbox.portfolio.tracking_error
+### Frontiers and penalties
 
-### Examples
-
-??? example "Black-Litterman view matched to six tracking-error targets — rpb/test_bl4.py"
-    ```python
-    --8<-- "examples/rpb/test_bl4.py"
-    ```
-
-??? example "Black-Litterman view sensitivity across five scenarios — rpb/test_bl2.py"
-    ```python
-    --8<-- "examples/rpb/test_bl2.py"
-    ```
-
-??? example "Black-Litterman views matched to a benchmark's volatility — rpb/test_bl3.py"
-    ```python
-    --8<-- "examples/rpb/test_bl3.py"
-    ```
-
-??? example "Full-view Black-Litterman with tracking-error target-matching — rpb/test_bl5.py"
-    ```python
-    --8<-- "examples/rpb/test_bl5.py"
-    ```
-
-??? example "Mean-variance frontier: return weight, return, and volatility targets — rpb/test_mvo2.py"
-    ```python
-    --8<-- "examples/rpb/test_mvo2.py"
-    ```
-
-??? example "Mean-variance optimization plus ridge/lasso-penalized portfolios — rpb/test_lasso1.py"
-    ```python
-    --8<-- "examples/rpb/test_lasso1.py"
-    ```
-
-??? example "Minimum-variance portfolio under general linear constraints — rpb/test_minvar2.py"
+??? example "Reading portfolio constraints — rpb/test_minvar2.py"
     ```python
     --8<-- "examples/rpb/test_minvar2.py"
     ```
 
-??? example "Mixed ridge+lasso penalties toward two different target vectors — rpb/test_lasso5.py"
+??? example "Three ways to specify mean-variance portfolios — rpb/test_mvo2.py"
     ```python
-    --8<-- "examples/rpb/test_lasso5.py"
+    --8<-- "examples/rpb/test_mvo2.py"
     ```
 
-??? example "Raw QP solve vs. te_portfolio, plus a gamma-recovery check — rpb/test_bl6.py"
-    ```python
-    --8<-- "examples/rpb/test_bl6.py"
-    ```
-
-??? example "Ridge, lasso, and mixed-norm penalized portfolios — rpb/test_lasso3.py"
-    ```python
-    --8<-- "examples/rpb/test_lasso3.py"
-    ```
-
-??? example "Ridge/lasso penalty sweep, points from a 250-point scan — rpb/test_lasso2.py"
-    ```python
-    --8<-- "examples/rpb/test_lasso2.py"
-    ```
-
-??? example "Volatility-target mean-variance under three weight-bound configurations — rpb/test_mvo3.py"
+??? example "Long-only and capped frontiers — rpb/test_mvo3.py"
     ```python
     --8<-- "examples/rpb/test_mvo3.py"
     ```
 
+??? example "Budget constraints and portfolio penalties — rpb/test_lasso1.py"
+    ```python
+    --8<-- "examples/rpb/test_lasso1.py"
+    ```
+
+??? example "Static and reference-based regularization — rpb/test_lasso2.py"
+    ```python
+    --8<-- "examples/rpb/test_lasso2.py"
+    ```
+
+??? example "When an L1 penalty cannot help — rpb/test_lasso3.py"
+    ```python
+    --8<-- "examples/rpb/test_lasso3.py"
+    ```
+
+??? example "Choosing the regularization target — rpb/test_lasso5.py"
+    ```python
+    --8<-- "examples/rpb/test_lasso5.py"
+    ```
+
+## `portfolio.black_litterman`
+
+<a id="implied-returns"></a>
+
+### Recovering market-implied returns
+
+For positive portfolio volatility and Sharpe ratio, `implied_risk_premia`
+returns a variance penalty `phi = sharpe_ratio / volatility` and its
+reciprocal `gamma = volatility / sharpe_ratio`. Pass `gamma` to
+`mvo_portfolio` with the implied excess returns `pi`. With positive definite
+covariance and only a full-investment constraint, this recovers the
+original portfolio.
+
+In `black_litterman_moments`, `gamma_matrix` is the prior covariance of
+expected returns. Each row of `p` defines a forecast, `q` supplies the
+forecast values and `omega` describes their uncertainty. See
+[how confidence changes the combined forecast](../examples/black_litterman.md).
+
+::: quanttoolbox.portfolio.black_litterman
+
+<a id="forecast-weights"></a>
+
+### Translating forecasts into portfolio weights
+
+??? example "How views change portfolio weights — rpb/test_bl2.py"
+    ```python
+    --8<-- "examples/rpb/test_bl2.py"
+    ```
+
+??? example "Comparing views at matched volatility — rpb/test_bl3.py"
+    ```python
+    --8<-- "examples/rpb/test_bl3.py"
+    ```
+
+??? example "Prior uncertainty and portfolio risk — rpb/test_bl5.py"
+    ```python
+    --8<-- "examples/rpb/test_bl5.py"
+    ```
+
+## `portfolio.tracking_error`
+
+`te_portfolio` measures risk relative to benchmark holdings. Its risk
+term is half the variance of active returns. With no penalties,
+`gamma=0` minimizes tracking error. Use `te_frontier` to vary the return
+weight or `te_target_portfolio` to search for a target.
+
+::: quanttoolbox.portfolio.tracking_error
+
+### Benchmark-relative allocations
+
+??? example "A tracking-error frontier — rpb/test_bl4.py"
+    ```python
+    --8<-- "examples/rpb/test_bl4.py"
+    ```
+
+??? example "Cross-checking a tracking-error solution — rpb/test_bl6.py"
+    ```python
+    --8<-- "examples/rpb/test_bl6.py"
+    ```
+
 ## `portfolio.erc_mdp`
 
-Thin re-export convenience module — see `risk_budgeting` (ERC) and
-`mean_variance` (MDP) for the actual implementations and alternatives
-discussion.
+This module re-exports the [equal risk contribution](#portfoliorisk_budgeting)
+and [maximum diversification](#portfoliomean_variance) functions.
 
 ::: quanttoolbox.portfolio.erc_mdp
 

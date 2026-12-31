@@ -74,9 +74,34 @@ The orange bars show how much each payment contributes to the price.
     ```
 
 The price is **105.51**. About 83% comes from the payment in year five.
-The current yield of **4.74%** divides the annual coupon by the price. The
-yield to maturity also accounts for the fact that the investor pays 105.51
-today and will receive only 100 in principal at maturity.
+The current yield of **4.74%** divides the annual coupon by the price.
+The yield to maturity also accounts for paying 105.51 today and receiving
+100 in principal at maturity. To recover the yield from a price, `bond_ytm`
+[solves for the rate](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/00b_numerical_methods.ipynb)
+that makes the discounted payments add up to that price.
+
+## Compounding and schedule conventions
+
+Can two yields give the same price? A continuous rate of **3.7%** and an
+effective annual rate of **3.7693%** produce the same discount factors.
+Changing only the compounding convention while keeping the number 3.7%
+changes the price.
+
+```python
+annual = np.expm1(rate)  # exp(rate) - 1
+equivalent = bond_price(t, cash_flows, annual, compounding="annual")
+unchanged_rate = bond_price(t, cash_flows, rate, compounding="annual")
+np.testing.assert_allclose(equivalent, price)
+print(f"Annual yield {annual:.4%} gives {equivalent:.2f}")
+print(f"Annual yield {rate:.4%} gives {unchanged_rate:.2f}")
+```
+
+The equivalent annual yield gives the same price of **105.51**. Using
+3.7% as an annual yield raises it to **105.84**. Keep the compounding
+convention consistent across price, duration and convexity. The
+[bond reference](../api/bond.md) describes the payment schedule and
+yield conventions. [Chapter 4](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/04c_the_greenium.ipynb)
+applies annual yields to a pair of bonds.
 
 ## Higher yields mean lower prices
 
@@ -88,6 +113,8 @@ the marked point, every cash flow has a smaller present value.
 ??? example "Reprice the bond over a range of yields"
 
     ```python
+    import matplotlib.pyplot as plt
+
     yields = np.linspace(-0.01, 0.10, 161)
     prices = np.array([bond_price(t, cash_flows, y, compounding="continuous") for y in yields])
     fig, ax = plt.subplots(figsize=(8, 4), layout="constrained")
@@ -117,6 +144,22 @@ price. Convexity captures the curvature.
 
 `Relative price change ≈ −duration × yield change + ½ × convexity × yield change²`
 
+```python
+duration = bond_duration(t, cash_flows, rate, compounding="continuous")
+convexity = bond_convexity(t, cash_flows, rate, compounding="continuous")
+shifts = np.linspace(-0.02, 0.02, 201)
+exact = np.array([
+    bond_price(t, cash_flows, rate + dr, compounding="continuous")
+    for dr in shifts
+]) / price - 1
+linear = -duration * shifts
+quadratic = linear + 0.5 * convexity * shifts**2
+i = np.argmin(abs(shifts - 0.01))
+print(f"Price change at +100 bp: {exact[i]:.2%}")
+print(f"Duration error: {10000 * (linear[i] - exact[i]):+.2f} bp of initial price")
+print(f"With convexity: {10000 * (quadratic[i] - exact[i]):+.2f} bp of initial price")
+```
+
 The left panel compares changes in price. The right panel shows the signed error
 (approximation minus exact). The horizontal axis measures yield changes in basis
 points. On the right vertical axis, one basis point means 0.01% of the initial
@@ -124,22 +167,10 @@ price.
 
 ![Exact repricing compared with duration and convexity approximations, plus signed approximation errors](../assets/examples/bond-approximation.png)
 
-??? example "Measure the approximation errors"
+??? example "Plot exact price changes and approximation errors"
 
     ```python
-    duration = bond_duration(t, cash_flows, rate, compounding="continuous")
-    convexity = bond_convexity(t, cash_flows, rate, compounding="continuous")
-    shifts = np.linspace(-0.02, 0.02, 201)
-    exact = np.array([
-        bond_price(t, cash_flows, rate + dr, compounding="continuous")
-        for dr in shifts
-    ]) / price - 1
-    linear = -duration * shifts
-    quadratic = linear + 0.5 * convexity * shifts**2
-    i = np.argmin(abs(shifts - 0.01))
-    print(f"Price change at +100 bp: {exact[i]:.2%}")
-    print(f"Duration error: {10000 * (linear[i] - exact[i]):+.2f} bp of initial price")
-    print(f"With convexity: {10000 * (quadratic[i] - exact[i]):+.2f} bp of initial price")
+    import matplotlib.pyplot as plt
 
     fig, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
     axes[0].plot(10000 * shifts, 100 * exact, color="#2466a0", label="Exact")
@@ -171,54 +202,7 @@ price curve, so duration alone understates the price for moves in either
 direction. At +100 bp of yield, adding convexity brings the signed pricing
 error from **−10.79 bp to +0.18 bp** of the initial price.
 
-## Compounding and schedule conventions
+<a id="sector-level-modified-durationdts-risk"></a>
 
-Can two yields give the same price? A continuous rate of **3.7%** and an
-effective annual rate of **3.7693%** produce the same discount factors.
-Changing only the compounding convention while keeping the number 3.7%
-changes the price.
-
-```python
-annual = np.expm1(rate)  # exp(rate) - 1
-equivalent = bond_price(t, cash_flows, annual, compounding="annual")
-unchanged_rate = bond_price(t, cash_flows, rate, compounding="annual")
-np.testing.assert_allclose(equivalent, price)
-print(f"Annual yield {annual:.4%} gives {equivalent:.2f}")
-print(f"Annual yield {rate:.4%} gives {unchanged_rate:.2f}")
-```
-
-The two annual quotes give **105.51** and **105.84**, respectively. Match
-the yield convention when calculating price, duration and convexity. Supply
-the payment times and amounts explicitly, including any adjustments needed
-for settlement. The current-yield calculation assumes the first payment
-is a full annual coupon without principal.
-
-The [bond API](../api/bond.md) lists the equivalent numeric conventions.
-For the root solver see [Numerical methods](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/00b_numerical_methods.ipynb).
-[Chapter 4](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/04c_the_greenium.ipynb)
-applies annual yields to a pair of bonds.
-
-## Sector-level modified-duration/DTS risk
-
-??? example "Advanced · Combine exposure penalties for a three-bond portfolio"
-
-    Compare sector exposures with their targets for modified duration (MD) and
-    duration times spread (DTS). A linear term rewards carry. The resulting
-    score of 7.766875 depends on the units and penalty weights.
-
-    ```python
-    import numpy as np
-    from quanttoolbox.bond.pricing import bond_portfolio_quadratic_form
-
-    result = bond_portfolio_quadratic_form(
-        sector=np.array([1, 1, 2]),
-        varphi_md=0.7, md=np.array([2., 4., 6.]), md_star=np.array([3., 6.]),
-        varphi_dts=0.3, dts=np.array([1., 1., 2.]), dts_star=np.array([1., 2.]),
-        gamma_carry=1.0, carry=np.array([0.01, 0.02, 0.03]),
-        w=np.array([0.5, 0.25, 0.25]),
-    )
-    print(f"Portfolio penalty score {result.qf:.6f}")
-    ```
-
-    Inspect `result.md` and `result.dts` for the two components. For a
-    benchmark-relative objective, see `bond_portfolio_quadratic_form_vs_benchmark`.
+For a portfolio of bonds, see [how to measure sector exposure to duration
+and spreads](../api/bond.md#sector-risk).

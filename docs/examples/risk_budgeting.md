@@ -39,6 +39,16 @@ Hold weights proportional to `1 / sigma`. First set correlations to zero,
 then restore the correlations above without changing the weights.
 Compare both results with the ERC solution.
 
+```python
+inverse_vol = (1 / sigma) / np.sum(1 / sigma)
+independent = risk_contribution(inverse_vol, np.diag(sigma**2)).pct_risk_contribution
+correlated = risk_contribution(inverse_vol, cov_matrix).pct_risk_contribution
+np.testing.assert_allclose(independent, equal)
+print("Inverse-volatility weights (%)", (100 * inverse_vol).round(2))
+print("Risk shares with zero correlations (%)", (100 * independent).round(2))
+print("Risk shares with the original correlations (%)", (100 * correlated).round(2))
+```
+
 ![Equal capital puts over half the risk in asset 1. Inverse-volatility weights give equal risk only in the zero-correlation case shown.](../assets/examples/risk-budget-comparison.png)
 
 ??? example "Compare the three allocation rules"
@@ -46,10 +56,6 @@ Compare both results with the ERC solution.
     ```python
     import matplotlib.pyplot as plt
 
-    inverse_vol = (1 / sigma) / np.sum(1 / sigma)
-    independent = risk_contribution(inverse_vol, np.diag(sigma**2)).pct_risk_contribution
-    correlated = risk_contribution(inverse_vol, cov_matrix).pct_risk_contribution
-    np.testing.assert_allclose(independent, equal)
     asset = np.arange(3)
     fig, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
     axes[0].bar(asset - 0.18, 100*equal, width=0.36, color="#2466a0", label="Capital weight")

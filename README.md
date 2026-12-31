@@ -13,30 +13,29 @@ applies these methods to sustainable finance.
 
 ## Installation
 
-This README and the published documentation follow development on `main`.
-The new Lasso, ElasticNet and SVM APIs and reusable QP solver are available from that source;
-these changes have not been released on PyPI. To run the current examples:
+The examples and API reference follow `main`. To run the current examples,
+including the Lasso, ElasticNet, SVM and reusable QP examples, install the
+source version with the optional dependencies below.
 
 ```bash
-python -m pip install "quanttoolbox[sklearn,viz] @ git+https://github.com/lcrmorin/QuantToolBox.git@main"
+python -m pip install "quanttoolbox[sklearn,viz,calendars] @ git+https://github.com/lcrmorin/QuantToolBox.git@main"
 ```
 
-For the separately published release:
+For the latest published release, use the command below. Some features
+shown here may require the source version.
 
 ```bash
-pip install quanttoolbox
+python -m pip install quanttoolbox
 ```
 
-The `sklearn` extra supplies library-backed Lasso, ElasticNet and linear soft-hinge SVM
-fits; `viz` supplies plotting. Explicit CCD, ADMM and primal/dual teaching functions
-remain available with the core package. The `benchmarks` extra supplies comparison
-tools such as `qpsolvers`; it is not needed to solve toolbox QPs.
+The `sklearn` extra supplies library-backed regression and SVM fits, `viz`
+supplies plotting and `calendars` adds exchange holidays. The core package
+includes the CCD, ADMM and primal and dual teaching algorithms. The
+`benchmarks` extra supplies comparison tools such as `qpsolvers`.
 
 The development branch dependency floors are NumPy 1.26, SciPy 1.15, pandas 2.2.2,
 statsmodels 0.14.5 and CVXPY 1.6. The optional sklearn backend requires
-scikit-learn 1.4.2. These avoid known missing APIs and binary-compatibility issues;
-[library alternatives](docs/library_alternatives.md) distinguishes development
-changes from released capabilities.
+scikit-learn 1.4.2 or newer.
 
 
 ## Example
@@ -64,11 +63,13 @@ or [how much risk each asset contributes](docs/examples/risk_budgeting.md).
 ## Docs
 
 - [Examples](https://lcrmorin.github.io/QuantToolBox/examples/) —
-  worked examples with plots and numerical results.
+  worked calculations, plots and [standalone scripts](https://lcrmorin.github.io/QuantToolBox/examples/scripts/).
 - [API reference](https://lcrmorin.github.io/QuantToolBox/api/) —
-  generated from the docstrings.
+  input conventions, recipes and function signatures.
 - [Library interoperability](https://lcrmorin.github.io/QuantToolBox/library_interoperability/) —
-  runnable sklearn, VAR, rolling-statistics and EWMA recipes.
+  runnable scikit-learn, statsmodels, pandas and SciPy recipes.
+- [Library alternatives](https://lcrmorin.github.io/QuantToolBox/library_alternatives/) —
+  which library to use for each calculation and where results can differ.
 - [Development and release](https://lcrmorin.github.io/QuantToolBox/release_preparation/) —
   local setup, checks and publication instructions.
 - [Source catalogue](https://lcrmorin.github.io/QuantToolBox/migration_map/)

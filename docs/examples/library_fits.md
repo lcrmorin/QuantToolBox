@@ -7,8 +7,10 @@ could plausibly belong to either group?
 
 Install the `sklearn` extra for `gaussian_mixture_fit`. Each fit estimates
 two means, two variances and the proportion assigned to each component.
-Count an observation as uncertain if its probability of belonging to the
-first component (`fit.pi1_t`) lies strictly between 10% and 90%.
+For example, `fit.params.pi1` estimates the first component’s share of
+the whole sample. The values in `fit.pi1_t` give the probability that
+each observation belongs to that component. Count an observation as
+uncertain if its probability lies strictly between 10% and 90%.
 
 ```python
 import numpy as np
@@ -56,17 +58,10 @@ for mean in (1.5, -0.5):
     plt.show()
     ```
 
-The dashed curves include the fitted component weights, so their sum
-gives the density in green. The left component comes first because the
-toolbox orders components by their first-coordinate means.
+Moving the second mean closer to the first increases the count of
+uncertain observations from **1 to 72 out of 220**. The dashed curves
+include the component weights, so their sum gives the density in green.
+The toolbox labels the component with the lower mean first.
 
-**A large group can still be hard to identify.** `fit.params.pi1` is the
-estimated proportion of the first component across the sample.
-`fit.pi1_t` gives a separate membership probability for each observation.
-With the chosen cutoffs, **one** of 220 observations is uncertain on
-the left and **72** on the right.
-
-Use `estimate_em_mixture(..., estimate_mixing_weights=False)` when the
-component proportions are known in advance. The
-[Advanced mixture lesson](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/comparisons/probability_models.ipynb#gaussian-mixtures)
+The [Advanced mixture lesson](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/comparisons/probability_models.ipynb#gaussian-mixtures)
 derives the probability updates and compares fitting algorithms.

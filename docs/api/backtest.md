@@ -1,92 +1,82 @@
 # `quanttoolbox.backtest`
 
-!!! info "Python alternatives"
-    This module provides vectorized backtests with explicit holdings and cost accounting. Frameworks such as [`vectorbt`](https://github.com/polakowo/vectorbt), `bt`, `backtrader`, and `zipline` provide broader workflows. Their data and execution models differ, so adopting one requires more than replacing a function call.
+A trade at today's close changes the holdings that earn the next return.
+`generate_backtest` tracks shares between rebalances and pays for trades
+and fees from the same pre-trade wealth. The initial allocation is free
+of costs. The last row values the holdings without another trade.
+See [rebalancing, drift and trading costs](../examples/trading_costs.md).
 
 ## `backtest.returns`
 
+Use rows for dates and columns for assets. `price_to_return` calculates
+simple returns over the chosen lag. `return_to_price` builds a cumulative
+index with a base of 100.
+
 ::: quanttoolbox.backtest.returns
 
-### Examples
+<a id="examples"></a>
 
-??? example "Flat transaction cost under a realistic rebalancing schedule — backtest/backtest5.py"
-    ```python
-    --8<-- "examples/backtest/backtest5.py"
-    ```
+### Funded and unfunded holdings
 
-??? example "Funded vs. unfunded backtest formulations cross-checked — backtest/unfunded1.py"
+??? example "Funded and excess-return backtests — backtest/unfunded1.py"
     ```python
     --8<-- "examples/backtest/unfunded1.py"
     ```
 
-??? example "Maximum drawdown in relative mode — backtest/mdd1.py"
-    ```python
-    --8<-- "examples/backtest/mdd1.py"
-    ```
-
-??? example "Per-asset bid/ask transaction costs vs. turnover — backtest/backtest4.py"
-    ```python
-    --8<-- "examples/backtest/backtest4.py"
-    ```
-
-??? example "Small hand-traceable funded/unfunded round-trip (n=8) — backtest/unfunded2.py"
+??? example "A funding round trip — backtest/unfunded2.py"
     ```python
     --8<-- "examples/backtest/unfunded2.py"
-    ```
-
-??? example "Three rebalancing schedules on a small backtest — backtest/backtest2.py"
-    ```python
-    --8<-- "examples/backtest/backtest2.py"
     ```
 
 ## `backtest.stats`
 
+Measure drawdown from previous peaks or summarize performance and turnover
+over a specified date range.
+
 ::: quanttoolbox.backtest.stats
 
-### Examples
+<a id="examples_1"></a>
 
-??? example "Maximum drawdown in relative mode — backtest/mdd1.py"
+### Drawdown
+
+??? example "Maximum drawdown and its dates — backtest/mdd1.py"
     ```python
     --8<-- "examples/backtest/mdd1.py"
     ```
 
-??? example "Per-asset bid/ask transaction costs vs. turnover — backtest/backtest4.py"
-    ```python
-    --8<-- "examples/backtest/backtest4.py"
-    ```
-
 ## `backtest.reporting`
+
+`generate_backtest` records requested and effective rebalances separately.
+A missing price for an existing holding prevents valuation and trading on
+that date. Shares are retained. The [schedule example](dates.md#choosing-a-schedule)
+compares three ways to select trading dates.
 
 ::: quanttoolbox.backtest.reporting
 
-### Examples
+<a id="examples_2"></a>
 
-??? example "Flat transaction cost under a realistic rebalancing schedule — backtest/backtest5.py"
-    ```python
-    --8<-- "examples/backtest/backtest5.py"
-    ```
+### Rebalancing without fees
 
-??? example "Funded vs. unfunded backtest formulations cross-checked — backtest/unfunded1.py"
-    ```python
-    --8<-- "examples/backtest/unfunded1.py"
-    ```
-
-??? example "generate_backtest at four rebalancing frequencies — backtest/backtest3.py"
+??? example "Rebalancing by hand — backtest/backtest3.py"
     ```python
     --8<-- "examples/backtest/backtest3.py"
     ```
 
-??? example "Per-asset bid/ask transaction costs vs. turnover — backtest/backtest4.py"
+<a id="trading-costs"></a>
+
+### Trading costs and turnover
+
+Pass one rate per asset or two columns of bid and ask rates. Selling
+incurs the bid rate and buying incurs the ask rate. Rates are fractions
+in `[0, 1)`. When costs apply, the target weights allocate the remaining
+wealth after fees.
+
+??? example "Turnover and trading costs — backtest/backtest4.py"
     ```python
     --8<-- "examples/backtest/backtest4.py"
     ```
 
-??? example "Small hand-traceable funded/unfunded round-trip (n=8) — backtest/unfunded2.py"
+??? example "Compounding the cost of rebalancing — backtest/backtest5.py"
     ```python
-    --8<-- "examples/backtest/unfunded2.py"
-    ```
-
-??? example "Three rebalancing schedules on a small backtest — backtest/backtest2.py"
-    ```python
-    --8<-- "examples/backtest/backtest2.py"
+    --8<-- "examples/backtest/backtest5.py"
     ```

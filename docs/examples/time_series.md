@@ -7,8 +7,11 @@ forecast.
 
 ## One gap, two calendars
 
-Simulate three years of monthly data for two series. Remove the first
-series' February reading in year three. Both fits use the same zero-intercept
+Keep one row per calendar month and mark missing observations with
+`NaN`. The estimator receives an array and cannot infer omitted dates.
+
+Simulate three years of monthly data for two series. Set the first series'
+February reading in year three to `NaN`. Both fits use the same zero-intercept
 model. Only the meaning of a lag changes.
 
 ```python
@@ -75,10 +78,8 @@ for mode, fit in fits.items():
 | Previous available rows | −0.565 | −0.088 |
 | Previous calendar months | −0.715 | −0.057 |
 
-The forecast changes because different rows entered the fit. For a monthly
-model, insert an explicit NaN row for every missing month before using
-`missing="preserve"`. The function receives an array and cannot infer dates
-omitted from it.
+The two January forecasts differ because the calendar convention
+changes which rows enter the fit.
 
 For a comparison with statsmodels on complete data, see the
 [VAR recipe](../library_interoperability.md#ordinary-var-use-statsmodels-directly).
