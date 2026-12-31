@@ -14,7 +14,7 @@
         <link rel="prev" href="../regression/">
       
       
-        <link rel="next" href="../svr/">
+        <link rel="next" href="../library_fits/">
       
       
         
@@ -25,7 +25,7 @@
     
     
       
-        <title>Support vector classification - QuantToolBox</title>
+        <title>Support vector machines - QuantToolBox</title>
       
     
     
@@ -78,7 +78,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#which-points-determine-the-svm-boundary" class="md-skip">
+        <a href="#support-vector-machines" class="md-skip">
           Skip to content
         </a>
       
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Support vector classification
+              Support vector machines
             
           </span>
         </div>
@@ -494,7 +494,7 @@
   <span class="md-ellipsis">
     
   
-    Support vector classification
+    Support vector machines
   
 
     
@@ -512,7 +512,7 @@
   <span class="md-ellipsis">
     
   
-    Support vector classification
+    Support vector machines
   
 
     
@@ -538,6 +538,18 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#classification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Classification
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Classification">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#start-with-perfectly-separable-classes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -547,8 +559,8 @@
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
+        
+          <li class="md-nav__item">
   <a href="#does-a-larger-penalty-correct-the-moved-point" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -558,12 +570,39 @@
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
+        
+          <li class="md-nav__item">
   <a href="#change-a-decision-without-refitting" class="md-nav__link">
     <span class="md-ellipsis">
       
         Change a decision without refitting
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#regression" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regression
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-two-models-share" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the two models share
       
     </span>
   </a>
@@ -574,34 +613,6 @@
   
 </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../svr/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Support vector regression
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -846,7 +857,7 @@
   <span class="md-ellipsis">
     
   
-    Black–Litterman
+    Combining return forecasts
   
 
     
@@ -2255,6 +2266,18 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#classification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Classification
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Classification">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#start-with-perfectly-separable-classes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2264,8 +2287,8 @@
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
+        
+          <li class="md-nav__item">
   <a href="#does-a-larger-penalty-correct-the-moved-point" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2275,12 +2298,39 @@
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
+        
+          <li class="md-nav__item">
   <a href="#change-a-decision-without-refitting" class="md-nav__link">
     <span class="md-ellipsis">
       
         Change a decision without refitting
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#regression" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regression
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-two-models-share" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the two models share
       
     </span>
   </a>
@@ -2307,64 +2357,65 @@
   
 
 
-<h1 id="which-points-determine-the-svm-boundary">Which points determine the SVM boundary?<a class="headerlink" href="#which-points-determine-the-svm-boundary" title="Permanent link">&para;</a></h1>
-<p>Fit a straight boundary to 15 points in two classes, labeled −1 and +1.
-Only three observations touch the margin. What changes if we move a
-single point across the boundary?</p>
-<h2 id="start-with-perfectly-separable-classes">Start with perfectly separable classes<a class="headerlink" href="#start-with-perfectly-separable-classes" title="Permanent link">&para;</a></h2>
-<p>Use <code>svm_classification_primal</code> with <code>c=None</code> to request a hard margin.
-The two raw features have comparable scales here. Changing the scale of
-a feature changes the geometry.</p>
+<h1 id="support-vector-machines">Support vector machines<a class="headerlink" href="#support-vector-machines" title="Permanent link">&para;</a></h1>
+<p>Which observations determine a fitted line? A <strong>support vector machine (SVM)</strong>
+uses a subset of the training observations, called <strong>support vectors</strong>, to
+locate the line. The role of the line depends on what you want to predict.</p>
+<ul>
+<li>In <a href="#classification">classification</a>, the line separates two classes. The
+  model seeks a wide margin between them.</li>
+<li>In <a href="#regression">regression</a>, the line predicts a number. The model
+  tolerates small errors inside a band around the line.</li>
+</ul>
+<p>Both examples use the <code>sklearn</code> extra and can be run separately.</p>
+<p><a id="which-points-determine-the-svm-boundary"></a></p>
+<h2 id="classification">Classification<a class="headerlink" href="#classification" title="Permanent link">&para;</a></h2>
+<p>A courier delivers four parcels over distances of 1, 2, 4 and 5 km. The
+first two arrive on time (−1) and the other two arrive late (+1). Any cutoff
+between 2 and 4 km separates these observations. Which one does the SVM choose?</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.svm.svm</span><span class="w"> </span><span class="kn">import</span> <span class="n">svm_classification_primal</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.svm.svm</span><span class="w"> </span><span class="kn">import</span> <span class="n">svm_classification</span>
 
-<span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
-    <span class="p">[</span>
-        <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
-        <span class="p">[</span><span class="mf">2.7</span><span class="p">,</span> <span class="mf">4.2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
-        <span class="p">[</span><span class="mf">2.7</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
-        <span class="p">[</span><span class="mf">1.7</span><span class="p">,</span> <span class="mf">4.2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
-        <span class="p">[</span><span class="mf">1.5</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
-        <span class="p">[</span><span class="mf">2.3</span><span class="p">,</span> <span class="mf">5.3</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
-        <span class="p">[</span><span class="mf">4.0</span><span class="p">,</span> <span class="mf">6.9</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
-        <span class="p">[</span><span class="mf">6.4</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span>
-        <span class="p">[</span><span class="mf">7.7</span><span class="p">,</span> <span class="mf">2.2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span>
-        <span class="p">[</span><span class="mf">8.8</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span>
-        <span class="p">[</span><span class="mf">7.4</span><span class="p">,</span> <span class="mf">6.5</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span>
-        <span class="p">[</span><span class="mf">6.5</span><span class="p">,</span> <span class="mf">1.7</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span>
-        <span class="p">[</span><span class="mf">8.3</span><span class="p">,</span> <span class="mf">1.3</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span>
-        <span class="p">[</span><span class="mf">6.0</span><span class="p">,</span> <span class="mf">1.3</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span>
-        <span class="p">[</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span>
-    <span class="p">]</span>
-<span class="p">)</span>
-<span class="n">y</span><span class="p">,</span> <span class="n">x</span> <span class="o">=</span> <span class="n">data</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">data</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">2</span><span class="p">]</span>
+<span class="n">km</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">2.</span><span class="p">,</span> <span class="mf">4.</span><span class="p">,</span> <span class="mf">5.</span><span class="p">])</span>
+<span class="n">labels</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">svm_classification</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">km</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">c</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Support distances (km)"</span><span class="p">,</span> <span class="n">km</span><span class="p">[</span><span class="n">model</span><span class="o">.</span><span class="n">support_vectors</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Cutoff (km)"</span><span class="p">,</span> <span class="o">-</span><span class="n">model</span><span class="o">.</span><span class="n">beta0</span> <span class="o">/</span> <span class="n">model</span><span class="o">.</span><span class="n">beta</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</code></pre></div>
+<p>The decision score is <code>distance − 3</code>. It changes sign at <strong>3 km</strong>, halfway
+between the support vectors at <strong>2 and 4 km</strong>. Moving the 5 km delivery
+farther away leaves the cutoff unchanged. The closest delivery on each
+side still limits how wide the margin can be.</p>
+<h3 id="start-with-perfectly-separable-classes">Start with perfectly separable classes<a class="headerlink" href="#start-with-perfectly-separable-classes" title="Permanent link">&para;</a></h3>
+<p>With two features, the cutoff becomes a line. Each row below contains two
+measurements and a class label. The features have comparable scales, which
+matters because rescaling a feature changes distances.</p>
+<p>For these 15 points we can require every observation to lie on or beyond
+its margin line. Use <code>svm_classification_primal</code> with <code>c=None</code> for this
+<strong>hard margin</strong>.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.svm.svm</span><span class="w"> </span><span class="kn">import</span> <span class="n">svm_classification_primal</span>
 
-<span class="n">result</span> <span class="o">=</span> <span class="n">svm_classification_primal</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>  <span class="c1"># c=None -&gt; hard margin</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"beta0:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">beta0</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"beta:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">beta</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"geometric half-margin:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">beta</span><span class="p">),</span> <span class="mi">6</span><span class="p">))</span>
-
-<span class="c1"># A signed score of one lies on a margin boundary; above one is beyond it.</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span>
+    <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.7</span><span class="p">,</span> <span class="mf">4.2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.7</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.7</span><span class="p">,</span> <span class="mf">4.2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">1.5</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.3</span><span class="p">,</span> <span class="mf">5.3</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mf">4.0</span><span class="p">,</span> <span class="mf">6.9</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">6.4</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mf">7.7</span><span class="p">,</span> <span class="mf">2.2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mf">8.8</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mf">7.4</span><span class="p">,</span> <span class="mf">6.5</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">6.5</span><span class="p">,</span> <span class="mf">1.7</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mf">8.3</span><span class="p">,</span> <span class="mf">1.3</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mf">6.0</span><span class="p">,</span> <span class="mf">1.3</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+<span class="p">])</span>
+<span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">data</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">],</span> <span class="n">data</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">svm_classification_primal</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 <span class="n">scores</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">beta0</span> <span class="o">+</span> <span class="n">x</span> <span class="o">@</span> <span class="n">result</span><span class="o">.</span><span class="n">beta</span>
 <span class="n">signed_scores</span> <span class="o">=</span> <span class="n">y</span> <span class="o">*</span> <span class="n">scores</span>
 <span class="n">support_vectors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">signed_scores</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">))</span>
 <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">signed_scores</span> <span class="o">&gt;=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="mf">1e-5</span><span class="p">)</span>
-<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">scores</span><span class="p">),</span> <span class="n">y</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"support vector indices:"</span><span class="p">,</span> <span class="n">support_vectors</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Support vector indices"</span><span class="p">,</span> <span class="n">support_vectors</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Margin width"</span><span class="p">,</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">beta</span><span class="p">))</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code>beta0: 2.415929
-beta: [-0.707965  0.247788]
-geometric half-margin: 1.3332
-support vector indices: [ 2  7 14]
-</code></pre></div>
-<p>Three points lie on the margin boundaries. The others lie beyond the margin
-band and have signed scores greater than one. The distance from the decision
-line to either margin line is <code>1 / ||beta||</code>. The full width is about <strong>2.6664</strong>.
-The legacy <code>result.margin</code> field returns <code>1 / (beta @ beta)</code>, the <strong>square</strong> of
-the geometric half-margin, so we calculate the distance explicitly above.</p>
+<p>The solid line marks a score of zero. The dashed lines mark scores of
+−1 and +1. The three circled observations (rows <strong>2, 7 and 14</strong>, counting
+from zero) touch those lines and determine the boundary.</p>
 <p><img alt="Decision boundary, margin lines, and three circled support vectors" src="../../assets/examples/svm-geometry.png" /></p>
 <details class="example">
-<summary>Python code for this figure (run blocks in page order)</summary>
+<summary>Plot the boundary and the support vectors</summary>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 
 <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">))</span>
@@ -2396,28 +2447,34 @@ the geometric half-margin, so we calculate the distance explicitly above.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </code></pre></div>
 </details>
-<h2 id="does-a-larger-penalty-correct-the-moved-point">Does a larger penalty correct the moved point?<a class="headerlink" href="#does-a-larger-penalty-correct-the-moved-point" title="Permanent link">&para;</a></h2>
-<p>Move one positive point into the other class's region, then keep that dataset
-fixed. Each panel changes only <code>c</code>. Circles mark observations inside the
-margin or on the wrong side of the boundary. Misclassified points count
-toward both totals.</p>
-<p>For this ordinary soft-margin problem, use the library-backed
-<code>svm_classification</code> API and install <code>quanttoolbox[sklearn]</code>. Its objective is
-<code>0.5 * (beta @ beta) + c * sum(hinge_slacks)</code>. Increasing <code>c</code> places more
-weight on the sum of margin violations.
-It uses a free intercept and leaves feature scaling to the caller.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.svm.svm</span><span class="w"> </span><span class="kn">import</span> <span class="n">svm_classification</span>
-
-<span class="n">x_soft</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<p>The full width is <strong>2.6664</strong>. Each margin line lies <code>1 / ||beta||</code> from
+the decision boundary. The field <code>result.margin</code> stores the square of
+that distance, so the code uses the coefficients to calculate the width.</p>
+<h3 id="does-a-larger-penalty-correct-the-moved-point">Does a larger penalty correct the moved point?<a class="headerlink" href="#does-a-larger-penalty-correct-the-moved-point" title="Permanent link">&para;</a></h3>
+<p>Move a positive point into the region occupied by the negative class.
+A <strong>soft margin</strong> allows points inside the margin at a cost. Increasing
+<code>c</code> gives more weight to these violations. Fit the same data three times
+and count both margin violations and misclassifications.</p>
+<div class="highlight"><pre><span></span><code><span class="n">x_soft</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 <span class="n">x_soft</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mf">7.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">]</span>
+<span class="n">classifiers</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">penalty</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">):</span>
+    <span class="n">soft</span> <span class="o">=</span> <span class="n">svm_classification</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x_soft</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">penalty</span><span class="p">)</span>
+    <span class="n">classifiers</span><span class="p">[</span><span class="n">penalty</span><span class="p">]</span> <span class="o">=</span> <span class="n">soft</span>
+    <span class="n">signed</span> <span class="o">=</span> <span class="n">y</span> <span class="o">*</span> <span class="p">(</span><span class="n">soft</span><span class="o">.</span><span class="n">beta0</span> <span class="o">+</span> <span class="n">x_soft</span> <span class="o">@</span> <span class="n">soft</span><span class="o">.</span><span class="n">beta</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">penalty</span><span class="p">,</span> <span class="s2">"violations"</span><span class="p">,</span> <span class="p">(</span><span class="n">signed</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="o">-</span> <span class="mf">1e-5</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="s2">"errors"</span><span class="p">,</span> <span class="p">(</span><span class="n">signed</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
 </code></pre></div>
+<p>A signed score is the decision score multiplied by the true label.
+A negative value means a wrong prediction. A value between zero and one
+means a correct prediction inside the margin. The circles mark both cases.</p>
 <p><img alt="Soft-margin boundaries on a fixed contaminated dataset for three penalty strengths" src="../../assets/examples/svm-soft-margins.png" /></p>
 <details class="example">
 <summary>Plot the boundaries for three penalty strengths</summary>
-<div class="highlight"><pre><span></span><code><span class="n">xx</span><span class="p">,</span> <span class="n">yy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">180</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">150</span><span class="p">))</span>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="n">xx</span><span class="p">,</span> <span class="n">yy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">180</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">150</span><span class="p">))</span>
 <span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">,</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">penalty</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-    <span class="n">soft</span> <span class="o">=</span> <span class="n">svm_classification</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x_soft</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">penalty</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="n">penalty</span><span class="p">,</span> <span class="n">soft</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">classifiers</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
     <span class="n">signed</span> <span class="o">=</span> <span class="n">y</span> <span class="o">*</span> <span class="p">(</span><span class="n">soft</span><span class="o">.</span><span class="n">beta0</span> <span class="o">+</span> <span class="n">x_soft</span> <span class="o">@</span> <span class="n">soft</span><span class="o">.</span><span class="n">beta</span><span class="p">)</span>
     <span class="n">violations</span> <span class="o">=</span> <span class="n">signed</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="o">-</span> <span class="mf">1e-5</span>
     <span class="n">errors</span> <span class="o">=</span> <span class="n">signed</span> <span class="o">&lt;</span> <span class="mi">0</span>
@@ -2446,23 +2503,102 @@ It uses a free intercept and leaves feature scaling to the caller.</p>
 </details>
 <p>Increasing <code>c</code> from 0.01 to 10 cuts the number of margin violations from
 <strong>14 to 1</strong>. The moved point remains misclassified in all three panels.
-Correctly classified points can still lie inside the margin when their
-signed scores fall between zero and one.</p>
-<h2 id="change-a-decision-without-refitting">Change a decision without refitting<a class="headerlink" href="#change-a-decision-without-refitting" title="Permanent link">&para;</a></h2>
-<p>Take the left panel's fit and change only the threshold for assigning +1.
-The threshold acts on a decision score, whose units depend on the fit.</p>
-<div class="highlight"><pre><span></span><code><span class="n">fixed</span> <span class="o">=</span> <span class="n">svm_classification</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x_soft</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">.01</span><span class="p">)</span>
+The penalty applies to the total shortfall from the margins, so it can
+change the boundary even when the number of errors stays the same.</p>
+<h3 id="change-a-decision-without-refitting">Change a decision without refitting<a class="headerlink" href="#change-a-decision-without-refitting" title="Permanent link">&para;</a></h3>
+<p>Take the left panel's fit. The decision score measures which side of the
+boundary a point falls on. To make a positive prediction harder to obtain,
+raise the threshold on that score.</p>
+<div class="highlight"><pre><span></span><code><span class="n">fixed</span> <span class="o">=</span> <span class="n">classifiers</span><span class="p">[</span><span class="mf">0.01</span><span class="p">]</span>
 <span class="n">scores</span> <span class="o">=</span> <span class="n">fixed</span><span class="o">.</span><span class="n">beta0</span> <span class="o">+</span> <span class="n">x_soft</span> <span class="o">@</span> <span class="n">fixed</span><span class="o">.</span><span class="n">beta</span>
-<span class="k">for</span> <span class="n">threshold</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">.5</span><span class="p">):</span>
+<span class="k">for</span> <span class="n">threshold</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">):</span>
     <span class="n">predicted</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">scores</span> <span class="o">&gt;=</span> <span class="n">threshold</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">threshold</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">predicted</span> <span class="o">==</span> <span class="mi">1</span><span class="p">))</span>
 </code></pre></div>
 <p>Raising the threshold from 0 to 0.5 reduces the number of positive
-predictions from six to four. The coefficients stay fixed. Each panel above
-solved a different optimization problem.</p>
-<p>The <a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/15d_svm_margins_and_duality.ipynb#svm-geometry">classification lesson</a>
-connects these margins to the dual problem. For a continuous response, see
-<a href="../svr/">support-vector regression</a>.</p>
+predictions from <strong>six to four</strong>. The coefficients stay fixed. A score of
+0.5 has no direct interpretation as a probability.</p>
+<h2 id="regression">Regression<a class="headerlink" href="#regression" title="Permanent link">&para;</a></h2>
+<p>What if the courier wants a delivery time in minutes? In <strong>support vector
+regression (SVR)</strong> the line gives the prediction itself. A band
+extends <code>epsilon</code> units above and below it. Only the part of an error
+outside this band contributes to the loss.</p>
+<p>A prediction misses its target by 0.30. With a tolerance of 0.05, the
+loss counts 0.25. With a tolerance of 0.25, it counts only 0.05. How
+much does the fitted line move when every observation gets this extra room?</p>
+<p>To isolate the effect of the tolerance, use a separate sample of 45 simulated
+points and add one unit to four of the responses. Fit the sample twice with
+<code>svm_regression</code>, keeping <code>c=0.8</code> fixed. Each value in <code>fit.xi</code> measures how
+far an observation falls outside the tolerance band.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.svm.svm</span><span class="w"> </span><span class="kn">import</span> <span class="n">svm_regression</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span>
+<span class="n">feature</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">45</span><span class="p">)</span>
+<span class="n">target</span> <span class="o">=</span> <span class="mf">.3</span> <span class="o">+</span> <span class="mf">1.2</span> <span class="o">*</span> <span class="n">feature</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">.1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">feature</span><span class="p">))</span>
+<span class="n">target</span><span class="p">[::</span><span class="mi">13</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+
+<span class="n">fits</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">eps</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">):</span>
+    <span class="n">fit</span> <span class="o">=</span> <span class="n">svm_regression</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">feature</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">c</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">epsilon</span><span class="o">=</span><span class="n">eps</span><span class="p">)</span>
+    <span class="n">fits</span><span class="p">[</span><span class="n">eps</span><span class="p">]</span> <span class="o">=</span> <span class="n">fit</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Tolerance </span><span class="si">{</span><span class="n">eps</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">, slope </span><span class="si">{</span><span class="n">fit</span><span class="o">.</span><span class="n">beta</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, total excess </span><span class="si">{</span><span class="n">fit</span><span class="o">.</span><span class="n">xi</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<p><img alt="Two fitted regression lines with narrow and wide tolerance bands. Red segments show the residual amounts outside each band" src="../../assets/examples/library-svr.png" /></p>
+<details class="example">
+<summary>Plot the two tolerance bands</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">,</span>
+                         <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="n">eps</span><span class="p">,</span> <span class="n">fit</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">fits</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+    <span class="n">prediction</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">beta0</span> <span class="o">+</span> <span class="n">feature</span> <span class="o">*</span> <span class="n">fit</span><span class="o">.</span><span class="n">beta</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">prediction</span> <span class="o">-</span> <span class="n">eps</span><span class="p">,</span> <span class="n">prediction</span> <span class="o">+</span> <span class="n">eps</span>
+    <span class="n">edge</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span><span class="p">)</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">xi</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="n">target</span> <span class="o">-</span> <span class="n">edge</span><span class="p">),</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">fill_between</span><span class="p">(</span><span class="n">feature</span><span class="p">,</span> <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#007569"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">.2</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">feature</span><span class="p">,</span> <span class="n">prediction</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#007569"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Prediction"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">feature</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#2466a0"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Observation"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">vlines</span><span class="p">(</span><span class="n">feature</span><span class="p">,</span> <span class="n">edge</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#b33746"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.6</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Excess error"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Feature"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="sa">f</span><span class="s2">"ε = </span><span class="si">{</span><span class="n">eps</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">  ·  total excess </span><span class="si">{</span><span class="n">fit</span><span class="o">.</span><span class="n">xi</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[[</span><span class="s2">"top"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">]]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Response"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div>
+</details>
+<p>The red segments shrink in total from <strong>5.31 to 2.89</strong> response units.
+The slope shifts from <strong>1.208 to 1.140</strong>. The wider band changes which
+observations influence the line. A smaller total excess alone gives no
+evidence of better predictions, since the tolerance changed too.</p>
+<h2 id="what-the-two-models-share">What the two models share<a class="headerlink" href="#what-the-two-models-share" title="Permanent link">&para;</a></h2>
+<p>Both the soft-margin classifier and the regression model minimize
+<code>0.5 * (beta @ beta) + c * sum(violations)</code>. The intercept is free.
+The definition of a violation depends on the prediction task.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>What incurs a penalty?</th>
+<th>Size of the violation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Classification</td>
+<td>Falling short of the class margin</td>
+<td><code>max(0, 1 - label * score)</code></td>
+</tr>
+<tr>
+<td>Regression</td>
+<td>Missing the target by more than the tolerance</td>
+<td><code>max(0, abs(target - prediction) - epsilon)</code></td>
+</tr>
+</tbody>
+</table>
+<p>When <code>epsilon=0</code>, every nonzero regression error contributes to the loss.</p>
+<p>The pre-course explains <a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/15d_svm_margins_and_duality.ipynb#svm-geometry">how the support vectors determine the classifier</a>
+and <a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/comparisons/svm_regression.ipynb#svm-regression">how to solve the regression problem with a second optimizer</a>.</p>
 
 
 

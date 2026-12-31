@@ -11,10 +11,6 @@
       
       
       
-        <link rel="prev" href="../svm/">
-      
-      
-        <link rel="next" href="../library_fits/">
       
       
         
@@ -78,7 +74,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#which-prediction-errors-count-in-support-vector-regression" class="md-skip">
+        <a href="#support-vector-regression" class="md-skip">
           Skip to content
         </a>
       
@@ -286,8 +282,6 @@
       
   
   
-    
-  
   
   
     
@@ -300,11 +294,11 @@
       
     
     
-    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
         
           
           <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
@@ -325,7 +319,7 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_2">
             <span class="md-nav__icon md-icon"></span>
             
@@ -368,8 +362,6 @@
                 
   
   
-    
-  
   
   
     
@@ -379,11 +371,11 @@
       
     
     
-    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
         
           
           <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
@@ -404,7 +396,7 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="true">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_2_2">
             <span class="md-nav__icon md-icon"></span>
             
@@ -485,7 +477,7 @@
   <span class="md-ellipsis">
     
   
-    Support vector classification
+    Support vector machines
   
 
     
@@ -494,44 +486,6 @@
   
 
       </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-        
-      
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Support vector regression
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-      
     </li>
   
 
@@ -776,7 +730,7 @@
   <span class="md-ellipsis">
     
   
-    Black–Litterman
+    Combining return forecasts
   
 
     
@@ -2196,68 +2150,20 @@
   
 
 
-<h1 id="which-prediction-errors-count-in-support-vector-regression">Which prediction errors count in support-vector regression?<a class="headerlink" href="#which-prediction-errors-count-in-support-vector-regression" title="Permanent link">&para;</a></h1>
-<p>A prediction misses its target by 0.30. With a tolerance of 0.05, the
-loss counts 0.25. With a tolerance of 0.25, it counts only 0.05. How
-much does the fitted line move when every observation gets this extra room?</p>
-<p>Here 45 points follow a noisy line. Four responses have an extra unit
-added. Fit the same observations twice with <code>svm_regression</code>, keeping
-the penalty <code>c=0.8</code> fixed. The values in <code>fit.xi</code> measure how far each
-observation falls outside the tolerance band. This example uses the <code>sklearn</code> extra.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">quanttoolbox.svm.svm</span><span class="w"> </span><span class="kn">import</span> <span class="n">svm_regression</span>
-
-<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span>
-<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">45</span><span class="p">)</span>
-<span class="n">y</span> <span class="o">=</span> <span class="mf">.3</span> <span class="o">+</span> <span class="mf">1.2</span> <span class="o">*</span> <span class="n">x</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">.1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
-<span class="n">y</span><span class="p">[::</span><span class="mi">13</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
-
-<span class="n">fits</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="k">for</span> <span class="n">eps</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">):</span>
-    <span class="n">fit</span> <span class="o">=</span> <span class="n">svm_regression</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">c</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">epsilon</span><span class="o">=</span><span class="n">eps</span><span class="p">)</span>
-    <span class="n">fits</span><span class="p">[</span><span class="n">eps</span><span class="p">]</span> <span class="o">=</span> <span class="n">fit</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Tolerance </span><span class="si">{</span><span class="n">eps</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">, slope </span><span class="si">{</span><span class="n">fit</span><span class="o">.</span><span class="n">beta</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, total excess </span><span class="si">{</span><span class="n">fit</span><span class="o">.</span><span class="n">xi</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</code></pre></div>
-<p><img alt="Two fitted regression lines with narrow and wide tolerance bands. Red segments show the residual amounts outside each band" src="../../assets/examples/library-svr.png" /></p>
-<details class="example">
-<summary>Plot the two tolerance bands</summary>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-
-<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">,</span>
-                         <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="n">eps</span><span class="p">,</span> <span class="n">fit</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">fits</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-    <span class="n">prediction</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">beta0</span> <span class="o">+</span> <span class="n">x</span> <span class="o">*</span> <span class="n">fit</span><span class="o">.</span><span class="n">beta</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">prediction</span> <span class="o">-</span> <span class="n">eps</span><span class="p">,</span> <span class="n">prediction</span> <span class="o">+</span> <span class="n">eps</span>
-    <span class="n">edge</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span><span class="p">)</span>
-    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">xi</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="n">y</span> <span class="o">-</span> <span class="n">edge</span><span class="p">),</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">fill_between</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#007569"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">.2</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">prediction</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#007569"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Prediction"</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#2466a0"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Observation"</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">vlines</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">edge</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#b33746"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.6</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Excess error"</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Feature"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="sa">f</span><span class="s2">"ε = </span><span class="si">{</span><span class="n">eps</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">  ·  total excess </span><span class="si">{</span><span class="n">fit</span><span class="o">.</span><span class="n">xi</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[[</span><span class="s2">"top"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">]]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
-<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Response"</span><span class="p">)</span>
-<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-</code></pre></div>
-</details>
-<p>The red segments shrink in total from <strong>5.31 to 2.89</strong> response units.
-The slope shifts from <strong>1.208 to 1.140</strong>. The wider band changes which
-observations influence the line. A smaller total excess alone gives no
-evidence of better predictions, since the tolerance changed too.</p>
-<p>The objective is <code>0.5 * ||beta||² + c * sum(xi)</code>. Each <code>xi</code> measures
-the excess vertical error beyond <code>epsilon</code>. Setting <code>epsilon=0</code> gives
-a penalized absolute-error fit. The intercept is free and features keep
-their original scale.</p>
-<p>See <a href="../svm/">classification margins</a> for discrete labels and the
-<a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/comparisons/svm_regression.ipynb#svm-regression">Advanced regression lesson</a>
-for the constrained formulation and an independent solver comparison.</p>
+<h1 id="support-vector-regression">Support vector regression<a class="headerlink" href="#support-vector-regression" title="Permanent link">&para;</a></h1>
+<p><a href="../svm/#regression">Open the regression example in Support vector machines</a>.</p>
+<script>
+  window.location.replace("../svm/#regression");
+</script>
 
 
 
 
 
 
+
+  
+  
 
 
 

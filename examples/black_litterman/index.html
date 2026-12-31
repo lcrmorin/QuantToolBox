@@ -25,7 +25,7 @@
     
     
       
-        <title>Black–Litterman - QuantToolBox</title>
+        <title>Combining return forecasts - QuantToolBox</title>
       
     
     
@@ -78,7 +78,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#blacklitterman-and-confidence-in-a-forecast" class="md-skip">
+        <a href="#combining-forecasts-with-market-implied-returns" class="md-skip">
           Skip to content
         </a>
       
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Black–Litterman
+              Combining return forecasts
             
           </span>
         </div>
@@ -483,35 +483,7 @@
   <span class="md-ellipsis">
     
   
-    Support vector classification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../svr/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Support vector regression
+    Support vector machines
   
 
     
@@ -775,7 +747,7 @@
   <span class="md-ellipsis">
     
   
-    Black–Litterman
+    Combining return forecasts
   
 
     
@@ -793,7 +765,7 @@
   <span class="md-ellipsis">
     
   
-    Black–Litterman
+    Combining return forecasts
   
 
     
@@ -830,10 +802,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#blend-two-views-with-the-prior" class="md-nav__link">
+  <a href="#add-an-asset-forecast-and-a-spread-forecast" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Blend two views with the prior
+        Add an asset forecast and a spread forecast
       
     </span>
   </a>
@@ -2266,10 +2238,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#blend-two-views-with-the-prior" class="md-nav__link">
+  <a href="#add-an-asset-forecast-and-a-spread-forecast" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Blend two views with the prior
+        Add an asset forecast and a spread forecast
       
     </span>
   </a>
@@ -2307,10 +2279,15 @@
   
 
 
-<h1 id="blacklitterman-and-confidence-in-a-forecast">Black–Litterman and confidence in a forecast<a class="headerlink" href="#blacklitterman-and-confidence-in-a-forecast" title="Permanent link">&para;</a></h1>
-<p>One forecast concerns asset 1. Another concerns the difference between
-assets 2 and 3. If we lose confidence in the second forecast, can the
-estimated return on <strong>asset 1</strong> change too?</p>
+<h1 id="combining-forecasts-with-market-implied-returns">Combining forecasts with market-implied returns<a class="headerlink" href="#combining-forecasts-with-market-implied-returns" title="Permanent link">&para;</a></h1>
+<p><a id="blacklitterman-and-confidence-in-a-forecast"></a></p>
+<p>The market portfolio implies an expected return of <strong>5.47%</strong> for asset 1.
+Your forecast is <strong>4%</strong>. How much should you revise the market estimate?</p>
+<p><strong>Black–Litterman</strong> starts with the returns implied by market weights and
+combines them with forecasts. More precise forecasts carry more weight.
+Here we also have a forecast for the return difference between assets 2
+and 3. The spread is correlated with the return on asset 1. How much does
+changing our confidence in the spread forecast affect that first estimate?</p>
 <h2 id="recover-returns-from-a-portfolio">Recover returns from a portfolio<a class="headerlink" href="#recover-returns-from-a-portfolio" title="Permanent link">&para;</a></h2>
 <p>Keep the four assets and covariance from the <a href="../mean_variance/">mean-variance example</a>.
 This time we know the market weights, a 3% annual risk-free rate and an
@@ -2344,12 +2321,13 @@ make those holdings optimal. The data follow T. Roncalli (2013),
 <strong>5.47%</strong>. The round trip uses <code>irp.gamma</code>, the market volatility divided
 by its Sharpe ratio, as the weight on return. Here it is about 0.614.
 The reciprocal, <code>irp.phi</code>, is about 1.629.</p>
-<h2 id="blend-two-views-with-the-prior">Blend two views with the prior<a class="headerlink" href="#blend-two-views-with-the-prior" title="Permanent link">&para;</a></h2>
+<p><a id="blend-two-views-with-the-prior"></a></p>
+<h2 id="add-an-asset-forecast-and-a-spread-forecast">Add an asset forecast and a spread forecast<a class="headerlink" href="#add-an-asset-forecast-and-a-spread-forecast" title="Permanent link">&para;</a></h2>
 <p>Each row of <code>P</code> selects a quantity to forecast. The first selects asset
 1's total return, with a target of 4%. The second subtracts asset 3's
 return from asset 2's, with a target of −1 percentage point. Adding the
 same risk-free rate to both assets leaves that spread unchanged.</p>
-<p><code>Omega</code> contains the view-error variances. We assume independent forecast
+<p><code>Omega</code> contains the variances of the forecast errors. We assume independent forecast
 errors with standard deviations of 10 and 5 percentage points. The matrix
 <code>gamma_matrix</code> describes uncertainty about the prior mean. Here it equals
 the asset covariance, a choice of <code>tau=1</code>. Its role differs from the
@@ -2367,9 +2345,9 @@ scalar <code>gamma</code> in the portfolio objective.</p>
 <thead>
 <tr>
 <th>Quantity</th>
-<th style="text-align: right;">Prior</th>
+<th style="text-align: right;">Market estimate (prior)</th>
 <th style="text-align: right;">Forecast</th>
-<th style="text-align: right;">Posterior</th>
+<th style="text-align: right;">Updated estimate (posterior)</th>
 </tr>
 </thead>
 <tbody>
@@ -2387,9 +2365,13 @@ scalar <code>gamma</code> in the portfolio objective.</p>
 </tr>
 </tbody>
 </table>
+<p>The two forecasts together move the expected return on asset 1 from
+<strong>5.47% to 4.39%</strong>. The forecast for the spread has a smaller error
+variance, and the updated spread lands close to its target of −1 percentage
+point.</p>
 <h2 id="change-confidence-in-the-spread-alone">Change confidence in the spread alone<a class="headerlink" href="#change-confidence-in-the-spread-alone" title="Permanent link">&para;</a></h2>
-<p>Multiply only the second view's variance by the factor on the horizontal
-axis. Moving right increases uncertainty. Each dot marks the initial estimate
+<p>The horizontal axis multiplies the error variance of the spread forecast
+alone. Moving right increases uncertainty. Each dot marks the initial estimate
 from the table. The left panel magnifies a change of only a few basis points.</p>
 <p><img alt="As the spread forecast loses precision, the posterior spread falls and asset 1's posterior return rises slightly" src="../../assets/examples/black-litterman-confidence.png" /></p>
 <details class="example">
@@ -2423,8 +2405,8 @@ from the table. The left panel magnifies a change of only a few basis points.</p
 errors, but the prior links asset 1 to the spread through the covariance
 <code>cov_matrix[0, 1] - cov_matrix[0, 2]</code>. It is negative. As the spread
 estimate falls, the posterior return on asset 1 rises.</p>
-<p>Even a very uncertain spread forecast leaves the first view in place.
-To recover the original prior, weaken <strong>both</strong> views.</p>
+<p>Even a very uncertain spread forecast leaves the asset forecast in place.
+Increase <strong>both</strong> error variances to recover the market estimates.</p>
 <div class="highlight"><pre><span></span><code><span class="n">weak</span> <span class="o">=</span> <span class="n">black_litterman_moments</span><span class="p">(</span><span class="n">mu_tilde</span><span class="p">,</span> <span class="n">gamma_matrix</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">Q</span><span class="p">,</span> <span class="mf">1e6</span> <span class="o">*</span> <span class="n">Omega</span><span class="p">)</span>
 <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">weak</span><span class="o">.</span><span class="n">mu_bar</span><span class="p">,</span> <span class="n">mu_tilde</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>
 </code></pre></div>
