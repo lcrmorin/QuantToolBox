@@ -10,17 +10,22 @@ with `vech` and `xpnd`, followed by `reshaper` and `reshapec`.
 
 Try it
 ------
-Use a symmetric input and verify the vech/xpnd round trip.
+Compare the two packed orders for a symmetric input with distinct off-diagonal entries.
 """
 
 import numpy as np
 
-from quanttoolbox.linalg.special_matrices import reshapec, reshaper, vech, xpnd
+from quanttoolbox.linalg.special_matrices import reshapec, reshaper, vec, vech, xpnd
 
 n = 4
-col = np.arange(1, n + 1, dtype=float).reshape(-1, 1)  # seqa(1,1,n)
-row = (1 + 0.25 * np.arange(n)).reshape(1, -1)  # seqa(1,0.25,n)'
+col = np.arange(1, n + 1, dtype=float).reshape(-1, 1)
+row = (1 + 0.25 * np.arange(n)).reshape(1, -1)
 y = col**row
+# Full vectorization preserves every entry, including for nonsymmetric input.
+np.testing.assert_allclose(reshapec(vec(y), n, n), y)
+symmetric = (y + y.T) / 2
+np.testing.assert_allclose(xpnd(vech(symmetric)), symmetric)
+
 print("y:")
 print(y)
 

@@ -1,8 +1,11 @@
 # What changes with the time step?
 
-Use a fixed output of 100 and a constant abatement fraction of 0.5. Run the
-same forward model at annual and five-year intervals. Compare the temperature
-only on dates common to both grids.
+A five-year series can record every fifth value of an annual simulation,
+or it can come from a model that updates once every five years. Will the
+two series agree on the dates they share?
+
+Hold output at 100 and the abatement fraction at 0.5. Simulate both paths,
+then select the annual values at the dates of the five-year series.
 
 ![Annual and five-year simulations start together. A second panel isolates the difference on matching dates.](../assets/examples/dice-abatement.png)
 

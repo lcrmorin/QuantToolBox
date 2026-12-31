@@ -1,42 +1,56 @@
 # Bond pricing, cash flows and approximation error
 
-How much will a five-year bond lose if its yield rises by one percentage
-point? Start with a principal of 100 and an annual coupon of 5. The initial
-yield is 3.7% with continuous compounding. The code uses years and decimal
-rates throughout.
+## Discount one payment
+
+What is a payment of 105 in one year worth today? With annual compounding
+at 5%, divide by 1.05. The price is **100**. The first two arguments to
+`bond_price` are the payment dates in years and the amounts due on those dates.
+
+```python
+from quanttoolbox.bond.pricing import bond_price
+
+print(bond_price([1.0], [105.0], 0.05, compounding="annual"))
+```
 
 ## From future payments to today's price
 
-The fifth payment includes both the last coupon and the principal. Discount
-each payment to today, then add the orange bars to get the price.
+Now price a five-year bond with a principal of 100 and an annual coupon of 5.
+The quoted yield is **3.7% with continuous compounding**, so each payment at
+time `t` has discount factor `exp(-0.037 × t)`. The last payment includes
+the principal. How much will the bond lose if the yield rises by one
+percentage point?
+
+```python
+import numpy as np
+from quanttoolbox.bond.pricing import (
+    bond_ytm,
+    coupon_yield,
+    bond_duration,
+    bond_convexity,
+)
+
+t = np.arange(1.0, 6.0)
+coupons = np.full(5, 5.0)
+principal = np.array([0.0, 0.0, 0.0, 0.0, 100.0])
+cash_flows = coupons + principal
+rate = 0.037
+pv = cash_flows * np.exp(-rate * t)
+price = bond_price(t, cash_flows, rate, compounding="continuous")
+ytm = bond_ytm(t, cash_flows, price, compounding="continuous")
+current = coupon_yield(t, cash_flows, rate)
+np.testing.assert_allclose(price, pv.sum())
+np.testing.assert_allclose(ytm, rate, atol=1e-5)
+print(f"Price {price:.2f}, yield to maturity {ytm:.2%}, current yield {current:.2%}")
+```
+
+The orange bars show how much each payment contributes to the price.
 
 ![Coupons and principal versus discounted payments, with each payment’s share of the bond price](../assets/examples/bond-cash-flows.png)
 
-??? example "Calculate and plot the cash flows (run blocks in page order)"
+??? example "Plot cash flows and their present values"
 
     ```python
-    import numpy as np
     import matplotlib.pyplot as plt
-    from quanttoolbox.bond.pricing import (
-        bond_price,
-        bond_ytm,
-        coupon_yield,
-        bond_duration,
-        bond_convexity,
-    )
-
-    t = np.arange(1.0, 6.0)
-    coupons = np.full(5, 5.0)
-    principal = np.array([0.0, 0.0, 0.0, 0.0, 100.0])
-    cash_flows = coupons + principal
-    rate = 0.037
-    pv = cash_flows * np.exp(-rate * t)
-    price = bond_price(t, cash_flows, rate, compounding="continuous")
-    ytm = bond_ytm(t, cash_flows, price, compounding="continuous")
-    current = coupon_yield(t, cash_flows, rate)
-    np.testing.assert_allclose(price, pv.sum())
-    np.testing.assert_allclose(ytm, rate, atol=1e-5)
-    print(f"Price {price:.2f}, yield to maturity {ytm:.2%}, current yield {current:.2%}")
 
     fig, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
     axes[0].bar(t - 0.18, coupons, width=0.36, label="Coupon", color="#2466a0")

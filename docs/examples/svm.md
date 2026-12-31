@@ -111,15 +111,18 @@ For this ordinary soft-margin problem, use the library-backed
 weight on the sum of margin violations.
 It uses a free intercept and leaves feature scaling to the caller.
 
+```python
+from quanttoolbox.svm.svm import svm_classification
+
+x_soft = x.copy()
+x_soft[0] = [7.0, 4.0]
+```
+
 ![Soft-margin boundaries on a fixed contaminated dataset for three penalty strengths](../assets/examples/svm-soft-margins.png)
 
-??? example "Python code for this figure (run blocks in page order)"
+??? example "Plot the boundaries for three penalty strengths"
 
     ```python
-    from quanttoolbox.svm.svm import svm_classification
-
-    x_soft = x.copy()
-    x_soft[0] = [7.0, 4.0]
     xx, yy = np.meshgrid(np.linspace(0, 10, 180), np.linspace(0, 8, 150))
     fig, axes = plt.subplots(1, 3, figsize=(12, 4), layout="constrained", sharex=True, sharey=True)
     for ax, penalty in zip(axes, [0.01, 0.1, 10.0], strict=True):

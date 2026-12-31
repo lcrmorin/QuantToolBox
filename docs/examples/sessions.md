@@ -41,5 +41,21 @@ A session calendar cannot fill a price gap. The function also selects the last
 available date in an incomplete final month, so check the end of the sample
 before scheduling a trade.
 
+## Check the date format
+
+The same closing date can arrive as an eight-digit integer or as a
+spreadsheet serial number. Convert the inputs to calendar dates before
+matching them to a session.
+
+```python
+from quanttoolbox.dates.convert import datetime_to_excel, parse_date_serial, to_yyyymmdd
+
+encoded = [20250129, 20250130, 20250131]
+dates = parse_date_serial(encoded)
+serials = datetime_to_excel(dates)
+print(serials, to_yyyymmdd(dates))
+assert parse_date_serial(serials).equals(dates)
+```
+
 For the next step, see [when a trade begins earning returns](trading_costs.md).
 The [technical pre-course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/00_tutorial.ipynb#decision-dates) shows how to date an input.

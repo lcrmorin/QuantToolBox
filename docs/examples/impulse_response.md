@@ -1,8 +1,9 @@
 # A fading pulse with a permanent component
 
-What happens to the accumulated effect if one fifth of a unit pulse never
-decays? Compare two synthetic responses with the same initial value and
-a ten-year lifetime for the decaying portion.
+An impulse response traces the effect of a one-time shock at each horizon.
+Here we specify the response directly. Both paths start at one. In the first,
+the whole shock decays exponentially with a ten-year lifetime. In the second,
+one fifth persists indefinitely. What does that change after ten years?
 
 ![Both responses start at one. Only the response with a permanent component keeps adding to the integral at a constant long-run rate.](../assets/examples/pulse-area.png)
 
@@ -28,7 +29,15 @@ b.set(xlabel="Years after pulse", ylabel="Integrated effect (unit-years)")
 plt.show()
 ```
 
+After ten years, the first series has fallen to **0.368** and the second
+to **0.494**. The second keeps **0.2** even in the long run. The left panel
+shows what remains at each date. The right panel accumulates the effect
+from the initial shock up to that date.
+
 The efficiency is two effect units per unit of mass. With full decay the
 integral approaches 20 unit-years. With a permanent share of 20%, it grows
 by about 0.4 unit-years per additional year in the long run. All times use
 the same unit. [Chapter 9](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/09d_gwp_radiative_forcing.ipynb) supplies the physical interpretation.
+
+Here the formula gives the response at any horizon. In [time stepping](time_steps.md),
+each simulated value depends on the state at the previous date.

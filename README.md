@@ -2,12 +2,14 @@
 
 Python tools for econometrics, portfolio optimization, and risk analytics.
 
-Start with a [five-year bond](docs/examples/bond.md), a
-[four-asset portfolio](docs/examples/mean_variance.md) or
-[thirty borrowers](docs/examples/credit_counts.md).
-The [numerical examples](docs/examples/index.md) use small inputs so you can
-trace each result. The [HSF course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md)
-applies the methods to sustainable finance.
+Browse [worked examples](docs/examples/index.md) in
+[statistical learning](docs/examples/index.md#statistical-learning),
+[portfolio optimization](docs/examples/index.md#portfolio-optimization),
+[time series](docs/examples/index.md#time-series),
+[financial tools](docs/examples/index.md#financial-tools) and
+[numerical methods](docs/examples/index.md#numerical-methods).
+The [HSF course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md)
+applies these methods to sustainable finance.
 
 ## Installation
 
@@ -39,20 +41,25 @@ changes from released capabilities.
 
 ## Example
 
+Invest half in each of two uncorrelated assets. Their annual volatilities
+are 10% and 20%. What is the volatility of the portfolio?
+
 ```python
 import numpy as np
-from quanttoolbox.portfolio.risk_budgeting import erc_portfolio
+from quanttoolbox.stats.moments import corr_to_cov
 
-cov_matrix = np.array([
-    [0.09, 0.024, 0.018],
-    [0.024, 0.04, 0.012],
-    [0.018, 0.012, 0.0225],
-])
+mu = np.array([0.04, 0.08])
+vol = np.array([0.10, 0.20])
+cov = corr_to_cov(vol, np.eye(2))
+w = np.array([0.50, 0.50])
 
-result = erc_portfolio(cov_matrix)
-print(result.weights)               # equal-risk-contribution weights
-print(result.pct_risk_contribution)  # ~equal, by construction
+print(f"Expected return = {w @ mu:.2%}")
+print(f"Volatility = {np.sqrt(w @ cov @ w):.2%}")
 ```
+
+The expected annual return is **6%** and the volatility is **11.18%**.
+See [how the weights change both figures](docs/examples/basics_portfolio.md)
+or [how much risk each asset contributes](docs/examples/risk_budgeting.md).
 
 ## Docs
 

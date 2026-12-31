@@ -1,17 +1,12 @@
 """Penalty versus turnover budget.
 
-Learning goal
--------------
-Contrast soft thresholding with projection onto an L1 ball. A penalty strength and a
-ball radius are different inputs even when numerically equal.
+A soft threshold penalizes the size of trades. An L1 projection limits the
+total absolute trade. Use the same number for both and compare the results
+from two starting portfolios. The target vector is unconstrained, so this
+example isolates the trade limit without requiring weights to sum to one.
 
-Compare soft thresholding with projection onto an L1 ball at two starting
-points and penalty values. The two projection methods use sorted cumulative
-sums and `proximal_max`, respectively. Random draws use a fixed seed.
-
-Try it
-------
-Tighten the ball radius and check the L1 distance from the reference holdings.
+Method 1 projects by sorting trade sizes. Method 2 subtracts the proximal
+map of the infinity norm. They should return the same constrained trades.
 """
 
 import numpy as np
@@ -20,31 +15,18 @@ from quanttoolbox.optim.projection import projection_l1
 from quanttoolbox.optim.proximal import soft_thresholding
 
 rng = np.random.default_rng(0)
-v = 5 * (rng.random(10) - 0.5)
+target = 5 * (rng.random(10) - 0.5)
 
-lambda_ = 1.20
-x0 = np.zeros(10)
+for start, limit in [(np.zeros(10), 1.20), (np.full(10, 0.1), 2.00)]:
+    trades = target - start
+    penalized = soft_thresholding(trades, limit)
+    projected = projection_l1(trades, limit, method=1)
+    alternative = projection_l1(trades, limit, method=2)
+    np.testing.assert_allclose(projected, alternative, atol=1e-12)
+    np.testing.assert_allclose(np.abs(projected).sum(), min(limit, np.abs(trades).sum()))
 
-x1 = soft_thresholding(v - x0, lambda_) + x0
-x2 = projection_l1(v - x0, lambda_) + x0
-x3 = projection_l1(v - x0, lambda_, method=0) + x0
-
-x = np.column_stack([v, x1, x2, x3])
-print("lambda =", lambda_, " x0 = 0")
-print("columns: v, proximal_L1, projection_L1 (method 1), projection_L1 (method 0)")
-print(x)
-print("column sums of |x - x0|:", np.sum(np.abs(x - x0[:, None]), axis=0))
-
-lambda_ = 2.00
-x0 = np.ones(10)
-x0 = x0 / np.sum(x0)
-
-x1 = soft_thresholding(v - x0, lambda_) + x0
-x2 = projection_l1(v - x0, lambda_) + x0
-x3 = projection_l1(v - x0, lambda_, method=0) + x0
-
-x = np.column_stack([v, x1, x2, x3])
-print("\nlambda =", lambda_, " x0 = equal-weight (sums to 1)")
-print("columns: v, proximal_L1, projection_L1 (method 1), projection_L1 (method 0)")
-print(x)
-print("column sums of |x - x0|:", np.sum(np.abs(x - x0[:, None]), axis=0))
+    print("Initial weight per asset", start[0], "Penalty or budget", limit)
+    print("Holdings after trading (target, penalty, projection 1, projection 2)")
+    print(np.column_stack([target, start + penalized, start + projected, start + alternative]))
+    print("Total absolute trades with penalty", np.abs(penalized).sum())
+    print("Total absolute trades with budget", np.abs(projected).sum())

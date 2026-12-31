@@ -6,6 +6,10 @@ repo_name: lcrmorin/QuantToolBox
 docs_dir: docs
 site_dir: site
 
+# Keep the former course links available to readers with bookmarks.
+not_in_nav: |
+  /examples/course_functions.md
+
 theme:
   name: material
   palette:
@@ -50,34 +54,39 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  - Numerical examples:
-      - Choose a calculation: examples/index.md
-      - Numerical methods:
-          - Differences and constraints: examples/building_blocks.md
-          - Annual sums and integrals: examples/accumulation.md
+  - Examples:
+      - Overview: examples/index.md
+      - Statistical learning:
+          - Linear and logistic regression: examples/basics_regression.md
+          - Ridge, Lasso and elastic net: examples/regression.md
+          - Support vector classification: examples/svm.md
+          - Support vector regression: examples/svr.md
+          - Gaussian mixtures: examples/library_fits.md
+          - Copulas and tail dependence: examples/copulas.md
+      - Portfolio optimization:
+          - Portfolio return and risk: examples/basics_portfolio.md
+          - Mean–variance optimization: examples/mean_variance.md
+          - Constraints and tracking error: examples/constraints.md
+          - Risk budgeting: examples/risk_budgeting.md
+          - Black–Litterman: examples/black_litterman.md
+      - Time series:
+          - Rolling volatility: examples/basics_rolling.md
           - Impulse responses: examples/impulse_response.md
-          - Time steps and state updates: examples/time_steps.md
-          - Input-output balances: examples/climate_accounting.md
-      - Statistics and econometrics:
-          - Regression and regularization: examples/regression.md
-          - Mixture probabilities: examples/library_fits.md
-          - Classification margins: examples/svm.md
-          - Support-vector regression: examples/svr.md
-          - Missing observations in a VAR: examples/time_series.md
-          - Spectral estimation: examples/whittle.md
-      - Portfolio construction:
-          - Short sales and return weights: examples/mean_variance.md
-          - Feasibility and tracking error: examples/constraints.md
-          - Risk contributions: examples/risk_budgeting.md
-          - Market views: examples/black_litterman.md
-      - Cash flows and credit:
-          - Prices and duration: examples/bond.md
-          - Multiple rates of return: examples/appraisal.md
-          - Default counts and tail risk: examples/credit_counts.md
-      - Backtesting:
-          - Eligible dates: examples/sessions.md
-          - Trading costs: examples/trading_costs.md
-      - Reusable calculations: examples/course_functions.md
+          - Time stepping: examples/time_steps.md
+          - Vector autoregression (VAR): examples/time_series.md
+          - Whittle estimation: examples/whittle.md
+      - Financial tools:
+          - Bond pricing and duration: examples/bond.md
+          - Net present value and IRR: examples/appraisal.md
+          - Portfolio default risk: examples/credit_counts.md
+          - Trading calendars: examples/sessions.md
+          - Backtesting and trading costs: examples/trading_costs.md
+      - Numerical methods:
+          - Finite differences: examples/building_blocks.md
+          - Interpolation and root finding: examples/interpolation.md
+          - Sums and integrals: examples/accumulation.md
+          - Linear systems and input–output models: examples/climate_accounting.md
+          - Projections and penalties: examples/projections.md
   - API Reference:
       - Overview: api/index.md
       - backtest: api/backtest.md
@@ -98,6 +107,7 @@ nav:
       - viz: api/viz.md
   - Sources and maintenance:
       - Source catalogue: migration_map.md
+      - Example scripts: examples/scripts.md
       - MATLAB source corrections: matlab_bugs_found.md
       - Library alternatives: library_alternatives.md
       - Library interoperability: library_interoperability.md

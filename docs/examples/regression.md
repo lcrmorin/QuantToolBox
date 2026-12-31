@@ -51,8 +51,8 @@ lambda=1.0: beta=[ 0.426 -0.205  0.762 -0.166  0.063], df=4.59, mse=0.0164
 lambda=10.0: beta=[ 0.267 -0.198  0.454 -0.088 -0.004], df=2.77, mse=0.1648
 ```
 
-With zero penalty, ridge recovers least squares on these five independent
-columns. Raising the penalty from 0 to 1 takes the second coefficient from
+With zero penalty, ridge recovers least squares on these five linearly
+independent columns. Raising the penalty from 0 to 1 takes the second coefficient from
 **−0.185 to −0.205**. The total coefficient norm still falls. The effective
 model degrees of freedom decline from 5 to 4.59.
 

@@ -142,6 +142,32 @@ print(f"Minimum tracking error {te.tracking_error:.2%}")
 np.testing.assert_allclose(te.weights, benchmark, atol=1e-6)
 ```
 
+<a id="turnover"></a>
+
+## What if we can only trade a quarter of the portfolio?
+
+Start from the equal-weight benchmark. Keep the budget constraint, allow
+short sales and set `gamma=1`. Selling 25% of the portfolio and reinvesting
+the proceeds changes the weights by 50% in total absolute value. The
+turnover limit in `solve_qp` counts both sides of each trade.
+
+```python
+from quanttoolbox.optim.quadprog import solve_qp
+
+free = solve_qp(cov_matrix, mu, default_budget_constraint=True)
+limited = solve_qp(cov_matrix, mu, default_budget_constraint=True,
+                   turnover=(benchmark, 0.50))
+for weights in (free, limited):
+    print(weights.round(3), "Total traded", np.abs(weights - benchmark).sum().round(4))
+np.testing.assert_allclose(limited, [0.25, 0.25, 0.50, 0.00], atol=1e-6)
+```
+
+The unconstrained trade would move **292.65%** of portfolio value across
+buys and sells. With the cap, the optimizer sells the entire position in
+asset 4 to buy asset 3 and leaves the other two weights unchanged.
+See [projections and penalties](projections.md) for the geometry of a limit
+and [trading costs](trading_costs.md) for the effect on realized wealth.
+
 Continue with [a binding constraint](constraints.md) or reuse the same
 covariance in [Black–Litterman](black_litterman.md).
 [Chapter 3](https://github.com/lcrmorin/HSF-Notebooks/blob/main/notebooks/hsf/03a_esg_risk_and_factors.ipynb)

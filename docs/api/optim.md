@@ -1,6 +1,8 @@
 # `quanttoolbox.optim`
 
-[Tightening a portfolio constraint](../examples/constraints.md)
+See [projections and penalties](../examples/projections.md),
+[portfolio constraints](../examples/constraints.md) and
+[turnover limits](../examples/mean_variance.md#turnover).
 
 ## `optim.proximal` / `optim.projection`
 
@@ -101,6 +103,9 @@ checks complement solver optimality status; they do not prove optimality alone.
 
 !!! info "Python alternatives"
     **Compare**: `scipy.optimize.brentq` provides a compiled scalar bracketing solver, while [`scipy.optimize.elementwise.find_root`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.elementwise.find_root.html) supports broadcast arrays and per-element status. Keep the current API until supported SciPy versions, tolerance/failure semantics and stateful `bisection2` evaluation have been compared. Array broadcasting alone is no longer a missing SciPy capability.
+
+The [root-finding example](../examples/interpolation.md) separates
+the bisection tolerance from the error in the interpolated curve.
 
 ::: quanttoolbox.optim.bisection
 

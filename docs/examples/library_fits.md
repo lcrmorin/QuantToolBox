@@ -7,38 +7,49 @@ could plausibly belong to either group?
 
 Install the `sklearn` extra for `gaussian_mixture_fit`. Each fit estimates
 two means, two variances and the proportion assigned to each component.
+Count an observation as uncertain if its probability of belonging to the
+first component (`fit.pi1_t`) lies strictly between 10% and 90%.
+
+```python
+import numpy as np
+from quanttoolbox.mixtures.gaussian_mixture import gaussian_mixture_fit
+
+rng = np.random.default_rng(42)
+first = rng.normal(-2, .5, 120)
+noise = rng.normal(0, .8, 100)
+
+fits = {}
+for mean in (1.5, -0.5):
+    data = np.r_[first, mean + noise]
+    fit = gaussian_mixture_fit(data, random_state=0)
+    uncertain = (fit.pi1_t > 0.1) & (fit.pi1_t < 0.9)
+    fits[mean] = (data, fit, uncertain.sum())
+    print(f"Second mean {mean:g}, uncertain observations {uncertain.sum()}")
+```
 
 ![The weighted densities overlap more as the two means approach each other, making membership less certain](../assets/examples/library-mixture.png)
 
-??? example "Fit the same sample at two separations"
+??? example "Plot the fitted densities and their overlap"
 
     ```python
-    import numpy as np
     import matplotlib.pyplot as plt
     from scipy.stats import norm
-    from quanttoolbox.mixtures.gaussian_mixture import gaussian_mixture_fit
 
-    rng = np.random.default_rng(42)
-    first = rng.normal(-2, .5, 120)
-    noise = rng.normal(0, .8, 100)
     grid = np.linspace(-4, 4, 400)
     fig, axes = plt.subplots(1, 2, figsize=(9, 3.8), layout="constrained",
                              sharex=True, sharey=True)
-    for ax, mean in zip(axes, (1.5, -.5), strict=True):
-        data = np.r_[first, mean + noise]
-        fit = gaussian_mixture_fit(data, random_state=0)
+    for ax, (mean, (data, fit, count)) in zip(axes, fits.items(), strict=True):
         assert fit.converged
         np.testing.assert_allclose(fit.pi1_t + fit.pi2_t, 1)
         p = fit.params
         left = p.pi1 * norm.pdf(grid, p.mu1[0], np.sqrt(p.sigma1[0, 0]))
         right = p.pi2 * norm.pdf(grid, p.mu2[0], np.sqrt(p.sigma2[0, 0]))
-        undecided = (fit.pi1_t > .1) & (fit.pi1_t < .9)
 
         ax.hist(data, bins=25, range=(-4, 4), density=True, color="0.9")
         ax.plot(grid, left, "--", color="#2466a0", label="Component 1")
         ax.plot(grid, right, "--", color="#be5328", label="Component 2")
         ax.plot(grid, left + right, color="#007569", label="Mixture")
-        ax.set(xlabel="Observation", title=f"Second mean {mean:g}  ·  {undecided.sum()} uncertain")
+        ax.set(xlabel="Observation", title=f"Second mean {mean:g}  ·  {count} uncertain")
         ax.spines[["top", "right"]].set_visible(False)
     axes[0].set_ylabel("Density")
     axes[0].legend(fontsize=8)
@@ -52,9 +63,8 @@ toolbox orders components by their first-coordinate means.
 **A large group can still be hard to identify.** `fit.params.pi1` is the
 estimated proportion of the first component across the sample.
 `fit.pi1_t` gives a separate membership probability for each observation.
-Counting probabilities strictly between 10% and 90% gives about **one**
-uncertain observation on the left and **72** on the right, out of 220.
-The cutoffs are a descriptive choice.
+With the chosen cutoffs, **one** of 220 observations is uncertain on
+the left and **72** on the right.
 
 Use `estimate_em_mixture(..., estimate_mixing_weights=False)` when the
 component proportions are known in advance. The

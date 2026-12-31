@@ -25,8 +25,21 @@ python scripts/check_examples.py
 python scripts/check_library_interoperability.py --report .artifacts/interoperability.json
 ```
 
-Example checks write generated receipts to `.artifacts/`, which is ignored by
-Git. The reusable numerical comparison runner is
+The example checker runs each [script](examples/scripts.md) and [worked example](examples/index.md)
+in a fresh process using the checkout’s `src/` directory. Python blocks on a page
+run in reading order. To regenerate the figures in `docs/assets/examples/` from
+the displayed code, use the following command.
+
+```sh
+python scripts/check_examples.py --render-plots --pattern "*.md" --report .artifacts/guided-examples-execution.json
+```
+
+By default, the checker renders figures in memory and writes output, warnings,
+status, source hashes, dependency versions and timings to
+`.artifacts/examples-execution.json`. Use a different `--report` path to keep
+an earlier run. Inspect convergence flags and model diagnostics separately.
+
+The reusable numerical comparison runner is
 `scripts/benchmarks/compare_numerics.py`; its optional dependencies are in the
 `benchmarks` extra. Its timings describe the selected workload, not a general
 performance guarantee.

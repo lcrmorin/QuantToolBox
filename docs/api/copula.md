@@ -1,5 +1,8 @@
 # `quanttoolbox.copula`
 
+Compare [joint extremes under Clayton and Gumbel copulas](../examples/copulas.md)
+while holding Kendall’s tau fixed.
+
 ## `copula.families`
 
 !!! info "Python alternatives"

@@ -7,6 +7,9 @@
     extrapolation, derivatives, integration and inversion keep their toolbox
     conventions. The residual-budget parameter `s` of other spline APIs is not `p`.
 
+Compare [linear interpolation and a cubic spline](../examples/interpolation.md)
+at the same target value.
+
 ## `spline.spline`
 
 ::: quanttoolbox.spline.spline

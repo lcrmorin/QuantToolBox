@@ -7,10 +7,9 @@ The original work is Thierry Roncalli's QuantToolBox and the companion code for
 *Handbook of Sustainable Finance*, available in the
 [code archive](https://github.com/lcrmorin/hfs-archive).
 
-Use the [example catalogue](examples/index.md#standalone-catalogue) to choose a
-lesson. The tables here record source coverage, including combined examples and
-files covered by tests or standard libraries. Source mappings describe ancestry;
-they do not imply identical implementations or numerical results.
+Browse the [example scripts](examples/scripts.md) by topic. The tables here show
+which sources contributed to each example and where tests or standard libraries
+cover the same tasks. A shared source does not guarantee identical results.
 
 See [Library alternatives](library_alternatives.md) for implementation choices and
 [Source corrections](matlab_bugs_found.md) for documented numerical defects.
@@ -163,8 +162,8 @@ or spreadsheet I/O.
 |---|---|---|---|---|
 | [`Examples/dates/date1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/dates/date1.m) | No standalone file | No | — | Excel I/O only, no numeric core to keep |
 | [`Examples/dates/date2.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/dates/date2.m) | No standalone file | No | — | Excel I/O only |
-| [`Examples/dates/date3.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/dates/date3.m) | [`docs/examples/building_blocks.md`](examples/building_blocks.md) | Yes | ✅ | See `examples/building_blocks.md` |
-| [`Examples/dates/date4.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/dates/date4.m) | [`docs/examples/building_blocks.md`](examples/building_blocks.md) | Yes | ✅ | Identical `generate_trading_dates` call already covered by `date3.m` |
+| [`Examples/dates/date3.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/dates/date3.m) | [`docs/examples/sessions.md`](examples/sessions.md#check-the-date-format) | Yes | ✅ | Round trip between YYYYMMDD, calendar dates and spreadsheet serials |
+| [`Examples/dates/date4.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/dates/date4.m) | [`docs/examples/sessions.md`](examples/sessions.md) | Yes | ✅ | Generate weekdays and select an eligible trading session |
 | [`Examples/dates/rebalancing_dates.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/dates/rebalancing_dates.m) | [`tests/dates/test_rebalancing.py`](https://github.com/lcrmorin/QuantToolBox/blob/main/tests/dates/test_rebalancing.py) | Yes | ✅ | Reads a MATLAB `.mat`/`datetime` file; underlying functions covered by the test suite with synthetic data instead |
 
 ### ects/ (39 `.m` files; 9 `.asc` data files are not examples)
@@ -230,30 +229,30 @@ or spreadsheet I/O.
 | MATLAB source file | Python destination file | Included? | Status | Notes |
 |---|---|---|---|---|
 | [`Examples/matrix/design1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/design1.m) | No standalone file | No | — | `design()`'s rounding behavior is exercised directly by the test suite instead |
-| [`Examples/matrix/matrix1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/matrix1.m) | [`docs/examples/building_blocks.md`](examples/building_blocks.md) | Yes | ✅ | Elimination/duplication/commutation matrix shapes and sums |
+| [`Examples/matrix/matrix1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/matrix1.m) | [`docs/examples/matrix/matrix2.py`](examples/matrix/matrix2.py) | Yes | ✅ | Elimination, duplication and commutation identities |
 | [`Examples/matrix/matrix2.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/matrix2.m) | [`docs/examples/matrix/matrix2.py`](examples/matrix/matrix2.py) | Yes | ✅ | 7 matrix identities checked for M=1..10 |
 | [`Examples/matrix/reshape1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/reshape1.m) | [`docs/examples/matrix/reshape1.py`](examples/matrix/reshape1.py) | Yes | ✅ | vech/xpnd (both orderings) and reshaper/reshapec |
 | [`Examples/matrix/shiftc1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/shiftc1.m) | No standalone file | No | — | Exercises `shiftc`, superseded by `numpy.roll`/slicing |
 | [`Examples/matrix/shiftr1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/shiftr1.m) | No standalone file | No | — | Exercises `shiftr`, same reason |
 | [`Examples/matrix/submat1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/submat1.m) | No standalone file | No | — | Exercises `submat`, superseded by NumPy fancy indexing |
-| [`Examples/matrix/vec1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/vec1.m) | [`docs/examples/building_blocks.md`](examples/building_blocks.md) | Yes | ✅ | See `examples/building_blocks.md` |
-| [`Examples/matrix/vech1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/vech1.m) | [`docs/examples/building_blocks.md`](examples/building_blocks.md) | Yes | ✅ | See `examples/building_blocks.md` |
+| [`Examples/matrix/vec1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/vec1.m) | [`docs/examples/matrix/reshape1.py`](examples/matrix/reshape1.py) | Yes | ✅ | Column-major packing and reconstruction |
+| [`Examples/matrix/vech1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/matrix/vech1.m) | [`docs/examples/matrix/reshape1.py`](examples/matrix/reshape1.py) | Yes | ✅ | Symmetric matrix storage and reconstruction |
 
 ### optim/ (11 files)
 
 | MATLAB source file | Python destination file | Included? | Status | Notes |
 |---|---|---|---|---|
-| [`Examples/optim/bisection1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/bisection1.m) | [`docs/examples/building_blocks.md`](examples/building_blocks.md) | Yes | ✅ | See `examples/building_blocks.md` |
-| [`Examples/optim/explicit1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/explicit1.m) | [`docs/examples/building_blocks.md`](examples/building_blocks.md) | Yes | ✅ | See `examples/building_blocks.md` |
+| [`Examples/optim/bisection1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/bisection1.m) | [`docs/examples/interpolation.md`](examples/interpolation.md) | Yes | ✅ | Bracket a target and compare the fit error with the root tolerance |
+| [`Examples/optim/explicit1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/explicit1.m) | [`docs/examples/projections.md`](examples/projections.md#linear-equality-constraints) | Yes | ✅ | Fix one coordinate and recover the same feasible set |
 | [`Examples/optim/explicit2.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/explicit2.m) | [`docs/examples/optim/explicit2.py`](examples/optim/explicit2.py) | Yes | ✅ | Explicit/implicit round-trip for one constraint |
 | [`Examples/optim/explicit3.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/explicit3.m) | [`docs/examples/optim/explicit3.py`](examples/optim/explicit3.py) | Yes | ✅ | Explicit-to-implicit for 3 simultaneous zero-restrictions |
-| [`Examples/optim/prox_L1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/prox_L1.m) | [`docs/examples/building_blocks.md`](examples/building_blocks.md) | Yes | ✅ | See `examples/building_blocks.md` |
-| [`Examples/optim/prox_L2.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/prox_L2.m) | [`docs/examples/building_blocks.md`](examples/building_blocks.md) | Yes | ✅ | See `examples/building_blocks.md` |
-| [`Examples/optim/prox_Linfinity.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/prox_Linfinity.m) | [`docs/examples/building_blocks.md`](examples/building_blocks.md) | Yes | ✅ | See `examples/building_blocks.md` |
+| [`Examples/optim/prox_L1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/prox_L1.m) | [`docs/examples/projections.md`](examples/projections.md) | Yes | ✅ | Soft thresholding and projection onto an L1 ball |
+| [`Examples/optim/prox_L2.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/prox_L2.m) | [`docs/examples/projections.md`](examples/projections.md) | Yes | ✅ | Radial shrinkage and projection onto an L2 ball |
+| [`Examples/optim/prox_Linfinity.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/prox_Linfinity.m) | [`docs/examples/projections.md`](examples/projections.md) | Yes | ✅ | Maximum-norm penalty and coordinate bounds |
 | [`Examples/optim/prox_turnover1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/prox_turnover1.m) | [`docs/examples/optim/prox_turnover1.py`](examples/optim/prox_turnover1.py) | Yes | ✅ | Proximal-L1 vs. both projection-L1 algorithms |
 | [`Examples/optim/prox_turnover2.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/prox_turnover2.m) | No standalone file | No | — | Exercises `proximal_turnover` via MATLAB-only `fminunc`/`optimoptions`; function already covered by the test suite |
 | [`Examples/optim/proximal1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/proximal1.m) | [`docs/examples/optim/proximal1.py`](examples/optim/proximal1.py) | Yes | ✅ | Bounds, inequalities, equalities, combined linear constraints |
-| [`Examples/optim/turnover1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/turnover1.m) | [`docs/examples/building_blocks.md`](examples/building_blocks.md) | Yes | ✅ | See `examples/building_blocks.md` |
+| [`Examples/optim/turnover1.m`](https://github.com/lcrmorin/hfs-archive/blob/main/Examples/optim/turnover1.m) | [`docs/examples/mean_variance.md`](examples/mean_variance.md#turnover) | Yes | ✅ | Compare the same four-asset optimum with and without a turnover cap |
 
 ### rpb/ (21 files)
 
@@ -388,7 +387,7 @@ Input-output footprints, carbon tiers and tax incidence use
 `sustainable_finance.eeio`. The explicit DICE-2013R course calibration uses
 `sustainable_finance.dice`, separately from the historical `climate` API.
 Constrained absolute-deviation objectives use `optim.l1_minimize.solve_l1_linear_program`.
-See [worked examples](examples/course_functions.md) and
+See [worked examples](examples/index.md) and
 [input-output accounting](examples/climate_accounting.md).
 
 <a id="current-package-work-plan-2026-12-20"></a>

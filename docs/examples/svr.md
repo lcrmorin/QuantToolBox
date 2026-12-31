@@ -6,25 +6,35 @@ much does the fitted line move when every observation gets this extra room?
 
 Here 45 points follow a noisy line. Four responses have an extra unit
 added. Fit the same observations twice with `svm_regression`, keeping
-the penalty `c=0.8` fixed. This example uses the `sklearn` extra.
+the penalty `c=0.8` fixed. The values in `fit.xi` measure how far each
+observation falls outside the tolerance band. This example uses the `sklearn` extra.
+
+```python
+import numpy as np
+from quanttoolbox.svm.svm import svm_regression
+
+rng = np.random.default_rng(16)
+x = np.linspace(-2, 2, 45)
+y = .3 + 1.2 * x + rng.normal(0, .1, len(x))
+y[::13] += 1
+
+fits = {}
+for eps in (0.05, 0.25):
+    fit = svm_regression(y, x[:, None], c=0.8, epsilon=eps)
+    fits[eps] = fit
+    print(f"Tolerance {eps:g}, slope {fit.beta[0]:.3f}, total excess {fit.xi.sum():.2f}")
+```
 
 ![Two fitted regression lines with narrow and wide tolerance bands. Red segments show the residual amounts outside each band](../assets/examples/library-svr.png)
 
-??? example "Compare the two tolerance bands"
+??? example "Plot the two tolerance bands"
 
     ```python
-    import numpy as np
     import matplotlib.pyplot as plt
-    from quanttoolbox.svm.svm import svm_regression
 
-    rng = np.random.default_rng(16)
-    x = np.linspace(-2, 2, 45)
-    y = .3 + 1.2 * x + rng.normal(0, .1, len(x))
-    y[::13] += 1
     fig, axes = plt.subplots(1, 2, figsize=(9, 4), layout="constrained",
                              sharex=True, sharey=True)
-    for ax, eps in zip(axes, (.05, .25), strict=True):
-        fit = svm_regression(y, x[:, None], c=.8, epsilon=eps)
+    for ax, (eps, fit) in zip(axes, fits.items(), strict=True):
         prediction = fit.beta0 + x * fit.beta[0]
         lower, upper = prediction - eps, prediction + eps
         edge = np.clip(y, lower, upper)
@@ -35,7 +45,6 @@ the penalty `c=0.8` fixed. This example uses the `sklearn` extra.
         ax.vlines(x, edge, y, color="#b33746", lw=1.6, label="Excess error")
         ax.set(xlabel="Feature", title=f"ε = {eps:g}  ·  total excess {fit.xi.sum():.2f}")
         ax.spines[["top", "right"]].set_visible(False)
-        print(f"ε = {eps:g}, slope = {fit.beta[0]:.3f}")
     axes[0].set_ylabel("Response")
     axes[0].legend(fontsize=8)
     plt.show()

@@ -11,25 +11,29 @@ Simulate three years of monthly data for two series. Remove the first
 series' February reading in year three. Both fits use the same zero-intercept
 model. Only the meaning of a lag changes.
 
+```python
+import numpy as np
+from quanttoolbox.econometrics.var import varx_estimate
+
+rng = np.random.default_rng(19)
+y = rng.normal(size=(36, 2))
+for t in range(2, len(y)):
+    y[t] += np.array([[.4, .15], [-.1, .3]]) @ y[t - 1] + .2 * y[t - 2]
+y[25, 0] = np.nan
+
+fits = {
+    mode: varx_estimate(y, p=2, missing=mode, compute_cov=False)
+    for mode in ("drop", "preserve")
+}
+```
+
 ![March and April still contribute equations after dropping the missing row, but a monthly calendar requires both to be skipped](../assets/examples/var-missing-month.png)
 
-??? example "Fit the two models and locate their residuals"
+??? example "Show which months contribute to each fit"
 
     ```python
-    import numpy as np
     import matplotlib.pyplot as plt
-    from quanttoolbox.econometrics.var import varx_estimate
 
-    rng = np.random.default_rng(19)
-    y = rng.normal(size=(36, 2))
-    for t in range(2, len(y)):
-        y[t] += np.array([[.4, .15], [-.1, .3]]) @ y[t - 1] + .2 * y[t - 2]
-    y[25, 0] = np.nan
-
-    fits = {
-        mode: varx_estimate(y, p=2, missing=mode, compute_cov=False)
-        for mode in ("drop", "preserve")
-    }
     fig, axes = plt.subplots(2, 1, figsize=(8, 3.8), layout="constrained")
     months = ["Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun"]
     for ax, (mode, fit) in zip(axes, fits.items(), strict=True):
