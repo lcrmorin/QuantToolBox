@@ -2371,17 +2371,13 @@
 The <a href="https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md">HSF course</a>
 applies these methods to sustainable finance.</p>
 <h2 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h2>
-<p>These pages follow the unreleased <code>main</code> branch. Install that source version to
-run the current Lasso, ElasticNet and SVM examples and reusable QP solver:</p>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"quanttoolbox[sklearn,viz,calendars] @ git+https://github.com/lcrmorin/QuantToolBox.git@main"</span>
+<p>To run the examples in version 0.4.0, install the package with its optional
+dependencies. For the core package alone, use <code>python -m pip install quanttoolbox</code>.</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"quanttoolbox[sklearn,viz,calendars]==0.4.0"</span>
 </code></pre></div>
-<p>The <code>sklearn</code> extra supplies the general-use estimators, <code>viz</code> supplies
-plotting and <code>calendars</code> adds exchange holidays. For an editable checkout, follow the
-<a href="examples/#set-up-and-run">example setup</a>.</p>
-<p>For the latest published release, use the command below. Some features
-shown here may require the source version.</p>
-<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>quanttoolbox
-</code></pre></div>
+<p>The <code>sklearn</code> extra supplies library-backed estimators, <code>viz</code> supplies plotting
+and <code>calendars</code> adds exchange holidays. These pages follow <code>main</code>. For features
+added after the release, use the <a href="examples/#set-up-and-run">editable setup</a>.</p>
 <h2 id="quick-example">Quick example<a class="headerlink" href="#quick-example" title="Permanent link">&para;</a></h2>
 <p>Invest half in each of two uncorrelated assets. Their annual volatilities
 are 10% and 20%. What is the volatility of the portfolio?</p>
