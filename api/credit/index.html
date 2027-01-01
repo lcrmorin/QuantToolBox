@@ -4659,13 +4659,11 @@ bin, and the final bin extends to positive infinity.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Climate-stressed variant of a continuous-time Markov generator
-<code>lambda_matrix</code> (K x K), scaling the default-column (K-th, i.e. the
-last column) entries by a stress multiplier <code>beta</code> and re-balancing
-the diagonal so every row still sums to zero (a valid generator
-matrix): <code>stress = beta * Lambda[:, K-1]</code>,
-<code>Lambda_climate[:, K-1] = Lambda[:, K-1] + stress</code>,
-<code>Lambda_climate = Lambda_climate - diag(stress)</code>.</p>
+        <p>Increase each direct default intensity by a fraction <code>beta</code>.</p>
+<p>Each nondefault row's last entry is multiplied by <code>1 + beta</code>.
+Subtract the increase from that row's diagonal to preserve its sum.
+A value of 2.5 gives 3.5 times the initial intensity. For default
+probabilities over a horizon, exponentiate the stressed generator.</p>
 
 
             <details class="mkdocstrings-source">
@@ -4684,15 +4682,13 @@ matrix): <code>stress = beta * Lambda[:, K-1]</code>,
 <span class="normal">82</span>
 <span class="normal">83</span>
 <span class="normal">84</span>
-<span class="normal">85</span>
-<span class="normal">86</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">build_climate_stressed_generator</span><span class="p">(</span><span class="n">lambda_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">beta</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Climate-stressed variant of a continuous-time Markov generator</span>
-<span class="sd">    `lambda_matrix` (K x K), scaling the default-column (K-th, i.e. the</span>
-<span class="sd">    last column) entries by a stress multiplier `beta` and re-balancing</span>
-<span class="sd">    the diagonal so every row still sums to zero (a valid generator</span>
-<span class="sd">    matrix): ``stress = beta * Lambda[:, K-1]``,</span>
-<span class="sd">    ``Lambda_climate[:, K-1] = Lambda[:, K-1] + stress``,</span>
-<span class="sd">    ``Lambda_climate = Lambda_climate - diag(stress)``.</span>
+<span class="normal">85</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">build_climate_stressed_generator</span><span class="p">(</span><span class="n">lambda_matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">beta</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Increase each direct default intensity by a fraction `beta`.</span>
+
+<span class="sd">    Each nondefault row's last entry is multiplied by `1 + beta`.</span>
+<span class="sd">    Subtract the increase from that row's diagonal to preserve its sum.</span>
+<span class="sd">    A value of 2.5 gives 3.5 times the initial intensity. For default</span>
+<span class="sd">    probabilities over a horizon, exponentiate the stressed generator.</span>
 <span class="sd">    """</span>
     <span class="n">lambda_matrix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">lambda_matrix</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">k</span> <span class="o">=</span> <span class="n">lambda_matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
@@ -4724,11 +4720,11 @@ matrix): <code>stress = beta * Lambda[:, K-1]</code>,
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/credit/reduced_form.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">136</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">135</span>
+<span class="normal">136</span>
 <span class="normal">137</span>
 <span class="normal">138</span>
-<span class="normal">139</span>
-<span class="normal">140</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">cdf_exponential</span><span class="p">(</span><span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span> <span class="n">lambda_</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="normal">139</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">cdf_exponential</span><span class="p">(</span><span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span> <span class="n">lambda_</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Cumulative distribution function ``F(t) = 1 - S(t)`` of the</span>
 <span class="sd">    (piecewise) exponential default model. See `survival_exponential`.</span>
 <span class="sd">    """</span>
@@ -4858,7 +4854,8 @@ Markov generator <code>lambda_matrix</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/credit/reduced_form.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">159</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">158</span>
+<span class="normal">159</span>
 <span class="normal">160</span>
 <span class="normal">161</span>
 <span class="normal">162</span>
@@ -4904,8 +4901,7 @@ Markov generator <code>lambda_matrix</code>.</p>
 <span class="normal">202</span>
 <span class="normal">203</span>
 <span class="normal">204</span>
-<span class="normal">205</span>
-<span class="normal">206</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">inv_exponential</span><span class="p">(</span><span class="n">p</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lambda_</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="normal">205</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">inv_exponential</span><span class="p">(</span><span class="n">p</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lambda_</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Quantile function (inverse CDF): `t` such that</span>
 <span class="sd">    ``Pr(tau &lt;= t) = p``, for the (piecewise) exponential default model.</span>
 <span class="sd">    `p` is an array of shape ``(N,)`` or ``(N, C)`` of probabilities in</span>
@@ -4976,7 +4972,8 @@ exponential default model. See <code>survival_exponential</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/credit/reduced_form.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">143</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">142</span>
+<span class="normal">143</span>
 <span class="normal">144</span>
 <span class="normal">145</span>
 <span class="normal">146</span>
@@ -4988,8 +4985,7 @@ exponential default model. See <code>survival_exponential</code>.</p>
 <span class="normal">152</span>
 <span class="normal">153</span>
 <span class="normal">154</span>
-<span class="normal">155</span>
-<span class="normal">156</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">pdf_exponential</span><span class="p">(</span><span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span> <span class="n">lambda_</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="normal">155</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">pdf_exponential</span><span class="p">(</span><span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span> <span class="n">lambda_</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Density function ``f(t) = lambda_m(t) * S(t)`` of the (piecewise)</span>
 <span class="sd">    exponential default model. See `survival_exponential`.</span>
 <span class="sd">    """</span>
@@ -5028,7 +5024,8 @@ treated as a pre-generated matrix of uniforms.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/credit/reduced_form.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">209</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">208</span>
+<span class="normal">209</span>
 <span class="normal">210</span>
 <span class="normal">211</span>
 <span class="normal">212</span>
@@ -5040,8 +5037,7 @@ treated as a pre-generated matrix of uniforms.</p>
 <span class="normal">218</span>
 <span class="normal">219</span>
 <span class="normal">220</span>
-<span class="normal">221</span>
-<span class="normal">222</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">rnd_exponential</span><span class="p">(</span>
+<span class="normal">221</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">rnd_exponential</span><span class="p">(</span>
     <span class="n">r</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">int</span><span class="p">,</span> <span class="n">c</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">lambda_</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">random_state</span><span class="p">:</span> <span class="nb">object</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Simulated default times for the (piecewise) exponential default</span>
@@ -5083,7 +5079,8 @@ the last knot).</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/quanttoolbox/credit/reduced_form.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">114</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">113</span>
+<span class="normal">114</span>
 <span class="normal">115</span>
 <span class="normal">116</span>
 <span class="normal">117</span>
@@ -5101,8 +5098,7 @@ the last knot).</p>
 <span class="normal">129</span>
 <span class="normal">130</span>
 <span class="normal">131</span>
-<span class="normal">132</span>
-<span class="normal">133</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">survival_exponential</span><span class="p">(</span><span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span> <span class="n">lambda_</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="normal">132</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">survival_exponential</span><span class="p">(</span><span class="n">t</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span> <span class="n">lambda_</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Survival function ``S(t) = Pr(tau &gt; t)`` of the (piecewise)</span>
 <span class="sd">    exponential default model. `lambda_` is either a 1-D array of shape</span>
 <span class="sd">    ``(C,)`` (homogeneous hazard rate per scenario) or a 2-D array of</span>
