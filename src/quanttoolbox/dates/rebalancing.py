@@ -92,7 +92,7 @@ def _eligible_dates(
 
 def _prev_business_day(dates: pd.DatetimeIndex) -> pd.DatetimeIndex:
     """Roll Saturday/Sunday dates back to the preceding Friday."""
-    weekday = dates.weekday.to_numpy()
+    weekday = dates.day_of_week.to_numpy()
     shift_days = np.where(weekday == 5, 1, np.where(weekday == 6, 2, 0))
     return dates - pd.to_timedelta(shift_days, unit="D")
 
@@ -236,7 +236,7 @@ def weekly_rebalancing(
     full_range = pd.date_range(dates.min(), dates.max(), freq="D")
 
     pandas_weekday = (day_of_week - 2) % 7
-    target_dates = full_range[full_range.weekday == pandas_weekday]
+    target_dates = full_range[full_range.day_of_week == pandas_weekday]
     rb_dates = _snap_to_available(target_dates, eligible)
     return dates.isin(rb_dates), rb_dates
 
@@ -278,7 +278,7 @@ def generate_trading_dates(
     if calendar is not None or sessions is not None:
         dates = _eligible_dates(dates, calendar, sessions)
     elif business_days_only:
-        dates = dates[dates.weekday < 5]
+        dates = dates[dates.day_of_week < 5]
 
     yyyymmdd = (dates.year * 10000 + dates.month * 100 + dates.day).to_numpy()
     return yyyymmdd, dates

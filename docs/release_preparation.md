@@ -1,7 +1,7 @@
 # Development and release
 
-The next planned release is 0.4.0. Work in a source checkout when using unreleased
-APIs. Documentation and PyPI releases are published separately.
+Use a source checkout for unreleased APIs. The documentation follows the
+main branch. The release workflow publishes the package from a version tag.
 
 ## Local setup
 

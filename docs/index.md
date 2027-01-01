@@ -13,23 +13,16 @@ applies these methods to sustainable finance.
 
 ## Installation
 
-These pages follow the unreleased `main` branch. Install that source version to
-run the current Lasso, ElasticNet and SVM examples and reusable QP solver:
+To run the examples in version 0.4.0, install the package with its optional
+dependencies. For the core package alone, use `python -m pip install quanttoolbox`.
 
 ```bash
-python -m pip install "quanttoolbox[sklearn,viz,calendars] @ git+https://github.com/lcrmorin/QuantToolBox.git@main"
+python -m pip install "quanttoolbox[sklearn,viz,calendars]==0.4.0"
 ```
 
-The `sklearn` extra supplies the general-use estimators, `viz` supplies
-plotting and `calendars` adds exchange holidays. For an editable checkout, follow the
-[example setup](examples/index.md#set-up-and-run).
-
-For the latest published release, use the command below. Some features
-shown here may require the source version.
-
-```bash
-pip install quanttoolbox
-```
+The `sklearn` extra supplies library-backed estimators, `viz` supplies plotting
+and `calendars` adds exchange holidays. These pages follow `main`. For features
+added after the release, use the [editable setup](examples/index.md#set-up-and-run).
 
 ## Quick example
 

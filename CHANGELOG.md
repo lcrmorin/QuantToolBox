@@ -3,12 +3,45 @@
 All notable changes to this project are documented here. Versions follow
 [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
-## [Unreleased] — planned 0.4.0
+## [0.4.0] - 2027-01-01
+
+### Upgrading from 0.3.0
+
+- Python 3.10 and NumPy 1.26 remain the minimum versions. The new dependency
+  minimums are SciPy 1.15, pandas 2.2.2, statsmodels 0.14.5 and CVXPY 1.6.
+  The optional `sklearn` extra requires scikit-learn 1.4.2 or later.
+  Install `benchmarks` if you relied on the bundled `qpsolvers` dependency.
+- Recheck historical backtests and model uncertainty. Holdings now drift
+  between rebalances and costs come out of portfolio wealth. Changes to
+  OLS degrees of freedom, robust HC1 and GMM covariance can change standard
+  errors even when fitted values agree.
+- Check failure handling in portfolio and bond workflows. Infeasible
+  portfolios can be reported explicitly with missing weights. Yield
+  inversion raises `ValueError` on invalid inputs and `RuntimeError` on
+  solver failure.
+- The default `gamma_bracket` in `mvo_target_portfolio` and
+  `te_target_portfolio` now spans zero to `gamma_max`. Pass
+  `gamma_bracket=(0.0, 10.0)` to retain the previous search interval.
+- For a historical decision, supply an `initial_volatility` known at that
+  date to `compute_ewma`. Its default still uses the full sample. To keep
+  gaps in a VARX calendar, use `missing="preserve"`. The default remains
+  `missing="drop"`.
+
+### Dependency compatibility
+
+- Rebalancing and trading dates use pandas' supported weekday accessor.
+  Weekday numbering and holiday selection are unchanged.
+- `adf_test` reads named statsmodels results when available and continues
+  to support the tuple returned by statsmodels 0.14. The fixed lag grid,
+  test statistics, p-values and critical values keep the same layout.
 
 ### Numerical examples and conventions
 
-- Specify ``compounding="annual"`` or ``compounding="continuous"`` in the bond
-  functions. Existing numeric conventions remain supported.
+- Bond pricing and yield inversion still default to continuous compounding.
+  Use `compounding="annual"` for annual rates. The numeric methods 1
+  (continuous) and 2 (annual) remain available for pricing.
+- `carbon_budget_compound_reduction` still integrates continuously by default.
+  Set `discrete=True` to sum annual emissions including both endpoint years.
 - Clarify the return weight in portfolio optimization and its reciprocal in
   reverse optimization. Show numerical examples for dated observations, tail
   probabilities, constraint feasibility and alternative accumulation conventions.
@@ -47,9 +80,9 @@ All notable changes to this project are documented here. Versions follow
   mean-one weights and `lambda=(1-p)/p`. Preserve the spline result format,
   linear extrapolation, integration, inversion and small-knot cases. Reject
   nonfinite inputs, nonpositive weights and smoothing weights outside [0, 1].
-- Document fourteen executable technical comparisons in the companion course,
-  including the distinct bounded risk-budget formulations and the stateful-root
-  and full-history EWMA contracts that prevent blanket substitution.
+- The companion course groups sixteen comparison sections in nine Advanced
+  technical notebooks. The examples distinguish bounded risk-budget objectives,
+  stateful root calculations and full-history EWMA initialization.
 
 ### Shared course calculations
 
@@ -89,9 +122,7 @@ All notable changes to this project are documented here. Versions follow
   Close the separate selectLasso wrapper decision; keep source ancestry in the catalogue.
 - Make release validation reuse CI, including supported/minimum dependencies,
   strict docs, examples and an installed-artifact check outside the checkout.
-  A GitHub release follows successful PyPI publication. No tag is created by
-  these preparation changes.
-
+  A GitHub release follows successful PyPI publication.
 
 ### Library reuse and teaching APIs
 
@@ -167,9 +198,12 @@ All notable changes to this project are documented here. Versions follow
   checks; capped results report their actual gamma.
 - Standard Huber loss and score, nonnegative IRLS weights, and
   loss-scale-invariant HC1 sandwich covariance. Huber's cutoff remains in
-  response units. Unfinished, singular, and nonsmooth fits explicitly mark
-  inference unavailable; general M-estimators no longer report classical
-  OLS F tests. Intercept-only regressions are supported.
+  response units. Inference is unavailable for unfinished fits, singular
+  sensitivity matrices and the built-in LAD and quantile M-estimators.
+  For custom losses in `robust_regression`, supply `rho_second` for the
+  score derivative or use `covariance=False` to disable covariance estimation.
+  General M-estimators no longer report classical OLS F tests.
+  Intercept-only regressions are supported.
 - Frank and Plackett copulas at independence and strong dependence;
   Clayton's independence limit and negative-parameter support; exact
   Gumbel–Barnett and logistic-Gumbel boundaries. Invalid probability and
@@ -195,12 +229,11 @@ All notable changes to this project are documented here. Versions follow
   explicit cash-flow schedules under continuous or annual compounding,
   with numerical derivative and closed-form regression tests.
 
-- `portfolio.tracking_error.minimum_te_portfolio`: `on_infeasible="return"`
-  returns NaN weights and metrics with explicit failure diagnostics;
-  `"raise"` remains the default. The former `"nearest"` fallback is
-  deprecated and aliases `"return"`: a failed solve cannot be interpreted
-  as a valid nearest portfolio. Promoted from HSF-Notebooks chapter 11h,
-  with corrected constraint handling.
+- `portfolio.tracking_error.minimum_te_portfolio` adds `on_infeasible`.
+  The default `"raise"` reports failed solves with a `RuntimeError`.
+  Choose `"return"` for NaN weights and metrics with failure diagnostics.
+  The development spelling `"nearest"` is a deprecated alias of `"return"`.
+  Neither option relaxes constraints or computes a nearest portfolio.
 - `portfolio.tracking_error.solve_mixed_norm_te_portfolio`: L1 mixed
   active-share/MD/DTS bond tracking-error objective under a budget and
   carbon-intensity-reduction-target constraint, solved both by direct
@@ -234,13 +267,11 @@ All notable changes to this project are documented here. Versions follow
   `(n_obs, 2)` columns rather than a broadcasting row/column pair). Not
   ported from the MATLAB HSF toolbox as a standalone function; promoted
   from HSF-Notebooks chapter 15a.
-- `copula.families.frank_level_curve`: closed-form inversion of the
-  Frank copula CDF tracing the level curve where the copula equals a
-  target value `t`, vectorized over a grid of `u1` against a vector of
-  `theta` scenarios. Shares its formula with the already-ported
-  `frank_contour` (from MATLAB's `copula/contourCopulaFrank.m`) but
-  without that function's extra out-of-``[0,1]`` clamp, matching the
-  source notebook exactly; promoted from HSF-Notebooks chapter 15a.
+- `copula.families.frank_level_curve` evaluates a grid of `u1` values
+  and `theta` scenarios for a target CDF level `t`. By default it uses
+  `frank_contour` and returns NaN where `u1 < t`. Use `raw=True` only
+  to reproduce the unchecked expression, which can return values above
+  one and is undefined at independence.
 - `optim.l1_minimize.minimize_l1_objective`: direct nonsmooth SLSQP
   minimization of a sum of weighted L1-norm penalty terms (each an
   optionally linearly-transformed deviation from a reference point) under
@@ -292,13 +323,11 @@ All notable changes to this project are documented here. Versions follow
   decomposition of every asset against an arbitrary reference portfolio
   (Pastor & Pedersen (2022)-style). Promoted from HSF-Notebooks chapter
   3b.
-- `linalg.rank_reduction.reduce_to_full_row_rank`: greedily drops rows
-  from an equality-constraint system `a @ x == b` that don't increase
-  `matrix_rank(a)`, returning an equivalent full-row-rank system. Guards
-  `scipy.optimize.minimize(..., method="SLSQP")` against rank-deficient
-  equality constraints, which otherwise leave it silently returning the
-  initial guess unchanged instead of raising. Not ported from the MATLAB
-  toolbox -- promoted from HSF-Notebooks chapter 11h.
+- `linalg.rank_reduction.reduce_to_full_row_rank` keeps independent
+  equality constraints for SLSQP. The reduced system preserves the
+  solutions of a consistent system up to the rank tolerance. Check
+  consistency separately because the helper does not test the right-hand
+  sides of discarded rows.
 - `sustainable_finance.physical_risk`: physical/geophysical-science
   formulas, as distinct from `sustainable_finance.esg`/`climate` --
   `ice_albedo`/`ice_albedo_tau` (bistable ice-albedo energy-balance model:

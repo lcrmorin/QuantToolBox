@@ -2,30 +2,30 @@
 
 Python tools for econometrics, portfolio optimization, and risk analytics.
 
-Browse [worked examples](docs/examples/index.md) in
-[statistical learning](docs/examples/index.md#statistical-learning),
-[portfolio optimization](docs/examples/index.md#portfolio-optimization),
-[time series](docs/examples/index.md#time-series),
-[financial tools](docs/examples/index.md#financial-tools) and
-[numerical methods](docs/examples/index.md#numerical-methods).
+Browse [worked examples](https://lcrmorin.github.io/QuantToolBox/examples/) in
+[statistical learning](https://lcrmorin.github.io/QuantToolBox/examples/#statistical-learning),
+[portfolio optimization](https://lcrmorin.github.io/QuantToolBox/examples/#portfolio-optimization),
+[time series](https://lcrmorin.github.io/QuantToolBox/examples/#time-series),
+[financial tools](https://lcrmorin.github.io/QuantToolBox/examples/#financial-tools) and
+[numerical methods](https://lcrmorin.github.io/QuantToolBox/examples/#numerical-methods).
 The [HSF course](https://github.com/lcrmorin/HSF-Notebooks/blob/main/INDEX.md)
 applies these methods to sustainable finance.
 
 ## Installation
 
-The examples and API reference follow `main`. To run the current examples,
-including the Lasso, ElasticNet, SVM and reusable QP examples, install the
-source version with the optional dependencies below.
+For the examples in version 0.4.0, install the package with its optional
+dependencies.
+
+```bash
+python -m pip install "quanttoolbox[sklearn,viz,calendars]==0.4.0"
+```
+
+For the core package, use `python -m pip install quanttoolbox`.
+The online documentation follows `main`. To try features under development,
+install the source version in a separate environment.
 
 ```bash
 python -m pip install "quanttoolbox[sklearn,viz,calendars] @ git+https://github.com/lcrmorin/QuantToolBox.git@main"
-```
-
-For the latest published release, use the command below. Some features
-shown here may require the source version.
-
-```bash
-python -m pip install quanttoolbox
 ```
 
 The `sklearn` extra supplies library-backed regression and SVM fits, `viz`
@@ -33,7 +33,7 @@ supplies plotting and `calendars` adds exchange holidays. The core package
 includes the CCD, ADMM and primal and dual teaching algorithms. The
 `benchmarks` extra supplies comparison tools such as `qpsolvers`.
 
-The development branch dependency floors are NumPy 1.26, SciPy 1.15, pandas 2.2.2,
+The minimum versions for 0.4.0 are NumPy 1.26, SciPy 1.15, pandas 2.2.2,
 statsmodels 0.14.5 and CVXPY 1.6. The optional sklearn backend requires
 scikit-learn 1.4.2 or newer.
 
@@ -57,8 +57,8 @@ print(f"Volatility = {np.sqrt(w @ cov @ w):.2%}")
 ```
 
 The expected annual return is **6%** and the volatility is **11.18%**.
-See [how the weights change both figures](docs/examples/basics_portfolio.md)
-or [how much risk each asset contributes](docs/examples/risk_budgeting.md).
+See [how the weights change both figures](https://lcrmorin.github.io/QuantToolBox/examples/basics_portfolio/)
+or [how much risk each asset contributes](https://lcrmorin.github.io/QuantToolBox/examples/risk_budgeting/).
 
 ## Docs
 
@@ -77,8 +77,8 @@ or [how much risk each asset contributes](docs/examples/risk_budgeting.md).
 
 ## Source reference
 
-The original MATLAB files are in [reference/hsf_toolbox_matlab](reference/hsf_toolbox_matlab).
-The [source catalogue](docs/migration_map.md) maps them to Python implementations.
+The original MATLAB files are in [reference/hsf_toolbox_matlab](https://github.com/lcrmorin/QuantToolBox/tree/main/reference/hsf_toolbox_matlab).
+The [source catalogue](https://lcrmorin.github.io/QuantToolBox/migration_map/) maps them to Python implementations.
 Generated logs, benchmark receipts and build products stay outside version control.
 
 ## Acknowledgements

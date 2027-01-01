@@ -10,10 +10,13 @@ For Wald tests, see ``econometrics.estimation``.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from inspect import signature as _signature
 
 import numpy as np
 from statsmodels.tsa.stattools import adfuller
 
+# statsmodels 0.14 returns a tuple. Later versions support a named result.
+_ADF_OPTIONS = {"result_object": True} if "result_object" in _signature(adfuller).parameters else {}
 _SPECIFICATIONS = ("n", "c", "ct")  # no constant, constant, constant+trend
 
 
@@ -47,11 +50,15 @@ def adf_test(y: np.ndarray, max_lags: int) -> ADFTestResult:
     for i, spec in enumerate(_SPECIFICATIONS):
         for j, lag in enumerate(lags):
             try:
-                stat, pval, _, _, crit = adfuller(
-                    y, maxlag=int(lag), regression=spec, autolag=None, store=False, regresults=False
+                result = adfuller(
+                    y, maxlag=int(lag), regression=spec, autolag=None, **_ADF_OPTIONS
                 )
             except (ValueError, np.linalg.LinAlgError):
                 continue
+            if hasattr(result, "critical_values"):
+                stat, pval, crit = result.statistic, result.pvalue, result.critical_values
+            else:
+                stat, pval, _, _, crit = result
             tau[i, j] = stat
             p_value[i, j] = pval
             critical_values[i, j] = [crit["1%"], crit["5%"], crit["10%"]]

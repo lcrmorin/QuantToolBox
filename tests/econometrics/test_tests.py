@@ -1,5 +1,7 @@
 """Tests for quanttoolbox.econometrics.tests."""
 
+import warnings
+
 import numpy as np
 
 from quanttoolbox.econometrics.tests import adf_test
@@ -41,3 +43,23 @@ def test_adf_critical_values_ordered(rng):
     # 1% critical value should be more negative than 5%, which is more negative than 10%
     cv = result.critical_values[1, 0]  # constant spec, lag 0
     assert cv[0] < cv[1] < cv[2]
+
+
+def test_adf_fixed_lag_matches_direct_fit_without_future_warnings(rng):
+    from statsmodels.regression.linear_model import OLS
+    from statsmodels.tsa.adfvalues import mackinnoncrit, mackinnonp
+
+    y = rng.normal(size=120)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", FutureWarning)
+        grid = adf_test(y, max_lags=1)
+
+    # Fit the constant-only model independently using the level and lagged change.
+    x = np.column_stack((y[1:-1], np.diff(y)[:-1], np.ones(len(y) - 2)))
+    fit = OLS(np.diff(y)[1:], x).fit()
+    statistic = fit.tvalues[0]
+    np.testing.assert_allclose(grid.tau[1, 1], statistic)
+    np.testing.assert_allclose(grid.p_value[1, 1], mackinnonp(statistic, regression="c"))
+    np.testing.assert_allclose(
+        grid.critical_values[1, 1], mackinnoncrit(regression="c", nobs=len(y) - 2)
+    )

@@ -14,6 +14,8 @@ from quanttoolbox.dates.rebalancing import (
     weekly_rebalancing,
 )
 
+pytestmark = pytest.mark.filterwarnings(r"error:DatetimeIndex\.weekday is deprecated")
+
 
 @pytest.fixture
 def two_year_bdates():
