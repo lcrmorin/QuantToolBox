@@ -65,6 +65,30 @@ forming windows. With `method=2` the conversion happens inside each window.
 See [window alignment and missing pairs](../library_interoperability.md#rolling-statistics-match-windows-and-missing-pairs)
 or [use a covariance matrix to allocate capital](portfolio.md).
 
+### How much active share can the weights reach?
+
+Active share is half the sum of absolute differences from the benchmark.
+The four caps below allow a greedy allocation to reach 60%. A different
+allocation reaches 65% under exactly the same caps.
+
+```python
+from quanttoolbox.stats.moments import active_share_greedy, active_share_upper_bound
+
+benchmark = [0.40, 0.30, 0.20, 0.10]
+caps = [0.40, 0.65, 0.25, 0.70]
+candidate, _, feasible = active_share_greedy(benchmark, x_plus=caps)
+maximum, weights, status = active_share_upper_bound(benchmark, x_plus=caps)
+assert feasible == status == 1
+print(f"Greedy {candidate:.0%}, maximum {maximum:.0%}")
+```
+
+The greedy method fills positions in order of distance from their bounds.
+Its success code means that the weights are feasible. The second method
+uses SciPy's mixed-integer solver to choose the overweight positions and
+checks the reconstructed portfolio against the solver's bound. Use its
+result only when `status == 1`. A status of `-1` means the bounds exclude
+full investment. A status of `0` means the maximum could not be verified.
+
 ::: quanttoolbox.stats.moments
 
 ## `stats.regression.ols`

@@ -24,9 +24,42 @@ from quanttoolbox.copula.families import clayton_cdf, frank_cdf, gumbel_cdf
 # ---------------------------------------------------------------------------
 
 
-def test_debye_function_at_zero_is_1_over_k_plus_1():
-    assert np.isclose(debye_function(0.0, 1), 0.5)
-    assert np.isclose(debye_function(0.0, 2), 1.0 / 3.0)
+@pytest.mark.parametrize("k", [1, 2, 4])
+def test_debye_continuous_at_zero(k):
+    np.testing.assert_allclose(debye_function([[-1e-100, 0, 1e-100]], k), [[1, 1, 1]], atol=1e-15)
+
+
+def test_debye_rejects_nonpositive_order():
+    with pytest.raises(ValueError, match="order"):
+        debye_function(0, 0)
+
+
+@pytest.mark.parametrize(("measure", "slope"), [(frank_tau, 1 / 9), (frank_rho, 1 / 6)])
+def test_frank_independence_and_odd_symmetry(measure, slope):
+    t = np.array([[0, 1e-14, 1e-8], [0.049, 0.05, 1000]])
+    with np.errstate(divide="raise", invalid="raise", over="raise"):
+        result = measure(t)
+        assert measure(0.0) == 0
+        np.testing.assert_allclose(measure(-t), -result)
+    np.testing.assert_allclose(result[0], t[0] * slope, rtol=1e-14)
+    assert np.all(np.diff(result.ravel()) > 0) and result.max() < 1
+
+
+@pytest.mark.parametrize("theta", [-0.05, -0.049, 0.049, 0.05])
+def test_frank_near_independence_against_copula_integrals(theta):
+    # For a continuous copula tau = 4 E[C(U,V)] - 1.
+    from quanttoolbox.copula.families import frank_pdf
+
+    nodes, weights = np.polynomial.legendre.leggauss(24)
+    u = (nodes[:, None] + 1) / 2
+    cdf = frank_cdf(u, u.T, theta)
+    density = frank_pdf(u, u.T, theta)
+    np.testing.assert_allclose(
+        frank_tau(theta), weights @ (cdf * density) @ weights - 1, atol=1e-12, rtol=0
+    )
+    np.testing.assert_allclose(
+        frank_rho(theta), 3 * weights @ cdf @ weights - 3, atol=1e-12, rtol=0
+    )
 
 
 def test_debye_function_reflection_identity():
@@ -44,6 +77,17 @@ def test_debye_function_matches_direct_quadrature():
     integral, _ = quad(lambda t: t**k / np.expm1(t), 0.0, x)
     expected = (k / x**k) * integral
     assert np.isclose(debye_function(x, k), expected)
+
+
+def test_dilog_integral_direction_and_removable_singularity():
+    with np.errstate(invalid="raise"):
+        assert dilog_function(1.0) == 0.0
+        np.testing.assert_allclose(
+            dilog_function([[0.5, 1, 2]]),
+            [[np.log(2) ** 2 / 2 - np.pi**2 / 12, 0, np.pi**2 / 12]],
+            atol=1e-14,
+            rtol=0,
+        )
 
 
 def test_dilog_function_matches_known_identity():

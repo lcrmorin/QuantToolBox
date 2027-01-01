@@ -3,6 +3,23 @@
 All notable changes to this project are documented here. Versions follow
 [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Numerical corrections
+
+- `active_share_upper_bound` verifies the maximum under position bounds with
+  a mixed-integer solver. `active_share_greedy` exposes the heuristic for teaching.
+- Spline integrals accumulate across knots, preserve the sign of reversed
+  limits and include linear extrapolation outside the knot range.
+- `estimate_em_mixture` computes membership probabilities and likelihood in
+  log space using the final parameters, including at the iteration limit.
+- Frank rank correlations have stable limits at independence. The Debye
+  function at zero is 1 for positive orders.
+- The empirical quantile transform accepts both endpoints on the existing
+  `i/n` grid and rejects inputs outside the probability range.
+- `dilog_function` uses the negative of SciPy’s Spence function, including
+  the removable singularity at one.
+
 ## [0.4.0] - 2027-01-01
 
 ### Upgrading from 0.3.0

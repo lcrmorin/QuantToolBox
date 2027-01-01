@@ -15,6 +15,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from scipy.optimize import LinearConstraint, minimize
+from scipy.special import logsumexp, softmax
 from scipy.stats import multivariate_normal, norm
 
 from quanttoolbox.optim.bisection import bisection
@@ -134,20 +135,27 @@ def mixture_simulate(
     return u, regime
 
 
+def _mixture_log_joint(y: np.ndarray, params: MixtureParams) -> np.ndarray:
+    """Log joint densities for both components, stacked along the first axis."""
+    p = params
+    # A zero prior removes that component from the posterior.
+    with np.errstate(divide="ignore"):
+        log_pi1, log_pi2 = np.log([p.pi1, p.pi2])
+    return np.stack(
+        [
+            log_pi1 + multivariate_normal.logpdf(y, mean=p.mu1, cov=p.sigma1),
+            log_pi2 + multivariate_normal.logpdf(y, mean=p.mu2, cov=p.sigma2),
+        ]
+    )
+
+
 def mixture_probability_filtering(
     r_t: np.ndarray, params: MixtureParams
 ) -> tuple[np.ndarray, np.ndarray]:
     """Posterior regime probabilities given an observation r_t (Bayes'
     rule applied to the mixture likelihood).
     """
-    p = params
-    pdf1 = multivariate_normal.pdf(r_t, mean=p.mu1, cov=p.sigma1)
-    pdf2 = multivariate_normal.pdf(r_t, mean=p.mu2, cov=p.sigma2)
-
-    c1 = p.pi1 * pdf1
-    c2 = p.pi2 * pdf2
-    pi1_t = c1 / (c1 + c2)
-    pi2_t = 1 - pi1_t
+    pi1_t, pi2_t = softmax(_mixture_log_joint(r_t, params), axis=0)
     return pi1_t, pi2_t
 
 
@@ -508,6 +516,13 @@ def estimate_em_mixture(
     iteration (standard EM). False: hold pi1/pi2 fixed at their initial
     values (e.g. when they're set exogenously, as in the jump-diffusion
     parameterization).
+
+    Rows with missing values are omitted. The posterior probabilities
+    ``pi1_t`` and ``pi2_t`` follow the retained rows in input order. Both the
+    probabilities and the total log likelihood ``log_l`` use the returned
+    parameters, even when the iteration limit is reached with
+    ``converged=False``. An update with zero posterior mass for either
+    component raises ``RuntimeError`` because its mean is undefined.
     """
     data_arr = np.asarray(data, dtype=float)
     if data_arr.ndim == 1:
@@ -515,65 +530,49 @@ def estimate_em_mixture(
     else:
         y = data_arr
     y = y[~np.isnan(y).any(axis=1)]
-    n_obs = y.shape[0]
-
     pi1, pi2 = init.pi1, init.pi2
     mu1, mu2 = np.asarray(init.mu1, dtype=float), np.asarray(init.mu2, dtype=float)
     sigma1, sigma2 = np.asarray(init.sigma1, dtype=float), np.asarray(init.sigma2, dtype=float)
 
     converged = False
     n_iter = 0
-    pi1_t = np.full(n_obs, pi1)
-    pi2_t = np.full(n_obs, pi2)
+    fitted = MixtureParams(pi1, mu1, sigma1, pi2, mu2, sigma2)
 
     for n_iter in range(1, max_iters + 1):  # noqa: B007 (used after loop)
-        old = (pi1, pi2, mu1.copy(), mu2.copy(), sigma1.copy(), sigma2.copy())
-
-        pdf1 = multivariate_normal.pdf(y, mean=mu1, cov=sigma1)
-        pdf2 = multivariate_normal.pdf(y, mean=mu2, cov=sigma2)
-        sum1, sum2 = pi1 * pdf1, pi2 * pdf2
-
-        pi1_t = sum1 / (sum1 + sum2)
-        pi2_t = 1 - pi1_t
+        pi1_t, pi2_t = mixture_probability_filtering(y, fitted)
+        mass1, mass2 = pi1_t.sum(), pi2_t.sum()
+        if mass1 == 0 or mass2 == 0:
+            raise RuntimeError("EM component has zero posterior mass. Review initial parameters.")
 
         if estimate_mixing_weights:
             pi1, pi2 = float(np.mean(pi1_t)), float(np.mean(pi2_t))
 
-        mu1 = (pi1_t[:, None] * y).sum(axis=0) / pi1_t.sum()
-        mu2 = (pi2_t[:, None] * y).sum(axis=0) / pi2_t.sum()
+        mu1 = (pi1_t[:, None] * y).sum(axis=0) / mass1
+        mu2 = (pi2_t[:, None] * y).sum(axis=0) / mass2
 
         y1c, y2c = y - mu1, y - mu2
-        sigma1 = (pi1_t[:, None, None] * (y1c[:, :, None] * y1c[:, None, :])).sum(
-            axis=0
-        ) / pi1_t.sum()
-        sigma2 = (pi2_t[:, None, None] * (y2c[:, :, None] * y2c[:, None, :])).sum(
-            axis=0
-        ) / pi2_t.sum()
+        sigma1 = (pi1_t[:, None] * y1c).T @ y1c / mass1
+        sigma2 = (pi2_t[:, None] * y2c).T @ y2c / mass2
 
         diff = np.concatenate(
             [
-                [pi1 - old[0], pi2 - old[1]],
-                (mu1 - old[2]).flatten(),
-                (mu2 - old[3]).flatten(),
-                (sigma1 - old[4]).flatten(),
-                (sigma2 - old[5]).flatten(),
+                [pi1 - fitted.pi1, pi2 - fitted.pi2],
+                (mu1 - fitted.mu1).flatten(),
+                (mu2 - fitted.mu2).flatten(),
+                (sigma1 - fitted.sigma1).flatten(),
+                (sigma2 - fitted.sigma2).flatten(),
             ]
         )
+        fitted = MixtureParams(pi1, mu1, sigma1, pi2, mu2, sigma2)
         err = float(np.max(np.abs(diff)))
         if err <= tol:
             converged = True
             break
 
-    log_l = float(
-        np.sum(
-            np.log(
-                pi1 * multivariate_normal.pdf(y, mean=mu1, cov=sigma1)
-                + pi2 * multivariate_normal.pdf(y, mean=mu2, cov=sigma2)
-            )
-        )
-    )
-
-    fitted = MixtureParams(pi1=pi1, mu1=mu1, sigma1=sigma1, pi2=pi2, mu2=mu2, sigma2=sigma2)
+    # The last M-step changed the parameters used by the preceding E-step.
+    log_joint = _mixture_log_joint(y, fitted)
+    pi1_t, pi2_t = softmax(log_joint, axis=0)
+    log_l = float(logsumexp(log_joint, axis=0).sum())
     return EMMixtureResult(
         params=fitted, log_l=log_l, pi1_t=pi1_t, pi2_t=pi2_t, n_iters=n_iter, converged=converged
     )

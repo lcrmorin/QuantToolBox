@@ -3,6 +3,7 @@
 import numpy as np
 import pytest
 from scipy.integrate import trapezoid
+from scipy.stats import norm
 
 from quanttoolbox.mixtures.gaussian_mixture import (
     MixtureParams,
@@ -210,3 +211,58 @@ def test_estimate_em_mixture_fixed_weights_mode(rng):
     # weights should stay fixed at their initial values
     assert result.params.pi1 == 0.7
     assert result.params.pi2 == 0.3
+
+
+@pytest.mark.parametrize("estimate_weights", [False, True])
+def test_em_one_step_reports_posteriors_at_returned_parameters(estimate_weights):
+    y = np.array([-3.0, -2.0, -1.0, 0.0, 1.0, 3.0, 7.0])
+    init = MixtureParams(0.5, np.array([-1.0]), np.eye(1), 0.5, np.array([1.0]), np.eye(1))
+    result = estimate_em_mixture(
+        np.insert(y, 3, np.nan), init, estimate_mixing_weights=estimate_weights, max_iters=1
+    )
+    assert result.n_iters == 1 and not result.converged
+    p = result.params
+    initial = norm.pdf(y, -1) / (norm.pdf(y, -1) + norm.pdf(y, 1))
+    assert p.pi1 == pytest.approx(initial.mean() if estimate_weights else 0.5)
+    first = p.pi1 * norm.pdf(y, p.mu1[0], np.sqrt(p.sigma1[0, 0]))
+    second = p.pi2 * norm.pdf(y, p.mu2[0], np.sqrt(p.sigma2[0, 0]))
+    np.testing.assert_allclose(result.pi1_t, first / (first + second), rtol=1e-12)
+    np.testing.assert_allclose(result.pi2_t, second / (first + second), rtol=1e-12)
+    np.testing.assert_allclose(result.log_l, np.log(first + second).sum(), rtol=1e-12)
+
+
+def test_em_distant_clusters_with_underflowing_initial_densities():
+    y = np.array([-1001.0, -1000.0, -999.0, 999.0, 1000.0, 1001.0])
+    init = MixtureParams(0.6, np.array([-1.0]), np.eye(1), 0.4, np.array([1.0]), np.eye(1))
+    fit = estimate_em_mixture(y, init)
+    assert fit.converged
+    np.testing.assert_allclose([fit.params.mu1[0], fit.params.mu2[0]], [-1000, 1000])
+    np.testing.assert_allclose(fit.pi1_t, [1, 1, 1, 0, 0, 0])
+    np.testing.assert_allclose(fit.pi2_t, 1 - fit.pi1_t)
+    expected = norm.logpdf(np.abs(y), 1000, np.sqrt(2 / 3)) + np.log(0.5)
+    np.testing.assert_allclose(fit.log_l, expected.sum(), rtol=1e-12)
+
+
+def test_mixture_filtering_preserves_small_tail_probability():
+    params = MixtureParams(0.5, np.array([-1.0]), np.eye(1), 0.5, np.array([1.0]), np.eye(1))
+    first, second = mixture_probability_filtering(np.array([-40.0, 40.0]), params)
+    np.testing.assert_allclose([second[0], first[1]], np.exp(-80), rtol=1e-12, atol=0)
+    np.testing.assert_allclose(first + second, 1)
+
+
+def test_em_final_log_likelihood_includes_extreme_observation():
+    # Identical components reduce to a single normal. The last observation
+    # is more than 40 standard deviations from the fitted mean.
+    y = np.r_[np.zeros(2000), 100.0]
+    init = MixtureParams(0.5, np.zeros(1), np.eye(1), 0.5, np.zeros(1), np.eye(1))
+    fit = estimate_em_mixture(y, init, max_iters=1)
+    np.testing.assert_allclose(fit.log_l, norm.logpdf(y, y.mean(), y.std()).sum(), rtol=1e-12)
+    np.testing.assert_allclose(fit.pi1_t, 0.5)
+
+
+def test_zero_weight_component_can_be_filtered_but_has_no_em_update():
+    params = MixtureParams(1.0, np.zeros(1), np.eye(1), 0.0, np.ones(1), np.eye(1))
+    y = np.array([0.0, 1.0])
+    np.testing.assert_allclose(mixture_probability_filtering(y, params), [[1, 1], [0, 0]])
+    with pytest.raises(RuntimeError, match="zero posterior mass"):
+        estimate_em_mixture(y, params, estimate_mixing_weights=False)

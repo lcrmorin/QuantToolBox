@@ -69,13 +69,12 @@ def hazard_markov_generator(t: np.ndarray | float, lambda_matrix: np.ndarray) ->
 
 
 def build_climate_stressed_generator(lambda_matrix: np.ndarray, beta: float) -> np.ndarray:
-    """Climate-stressed variant of a continuous-time Markov generator
-    `lambda_matrix` (K x K), scaling the default-column (K-th, i.e. the
-    last column) entries by a stress multiplier `beta` and re-balancing
-    the diagonal so every row still sums to zero (a valid generator
-    matrix): ``stress = beta * Lambda[:, K-1]``,
-    ``Lambda_climate[:, K-1] = Lambda[:, K-1] + stress``,
-    ``Lambda_climate = Lambda_climate - diag(stress)``.
+    """Increase each direct default intensity by a fraction `beta`.
+
+    Each nondefault row's last entry is multiplied by `1 + beta`.
+    Subtract the increase from that row's diagonal to preserve its sum.
+    A value of 2.5 gives 3.5 times the initial intensity. For default
+    probabilities over a horizon, exponentiate the stressed generator.
     """
     lambda_matrix = np.asarray(lambda_matrix, dtype=float)
     k = lambda_matrix.shape[1]

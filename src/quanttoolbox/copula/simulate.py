@@ -165,28 +165,23 @@ def simulate_student_copula(
 
 
 def empirical_quantile_transform(u: np.ndarray, x: np.ndarray) -> np.ndarray:
-    """Transform uniform copula draws `u` (shape ``(n_samples, n_dim)``)
-    into draws from the empirical (linearly-interpolated) marginal
-    distribution of an observed sample `x` -- either shape ``(n_ref,)``
-    (the same reference sample reused for every column of `u`) or shape
-    ``(n_ref, n_dim)`` (one reference sample per column). NORTA-style
-    simulation: pairs a copula's dependence structure with an arbitrary
-    observed marginal instead of a named distribution family.
+    """Interpolate observed margins at copula probabilities in [0, 1].
+
+    Each column of `u` holds draws for one variable. Supply a separate
+    reference sample per column of `x` or a single 1D sample shared by all
+    columns. Sorted observation i lies at probability i/n, starting at zero.
+    The largest observation applies throughout the final interval, including 1.
     """
     u = np.asarray(u, dtype=float)
-    n_dim = u.shape[1]
     x = np.asarray(x, dtype=float)
-    if x.ndim == 1:
-        x = np.tile(x[:, None], (1, n_dim))
-
-    n_ref = x.shape[0]
-    y = np.zeros_like(u)
-    for i in range(n_dim):
-        z = np.sort(x[:, i])
-        z_padded = np.concatenate(([z[0]], z, [z[-1]]))
-        w = n_ref * u[:, i]
-        wt = np.floor(w).astype(int)
-        frac = w - wt
-        wt = wt + 1  # 1-based index into z_padded, matching the original
-        y[:, i] = z_padded[wt] + frac * (z_padded[wt + 1] - z_padded[wt])
+    if u.ndim != 2 or not np.all((0 <= u) & (u <= 1)):
+        raise ValueError("u must be a matrix of probabilities in [0, 1]")
+    if x.ndim not in (1, 2) or not len(x) or (x.ndim == 2 and x.shape[1] != u.shape[1]):
+        raise ValueError("x must be a nonempty vector or a matrix with one column per margin")
+    grid = np.arange(len(x)) / len(x)
+    sorted_x = np.sort(x, axis=0)
+    y = np.empty_like(u)
+    for i in range(u.shape[1]):
+        sample = sorted_x if x.ndim == 1 else sorted_x[:, i]
+        y[:, i] = np.interp(u[:, i], grid, sample)
     return y

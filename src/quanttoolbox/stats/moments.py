@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.stats import kurtosis as scipy_kurtosis
 from scipy.stats import skew as scipy_skew
 
@@ -141,75 +142,102 @@ def active_share(x: np.ndarray, b: np.ndarray) -> float:
     return 0.5 * float(np.sum(np.abs(np.asarray(x) - np.asarray(b))))
 
 
+def _active_share_box(b, x_minus, x_plus, *, greedy):
+    b = np.asarray(b, dtype=float)
+    if b.ndim == 2 and 1 in b.shape:
+        b = b.ravel()
+    if b.ndim != 1 or not b.size or not np.isfinite(b).all():
+        raise ValueError("b must be a nonempty finite vector")
+    lower = np.broadcast_to(np.asarray(x_minus, dtype=float), b.shape)
+    upper = np.broadcast_to(np.asarray(x_plus, dtype=float), b.shape)
+    if not np.isfinite([lower, upper]).all() or np.any(lower > upper):
+        raise ValueError("Position bounds must be finite with x_minus <= x_plus")
+
+    remaining = 1.0 - lower.sum()
+    if remaining < -1e-12 or upper.sum() < 1.0 - 1e-12:
+        return np.nan, None, -1
+
+    if greedy:
+        # Fill assets whose upper bound is farther away first. Use the
+        # remaining assets in order of increasing distance to the lower bound.
+        down, up = np.abs(b - lower), np.abs(upper - b)
+        order = np.argsort(np.where(up > down, -up, down), kind="stable")
+    else:
+        # For a fixed set S, maximize sum(w - b) over S by filling S first.
+        # Its weight is limited by both the caps inside S and the floors
+        # outside S. Maximizing over S yields the total positive deviation.
+        # Variables are the membership indicators followed by that deviation.
+        # Express deviations in basis points so that small active positions
+        # are well above the solver's absolute feasibility tolerance.
+        n = b.size
+        scale = 10_000.0
+        constraints = np.column_stack((scale * np.array([b - upper, b - lower]), np.ones(2)))
+        result = milp(
+            c=np.r_[np.zeros(n), -1.0],
+            integrality=np.r_[np.ones(n), 0],
+            bounds=Bounds(0, np.r_[np.ones(n), np.inf]),
+            constraints=LinearConstraint(constraints, ub=[0, scale * max(0.0, remaining)]),
+            options={"mip_rel_gap": 0.0},
+        )
+        if not result.success or result.x is None or result.get("mip_dual_bound") is None:
+            return np.nan, None, 0
+        order = np.argsort(result.x[:-1] < 0.5, kind="stable")
+
+    weights = lower.copy()
+    for i in order:
+        if remaining <= 0:
+            break
+        extra = min(upper[i] - lower[i], remaining)
+        weights[i] += extra
+        remaining -= extra
+
+    value = active_share(weights, b)
+    if (
+        not np.isfinite(value)
+        or abs(weights.sum() - 1.0) > 1e-12
+        or np.any(weights < lower - 1e-12)
+        or np.any(weights > upper + 1e-12)
+    ):
+        return np.nan, None, 0
+    if not greedy:
+        # Half the L1 distance equals the positive deviation when b sums to
+        # one. Keep the original unnormalized convention for other references.
+        positive = value + 0.5 * (1.0 - b.sum())
+        if not np.allclose(
+            [result.fun, result.mip_dual_bound], -scale * positive, atol=1e-6, rtol=1e-10
+        ):
+            return np.nan, None, 0
+    return value, weights, 1
+
+
 def active_share_upper_bound(
     b: np.ndarray, x_minus: float | np.ndarray = 0.0, x_plus: float | np.ndarray = 1.0
 ) -> tuple[float, np.ndarray | None, int]:
-    """Compute the maximum achievable active share given per-position weight
-    bounds [x_minus, x_plus] that must still sum to 1.
+    """Maximize active share subject to position bounds and full investment.
 
-    Greedy algorithm: iteratively push each position to whichever bound
-    (x_minus or x_plus) is farthest from the benchmark weight, subject to
-    the running total staying feasible.
+    Supply a finite reference vector and finite scalar or per-asset bounds.
+    SciPy's mixed-integer solver chooses which assets to overweight. The
+    portfolio is reconstructed from that choice and checked against both
+    the constraints and the solver's objective and dual bound.
 
-    Returns
-    -------
-    as_max : the maximum active share achieved.
-    x_max : the weight vector achieving it (None if infeasible).
-    retcode : 1 if converged exactly to a total weight of 1, else 0/-1.
+    Return ``(maximum, weights, 1)`` for a verified optimum within numerical
+    tolerance. Return ``(nan, None, -1)`` if the bounds exclude full investment
+    or ``(nan, None, 0)`` if the optimum could not be verified. Invalid inputs
+    raise ``ValueError``. Multiple portfolios can attain the same maximum.
     """
-    b = np.asarray(b, dtype=float).flatten()
-    n = b.shape[0]
-    x_minus = (
-        np.full(n, x_minus, dtype=float)
-        if np.isscalar(x_minus)
-        else np.asarray(x_minus, dtype=float)
-    )
-    x_plus = (
-        np.full(n, x_plus, dtype=float) if np.isscalar(x_plus) else np.asarray(x_plus, dtype=float)
-    )
+    return _active_share_box(b, x_minus, x_plus, greedy=False)
 
-    x_max = x_minus.copy()
-    s = x_max.sum()
-    if s > 1.0:
-        return np.nan, None, -1
 
-    y_minus = np.abs(b - x_minus)
-    y_plus = np.abs(x_plus - b)
-    y = np.concatenate([y_minus, y_plus])
-    order = np.zeros(n, dtype=int)
+def active_share_greedy(
+    b: np.ndarray, x_minus: float | np.ndarray = 0.0, x_plus: float | np.ndarray = 1.0
+) -> tuple[float, np.ndarray | None, int]:
+    """Demonstrate the farthest-bound heuristic for a fully invested portfolio.
 
-    for it in range(n):
-        if s == 1:
-            break
-        idx = int(np.nanargmax(y))
-        if idx < n:  # "minus" candidate
-            y[idx] = np.nan
-            y[idx + n] = np.nan
-            order[it] = idx
-        else:  # "plus" candidate
-            idx -= n
-            ds = 1 - s + x_minus[idx]
-            dx = min(ds, x_plus[idx])
-            x_max[idx] = dx
-            y[idx] = np.nan
-            y[idx + n] = np.nan
-            order[it] = idx
-        s = x_max.sum()
-
-    retcode = 1
-    if not np.isclose(s, 1.0):
-        retcode = 0
-        for it in range(n - 1, -1, -1):
-            idx = order[it]
-            ds = 1 - s + x_max[idx]
-            dx = min(ds, x_plus[idx])
-            x_max[idx] = dx
-            s = x_max.sum()
-            if np.isclose(s, 1.0):
-                break
-
-    as_max = active_share(x_max, b)
-    return as_max, x_max, retcode
+    Return ``(active_share, weights, 1)`` for a feasible candidate. Its active
+    share can fall short of the maximum. Use ``active_share_upper_bound`` to
+    find the optimum. Bounds and failure codes follow that function.
+    """
+    return _active_share_box(b, x_minus, x_plus, greedy=True)
 
 
 def asynchronous_cov(x: np.ndarray, method: int = 0) -> tuple[np.ndarray, np.ndarray]:

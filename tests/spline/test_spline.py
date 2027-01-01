@@ -71,21 +71,42 @@ def test_second_derivative_roughly_constant_for_quadratic():
     assert np.allclose(second_deriv, 2.0, atol=0.2)
 
 
-def test_integral_of_linear_function():
-    x = np.linspace(0, 10, 11)
-    y = 2 * x + 1  # integral from 0 to 5 = [x^2+x] from 0 to5 = 25+5=30
-    spl = fit_smoothing_spline(x, y, p=1.0)
-    area = integrate_spline(spl, np.array([[5.0], [0.0]]))
-    assert np.isclose(area[0], 30.0, atol=0.5)
+@pytest.mark.parametrize("offset", [0.0, 1e12])
+def test_integral_accumulates_across_knots_and_reverses_sign(offset):
+    knots = offset + np.array([0.0, 1.0, 2.0])
+    spl = fit_smoothing_spline(knots, np.ones(3), p=1)
+    points = np.array([0.0, 1.0, 1.5, 2.0, 2.5, -0.5])
+    np.testing.assert_allclose(evaluate_spline(spl, offset + points, order=-1), points)
+    limits = offset + np.array([[2, 0, 1, 2, 1.5, 0.5], [0, 2, 1, 1, 0.5, 1.5]])
+    np.testing.assert_allclose(integrate_spline(spl, limits), [2, -2, 0, 1, 1, -1])
 
 
-def test_integral_multiple_limits_at_once():
-    x = np.linspace(0, 10, 11)
-    y = np.ones_like(x) * 3.0  # constant function, integral = 3*(upper-lower)
-    spl = fit_smoothing_spline(x, y, p=1.0)
-    limits = np.array([[2.0, 5.0, 8.0], [0.0, 0.0, 0.0]])
-    area = integrate_spline(spl, limits)
-    assert np.allclose(area, [6.0, 15.0, 24.0], atol=0.1)
+def test_integrals_follow_cubic_segments_and_linear_tails():
+    x = np.array([1.0, 2.5, 3.0, 5.0, 8.0])
+    spl = fit_smoothing_spline(x, np.array([2.0, 1.0, 3.0, 4.0, -1.0]), p=0.6)
+    points = np.array([-3.0, -1.0, 1.0, 1.5, 2.5, 3.0, 4.0, 5.0, 8.0, 8.5, 10.0])
+    # Simpson's rule is exact on each cubic or linear piece.
+    values = evaluate_spline(spl, points)
+    midpoints = evaluate_spline(spl, (points[1:] + points[:-1]) / 2)
+    areas = np.diff(points) * (values[:-1] + 4 * midpoints + values[1:]) / 6
+    expected = np.r_[0.0, np.cumsum(areas)]
+    expected -= expected[2]  # The first knot is the origin of the integral.
+    np.testing.assert_allclose(evaluate_spline(spl, points, order=-1), expected, atol=1e-12)
+    limits = np.vstack([points, np.roll(points, 1)])
+    np.testing.assert_allclose(integrate_spline(spl, limits), expected - np.roll(expected, 1))
+
+
+def test_short_interval_after_large_accumulated_area():
+    knots = np.array([0.0, 1e16, 1e16 + 2])
+    spl = fit_smoothing_spline(knots, np.full(3, 1.5), p=1)
+    limits = np.array([[knots[2]], [knots[1]]])
+    np.testing.assert_allclose(integrate_spline(spl, limits), [3.0])
+
+
+def test_missing_bounds_affect_only_their_own_interval():
+    spl = fit_smoothing_spline(np.arange(3.0), np.ones(3), p=1)
+    limits = np.array([[np.nan, 2.0, 1.0], [1.0, 0.0, np.nan]])
+    np.testing.assert_allclose(integrate_spline(spl, limits), [np.nan, 2.0, np.nan])
 
 
 def test_invert_spline_recovers_x():
@@ -107,9 +128,10 @@ def test_invert_spline_roundtrip():
     assert np.allclose(x_recovered, x_targets, atol=0.05)
 
 
-def test_invert_spline_rejects_bad_limits_shape():
+@pytest.mark.parametrize("limits", [0.0, [0.0, 1.0], [[0.0, 1.0]], np.ones((2, 3, 1))])
+def test_integrate_spline_rejects_bad_limits_shape(limits):
     x = np.linspace(0, 5, 6)
     y = x**2
     spl = fit_smoothing_spline(x, y, p=1.0)
-    with pytest.raises(ValueError):
-        integrate_spline(spl, np.array([1.0, 2.0, 3.0]))
+    with pytest.raises(ValueError, match="limits must have shape"):
+        integrate_spline(spl, limits)

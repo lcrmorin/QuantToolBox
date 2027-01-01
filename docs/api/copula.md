@@ -21,6 +21,8 @@ original expression disagrees with that CDF.
 Compute Kendall's tau or Spearman's rho for a supported family.
 `spearman_rho_numeric` integrates a supplied copula CDF. Clayton and
 Gumbel use this calculation, while Frank and Gaussian use closed forms.
+At independence (`theta=0`), both Frank coefficients are zero. Close
+to zero the toolbox evaluates their series expansions to avoid cancellation.
 The empirical dependogram uses marginal ranks.
 
 ::: quanttoolbox.copula.dependence
@@ -30,5 +32,10 @@ The empirical dependogram uses marginal ranks.
 `simulate_from_conditional_cdf` draws uniform pairs and inverts a supplied
 conditional CDF by bisection. The AMH and Frank samplers use closed-form
 inversions. Gaussian and Student-t samplers use Cholesky factors.
+
+`empirical_quantile_transform` places sorted observation `i` at `i/n`,
+starting with `i=0`. The top `1/n` of the probability range maps to the
+sample maximum. With three observations `[1, 3, 5]` the interpolated
+median is 4 and the transform at probability 1 is 5.
 
 ::: quanttoolbox.copula.simulate

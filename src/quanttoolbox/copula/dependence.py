@@ -13,6 +13,7 @@ from collections.abc import Callable
 
 import numpy as np
 from scipy.integrate import dblquad, quad
+from scipy.special import exprel, spence, zeta
 from scipy.stats import rankdata
 
 
@@ -21,30 +22,35 @@ def debye_function(x: np.ndarray | float, k: int) -> np.ndarray:
     - 1) dt``, extended to `x < 0` via the reflection identity ``D_k(-x)
     = D_k(x) + k*x / (k+1)``. Used by `frank_tau`/`frank_rho`.
     """
-    x_arr = np.atleast_1d(np.asarray(x, dtype=float))
+    if k <= 0:
+        raise ValueError("Debye order must be positive")
+    x_arr = np.asarray(x, dtype=float)
     out = np.empty_like(x_arr)
-    for i, xx in enumerate(x_arr.ravel()):
-        is_nonneg = xx >= 0.0
-        xa = abs(xx)
-        if xa == 0.0:
-            out.ravel()[i] = 1.0 / (k + 1.0)
-            continue
-        integral, _ = quad(lambda t: t**k / np.expm1(t), 0.0, xa)
-        value = (k / xa**k) * integral
-        if not is_nonneg:
-            value = value + k * xa / (1.0 + k)
-        out.ravel()[i] = value
-    return out if np.asarray(x).ndim > 0 else out[0]
+
+    def positive_argument(a):
+        if a == 0:
+            return 1.0
+        if a > 50 and k in (1, 2):
+            # The omitted tail of the Bose integral is below double precision.
+            return (zeta(2) / a) if k == 1 else (4 * zeta(3) / a / a)
+        # Scale the integration interval to avoid cancellation and underflow
+        # near zero. exprel(t) = expm1(t) / t, including its limit at zero.
+        value, _ = quad(lambda u: k * u ** (k - 1) / exprel(a * u), 0.0, 1.0)
+        return value
+
+    for idx, xx in np.ndenumerate(x_arr):
+        out[idx] = positive_argument(abs(xx))
+        if xx < 0:
+            out[idx] -= xx * (k / (k + 1))
+    return out[()]
 
 
 def dilog_function(x: np.ndarray | float) -> np.ndarray:
-    """``integral_x^1 log(t) / (1 - t) dt``, related to the dilogarithm ``Li2``."""
-    x_arr = np.atleast_1d(np.asarray(x, dtype=float))
-    out = np.empty_like(x_arr)
-    for i, xx in enumerate(x_arr.ravel()):
-        integral, _ = quad(lambda t: np.log(t) / (1.0 - t), xx, 1.0)
-        out.ravel()[i] = integral
-    return out if np.asarray(x).ndim > 0 else out[0]
+    """Integrate `log(t) / (1 - t)` from x to 1 for real x >= 0.
+
+    SciPy's Spence function uses the opposite integration direction.
+    """
+    return -spence(np.asarray(x, dtype=float))
 
 
 def clayton_tau(theta: np.ndarray | float) -> np.ndarray:
@@ -56,12 +62,17 @@ def clayton_tau(theta: np.ndarray | float) -> np.ndarray:
 
 
 def frank_tau(theta: np.ndarray | float) -> np.ndarray:
-    """Kendall's tau of the Frank copula: ``1 - 4*(1 - D_1(theta)) /
-    theta`` (verified to match `statsmodels`).
-    """
+    """Kendall's tau for the Frank copula, including independence at zero."""
     theta = np.asarray(theta, dtype=float)
-    d1 = debye_function(theta, 1)
-    return 1.0 - 4.0 * (1.0 - d1) / theta
+    a = np.abs(theta)
+    small = a < 0.05
+    # The Debye formula subtracts nearly equal terms around independence.
+    t = a[small]
+    out = np.empty_like(a)
+    out[small] = t * (1 / 9 - t**2 * (1 / 900 - t**2 * (1 / 52920 - t**2 / 2721600)))
+    t = a[~small]
+    out[~small] = 1 - 4 * (1 - debye_function(t, 1)) / t
+    return np.copysign(out, theta)
 
 
 def gumbel_tau(theta: np.ndarray | float) -> np.ndarray:
@@ -109,13 +120,17 @@ def gumbel_rho(theta: float) -> float:
 
 
 def frank_rho(theta: np.ndarray | float) -> np.ndarray:
-    """Spearman's rho of the Frank copula: ``1 - 12*(D_1(theta) -
-    D_2(theta)) / theta``.
-    """
+    """Spearman's rho for the Frank copula, including independence at zero."""
     theta = np.asarray(theta, dtype=float)
-    d1 = debye_function(theta, 1)
-    d2 = debye_function(theta, 2)
-    return 1.0 - 12.0 * (d1 - d2) / theta
+    a = np.abs(theta)
+    small = a < 0.05
+    # Expand 1 - 12 * (D1 - D2) / theta before taking the difference.
+    t = a[small]
+    out = np.empty_like(a)
+    out[small] = t * (1 / 6 - t**2 * (1 / 450 - t**2 * (1 / 23520 - t**2 / 1134000)))
+    t = a[~small]
+    out[~small] = 1 - 12 * (debye_function(t, 1) - debye_function(t, 2)) / t
+    return np.copysign(out, theta)
 
 
 def gaussian_rho(rho: np.ndarray | float) -> np.ndarray:

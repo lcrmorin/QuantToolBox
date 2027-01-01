@@ -1,11 +1,16 @@
 """Tests for quanttoolbox.stats.moments."""
 
+from itertools import product
+
 import numpy as np
+import pytest
+from scipy.optimize import OptimizeResult
 from scipy.stats import kurtosis as scipy_kurtosis
 from scipy.stats import skew as scipy_skew
 
 from quanttoolbox.stats.moments import (
     active_share,
+    active_share_greedy,
     active_share_upper_bound,
     asynchronous_cov,
     corr_to_cov,
@@ -98,7 +103,96 @@ def test_active_share_upper_bound_feasible():
     as_max, x_max, retcode = active_share_upper_bound(b, x_minus=0.0, x_plus=1.0)
     assert retcode == 1
     assert np.isclose(x_max.sum(), 1.0)
-    assert as_max >= active_share(b, b)  # at least as much as doing nothing
+    assert as_max == pytest.approx(0.8)
+    np.testing.assert_allclose(x_max, [0, 0, 1])
+
+
+def test_greedy_active_share_can_miss_the_maximum():
+    b = np.array([0.40, 0.30, 0.20, 0.10])
+    caps = np.array([0.40, 0.65, 0.25, 0.70])
+    candidate, portfolio, code = active_share_greedy(b, x_plus=caps)
+    assert code == 1
+    assert candidate == pytest.approx(0.60)
+    np.testing.assert_allclose(portfolio, [0, 0.30, 0, 0.70])
+
+    maximum, weights, code = active_share_upper_bound(b, x_plus=caps)
+    assert code == 1
+    assert maximum == pytest.approx(0.65)
+    assert active_share(weights, b) == pytest.approx(maximum)
+    assert weights.sum() == pytest.approx(1)
+    assert np.all((0 <= weights) & (weights <= caps))
+
+
+@pytest.mark.parametrize(
+    "benchmark, lower, upper",
+    [
+        ([0.4, 0.3, 0.2, 0.1], [0, 0, 0, 0], [0.4, 0.65, 0.25, 0.7]),
+        ([0.6, 0.3, 0.1], [0.1, 0.1, 0.2], [0.3, 0.6, 0.7]),
+        ([0.5, 0.2, 0.2, 0.1], [-0.3, 0.1, -0.2, 0.1], [0.3, 0.7, 0.9, 0.1]),
+        ([0.5, 0.5], [0.5, 0.5], [0.5, 0.5]),
+        ([0.1, 0.3], [0.0, 0.1], [0.75, 0.9]),
+        ([1.0], [0.0], [1.0]),
+        ([0.5, 0.5], [0.0, 0.0], [0.5000001, 0.5000002]),
+    ],
+)
+def test_maximum_active_share_matches_all_box_vertices(benchmark, lower, upper):
+    # At a vertex all but at most one weight are at a bound. A convex
+    # objective attains a maximum at one of these vertices.
+    vertices = []
+    for free in range(len(benchmark)):
+        for corner in product(*zip(lower, upper, strict=True)):
+            w = np.array(corner, dtype=float)
+            w[free] += 1 - w.sum()
+            if lower[free] - 1e-12 <= w[free] <= upper[free] + 1e-12:
+                vertices.append(0.5 * np.abs(w - benchmark).sum())
+
+    maximum, weights, status = active_share_upper_bound(benchmark, lower, upper)
+    assert status == 1
+    assert maximum == pytest.approx(max(vertices), abs=1e-10)
+    assert active_share(weights, benchmark) == pytest.approx(maximum)
+    assert np.all(weights >= np.asarray(lower) - 1e-12)
+    assert np.all(weights <= np.asarray(upper) + 1e-12)
+    assert weights.sum() == pytest.approx(1)
+
+
+@pytest.mark.parametrize("solve", [active_share_greedy, active_share_upper_bound])
+@pytest.mark.parametrize("lower, upper", [(0.51, 1.0), (0.0, 0.49)])
+def test_active_share_infeasible_budget(solve, lower, upper):
+    value, weights, status = solve([0.5, 0.5], lower, upper)
+    assert status == -1
+    assert np.isnan(value) and weights is None
+
+
+@pytest.mark.parametrize(
+    "benchmark, lower, upper",
+    [
+        ([], 0.0, 1.0),
+        ([0.5, np.nan], 0.0, 1.0),
+        ([0.5, 0.5], -np.inf, 1.0),
+        ([0.5, 0.5], 0.0, [np.inf, 0.8]),
+        ([0.5, 0.5], [0.1, 0.4], [0.8, 0.3]),
+        ([0.5, 0.5], 0.0, [0.7, 0.7, 0.7]),
+    ],
+)
+def test_maximum_active_share_rejects_invalid_inputs(benchmark, lower, upper):
+    with pytest.raises(ValueError):
+        active_share_upper_bound(benchmark, lower, upper)
+
+
+@pytest.mark.parametrize(
+    "result",
+    [
+        OptimizeResult(success=False, x=None),
+        OptimizeResult(success=True, x=np.array([0, 1, 5000]), fun=-5000, mip_dual_bound=None),
+        OptimizeResult(success=True, x=np.array([0, 1, 5000]), fun=-5000, mip_dual_bound=-6000),
+        OptimizeResult(success=True, x=np.array([0, 1, 4000]), fun=-4000, mip_dual_bound=-4000),
+    ],
+)
+def test_active_share_rejects_uncertified_result(monkeypatch, result):
+    monkeypatch.setattr("quanttoolbox.stats.moments.milp", lambda **kwargs: result)
+    maximum, weights, status = active_share_upper_bound([0.5, 0.5])
+    assert status == 0
+    assert np.isnan(maximum) and weights is None
 
 
 def test_asynchronous_cov_diagonal_matches_plain_cov(rng):

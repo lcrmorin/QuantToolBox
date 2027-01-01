@@ -211,11 +211,26 @@ def test_empirical_quantile_transform_is_monotone_in_u():
 
 
 def test_empirical_quantile_transform_endpoints_match_reference_extremes():
-    x_ref = np.sort(np.array([1.0, 2.0, 3.0, 4.0, 5.0]))
-    u = np.array([[1e-9], [1.0 - 1e-9]])
-    y = empirical_quantile_transform(u, x_ref)
-    assert np.isclose(y[0, 0], x_ref[0], atol=1e-2)
-    assert np.isclose(y[1, 0], x_ref[-1], atol=1e-2)
+    u = np.array([[0, 0.125], [0.25, 0.625], [0.75, 1]])
+    x = np.array([3, 0, 1, 2])
+    expected = np.array([[0, 0.5], [1, 2.5], [3, 3]])
+    np.testing.assert_allclose(empirical_quantile_transform(u, x), expected)
+    np.testing.assert_allclose(
+        empirical_quantile_transform(u, np.column_stack((x, x + 4))), expected + [0, 4]
+    )
+    np.testing.assert_allclose(empirical_quantile_transform(u, [5]), np.full_like(u, 5))
+
+
+@pytest.mark.parametrize("invalid", [-0.01, 1.01, np.nan, np.inf])
+def test_empirical_quantile_transform_rejects_invalid_probabilities(invalid):
+    with pytest.raises(ValueError, match="probabilities"):
+        empirical_quantile_transform([[invalid]], [1, 2, 3])
+
+
+@pytest.mark.parametrize("sample", [[], [[0, 1]], 1.0])
+def test_empirical_quantile_transform_rejects_invalid_samples(sample):
+    with pytest.raises(ValueError, match="margin"):
+        empirical_quantile_transform([[1]], sample)
 
 
 def test_empirical_quantile_transform_per_column_reference():

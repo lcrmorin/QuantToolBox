@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.interpolate import CubicSpline, make_smoothing_spline
+from scipy.interpolate import CubicSpline, PPoly, make_smoothing_spline
 
 
 @dataclass
@@ -87,6 +87,26 @@ def fit_smoothing_spline(
     return SplineCoefficients(x, c0, c1, c2, c3)
 
 
+def _polynomial(spline: SplineCoefficients) -> PPoly:
+    """Convert knot derivatives to descending powers on each interval."""
+    c = spline
+    coefficients = np.stack([c.c3[:-1] / 6, c.c2[:-1] / 2, c.c1[:-1], c.c0[:-1]])
+    return PPoly(coefficients, c.x, extrapolate=False)
+
+
+def _tail_area(
+    spline: SplineCoefficients, lower: float | np.ndarray, upper: np.ndarray
+) -> np.ndarray:
+    """Integrate the linear extensions using their midpoint values."""
+    area = np.zeros_like(upper)
+    for i, clip in ((0, np.minimum), (-1, np.maximum)):
+        edge = spline.x[i]
+        a, b = clip(lower, edge), clip(upper, edge)
+        midpoint_offset = (a - edge) / 2 + (b - edge) / 2
+        area += (b - a) * (spline.c0[i] + spline.c1[i] * midpoint_offset)
+    return area
+
+
 def evaluate_spline(spline: SplineCoefficients, x: np.ndarray, order: int = 0) -> np.ndarray:
     """Evaluate a spline, its derivatives, or its integral at points x.
 
@@ -95,6 +115,10 @@ def evaluate_spline(spline: SplineCoefficients, x: np.ndarray, order: int = 0) -
     """
     x = np.atleast_1d(np.asarray(x, dtype=float))
     c = spline
+    if order == -1:
+        primitive = _polynomial(c).antiderivative()
+        return primitive(np.clip(x, c.x[0], c.x[-1])) + _tail_area(c, c.x[0], x)
+
     # MATLAB's `1 + sum(x > knots[2:])` gives a 1-indexed position; since
     # Python arrays are 0-indexed, the same bracketing search needs no "+1".
     idx = np.sum(x[None, :] > c.x[1:, None], axis=0)
@@ -104,9 +128,7 @@ def evaluate_spline(spline: SplineCoefficients, x: np.ndarray, order: int = 0) -
 
     c0, c1, c2, c3 = c.c0[idx], c.c1[idx], c.c2[idx], c.c3[idx]
 
-    if order == -1:
-        return z * (c0 + z * (c1 / 2 + pos * z * (c2 / 6 + z * c3 / 24)))
-    elif order == 0:
+    if order == 0:
         return c0 + z * (c1 + pos * z * (c2 / 2 + z * c3 / 6))
     elif order == 1:
         return c1 + pos * z * (c2 + z * c3 / 2)
@@ -118,34 +140,24 @@ def evaluate_spline(spline: SplineCoefficients, x: np.ndarray, order: int = 0) -
 
 
 def integrate_spline(spline: SplineCoefficients, limits: np.ndarray) -> np.ndarray:
-    """Definite integral of the spline between pairs of limits.
+    """Signed integral of the spline between pairs of limits.
 
     limits: (2, n) array, limits[0] = upper bounds, limits[1] = lower bounds.
+    Swapping the bounds reverses the sign. Outside the knot range, the
+    integral follows the linear extensions of the spline.
     """
     limits = np.asarray(limits, dtype=float)
-    if limits.shape[0] != 2:
+    if limits.ndim != 2 or limits.shape[0] != 2:
         raise ValueError("integrate_spline: limits must have shape (2, n)")
 
-    x = spline.x
-    fuzz = np.mean(np.abs(x)) * 1e-12
-    n_calls = limits.shape[1]
-    area = np.zeros(n_calls)
-
-    for i in range(n_calls):
-        upper, lower = limits[0, i], limits[1, i]
-        interior = x[(x > lower) & (x < upper)]
-        if interior.shape[0] == 0:
-            area[i] = (
-                evaluate_spline(spline, np.array([upper]), order=-1)[0]
-                - evaluate_spline(spline, np.array([lower]), order=-1)[0]
-            )
-        else:
-            pts = np.concatenate([interior - fuzz, [upper]])
-            area[i] = (
-                np.sum(evaluate_spline(spline, pts, order=-1))
-                - evaluate_spline(spline, np.array([lower + fuzz]), order=-1)[0]
-            )
-
+    # Integrate each interval directly so a small area is not lost when
+    # subtracting two large cumulative integrals.
+    polynomial = _polynomial(spline)
+    upper, lower = np.clip(limits, spline.x[0], spline.x[-1])
+    area = _tail_area(spline, limits[1], limits[0])
+    for i, (a, b) in enumerate(zip(lower, upper, strict=True)):
+        if a != b and np.isfinite(a) and np.isfinite(b):
+            area[i] += polynomial.integrate(a, b)
     return area
 
 
